@@ -109,6 +109,9 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
 ## Contradictions found
 - `README.md` says "There is no online account, cloud save, social system or monetization"; the iPhone app sells
   The Fifth Room and a canary subscription (`ios/store/listing.json`, `src/locale-store.js`).
+- `DESIGN.md` "iPhone app" says "The mendings are still paid in earned buttons"; `doorCost` (`src/access.js`) makes
+  them free for a buyer, and the store and card say "free of buttons" / "Then free mendings". DESIGN.md is stale.
+<!-- check: DESIGN.md :: The mendings are still paid in earned buttons. -->
 - `README.md` says the door "costs 430 buttons in all"; `DOOR_STEPS` adds up to 285 (25+40+55+70+95).
 - The product description "The closed door opens at once, and then more" / «وبعدها أكثر» does not name what "more"
   is, against the studio rule to name exact content.

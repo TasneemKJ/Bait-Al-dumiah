@@ -35,7 +35,7 @@ tables say "ar is simple, warm fusha (MSA)". The studio lint finds no dialect wo
   `DESIGN.md` does not decide player gender. The studio rule wins.
 <!-- check: docs/NATIVE-REVIEW.md :: the player is addressed in the masculine singular, as before -->
 - **Where the code stands.** Masculine commands are the norm on buttons, hints, ritual rules, door titles and Game
-  Center text (§6): «حضّر الشاي» is fine (it is a doll's need named as an act), but «دثِّر للنوم», «طمئِن», «زيّت
+  Center text (§6): the care buttons «حضّر الشاي», «دثِّر للنوم» and «طمئِن», and «زيّت
   المفصل», «اكنس العتبة», «اترك القطعة», «عُد إلى البيت», «ابحث {room}» and «اشترِ» are commands to a man.
 - Second-person verbs in narration are also masculine with tashkeel in places («وجدتَ ... وخِطتَ», `locale-story.js`;
   «وأنت ساهر», `locale-keepsakes.js`).
@@ -75,8 +75,10 @@ tables say "ar is simple, warm fusha (MSA)". The studio lint finds no dialect wo
 - **Most common:** «اترك» 18, «عد» 10, «افتح» 10, «خذ» 9, «اختر» 8, «أمسك» 7, «أعد» 7, «انظر» 7, «ابدأ» 6, «ضع» 6.
 - **Not true findings:** the bare «اسحب» forms (about 9) are an allowed input verb; the hits that pair it with
   «اترك» are still true for «اترك».
-- **Misses (read by hand):** about 26 more masculine commands the lint does not know: «ابحث» 11, «جرّب» 7, «استعد» 3,
-  the door titles «زيّت»، «اكنس»، «استعر», the care buttons «طمئِن»، «دثِّر», and «تفضّل».
+- **Misses (read by hand):** at least 27 more masculine commands the lint does not know: «ابحث» 11, «جرّب» 7,
+  «استعد» 3, the door titles «زيّت»، «اكنس»، «استعر», the care buttons «حضّر»، «طمئِن»، «دثِّر», and «تفضّل».
+- **Lint hits are not all true findings:** the 182 were counted, not read line by line; a few may be past tense or
+  passive (for example «أشعل» in a door line can be «أُشعل»). Treat 182 as an upper bound for the lint's own list.
 - **Not scanned:** Arabic in `film/exports/*.srt`, `film/youtube-upload-copy.md` (it has «أبقِ»، «صِل»، «اترك»،
   «اكتشف»), `ios/BaitAlDumiah/InfoPlist.xcstrings` and the `.storekit` file; the lint also scans `artifacts/`,
   which inflates counts with test output.

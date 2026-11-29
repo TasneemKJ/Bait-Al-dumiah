@@ -51,7 +51,7 @@ tests at 37e869a).
   MOTION "Make a new animation respect reduced motion" → STORY "Add a whisper or a house line".
 - **A new purchase:** PIPELINE "Add a purchasable product" → STORY "Write store copy or a purchase line" → UI "Add
   a sheet or a section to a sheet" → LANGUAGE "Fix a gendered command" (its buttons).
-- **Closing the Arabic gate:** LANGUAGE "Fix a gendered command" (181 shipped lint hits plus about 26 misses,
+- **Closing the Arabic gate:** LANGUAGE "Fix a gendered command" (181 shipped lint hits plus at least 27 misses,
   LANGUAGE.md §6) → STORY "Write store copy or a purchase line" (Game Center text) → UI "Add a sheet or a section
   to a sheet" step 4 (check in Arabic).
 

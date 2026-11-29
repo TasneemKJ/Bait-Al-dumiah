@@ -31,8 +31,10 @@ and water").
 <!-- check: src/locale-house.js :: "bedroom":"غرفة القمر", -->
 - Short room words used in sentences ("in the kitchen") are separate keys (`kitchenIn` … in `src/i18n.js`) and
   carry their own Arabic preposition (`tests/arabic-agreement.test.mjs`).
-- Residents wander only in their own room; moving a doll is "a gentle relocation, not stair navigation"
-  (`README.md`). There is no stair walk.
+- Each doll lives in its own room and there is no stair walk; a move is "a gentle relocation, not stair navigation"
+  (`README.md`). `README.md` also says residents wander only within their room, which is out of date: on the rain
+  night the dolls gather in the parlor (`gatherRoom`, `src/sim-arc.js`, §4) and idle visits draw a doll in another
+  room (ANIMATION.md).
 - **The fifth room** exists only in words: the journal entry "Open the fifth room" (`door_openTitle`,
   `src/locale-keepsakes.js`) and the gifts. No mesh in `src/render/` draws a fifth room; what changes on screen is
   the light line under the closed door, which grows with each mending (`levantine-setting.js`, `update`).

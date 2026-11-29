@@ -81,8 +81,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 ## Contradictions found
 - `DESIGN.md` "Readable sheets and a named bottom bar (2026-11-13)" describes a five-column phone bottom bar;
   `src/key-ring.js` and `tests/bottom-bar.test.mjs` say "the bar is gone". The DESIGN section was not marked
-  superseded. `src/accessibility.css`, `activities.css` and `hud-sync.js` still style or query `.dock` beyond the
-  work dock.
+  superseded.
 - The review notes in `ios/store/listing.json` place the bell "at the bottom-right" and the ring "at the
   bottom-left". `src/hud.css` uses `inset-inline-start` for the ring and `inset-inline-end` for the bell, so in
   Arabic they swap sides (ring right, bell left), and the review notes describe only the English layout.

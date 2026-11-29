@@ -133,9 +133,12 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
   in shown copy. `BaitConfig.swift` and `canary.js` also say liwan.
 - The review notes in `ios/store/listing.json` place the sitting room at "top-right room, ground floor"; in
   `ROOMS` (`src/content.js`) the parlor is right and on the ground floor (`y:0`), not top.
-- `DESIGN.md` (1.2) says the canary "sings by day, more at dusk"; the store card says "It sings by day, and softly
-  into the night" and never mentions the dusk silence as a visible gameplay signal in the English description,
-  while the in-app card does. They describe the same code; the listing is shorter, not wrong.
+- The product descriptions sell the canary as "Company, nothing else" / «رفقة لا أكثر», and the review notes say
+  "cosmetic company only"; the in-app card (`canaryNote`) and `canaryWatch` give subscribers a signal: on a visitor
+  night it falls silent at dusk and faces the room the visitor comes to first. Free players see that room later,
+  and the card says "It finds nothing for you", but an early direction is more than company. The store text and the
+  card should say the same thing.
+<!-- check: src/locale-store.js ::   canaryNote:'A canary by the sitting room window. It sings by day, and softly into the night. On a night the '+ -->
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
