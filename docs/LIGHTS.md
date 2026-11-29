@@ -1,0 +1,116 @@
+# Bait Al-dumiah lights bible
+Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+
+Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
+constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
+vignette are in [SHADOWS.md](SHADOWS.md); dust, moths, rain and steam are in [ATMOSPHERE.md](ATMOSPHERE.md); palette
+and materials are in [STYLE.md](STYLE.md); lit objects (lamps, sconces, the canary's cage) are listed in
+[OBJECTS.md](OBJECTS.md). How fast the light changes under reduced motion is in [MOTION.md](MOTION.md).
+
+## 1. The light in one line
+A miniature on a stage: warm interior light by day, a short golden hour, then cool moonlight with warm room lamps at
+night (`DESIGN.md` "Visual language"). All light is set each frame by one function, `applyLighting` in
+`src/render/world-lighting.js`, from pure values in `src/render/visual-policy.js`.
+<!-- check: src/render/world-lighting.js :: // Sets every light, the fog and the window glow from the blend between day and night. -->
+
+## 2. The rig
+- Built in `buildScene` (`src/render/world-scene.js`): one hemisphere light (`0xffecde` over `0x816a7b`), one key
+  directional light from up-left-front at (-5, 11, 10) that casts the shadow map, one cool fill directional from the
+  back-right at (7, 6, -6). Exponential fog `0xe7d8c8` at density 0.0012.
+<!-- check: src/render/world-scene.js ::  const key=new T.DirectionalLight(0xffeddb,3.5);key.position.set(-5,11,10); -->
+- Room practicals: one point light per room, found by its `userData.room` tag, never by list position
+  (`practicalLight`).
+- A dim face fill (`caretaker-face-fill`, `0xffdfbe`, 0.18 rising to 0.66 at night) points at the dolls from the
+  front (`createRoomEffects`, `src/render/room-effects.js`).
+<!-- check: src/render/room-effects.js ::  const faceFill=new T.DirectionalLight(0xffdfbe,.18);faceFill.name='caretaker-face-fill'; -->
+
+## 3. Day and night
+- The house clock runs 0 to 240 seconds; night is clock 120 or later (`isNight`, `src/sim-queries.js`), so a day is
+  two minutes of light and two of dark (`README.md`: "A four-minute day/night cycle").
+- `nightMix` eases toward 0 or 1 with `damp(..., 2.2, dt)`; under reduced motion it switches at once
+  (`renderFrame`, `src/render/world-frame.js`).
+<!-- check: src/render/world-frame.js ::  else st.nightMix=state.settings.reducedMotion?Number(night):T.MathUtils.damp(st.nightMix,Number(night),2.2,dt); -->
+- `lighting(mix)` lerps day to night: ambient 1.15 to 0.50, key 2.35 to 0.50, rim (fill) 1.05 to 1.70, lamp energy
+  1.4 to 8.4, exposure 1.08 to 1.03.
+<!-- check: src/render/visual-policy.js ::  return {ambient:lerp(1.15,.50),key:lerp(2.35,.50),rim:lerp(1.05,1.70),lamps:lerp(1.4,8.4),exposure:lerp(1.08,1.03)}; -->
+- Colours: the hemisphere goes from `0xe9e0d5` to moon blue `0x849bc9`; the key from `0xffe5c2` through dusk amber
+  `0xffa860` to `0xb8caff`; the fill from `0xb8cbd5` to `0x829bdb` (`applyLighting`).
+- Fog thickens from 0.0012 to 0.0105 and turns from `0xe7d8c8` to `0x252943` (`fog`, `visual-policy.js`).
+- The night sky is linear-converted from sRGB swatches so midnight blue does not turn grey (`nightSky`).
+<!-- check: src/render/visual-policy.js :: // Explicit conversion prevents an intended midnight blue becoming pale gray. -->
+
+## 4. Golden hour
+- `duskGlow(clock)` rises from clock 96 to 110, holds, and falls away from 118 to 126; 0 the rest of the day.
+<!-- check: src/render/visual-policy.js ::  return ramp((c-96)/14)*(1-ramp((c-118)/8)); -->
+- It warms the key toward `0xffa860` and lifts it up to 12 percent, turns the window glass from `0x8baaca` toward
+  `0xffc27d`, adds a peach sunset band to the sky shader (`src/render/atmosphere.js`), warms the floor pools and the
+  sunbeams.
+
+## 5. Practical lights
+- `ROOM_LIGHTS` (`visual-policy.js`): kitchen `0xffc27d` night 2.72 reach 4.8; parlor `0xffa88f` 2.38 reach 5.1;
+  studio `0xf2c48f` 2.55 reach 4.4; bedroom `0xffd9a8` 2.26 reach 5.5. Each lamp takes 22 percent of the global lamp
+  energy plus its own curve (`PRACTICAL_SHARE`).
+<!-- check: src/render/visual-policy.js ::  kitchen:{color:0xffc27d,night:2.72,distance:4.8}, -->
+- A focused room's lamp lifts 12 percent, eased with `damp(..., 3, dt)` so landing in a room never jumps
+  (`focusWeight`; `world-frame.js`).
+- **Floor pools** (`createLampPool`, `src/render/lamp-pool.js`): one additive quad with the soft mask under each
+  room lamp, "no new light"; opacity 0.05 plus 0.55 times the level (`poolOpacity`). Their colour and level come from
+  `roomPoolLook`: 0.15 by day, rising with night or 65 percent of the golden hour.
+<!-- check: src/render/lamp-pool.js :: export const poolOpacity=level=>{const l=Number.isFinite(level)?Math.max(0,Math.min(1,level)):0;return .05+.55*l}; -->
+- **Sunbeams and window patches** (`room-effects.js`): three slanted additive ribbons and three arched-lattice floor
+  patches at the kitchen, studio and bedroom windows. Opacity at most 0.16 (`sunbeamLook`): cream by day, apricot at
+  dusk, moon blue `0x9cb8ec` at night, dimmed 65 percent in rain.
+- **Placed keepsake lamps** carry their own light, 0.25 plus 2.15 times night (`decor-sync.js`).
+- **The closed door** lets warm light `0xf0ae5d` under it at night, and by day too once mended (`doorGlow`,
+  `src/render/levantine-setting.js`).
+- **The visitor hush** (`visitorHush`): from clock 124 to 142, when a whisper still waits today and the house is cozy
+  enough, lamps and pools dip by up to 8 percent; sunbeams and patches dim more.
+<!-- check: src/render/visual-policy.js :: // lamps and floor pools dip gently by up to 8% as the shy visitor approaches the doorstep. -->
+
+## 6. Glows that mean something
+- **Wish glow** (`src/wish-glow.js`): a gold floor ring `0xe8b25a` under an idle doll whose wish is unspoken. Full
+  strength days 1 to 3; later half strength, daylight only, after 75 s with no care. It breathes at 0.30 to 0.50
+  opacity, or holds 0.45 under reduced motion (`wishGlowOpacity`).
+<!-- check: src/wish-glow.js :: export const WISH_GLOW_IDLE_SECONDS=75; -->
+- The selection halo is a smaller warm ring `0xe5b471` (`src/render/dolls.js`); the visitor's things glow lavender
+  (STYLE.md §3).
+- Rain night: the whole rig leans toward slate `0x6f86b0` (ambient down 22 percent, key down 38 percent, fog up 70
+  percent) but "the room lamps stay warm" (`rainLook`).
+<!-- check: src/render/visual-policy.js :: // The rain night (src/sim-arc.js): cooler and dimmer daylight-sky, more haze; the room lamps stay warm. -->
+
+## 7. Not decided in code
+- A rule for how many glows may share one view, and a measured brightness ceiling for HUD over the scene.
+- The film (`src/render/film-scene.js`) has its own fixed rig (hemisphere, key `0xffdec0` 3.2, rim `0x9ebbd8` 2.8)
+  that does not follow `lighting()`.
+
+## Recipes
+
+### Recipe: Add a glow
+1. Decide what it means first: gold is a wish or reward, lavender is the visitor, lamp colours belong to a room. Do
+   not add a new meaning colour without a line here.
+2. Use the shared `softTexture()` mask on an additive quad or sprite with `depthWrite:false`; add no real light
+   unless a surface must be lit (the budget is the draw call list in `ARCHITECTURE.md`).
+3. Drive its opacity from a pure function in `src/render/visual-policy.js` (or its own module) that takes the night
+   mix and clock, so it is testable, and hold it steady under reduced motion.
+4. If it should dip for the visitor, multiply by `1 - visitorHush(state)`.
+Gate: `npm test` (`tests/lamp-pool.test.mjs`, `tests/wish-glow.test.mjs` as models), then `python
+scripts/atmosphere_check.py` and view day, dusk and night screenshots.
+
+### Recipe: Retune a room's lamp
+1. Change only that room's row in `ROOM_LIGHTS` (`visual-policy.js`): colour, night level, reach.
+2. The floor pool follows automatically through `roomPoolLook`; check the pool colour still matches the lamp.
+3. Check the room at night with and without focus (12 percent lift) and on the rain night.
+Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_check.py` at night.
+
+## Contradictions found
+- `DESIGN.md` "Golden hour" says clock 96 to 126, "peaking near clock 112". In code the glow reaches full at 110 and
+  holds full until 118, so there is a plateau, not a peak at 112. The dusk music phrase uses a different window, clock
+  96 to 120 (`src/app-loop.js`), so sound turns to night 6 seconds before the light does.
+<!-- check: src/app-loop.js :: sim.raining(app.state),app.state.clock>=96&&app.state.clock<120,visitorHush(app.state)); -->
+- `DESIGN.md` "Four-room floor lamp pools" says all four rooms carry a static floor pool; `createRoomEffects` makes
+  three (kitchen, studio, bedroom) and the parlor's is made in `src/render/house.js`. The result matches; the doc
+  points at the wrong single file.
+- The store says "four lit rooms" (`ios/store/listing.json` description); the code agrees (four practicals).
+
+## Changelog
+- draft v1 · 2026-11-29: first write, from the code at 37e869a.

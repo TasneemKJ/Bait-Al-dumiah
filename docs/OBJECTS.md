@@ -1,0 +1,124 @@
+# Bait Al-dumiah objects bible
+Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+
+Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
+IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
+one. Hidden `check:` tags hold the exact text in the file; they were checked against HEAD with a tag checker when
+this was written (there is no bibles test in this repo). Neighbours: the rooms in [WORLD.md](WORLD.md), who owns
+what in [CHARACTERS.md](CHARACTERS.md), the stories that use these things in [STORY.md](STORY.md), how they are
+lit and shaded in [LIGHTS.md](LIGHTS.md) and [SHADOWS.md](SHADOWS.md), materials in [STYLE.md](STYLE.md).
+<!-- check: src/content.js :: // Authored identifiers are stable save contracts. Display strings live in i18n.js. -->
+
+## 1. Kinds of object
+| kind | constant (`src/content.js`) | count | how the player gets it |
+|---|---|---|---|
+| keepsakes (decoration) | `CATALOG` | 6 | bought with buttons, placed in a slot |
+| ritual and story props | `INTERACTIVE_PROPS` | 10 | always in the house |
+| carried story items | `STORY_ITEMS` | 8 | given by a story step, held in the hand |
+| borrowed things | `MISCHIEF_ITEMS` | 8 | the visitor hides one a night; found by searching |
+| hiding places | `MISCHIEF_SPOTS` | 12 | places to search (11 nooks, one inside the bed) |
+| music boxes + brass key | `MUSIC_BOXES`, `KEY_REST` | 3 + 1 | wound at midnight |
+| visitor's gifts | `VISITOR_GIFTS` | 8 | one a night after the door opens, for 12 buttons |
+All are built in code from the shared primitives (`src/render/primitives.js`); the gifts are inline SVG
+(`src/gift-art.js`, "local inline SVG only"). No object is an image file.
+<!-- check: src/gift-art.js :: // Small hand-drawn keepsakes for the visitor's gifts, local inline SVG only. -->
+
+## 2. Keepsakes
+| id | English / Arabic name | price | coziness |
+|---|---|---|---|
+| plant | Jasmine pot / أصيص ياسمين | 8 | 4 |
+| lamp | Bedside glow / ضوء صغير | 10 | 5 |
+| rug | Woven rug / بساط منسوج | 12 | 7 |
+| bear | Old teddy / دبّ عتيق | 14 | 6 |
+| mobile | Moon mobile / قمر معلّق | 16 | 8 |
+| musicbox | Music box / علبة موسيقى | 20 | 10 |
+<!-- check: src/content.js ::  {id:'musicbox',price:20,cozy:10,icon:'music'}, -->
+<!-- check: src/locale-house.js :: "musicbox":"علبة موسيقى", -->
+- Three slots per room at fixed spots along the front (`SLOTS`); filling all three is a "finished room".
+<!-- check: src/content.js :: export const SLOTS = [{x:-1.82,z:1.18},{x:0,z:1.34},{x:1.82,z:1.18}]; -->
+- Packing returns the full price; moving or turning an owned keepsake costs nothing (`README.md`, `DESIGN.md`
+  "Reliable visits and reversible decoration").
+- Each doll treasures one: Lina the music box, Noor the moon mobile, Sami the bear (CHARACTERS.md §2).
+
+## 3. Props in the house (always there)
+`INTERACTIVE_PROPS`: tea-set (kitchen, tea), sewing-machine (studio, stitch), moon-bed and moon-mobile (bedroom,
+lullaby), parlor-sofa (parlor, play), and five story props: mint-tin, wash-basin (kitchen), music-cabinet,
+jasmine-window, doorstep (parlor). Each has a room-local position and a pick box size.
+<!-- check: src/content.js ::  {id:'moon-mobile',room:'bedroom',position:[-1.70,2.36,-.60],size:[.90,1.00,.30],icon:'music',activity:'lullaby'}, -->
+- Selection is two touches: the first selects, the second acts (`README.md` Controls; UI.md owns the ribbon).
+- The story props are drawn in `src/render/story-props.js` ("Authored story landmarks are a view of the save, never
+  an inventory or clock"): the music cabinet with its door, mechanism and little dancer; the doorstep with a rose
+  runner and gold lines.
+<!-- check: src/render/story-props.js :: // Authored story landmarks are a view of the save, never an inventory or clock. -->
+- The closed walnut door between the two ground-floor rooms, with a brass keyhole plate and a light line under it,
+  is in `src/render/levantine-setting.js` (`closed-walnut-door`); it is a picture of `state.door`, not a prop in
+  `INTERACTIVE_PROPS`.
+<!-- check: src/render/levantine-setting.js ::  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door'; -->
+
+## 4. Carried items
+`STORY_ITEMS`: red-thread, mended-bear, brass-key, bent-cylinder, repaired-cylinder, water-ewer, jasmine-sprig,
+guest-cup. Only one is held at a time; "saved progress derives inventory", so the hand is never saved on its own.
+<!-- check: src/content.js :: // Stable story steps define the only carried item; saved progress derives inventory. -->
+
+## 5. The visitor's things
+- **Borrowed:** Lina's teaspoon and tea strainer, Sami's thimble, blue button and spool, Noor's ribbon, hairpin and
+  bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
+<!-- check: src/content.js ::  {id:'blue-button',doll:'sami',room:'studio',home:[.64,.865,-.70]}, -->
+- **Hiding places:** kettle, jars, oven, hearth, floor-lamp, portrait, yarn, books, spools, curtain, hatbox and
+  the quilt (inside the moon bed). "Nothing hides behind the closed door."
+<!-- check: src/content.js :: // an existing story object instead. Nothing hides behind the closed door. -->
+- **Gifts:** pressed-jasmine, brass-thimble, paper-boat, sugar-cube, blue-bead, tiny-key, folded-letter,
+  fifth-cup; one a night for `GIFT_COST` 12 buttons once the door is open.
+<!-- check: src/content.js :: export const GIFT_COST=12; -->
+
+## 6. The music boxes and the brass key
+One small box on the floor of each doll's room (kitchen, studio, bedroom) and one brass key that rests by day in
+the parlor on the music cabinet (`KEY_REST`). Two full turns wind a box; a half-wound box slips back
+(`WIND_TURNS`, `WIND_SLIP`).
+<!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
+
+## 7. The rule of one object (where it is broken today)
+One thing, one look, one name. The code has three pairs that share a name or a role:
+- **Music box:** the 20-button keepsake (`musicbox`, «علبة موسيقى») and the three room music boxes
+  («صندوق لينا الموسيقي», `src/locale-store.js`) are different objects with two Arabic words for the same thing.
+- **Moon mobile:** the 16-button keepsake (`mobile`) and the bedroom's hanging moon mobile prop (`moon-mobile`,
+  the chime instrument).
+- **Bear:** the 14-button keepsake "Old teddy" and Noor's bear mended in the first story (`mended-bear`).
+A new object must not add a fourth pair; when one of these is redrawn, decide with the owner whether the pair
+becomes one object.
+
+## Recipes
+
+### Recipe: Add a keepsake
+1. Add a row to `CATALOG` in `src/content.js` with a new ID, price, coziness and an existing icon name
+   (`src/icons.js`). Never reuse or rename an ID.
+2. Add the name in `src/locale-house.js` (`en` and `ar`) and a description if the shop shows one.
+3. Build its mesh in `makeFurniture` (`src/render/house.js`, placed by `src/render/decor-sync.js`) from
+   `primitives.js`, at the scale of its neighbours, with a contact shadow (SHADOWS.md).
+4. Check §7: it must not share a name with a prop or story item.
+5. Whitelist nothing new in `restore()` unless the save shape changes (it should not: decor stores IDs).
+Gate: `npm test` (`tests/content.test.mjs`, `tests/decoration-comfort.test.mjs`), then
+`npm run build:debug && python3 scripts/art_check.py` and view the room at 390x844.
+
+### Recipe: Add a hiding place for the visitor
+1. Add a row to `MISCHIEF_SPOTS` (room, room-local centre `at`, pick `size`), or `prop:` to hide inside an
+   existing story prop. Never behind the closed door.
+2. Draw the nook in `src/render/mischief-art.js` if it is not already a visible thing in the room.
+3. Add its Arabic and English name in `src/locale-mischief.js`, one line per thing and doll (that file's rule).
+Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), then play one visitor night with
+`?debug=1` and find the thing by touch.
+
+## Contradictions found
+- The rule of one object is broken three times (§7).
+- "Keepsake" names two different things: the six shop items (`CATALOG`) and the visitor's eight gifts, which
+  `src/gift-art.js` calls "keepsakes for the visitor's gifts" and `README.md` calls "the eight things they leave".
+  The shown copy calls the gifts "Gifts from the visitor" (review notes), so only the code comments mix them.
+- The product description says the door opens and "then more" / «وبعدها أكثر» (`ios/store/listing.json`); the
+  object list for the purchase is exact in the in-app card (`fifthNote`): first mending, a jasmine, then free
+  mendings, the room and its gifts. The listing line is vaguer than the card.
+- `src/key-ring.js` calls the fifth key's product "Full House" in its header comment; the product is "The Fifth
+  Room" everywhere shown.
+<!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
+
+## Changelog
+- draft v1 · 2026-11-29: first write, from the code at 37e869a.

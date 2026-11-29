@@ -1,0 +1,104 @@
+# Bait Al-dumiah world bible
+Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+
+Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
+in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test
+in this repo). Neighbours: who lives where in [CHARACTERS.md](CHARACTERS.md), what is in each room in
+[OBJECTS.md](OBJECTS.md), the light of each hour in [LIGHTS.md](LIGHTS.md), the air (rain, steam, idle life) in
+[ATMOSPHERE.md](ATMOSPHERE.md), the camera in [MOTION.md](MOTION.md), the screens around the house in
+[UI.md](UI.md).
+
+## 1. The place in one line
+A tiny Levantine house cut away at the front, standing as a miniature in a fictional courtyard: four rooms on two
+floors, a closed walnut door between the ground-floor rooms, and nothing outside it but its own small setting
+(`README.md`; `src/render/levantine-setting.js` "A fictional courtyard miniature: polychrome stone, walnut joinery
+and water").
+<!-- check: src/render/levantine-setting.js :: // A fictional courtyard miniature: polychrome stone, walnut joinery and water. -->
+- The geometry is original; "no cultural collection imagery is shipped as an asset" (same file).
+- It is a home, not a dungeon: no death, gore, jump scares or offline need decay (`DESIGN_RULES.md` rule 1).
+
+## 2. The four rooms
+`ROOMS` in `src/content.js`: an x/y grid (x left or right, y ground floor 0 or upper floor 3.2) and a wall tint.
+
+| id | where | tint | English name | Arabic name | who lives there | ritual |
+|---|---|---|---|---|---|---|
+| kitchen | ground, left | `0xbdd9ca` | The tea kitchen | مطبخ الشاي | Lina | tea |
+| parlor | ground, right | `0xe5b9bb` | The jasmine sitting room | غرفة جلوس الياسمين | (nobody) | (play on the sofa) |
+| studio | upper, left | `0xcebddd` | The embroidery room | غرفة التطريز | Sami | sewing |
+| bedroom | upper, right | `0xe6cfaa` | The moon bedroom | غرفة القمر | Noor | moon chimes |
+<!-- check: src/content.js ::  {id:'parlor',x:2.4,y:0,tint:0xe5b9bb}, -->
+<!-- check: src/locale-house.js :: "parlor":"The jasmine sitting room", -->
+<!-- check: src/locale-house.js :: "bedroom":"غرفة القمر", -->
+- Short room words used in sentences ("in the kitchen") are separate keys (`kitchenIn` … in `src/i18n.js`) and
+  carry their own Arabic preposition (`tests/arabic-agreement.test.mjs`).
+- Residents wander only in their own room; moving a doll is "a gentle relocation, not stair navigation"
+  (`README.md`). There is no stair walk.
+- **The fifth room** exists only in words: the journal entry "Open the fifth room" (`door_openTitle`,
+  `src/locale-keepsakes.js`) and the gifts. No mesh in `src/render/` draws a fifth room; what changes on screen is
+  the light line under the closed door, which grows with each mending (`levantine-setting.js`, `update`).
+<!-- check: src/render/levantine-setting.js ::   const ajar=state.door>0?.14+.04*state.door:0,glow=Math.max(f.door,ajar); -->
+
+## 3. The clock: one day is four minutes
+- The house clock runs 0 to 240 seconds, then a new day (`step`, `src/simulation.js`). Night is clock 120 and up
+  (`isNight`, `src/sim-queries.js`); the shown hour is `8+clock/10`, so a day starts at 08:00 and night falls at
+  20:00. Midnight is clock 160 (`MUSIC_MIDNIGHT`).
+<!-- check: src/simulation.js ::  if(s.clock>=240){s.clock-=240;newDay(s)} -->
+<!-- check: src/sim-queries.js :: export const isNight=s=>s.clock>=120; -->
+<!-- check: src/sim-queries.js :: export const hour=s=>(8+s.clock/10)%24; -->
+- The player can jump between evening and morning (`changeLight`: at night it starts a new day; by day it jumps to
+  clock 120). The light control is the `light-button` in the shell.
+<!-- check: src/simulation.js :: export function changeLight(s){if(isNight(s)){s.clock=0;newDay(s)}else{s.clock=120}return {ok:true}} -->
+- Time stops when the game is paused or hidden, and there is no catch-up from the wall clock (`ARCHITECTURE.md`
+  rule 2, "no ... wall-clock catch-up").
+- Dusk (golden hour) begins at clock 96 (`CANARY_DUSK`); LIGHTS.md owns its colour.
+
+## 4. The calendar: the player's own days
+Two counters run side by side:
+- **House days** (`s.day`), one per 240-second turn. Wishes, the sewing cap, one whisper a night, one gift a night
+  and the visitor's mischief count these.
+- **Visit days** (`src/sim-arc.js`): "counted in the player's own visit days (distinct calendar dates the house was
+  opened), never in hurried in-game dawns". On the fifth visit it rains at night and the dolls gather in the
+  parlor; on the seventh visit it is Noor's day (`ARC`). The date comes from the caller; "the simulation never reads
+  a clock".
+<!-- check: src/sim-arc.js :: export const ARC=Object.freeze({rain:5,day:7,soul:'noor',room:'parlor',keepsake:'jasmine-ribbon'}); -->
+
+## 5. Home: the room around the house
+Before play, Home shows the same dollhouse standing "on a rosewood table against a papered wall, lit by a warm lamp
+pool behind the roof", drawn in one backdrop shader in the house palette (`src/render/home-backdrop.js`). It eases
+away on Play and never steps the simulation (`ARCHITECTURE.md` "Cold-entry boundary").
+<!-- check: src/render/home-backdrop.js :: // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a -->
+
+## Recipes
+
+### Recipe: Add a place inside a room
+1. Decide the room and whether the place is a keepsake slot, a story prop or a hiding place (OBJECTS.md §1); a new
+   kind of place needs a design note in `DESIGN.md` first (`AGENTS.md` workflow step 3).
+2. Give it a room-local position inside the room box (x about -1.8 to 1.8, back wall at z about -1.4) next to its
+   neighbours in `src/content.js`, and draw it in the matching `src/render/` file.
+3. Check it stays inside the room framing at phone width (`src/render/house-framing.js`, `room-views.js`).
+Gate: `npm test` (`tests/room-framing.test.mjs`, `tests/playfield-composition.test.mjs`), then
+`npm run build:debug && python3 scripts/world_ui_check.py` at 390x844 in English and Arabic.
+
+### Recipe: Retime the day
+1. Change the clock only in `src/simulation.js` (`step`, the 240 boundary) and `src/sim-queries.js` (`isNight`,
+   `hour`); everything else reads these.
+2. Move the dependent marks together: `CANARY_DUSK`, `CANARY_SLEEP`, `MUSIC_MIDNIGHT`, `MISCHIEF_GRACE` and the
+   night score (`src/night-score.js`, LIGHTS.md).
+3. Update `README.md` ("A four-minute day/night cycle") and §3 here.
+Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, `tests/music-box.test.mjs`,
+`tests/pacing-contract.test.mjs`).
+
+## Contradictions found
+- The store sells "the fifth room" (`ios/store/listing.json`: "Then the fifth room and the rest of the visitor's
+  eight gifts") and `BaitConfig.swift` says the purchase is "the closed door, the room behind it and the visitor's
+  gifts"; the code draws no fifth room (§2). The room is a journal text and a door light.
+- The parlor has three names: "The jasmine sitting room" (shown), "Sitting room" (`parlorIn`), and "the liwan" in
+  the store's product descriptions, `BaitConfig.swift`, `src/render/canary.js` and `src/sim-arc.js` comments.
+- The studio is "The embroidery room" «غرفة التطريز» in titles but "Studio" in the English `studioIn`; the Arabic
+  `studioIn` says «في غرفة التطريز». The bedroom is "The moon bedroom" but «غرفة القمر» (the moon room) as a title
+  and «في غرفة النوم» in `bedroomIn`.
+- `README.md` "The first playable" says "Four furnished cutaway rooms" and also "Once the fifth room is open"; both
+  are true of the code only if the fifth room is read as story, not place.
+
+## Changelog
+- draft v1 · 2026-11-29: first write, from the code at 37e869a.

@@ -1,0 +1,96 @@
+# Bait Al-dumiah interface bible
+Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+
+The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
+`check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
+written (there is no bibles test in this repo). Neighbours: the colour tokens as palette in [STYLE.md](STYLE.md)
+(this doc owns where they are used), words in [STORY.md](STORY.md) and [LANGUAGE.md](LANGUAGE.md), camera and
+reduced motion in [MOTION.md](MOTION.md), the house under the HUD in [WORLD.md](WORLD.md). Rules come from
+`DESIGN_RULES.md` (5: low chrome, 6: touch first, 8: accessible) and `AGENTS.md`.
+
+## 1. Layers of the page
+`index.html` holds four roots: `#home` (cold entry), `#world` (the WebGL canvas), `#ui` (play HUD and sheets) and
+`#loading`. `src/shell-markup.js` writes the HUD: the objective clue (`#objective-copy`, `#objective-action`), the
+light button, zoom, the visitor hint, the scene caption, the toast and one `#sheet`.
+<!-- check: index.html :: id="home" -->
+- Home "owns only entry and preferences. Gameplay HUD and commands stay separate." (`src/home-ui.js`). It shows both
+  names, one promise line, Play or Continue, and a flat Sound / Language / Back surface.
+<!-- check: src/home-ui.js :: // Home owns only entry and preferences. Gameplay HUD and commands stay separate. -->
+
+## 2. Navigation: the key ring and the porter's bell
+- There is no bottom bar. A brass key ring hangs by the door (`src/key-ring.js`): House (back to the whole house),
+  Settings (the fuse box: sound, pause, preferences), Keepsakes (the drawer), Album (journal) and, in the app from
+  day 2, Fifth room (the store card). A key appears "only when the house first needs it, so a first evening meets
+  two keys, never nine choices".
+<!-- check: src/key-ring.js :: {id:'fifth',action:'panel-store',has:(s,o)=>Boolean(o.store)&&(s.day>=2||s.door>0)}, -->
+- Rooms are entered by touching the room itself.
+- The porter's bell rings when someone waits: the visitor's night first, then a music box to wind, then a waiting
+  wish. It waits `BELL_BEAT` 2 s after a ritual and repeats after `BELL_REPEAT` 25 s (`src/porter-bell.js`).
+<!-- check: src/porter-bell.js :: export const BELL_BEAT=2,BELL_NEW=4,BELL_REPEAT=25; -->
+- During a ritual a small work dock keeps Sound and Pause in reach (`work-dock`, `shell-markup.js`;
+  `tests/bottom-bar.test.mjs` "a ritual keeps its touch Sound and Pause pair").
+<!-- check: src/shell-markup.js ::   <nav class="dock work-dock" data-expanded="false" aria-label="${t('sound')} · ${t('pause')}">${button('sound', -->
+
+## 3. Acting on the world
+- Touch an object once to select it, again to act; a small nonmodal ribbon names the selection while the house keeps
+  running (`README.md` Controls; `src/object-ui.js`, `src/object-controls.js`). A held item follows the finger and
+  drops on a target; a wrong target leaves it in the hand.
+- Optional keyboard alternatives exist for every 3D pick (`DESIGN_RULES.md` rule 6).
+
+## 4. Sizes, type and colour use
+- Touch targets are at least 44 px (`tests/bottom-bar.test.mjs`; keys are 54 px). Edges respect
+  `env(safe-area-inset-*)` (`src/hud.css`).
+<!-- check: tests/bottom-bar.test.mjs :: test('every key carries a short paper tag in both languages, and its touch target is at least 44 px',()=>{ -->
+- Sheets on a phone floor every text run at 15 px, 17 px with Larger text (`tests/sheet-text-size.test.mjs`).
+  Larger text is a saved setting (`largeText`), default off.
+<!-- check: tests/sheet-text-size.test.mjs :: test('sheets on a phone floor every text run at 15 px, and Large text at 17 px',()=>{ -->
+- Fonts are system stacks, no web font: body `"Trebuchet MS",Tahoma,sans-serif`, Georgia serif for titles and story,
+  Tahoma for Arabic headings (`src/styles.css` `:root`, `src/story.css`, `src/chime.css`).
+<!-- check: src/styles.css :: :root{font-family:"Trebuchet MS",Tahoma,sans-serif; -->
+- Colour use: `--ink` text, `--paper` sheets, `--rose` and `--rose-dark` for the action and progress, `--gold`
+  for brass hairlines, `--line` for dashed rules (`src/styles.css`); `src/visual-upgrade.css` redefines `--ink`,
+  `--muted`, `--paper`, `--line` and `--rose-dark` later in the cascade, so those are the values that render.
+<!-- check: src/visual-upgrade.css :: :root{--ink:#53404d;--muted:#7e6670;--paper:#fbf1e1;--line:#cfb89f;--rose-dark:#775166} -->
+
+## 5. The store card (iPhone app only)
+`src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
+left-to-right span in both languages, and keeps Restore, Manage subscription, Terms and Privacy on the card. "What
+was bought lives in the app, never in the save." On the web nothing is for sale (`src/locale-store.js` header).
+<!-- check: src/store-ui.js :: // card. What was bought lives in the app, never in the save (src/access.js). -->
+- Reached from Settings ("The Fifth Room and the canary" › See), the Fifth room key (day 2), and the closed door
+  section of the Album.
+
+## Recipes
+
+### Recipe: Add a sheet or a section to a sheet
+1. Render it in the sheet's module (`src/panels-ui.js` for Album/Keepsakes, `src/store-ui.js` for the card) into
+   `#sheet-content`; never add a new floating panel (studio rule: play, not menus).
+2. All copy through the locale tables in English and Arabic; numbers through `n(...)`.
+3. Every control at least 44 px; text at the 15 px floor (17 px with Larger text).
+4. Check both languages and RTL at 375 px and on iPad width.
+Gate: `npm test` (`tests/sheet-text-size.test.mjs`, `tests/markup.test.mjs`), then
+`npm run build:debug && python3 scripts/ui_check.py`, and the studio layout gate
+`python3 ~/Projects/tas-studio-notes/bibles/gates/layout_check.py dist`.
+
+### Recipe: Add a key to the ring
+1. Add a row to `RING_KEYS` (`src/key-ring.js`) with the condition under which the house first needs it.
+2. Add the tag `key-<id>` in `src/locale-store.js` (`en` and `ar`), short enough to wrap between words only.
+3. Confirm five keys and the bell still fit a 375 px phone.
+Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then view the ring at 375x667 in Arabic.
+
+## Contradictions found
+- `DESIGN.md` "Readable sheets and a named bottom bar (2026-11-13)" describes a five-column phone bottom bar;
+  `src/key-ring.js` and `tests/bottom-bar.test.mjs` say "the bar is gone". The DESIGN section was not marked
+  superseded. `src/accessibility.css`, `activities.css` and `hud-sync.js` still style or query `.dock` beyond the
+  work dock.
+- The review notes in `ios/store/listing.json` place the bell "at the bottom-right" and the ring "at the
+  bottom-left". `src/hud.css` uses `inset-inline-start` for the ring and `inset-inline-end` for the bell, so in
+  Arabic they swap sides (ring right, bell left), and the review notes describe only the English layout.
+<!-- check: src/hud.css :: .key-ring{inset-inline-start:max(16px,env(safe-area-inset-left));bottom:max(16px,env(safe-area-inset-bottom))} -->
+- The studio Arabic lint finds letter-spacing on 11 rules with no Arabic reset (`src/styles.css`, `hud.css`,
+  `story.css`, `activities.css`), including the key tag `.ring-tag` (LANGUAGE.md §5).
+- `CLAUDE.md` and `AGENTS.md` say copy goes through `src/i18n.js`; most copy lives in `src/locale-*.js`, merged by
+  `src/locale-data.js` (`ARCHITECTURE.md` has it right).
+
+## Changelog
+- draft v1 · 2026-11-29: first write, from the code at 37e869a.

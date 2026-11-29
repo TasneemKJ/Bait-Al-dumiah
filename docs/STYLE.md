@@ -1,0 +1,132 @@
+# Bait Al-dumiah style bible
+Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+
+How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
+from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
+this was written (there is no bibles test and no palette gate in this repo: no `tests/bibles.test.*`, no `tools/`).
+Each fact lives in one doc; the others link. Neighbours: the dolls and the visitor in [CHARACTERS.md](CHARACTERS.md),
+furniture, keepsakes and props in [OBJECTS.md](OBJECTS.md), rooms and the courtyard in [WORLD.md](WORLD.md), light
+in [LIGHTS.md](LIGHTS.md), shade in [SHADOWS.md](SHADOWS.md), air and mood in [ATMOSPHERE.md](ATMOSPHERE.md), screens
+and how CSS tokens are used in [UI.md](UI.md). The design contract is the root `DESIGN.md` (no `docs/DESIGN.md`).
+
+## 1. The look in one line
+A cute and a little creepy Levantine dollhouse, cut away at the front, made of porcelain, cream paper, rose, mint
+and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.md` "Visual language").
+<!-- check: DESIGN.md :: Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, warm interior light by day, cool moonlight with practical lamps at night. -->
+- `DESIGN_RULES.md` rule 2: "Cute and creepy, Levantine"; dread comes from implication, never gore.
+<!-- check: DESIGN_RULES.md :: 2. **Cute and creepy, Levantine.** -->
+- `AGENTS.md` standing rule: "soft porcelain, cream paper, rose and gold, gentle dread".
+
+## 2. One kind of art: code
+- Everything in the world is a Three.js mesh built in code plus canvas or data textures painted in code. There are
+  no painted plates, no sprite sheets, no GLB models (`DESIGN.md` "Procedural meshes and canvas textures only";
+  `README.md`: "original procedural meshes and canvas textures, not final sculpted GLB artwork").
+<!-- check: README.md :: Assets are original procedural meshes and canvas textures, not final sculpted GLB artwork. -->
+- The renderer is a WebGL2 `WebGLRenderer` with sRGB output and ACES Filmic tone mapping, exposure 1.15 at build
+  (`buildScene`, `src/render/world-scene.js`); LIGHTS.md owns how the exposure moves.
+<!-- check: src/render/world-scene.js ::  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping; -->
+- The camera is orthographic (a miniature seen from outside), MOTION.md owns how it moves.
+<!-- check: src/render/world-scene.js :: camera=new T.OrthographicCamera(-10,10,6,-6,.1,100); -->
+- The studio's generated-art pipeline (Gemini, art.py, recipes in `art/assets.json`): not in this repo.
+
+## 3. Palette
+- **The world palette** is one frozen object, `palette` in `src/render/primitives.js`: cream `0xeedac1`, wood
+  `0x96715e`, dark `0x655061`, gold `0xc59b60`, rose `0xce91a4`, mint `0x8fb9aa`, lavender `0xb3a0c8`, ink
+  `0x352b3d`. Most props take these by name (`P.cream`, `P.gold`).
+<!-- check: src/render/primitives.js :: export const palette={cream:0xeedac1,wood:0x96715e,dark:0x655061,gold:0xc59b60, -->
+- **Room tints** (`ROOMS`, `src/content.js`): kitchen `0xbdd9ca` (mint), parlor `0xe5b9bb` (rose), studio
+  `0xcebddd` (lavender), bedroom `0xe6cfaa` (honey). WORLD.md owns the rooms.
+<!-- check: src/content.js ::  {id:'kitchen',x:-2.4,y:0,tint:0xbdd9ca}, -->
+- **Roof** (`buildRoof`, `src/render/house.js`): a cream gable `0xe8d7c1`, a terracotta slab `0x8a5d4d` and tiles
+  that cycle three terracottas `0xa8755d`, `0x9c644e`, `0xb18064`.
+<!-- check: src/render/house.js :: const tile=box(staticRoot,x,y,z,.40,.065,.51,[0xa8755d,0x9c644e,0xb18064][(row+col)%3], -->
+- **Interface tokens** (`src/styles.css` `:root`): `--ink #574451`, `--muted #846f76`, `--paper #fbf4e9`, `--line
+  #dfcdbf`, `--rose #a9627e`, `--rose-dark #804a64`, `--gold #b68d5d`, page background `#f1e7dd`. UI.md owns where
+  they are used.
+<!-- check: src/styles.css :: --ink:#574451;--muted:#846f76;--paper:#fbf4e9;--line:#dfcdbf;--rose:#a9627e;--rose-dark:#804a64;--gold:#b68d5d; -->
+- **The visitor's colour** is lavender (ghost emissive `0xa39dc1`, halo `0xb8b1f2`, `src/render/dolls.js`), and the
+  mischief glow reuses it "so it is never mistaken for the gold wish ring" (`src/render/mischief.js` header).
+  Gold means a wish or a reward, lavender means the visitor.
+<!-- check: src/render/mischief.js :: // when one is missing, its place shows the thing's ghost, a soft lavender glow (the visitor's own colour, -->
+- **Linen for embroidery** (`paintLevantineLinen`, `src/render/levantine-textiles.js`): cream linen, Noor's in green
+  thread `#536852`, the others in madder red `#923d4b`.
+- A measured palette gate (the studio kit's `palette_check.py`): not installed in this repo.
+
+## 4. Materials and texture
+- **The default material** is `MeshStandardMaterial` with roughness 0.82, cached per colour (`mat`,
+  `primitives.js`). Gold is special-cased to brass: metalness 0.55, roughness 0.33, a hammered `surfaceFinish('brass')`
+  bump and roughness map. Plain `palette.wood` becomes the painted walnut craft material.
+<!-- check: src/render/primitives.js :: if(color===palette.gold)extra={metalness:.55,roughness:.33,bumpMap:surfaceFinish('brass'), -->
+- **Four surface finishes** (`surfaceFinish`, `src/render/atelier-surfaces.js`): wood (walnut rings, fibres,
+  pores), fabric (warp and weft at 128 cycles), brass ("Small, soft hammer depressions and long polishing traces,
+  not glitter"), ceramic (turning lines and glaze). One packed data texture each, built once.
+<!-- check: src/render/atelier-surfaces.js ::  const key=['wood','fabric','brass','ceramic'].includes(kind)?kind:'fabric'; -->
+- **Painted canvas textures** (`paintedTexture`, `src/render/textiles.js`): wall (`limewash-jasmine-frieze`), tile
+  (`eight-point-stone-star`), rug (`stepped-lozenge-weave`) and fabric, 512 px, with 4,500 baked specks of paper and
+  fibre grain: "baked once rather than animated screen noise".
+<!-- check: src/render/textiles.js :: // Fine paper/fibre variation is baked once rather than animated screen noise. -->
+- `craftMaterial(color, kind)` (`textiles.js`) is the cloth and wood material: roughness 0.98 for fabric, 0.72 for
+  wood, with bump from the matching finish.
+- **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
+  shadow, so all soft light in the game has the same falloff.
+<!-- check: src/render/textiles.js :: export function softTexture(){ -->
+- The doll surfaces (bisque sheen, clearcoat irises, hair grain) are owned by CHARACTERS.md.
+
+## 5. Shape language
+- Rounded boxes (`box(..., rounded=true)` pushes vertices out to a 0.10 radius), ellipsoid balls, lathe and
+  extruded shapes, capsules for fingers; nothing sharp-edged at toy scale (`primitives.js`).
+<!-- check: src/render/primitives.js :: v.sub(inner).normalize().multiplyScalar(.10).add(inner); -->
+- Sphere detail follows drawn size: a ball whose largest radius is at most 0.13 gets the cheaper detail sphere.
+- Levantine motifs drawn in code, never copied: arched lattice windows, an eight-point star tile, stepped lozenge
+  rug, jasmine frieze, crocheted star doily; textiles say "Original toy-scale compositions, not replicas of a named
+  regional dress" (`levantine-textiles.js`).
+<!-- check: src/render/levantine-textiles.js :: // Original toy-scale compositions, not replicas of a named regional dress. -->
+- Outline: none. The look is lit 3D, not inked; edges read through bevels, brass hairlines and contact shade.
+
+## 6. Detail budget and tiers
+- `detail(width, height, preference, dpr)` in `src/render/visual-policy.js`: Auto is "low" when the screen's short
+  side is under 700 px, "high" otherwise; High and Low can be chosen in Settings. Shadow maps only in "high"
+  (SHADOWS.md). Pixel ratio up to 3 (`PIXEL_CEILING`), 1.25 when the player picks Low (`LOW_PIXELS`).
+<!-- check: src/render/visual-policy.js ::  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high'; -->
+- `pixelGovernor()` steps the pixel ratio down by 0.25 after 1.5 s of frames over 20 ms and back up after 6 s under
+  17.5 ms, with a growing wait for a level that already failed.
+<!-- check: src/render/visual-policy.js :: export const PIXEL_STEP=.25,SLOW_FRAME=.020,FAST_FRAME=.0175,SLOW_HOLD=1.5,FAST_HOLD=6,WARM_UP=2; -->
+- Low tier also drops the near dust layer and two of the five moths (ATMOSPHERE.md).
+- Budgets (`ARCHITECTURE.md` rule 5): dist at most 2 MB, under 400k triangles and 388 draw calls on the phone
+  profile. Static parts are merged into one draw per material (`batch`, `compactStatic`).
+
+## Recipes
+
+### Recipe: Add a new material or finish
+1. Use `mat(color)` with a `palette` colour first; only add a hex when no palette colour fits, and say why in a
+   comment.
+2. For cloth or wood use `craftMaterial(color, 'fabric'|'wood')`; for brass pass `palette.gold` so it gets the
+   brass finish; for glaze use the ceramic finish (`surfaceFinish('ceramic')`).
+3. If it needs a pattern, add a painter to `PAINTERS` in `src/render/textiles.js`, paint at 512 px, bake grain once,
+   tag `tex.userData.pattern` with a plain name.
+4. Mark shared textures `userData.shared=true` so `disposeScene` and batching treat them right.
+Gate: `npm test` (architecture limits: 500 lines and 40 kB per module, 120 characters per line), then
+`python scripts/art_check.py` and view the screenshots at 390x844 in day and night.
+
+### Recipe: Change an interface colour
+1. Change the token in `src/styles.css` `:root`, never a raw hex inside a screen rule.
+2. Keep the meaning: rose-dark for the main action, gold for earned or brass, paper for sheets.
+3. Check the night variants (`.night` rules in `src/hud.css` and `src/visual-upgrade.css`), which do not read the
+   tokens.
+Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA contrast on real pixels).
+
+## Contradictions found
+- `DESIGN.md` says "terracotta roof"; the roof slab `0x8a5d4d` and tiles are terracotta, but the visible gable is
+  cream `0xe8d7c1` (`buildRoof`). Not a conflict in meaning, only worth knowing when a store shot shows the gable.
+- `DESIGN_RULES.md` rule 7 and `AGENTS.md` ask for "Levantine-warm Arabic"; the studio rule is fusha only. This is a
+  language matter (LANGUAGE.md) but the same DESIGN_RULES line sets the tone of the look.
+- The Settings help line says Auto "reduces shadows and pixel density on small screens" (`qualityHelp`,
+  `src/locale-house.js`), but `detail()` gives Auto the full device pixel ratio up to 3; only Low caps it at 1.25,
+  and only the governor lowers Auto when frames are slow.
+<!-- check: src/locale-house.js :: "qualityHelp":"Automatic reduces shadows and pixel density on small screens." -->
+- `README.md` lists the play look as a "first playable, not a claim of production certification" with "not final
+  sculpted GLB artwork", while the store sells the same art as finished (`ios/store/listing.json`). Not false, but
+  the README line is out of date for 1.4.
+
+## Changelog
+- draft v1 · 2026-11-29: first write, from the code at 37e869a.
