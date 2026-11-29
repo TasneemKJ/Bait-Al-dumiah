@@ -1,0 +1,10 @@
+# Bait Al-dumiah (بيت الدمية, Bait, the dollhouse)
+
+Game card for the Tas Games studio (~/Projects/tas-games-studio). Notes next to it in studio/; play logs in studio/play/.
+- What it is: Dollhouse with quiet dread; the canary, the music box, tea. Comparables: Unpacking, A Little to the Left, Little Nightmares, Spiritfarer, Monument Valley.
+- State: 1.4 READY_FOR_SALE · 1.3 READY_FOR_SALE · 1.2 READY_FOR_SALE (App Store Connect API, 2026-11-29; READY_FOR_SALE = live). App ID 6834162759, bundle Tas.BaitAlDumiah.
+- History: 1.4 is live (night icon, iPad). 2026-11-29: studio bibles written from the code at 37e869a, then review fixes (door cost, canary signal, Arabic misses, stale README).
+- Selling: One-time purchase; canary subscription.
+- Open work: none written yet. Next: a first-ten-minutes blind play (skill critic-round) on a fresh build to find the next job.
+- Raw sources: this repo (PENDING.md, docs/ bibles, code), studio/ notes, studio/play/ logs.
+- Updated: 2026-11-29 (state from ASC; history and open work from the repo git log 2026-11-25 to 2026-11-29)

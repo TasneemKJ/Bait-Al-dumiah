@@ -8,3 +8,4 @@ ios/build/
 *.xcarchive
 export-*/
 node_modules
+studio/play/*/  # play-session frames (PNG), local only
