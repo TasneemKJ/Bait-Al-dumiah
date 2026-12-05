@@ -375,3 +375,4 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - [x] The ask waits for a quiet screen, once a session, never after a loss, purchase or restore (tests only).
 - [ ] The ask in running play, and minutes to the first found item: NOT ASSESSED.
 - [ ] Needs a new build (owner asks, A3).
+- 2026-12-05: App preview draft (iPhone, Arabic, 20 s, silent track): ios/store/preview/ (record.sh). Upload is the owner's. iPad preview not made.
