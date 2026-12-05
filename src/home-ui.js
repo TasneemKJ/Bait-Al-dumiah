@@ -2,7 +2,7 @@ import {translate,number} from './i18n.js';
 import {isNight} from './simulation.js';
 
 // Home owns only entry and preferences. Gameplay HUD and commands stay separate.
-export function createHomeUI(root,getState,dispatch,{canContinue=false,loadStatus='new'}={}){
+export function createHomeUI(root,getState,dispatch,{canContinue=false,loadStatus='new',canRate=false}={}){
  const doc=root.ownerDocument;
  const element=(tag,className)=>{const node=doc.createElement(tag);node.className=className;return node};
  const title=element('h1','home-title');title.id='home-title';
@@ -18,9 +18,10 @@ export function createHomeUI(root,getState,dispatch,{canContinue=false,loadStatu
    options=button('preferences',()=>showPreferences(true));
  const sound=button('sound',()=>dispatch('home-sound'));
  const language=button('language',()=>dispatch('home-language',getState().settings.locale==='ar'?'en':'ar'));
+ const rate=button('rate',()=>dispatch('home-rate'));
  const back=button('back',()=>showPreferences(false));
  play.disabled=true;play.className+=' primary';
- actions.append(play,options);preferences.append(heading,sound,language,back);
+ actions.append(play,options);preferences.append(heading,sound,language,...(canRate?[rate]:[]),back);
  root.append(title,actions,preferences,notice);
  let preferencesOpen=false,reloadRequired=false,recoveryMessage='';
  function showPreferences(open){preferencesOpen=open;
@@ -39,7 +40,8 @@ export function createHomeUI(root,getState,dispatch,{canContinue=false,loadStatu
   sound.setAttribute('aria-pressed',!getState().settings.muted);
   language.textContent=locale==='ar'?'English':'العربية';language.setAttribute('lang',locale==='ar'?'en':'ar');
   language.setAttribute('dir',locale==='ar'?'ltr':'rtl');
-  language.setAttribute('aria-label',t('language')+': '+language.textContent);back.textContent=t('homeBack');
+  language.setAttribute('aria-label',t('language')+': '+language.textContent);
+  rate.textContent=t('rateGame');back.textContent=t('homeBack');
   notice.textContent=(recoveryMessage?t(recoveryMessage):'')||(loadStatus==='unavailable'?
     t('homeReadFailed'):loadStatus==='invalid'?t('homeInvalidSave'):'');notice.hidden=!notice.textContent;
  }

@@ -9,7 +9,7 @@ import {storeCommands} from './cmd-store.js';
 
 const handlers=Object.assign({},homeCommands,cameraCommands,storyCommands,
   activitiesCommands,houseCommands,saveCommands,storeCommands);
-const BEFORE_ENTRY=['home-play','home-reload','home-sound','home-language','sound'];
+const BEFORE_ENTRY=['home-play','home-reload','home-sound','home-language','home-rate','sound'];
 
 function runCommand(app,action,value,origin='control'){
  if(!app.session.entered&&!BEFORE_ENTRY.includes(action))return;

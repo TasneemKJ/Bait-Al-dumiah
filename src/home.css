@@ -15,7 +15,7 @@
 [dir=rtl] #home section.home-preferences{transform:translate(50%,-50%)}
 #home .home-preferences-title{text-align:center;font-size:30px;line-height:1.2;margin-bottom:12px;color:var(--home-name)}
 #home button.home-preferences{position:static;inset:auto;transform:none;width:auto;min-width:160px;border:1px solid #cdb29f;background:#fff8f0f2;color:#5f3f47;border-radius:24px;padding:10px 22px;box-shadow:inset 0 1px 0 #fffdf9,0 4px 12px #2a161f33}
-#home .home-sound,#home .home-language,#home .home-back{background:#fff8f0d9;border-color:#bca39a;border-radius:24px;min-height:48px;color:#5f3f47}
+#home .home-sound,#home .home-language,#home .home-rate,#home .home-back{background:#fff8f0d9;border-color:#bca39a;border-radius:24px;min-height:48px;color:#5f3f47}
 #home .home-back{margin-top:6px;border-color:transparent;background:transparent;text-decoration:underline;text-underline-offset:4px}
 #home .home-notice{position:absolute;inset-inline:16px;top:85px;text-align:center;font-size:13px;line-height:1.5;max-width:420px;margin-inline:auto;background:var(--paper);padding:8px 12px;border-radius:8px}
 #app:has(#home[data-view="preferences"]:not([hidden])) #world{visibility:hidden}
@@ -37,7 +37,7 @@ html[lang=ar] #home .home-title .home-promise[data-kind=day]{font:17px/1.6 Tahom
  #home .home-title .home-promise[data-kind=day],html[lang=ar] #home .home-title .home-promise[data-kind=day]{font-size:24px}
  #home .home-actions{bottom:max(5svh,env(safe-area-inset-bottom));gap:16px}
  #home .home-play{width:min(360px,100%);min-height:70px;border-radius:40px;font-size:33px}
- #home button.home-preferences,#home .home-sound,#home .home-language,#home .home-back{font-size:22px;min-height:56px;padding-inline:30px}
+ #home button.home-preferences,#home .home-sound,#home .home-language,#home .home-rate,#home .home-back{font-size:22px;min-height:56px;padding-inline:30px}
  #home section.home-preferences{width:min(560px,calc(100% - 80px));gap:20px}
  #home .home-preferences-title{font-size:38px}
  #home .home-notice{top:auto;bottom:calc(max(5svh,env(safe-area-inset-bottom)) + 170px);font-size:16px;max-width:520px}
@@ -68,7 +68,7 @@ html[lang=ar] #home .home-title .home-promise[data-kind=day]{font:17px/1.6 Tahom
 .night #home{--home-scrim:#1d1724b3;--home-name:#f0cda9;--home-alt:#e6c9b6;--home-line:#eadacb;color:#ead8ca}
 .night #home .home-title{text-shadow:0 2px 15px #0d1020aa}
 .night #home .home-play{background:linear-gradient(180deg,#8c5570,#6c3e55);border-color:#cfa582;color:#fff2df;box-shadow:inset 0 1px 0 #fff4e83a,0 10px 28px #080b1670}
-.night #home button.home-preferences,.night #home .home-sound,.night #home .home-language,.night #home .home-back{
+.night #home button.home-preferences,.night #home .home-sound,.night #home .home-language,.night #home .home-rate,.night #home .home-back{
  color:#f0dfcf;border-color:#9b7d89;background:#282431e6
 }
 .night #home .home-back{background:transparent}

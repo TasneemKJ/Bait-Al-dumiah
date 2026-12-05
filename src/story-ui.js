@@ -180,6 +180,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   if(origin?.isConnected&&origin.getClientRects().length)origin.focus({preventScroll:true});
   else document.querySelector('#world')?.focus({preventScroll:true})}},
   respond(message,complete=false,reward=0){feedback={message,complete,reward};update()},
+  get feedback(){return feedback},
   update,cancelDrag,layout:placeRibbon,
   dispose(){cancelDrag();root.remove();ghost.remove()},
  };

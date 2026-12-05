@@ -15,6 +15,7 @@ export const storeCommands={
 'store-buy':(app,value)=>{appStore.buy(value);app.ui.renderPanel?.();return;},
 'store-restore':app=>{appStore.restore();app.ui.renderPanel?.();return;},
 'store-page':(app,value)=>{appStore.openPage(value);return;},
+'store-rate':app=>{appStore.rate();return;},
 'store-manage':()=>{appStore.manage();return;},
 // A picture of this house at night, made by the renderer, handed to the iOS share sheet.
 'share-house':app=>{

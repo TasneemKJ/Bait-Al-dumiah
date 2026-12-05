@@ -1,6 +1,7 @@
 // Commands: Home screen and entering play, sound and settings.
 import * as sim from './simulation.js';
 import {setHaptics} from './app-info.js';
+import {appStore} from './app-store.js';
 import {DOLLS,TEA_TABLE} from './content.js';
 import {returnGreeting,waveSchedule,waveRoom} from './return-greeting.js';
 
@@ -86,6 +87,7 @@ export const homeCommands={
 'home-reload':(app,value,origin)=>{if(!app.session.entered&&app.session.entryIssue)location.reload();return;},
 'home-language':(app,value,origin)=>{if(!app.session.entered&&['en',
   'ar'].includes(value)){app.state.settings.locale=value;app.refreshUI();app.saveSettings()}return;},
+'home-rate':()=>{appStore.rate();return;},
 'home-sound':async (app,value,origin)=>{if(!app.session.entered)await app.dispatch('sound');return;},
 'sound':async (app,value,origin)=>{
    let unavailable=false;if(app.state.settings.muted){if(await app.audio.enable()){app.state.settings.muted=false;

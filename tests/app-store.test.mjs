@@ -153,6 +153,6 @@ test('the ask follows only the two won climaxes: a found thing and the story’s
   .map(f=>[f,(src(f).match(/askForReview\(/g)||[]).length]);
  assert.deepEqual(calls,[['mischief-ui.js',1],['cmd-story.js',1],['store-ui.js',0],['cmd-store.js',0],
   ['app-feedback.js',0]]);
- assert.match(src('mischief-ui.js'),/line\(\{type:'mischief-found',item:result\.item\}\);app\.save\(\);app\.ui\.tick\(\);askForReview\(appStore\)\}/);
+ assert.match(src('mischief-ui.js'),/line\(\{type:'mischief-found',item:result\.item\}\);app\.save\(\);app\.ui\.tick\(\);\s*askForReview\(appStore,setTimeout,\(\)=>quietFor\(app\)\)\}/);
  assert.match(src('cmd-story.js'),/if\(result\.chapterComplete&&sim\.storyStatus\(app\.state\)\.finished\)askForReview/);
 });

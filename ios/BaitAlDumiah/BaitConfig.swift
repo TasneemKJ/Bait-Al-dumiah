@@ -104,6 +104,7 @@ extension TasGameConfig {
         launchColor: UIColor(named: "LaunchBackground") ?? UIColor(red: 0.945, green: 0.906, blue: 0.867, alpha: 1),
         ambientAudio: true, // the silent switch silences the music box
         shareDownloadedPNGs: false, // the game offers no image downloads
-        debugJSDefaultsKey: "baitDebugJS" // `simctl launch … -baitDebugJS "…"`
+        debugJSDefaultsKey: "baitDebugJS", // `simctl launch … -baitDebugJS "…"`
+        appStoreID: "6834162759" // the Rate the game row opens this game's review page (TasKit writeReview)
     )
 }

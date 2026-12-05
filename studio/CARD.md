@@ -5,6 +5,6 @@ Game card for the Tas Games studio (~/Projects/tas-games-studio). Notes next to 
 - State: 1.4 READY_FOR_SALE · 1.3 READY_FOR_SALE · 1.2 READY_FOR_SALE (App Store Connect API, 2026-11-29; READY_FOR_SALE = live). App ID 6834162759, bundle Tas.BaitAlDumiah.
 - History: 1.4 is live (night icon, iPad). 2026-11-29: studio bibles written from the code at 37e869a, then review fixes (door cost, canary signal, Arabic misses, stale README).
 - Selling: One-time purchase; canary subscription.
-- Open work: none written yet. Next: a first-ten-minutes blind play (skill critic-round) on a fresh build to find the next job.
+- Open work: none written yet. Next: a first-ten-minutes blind play (skill critic-round) on a fresh build to find the next job. Also: ship the Rate row and rating-ask change in the next build (owner asks, A3).
 - Raw sources: this repo (PENDING.md, docs/ bibles, code), studio/ notes, studio/play/ logs.
 - Updated: 2026-11-29 (state from ASC; history and open work from the repo git log 2026-11-25 to 2026-11-29)

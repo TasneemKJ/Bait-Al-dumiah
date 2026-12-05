@@ -95,7 +95,7 @@ function buildViews(){
   const {session,canvas,host,dispatch}=app,getState=()=>app.state;
   app.ui=createUI(host,getState,dispatch);
   app.homeUI=createHomeUI(document.querySelector('#home'),getState,dispatch,
-    {canContinue:session.canContinue,loadStatus:session.loadStatus});
+    {canContinue:session.canContinue,loadStatus:session.loadStatus,canRate:appStore.inApp});
   app.syncPause();
   app.residentLabel=createResidentLabel(host);
   // The key ring by the door and the porter's bell replace the bottom bar (DESIGN.md #67).

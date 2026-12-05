@@ -369,3 +369,9 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - A share moment: share a still of the finished house through the iOS share sheet (TasKit `share`), made from the renderer.
 - Body text at 15 pt minimum on the smallest phone without the Large text switch (sheets use 11-12 px today).
 - Something new after the sixth whisper in the free house (days after day 7 are wishes and rituals only).
+
+## 2026-12-05 Ratings and reviews (studio R1)
+- [x] «قيّم اللعبة» on the title Preferences and in Settings (writeReview); both tapped in the built game.
+- [x] The ask waits for a quiet screen, once a session, never after a loss, purchase or restore (tests only).
+- [ ] The ask in running play, and minutes to the first found item: NOT ASSESSED.
+- [ ] Needs a new build (owner asks, A3).

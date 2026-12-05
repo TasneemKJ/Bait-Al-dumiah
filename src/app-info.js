@@ -11,7 +11,9 @@ export function appInfoMarkup({t,button},{inApp,haptics=hapticsOn()}){
  const rows=inApp?`<label><span>${t('hapticsLabel')}</span><input data-field="haptics" type="checkbox"
   ${haptics?'checked':''}></label><p>${t('hapticsHelp')}</p><div class="setting-row"><span
   >${t('shareLabel')}</span>${button(
-  'share-house',t('shareAction'),'heart')}</div><div class="row app-pages">${page(button,'support',
+  'share-house',t('shareAction'),'heart')}</div><div class="row app-rate">${
+  button('store-rate',t('rateGame'),null,'class="store-button"')}</div>
+  <div class="row app-pages">${page(button,'support',
   t('supportLink'))}${page(button,'privacy',t('storePrivacy'))}</div>`:'';
  return `${rows}<p class="app-signature">${t('title')} ${APP_VERSION} · Tas Games · Tasnim Almousa<br
   >${t('creditsLine')}</p>`;

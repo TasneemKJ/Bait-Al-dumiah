@@ -2,7 +2,7 @@
 // place (or the doll) and fades; the search is a touch on the house itself; the journal keeps the record.
 import * as sim from './simulation.js';
 import {ROOMS} from './content.js';
-import {appStore,askForReview} from './app-store.js';
+import {appStore,askForReview,quietFor} from './app-store.js';
 
 const MARGIN=16,TOP=176,BOTTOM=236;
 // Where tonight's thing may be: its owner's room, its floor, or the whole house.
@@ -62,18 +62,20 @@ export function installMischief(app){
  function event(e){
   if(e.type==='mischief-take')line(e);
   // A loss retires any stale 'where to look' still waiting behind a notice.
-  if(e.type==='mischief-lost'){queue.length=0;line(e,{doll:e.doll});app.audio.effect('elegy')}
+  if(e.type==='mischief-lost'){appStore.noteFailure();queue.length=0;line(e,{doll:e.doll});app.audio.effect('elegy')}
  }
  // A touch on a hiding place in the focused room.
  function search(spot){
   const result=sim.search(app.state,spot);if(!result.ok)return result;
   if(result.found){app.world?.mischiefFound?.(result.item,result.spot);app.world?.greet?.(result.doll);
    app.audio.effect('found');queue.length=0;if(current)hide();
-   line({type:'mischief-found',item:result.item});app.save();app.ui.tick();askForReview(appStore)}
+   line({type:'mischief-found',item:result.item});app.save();app.ui.tick();
+   askForReview(appStore,setTimeout,()=>quietFor(app))}
   else{app.world?.mischiefPuff?.(result.spot,result.near);app.audio.effect(result.near?'search-cold':'search-dust')}
   return result;
  }
  // A line of the house's own beside something in it (the canary's morning word), on the same paper slip.
  const aside=(text,at)=>{if(queue.length<6)queue.push({text,kind:at,at})};
- app.mischief={event,search,tick,aside,get line(){return current?.text??null},get node(){return node}};
+ app.mischief={event,search,tick,aside,get line(){return current?.text??null},
+  get busy(){return Boolean(current||queue.length)},get node(){return node}};
 }

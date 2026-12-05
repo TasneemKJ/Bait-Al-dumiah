@@ -58,6 +58,7 @@ export default {
    'day for tea.',
   shareLabel:'A picture of your house',shareAction:'Share',shareUnavailable:'The picture could not be made just now.',
   hapticsLabel:'Haptics',hapticsHelp:'A small tap under your finger for each press.',supportLink:'Support',
+  rateGame:'Rate the game',
   creditsLine:'Made in three.js (MIT licence); the licences ship inside the app.',
  },
  ar:{
@@ -114,6 +115,7 @@ export default {
   objectiveComplete:'سُمعت كل الهمسات وصارت كل زاوية محبوبة. اكتملت حكاية هذا البيت؛ زُرنا أيّ يوم لنشرب الشاي.',
   shareLabel:'صورة لبيتك',shareAction:'شارك',shareUnavailable:'لم نستطع أن نصنع الصورة الآن.',
   hapticsLabel:'الاهتزاز',hapticsHelp:'نقرة صغيرة تحت إصبعك مع كل ضغطة.',supportLink:'الدعم',
+  rateGame:'قيّم اللعبة',
   creditsLine:'صُنعت بـ three.js (رخصة MIT)، والرخص موجودة داخل التطبيق.',
  },
 };
