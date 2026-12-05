@@ -164,7 +164,9 @@ final class GamePageIntegrationTests: XCTestCase {
         let owns = try await js("baitApp.owns('fifthRoom')") as? Bool
         XCTAssertEqual(owns, false, "closed until bought")
         try await enterHouse()
-        try await openSheet("journal")
+        // A first evening has no journal key yet (src/key-ring.js adds it later), so tap the action itself.
+        _ = try await js("(function(){var b=document.createElement('button');b.dataset.action='panel-journal';document.querySelector('.key-ring-holder').append(b);b.click();b.remove();return true})()")
+        try await waitFor("document.querySelector('#sheet[open] #sheet-title')!==null", seconds: 10)
         let locked = try await js("""
         !!document.querySelector('#sheet .door-store')&&!document.querySelector('#sheet [data-action="mend-door"]')
         """) as? Bool

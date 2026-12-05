@@ -43,7 +43,7 @@ final class BaitConfigTests: XCTestCase {
 
     func testTheBuiltGameShipsInsideTheApp() throws {
         let root = try XCTUnwrap(TasSchemeHandler.webRootURL(config: config), "the build phase copied dist/ to game/")
-        for path in ["index.html", "tas-bridge.js", "src/main.js", "src/app-store.js", "src/native-app.js", "src/styles.css",
+        for path in ["index.html", "tas-bridge.js", "game.js",
                      "vendor/three.module.min.js", "vendor/three.core.min.js", "vendor/OrbitControls.js",
                      "credits.txt", "vendor/THREE-LICENSE.txt"] {
             XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent(path).path), path)

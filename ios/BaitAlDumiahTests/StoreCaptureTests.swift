@@ -79,7 +79,9 @@ final class StoreCaptureTests: XCTestCase {
 
     /// A saved house prepared by node (createState in src/simulation.js) under /tmp/bait-shots-in, then reload.
     private func load(_ name: String, _ lang: String) async throws {
-        let json = try String(contentsOfFile: "/tmp/bait-shots-in/\(name)-\(lang).json", encoding: .utf8)
+        let input = "/tmp/bait-shots-in/\(name)-\(lang).json" // capture runs only: the prepared saves are made on the Mac
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: input), "no prepared save: \(input)")
+        let json = try String(contentsOfFile: input, encoding: .utf8)
         _ = try await web.callAsyncJavaScript("""
           window.__resetting=true;localStorage.setItem('bait-al-dumiah.v1',json);location.reload();
         """, arguments: ["json": json], in: nil, contentWorld: .page)
