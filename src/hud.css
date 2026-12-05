@@ -223,7 +223,8 @@ html[lang=ar] #ui .dock[data-expanded=true]>button{font-size:max(16px,1rem)}
 /* The house for keyboard and VoiceOver (src/house-access.js): read by screen readers and in the tab order, shown
    only while it holds focus, as a paper list at the top of the house. */
 #ui .house-access:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
- white-space:nowrap}
+ white-space:nowrap;pointer-events:none}
+#ui .house-access:not(:focus-within) button{pointer-events:none}
 #ui .house-access:focus-within{position:absolute;z-index:30;inset-inline:12px;top:max(12px,env(safe-area-inset-top));
  display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:#f7ecd9f2;border:1px solid #d9c3a5;border-radius:12px;
  max-height:60vh;overflow:auto}

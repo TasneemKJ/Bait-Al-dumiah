@@ -14,7 +14,7 @@
       "extractionState" : "manual",
       "localizations" : {
         "ar" : { "stringUnit" : { "state" : "translated", "value" : "بيت الدمية" } },
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Bait Al-dumiah" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Al-Dumya" } }
       }
     }
   },

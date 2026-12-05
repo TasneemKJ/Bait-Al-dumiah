@@ -1,5 +1,6 @@
 # Bait Al-dumiah motion bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 How the camera moves, how a gesture feels under the finger, and how reduced motion is decided and applied. Every
 concrete value names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in

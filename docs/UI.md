@@ -1,5 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was

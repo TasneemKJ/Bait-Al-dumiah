@@ -1,5 +1,6 @@
 # Bait Al-dumiah world bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
 in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test

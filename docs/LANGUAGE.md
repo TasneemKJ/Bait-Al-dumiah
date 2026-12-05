@@ -1,5 +1,6 @@
 # Bait Al-dumiah language rules (Arabic and English)
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 How the game writes in its two languages, and where it stands against the studio's Arabic gate today. The studio
 Arabic bible (`~/Projects/tas-studio-notes/bibles/ARABIC.md`) wins where the two differ. Hidden `check:` tags hold

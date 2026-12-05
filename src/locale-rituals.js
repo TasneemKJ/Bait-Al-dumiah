@@ -95,7 +95,7 @@ export default {
   "stitchMendTitle":"نخيط دبّ نور",
   "stitchPointerInstructions":"أمسك مقبض الإبرة واتبع الخطّ. ارفع يدك لترفع الإبرة.",
   "stitchPointerShort":"أمسك الإبرة · اتبع الخطّ · ارفع يدك",
-  "stitchKeyboardInstructions":"الأسهم تحرّك الإبرة. اضغط على المسافة لتخيط واتركها لترفع. U يفكّ هذا الجزء.",
+  "stitchKeyboardInstructions":"الأسهم تحرّك الإبرة. اضغط مطوّلاً على المسافة لتخيط واتركها لترفع. U يفكّ هذا الجزء.",
   "stitchKeyboardShort":"الأسهم تحرّك · المسافة تخيط · U يفكّ",
   "stitchRepairInstructions":"ارتخى الخيط. ارفع الإبرة ثم انقر البكرة لتفكّ هذا الجزء.",
   "stitchRepairKeyboard":"ارتخى الخيط. اترك المسافة ثم اضغط U لتفكّ هذا الجزء.",

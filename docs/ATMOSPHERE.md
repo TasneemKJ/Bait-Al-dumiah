@@ -1,5 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes

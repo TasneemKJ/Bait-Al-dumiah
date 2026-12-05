@@ -1,5 +1,6 @@
 # Bait Al-dumiah recipes, the index
 Status: draft v1 · 2026-11-29 · written from the docs as of commit 37e869a
+Locked: v1 · 2026-12-04 · changes need the owner
 
 Every recipe in Bait Al-dumiah's docs, found by the job you want to do. A recipe lives in exactly one doc (its steps
 and its gate); this page only points to it. Read that doc's rules before following its recipe. The names below were

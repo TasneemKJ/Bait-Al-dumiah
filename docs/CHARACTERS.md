@@ -1,5 +1,6 @@
 # Bait Al-dumiah characters bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
+Locked: v1 · 2026-12-04 · changes need the owner
 
 Who lives in the house, how each one is built and what each one is called in both languages. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold the exact text in that file;
