@@ -40,7 +40,7 @@ export default {
    "made room for the mended bear by the pillow. It has slept better ever since.",
   "story-mended-friend-0-clue":"A red thread peeks from Lina's mint tin. Open it with a curious touch.",
   "story-mended-friend-0-action":"open the mint tin",
-  "story-mended-friend-0-done":"A red thread! Lina insists she was keeping it fresh.",
+  "story-mended-friend-0-done":"A red thread. Lina insists she was keeping it fresh.",
   "story-mended-friend-1-clue":"Bring the red thread to Sami’s sewing machine. Guide the needle along the bear’s "+
    "little seam.",
   "story-mended-friend-1-action":"mend the little bear",
