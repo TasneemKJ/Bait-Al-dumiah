@@ -171,3 +171,10 @@
 @media(max-width:680px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){
  .story-playfield[data-ribbon-edge="top"] .object-ribbon{top:var(--ribbon-top,calc(136px + env(safe-area-inset-top)));bottom:auto}
 }
+
+.story-playfield[data-target-dir] .held-item::after{content:'\2192';position:absolute;top:50%;inset-inline-end:-26px;transform:translateY(-50%);font-size:20px;color:#96713e;animation:targetNudge 1.6s ease-in-out infinite}
+.story-playfield[data-target-dir=left] .held-item::after{content:'\2190'}
+.story-playfield[data-target-dir=up] .held-item::after{content:'\2191';top:-24px;inset-inline-end:50%;transform:none}
+.story-playfield[data-target-dir=down] .held-item::after{content:'\2193';top:auto;bottom:-24px;inset-inline-end:50%;transform:none}
+@keyframes targetNudge{0%,100%{opacity:.55}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.story-playfield[data-target-dir] .held-item::after{animation:none;opacity:.9}}

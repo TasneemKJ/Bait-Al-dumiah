@@ -21,6 +21,15 @@ export function storyMemoriesMarkup(s,t){
      >${t('story-'+id+'-memory')}</p></div></article>`).join('')}</section>`;
 }
 
+// Which side of the screen an off-screen target lies on (null when it is on screen or unknown), so the held
+// item's chip can point at it. The larger overshoot wins.
+export function targetDirection(point,width,height,pad=12){
+ if(!point||![point.x,point.y,width,height].every(Number.isFinite))return null;
+ const over={left:pad-point.x,right:point.x-(width-pad),up:pad-point.y,down:point.y-(height-pad)};
+ const side=Object.keys(over).reduce((a,b)=>over[b]>over[a]?b:a);
+ return over[side]>0?side:null;
+}
+
 // Pick the edge with the greater clear distance from the actual selected
 // screen point. This changes paper placement, never input or the camera.
 export function ribbonEdge(y,top,bottom,height){
@@ -127,6 +136,14 @@ function createCarryDrag(root,ghost,dispatch){
   consumeClick(){const skip=skipClick;skipClick=false;return skip}};
 }
 
+// Points the held item's chip toward its target when the target is off screen (data-target-dir, drawn by css).
+function syncTargetDir(root,host,st,project){
+ const pt=st.held&&st.next?project('prop:'+st.next.object):null,
+   dir=targetDirection(pt,host.clientWidth,host.clientHeight)||'';
+ if((root.dataset.targetDir||'')===dir)return;
+ if(dir)root.dataset.targetDir=dir;else delete root.dataset.targetDir;
+}
+
 export function createStoryUI(host,getState,dispatch,project=()=>null){
  const root=document.createElement('section');root.className='story-playfield';
  const ghost=document.createElement('div');ghost.className='carry-ghost';
@@ -138,6 +155,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
  function placeRibbon(){
   if(drag.active)return; // Never move paper or a drop target mid-gesture.
   layoutRibbon(root,host,()=>project(selected));
+  syncTargetDir(root,host,storyStatus(getState()),project);
  }
  function update(){
   if(!root.isConnected)host.append(root);if(!ghost.isConnected)host.append(ghost);
