@@ -1,3 +1,4 @@
+import {buildGrabCue,showGrabCue} from './grab-cue.js';
 import * as T from 'three';
 import {ROOMS,STITCH_TABLE} from '../content.js';
 import {stitchStatus} from '../simulation.js';
@@ -86,7 +87,7 @@ function buildNeedle(root,table,{cream,brass}){
  mesh(needle,new T.CircleGeometry(.055,16),cream,[0,table.gripHeight,
    table.gripDiameter/2+.003],'stitch-grip-cream-inlay');
  const tipAnchor=new T.Object3D();tipAnchor.name='stitch-tip-anchor';needle.add(tipAnchor);
- return {needle,grip,tipAnchor};
+ return {needle,grip,tipAnchor,cueObj:buildGrabCue(T,needle,table.gripHeight,table.gripDiameter/2+.006)};
 }
 
 // Feedback remembers renderer events only; contours and repairs remain simulation-owned.
@@ -155,7 +156,7 @@ export function createSewingPlay(parent){
  const trail=mesh(root,emptyGeometry(),threadMaterial,[0,0,0],'stitch-accepted-thread');
  const guideBead=mesh(root,new T.SphereGeometry(.014,10,6),brass.clone(),[0,.021,0],'stitch-next-guide-point');
  const feedback={section:null,at:-Infinity};
- const {needle,grip,tipAnchor}=buildNeedle(root,table,{cream,brass});
+ const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{cream,brass});
  const spoolBody=buildSpool(root,table);
  const looseLoop=mesh(root,new T.TorusGeometry(.047,.006,4,24),threadMaterial,[0,.022,0],
    'stitch-loose-loop');looseLoop.rotation.x=-Math.PI/2;
@@ -179,7 +180,7 @@ export function createSewingPlay(parent){
     newGeometry=strandGeometry(stitch.acceptedTrail,table.clothScale,.011,.008,.007);
   trail.geometry=newGeometry;finishedThread.geometry=newGeometry;old.dispose();trailKey=nextTrailKey}
   trail.visible=trail.geometry.attributes.position.count>0;finishedThread.visible=trail.visible;
-  const lifted=stitch.pressed?0:.10;
+  const lifted=stitch.pressed?0:.10;showGrabCue(cueObj,stitch);
   needle.position.set(stitch.needle.x*table.clothScale,lifted,stitch.needle.y*table.clothScale);
   mendPatch.visible=stitch.mode==='mend';threadMaterial.color.set(stitch.mode==='mend'?0xb44946:0xa74345);
   const complete=stitch.completedSections>=stitch.sections.length;
