@@ -376,3 +376,5 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - [ ] The ask in running play, and minutes to the first found item: NOT ASSESSED.
 - [ ] Needs a new build (owner asks, A3).
 - 2026-12-05: App preview draft (iPhone, Arabic, 20 s, silent track): ios/store/preview/ (record.sh). Upload is the owner's. iPad preview not made.
+
+- 2026-12-06 blind teen first-ten-minutes (studio/play/2026-12-06-13-02.md, one Sonnet critic, 16 actions, build fresh): never solved a puzzle. Findings, UNVERIFIED (one run, the tool has no long press): the card says tea while the glowing tin gives a red thread for the bear job; a held item shows no valid target (4 refusals "not here"); the stitching has no visible grab point or feedback. Scores: Story 5, Characters 6, Puzzles 3, Visuals 8, Interface 5, Fairness 3. Suggested by the critic: pulse the valid target while an item is held; a start dot and ghost trail in the stitching. Monkey seed 3 also showed 69% dead taps. Next: confirm with a second critic and a hold-capable run, then one change by 5W2H. No code change yet. Retro: one run is not a gain or a defect; the lesson lives here.
