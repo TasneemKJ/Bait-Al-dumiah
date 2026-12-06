@@ -2,6 +2,7 @@ import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,SLOTS} from '../content.js';
 import {storyStatus} from '../simulation.js';
 import {softTexture} from './textiles.js';
+import {buildDropTargetCue,updateDropTargetCue} from './drop-target-cue.js';
 
 // Simple invisible authored volumes survive static art batching; they never
 // intercept input outside the canvas and never change the simulation.
@@ -21,7 +22,7 @@ export function createObjectInteractions(parent){
  glow.name='object-clue-glint';glow.scale.set(.48,.48,1);parent.add(glow);
  const nextRing=makeRing(.34,.41,0xf3b85e,.75,parent,'object-clue-ring');nextRing.visible=false;
  const burst=makeRing(.22,.31,0xffe494,0,parent,'object-select-burst');burst.visible=false;
- let selected=null,burstAt=0,lastElapsed=0;
+ let selected=null,burstAt=0,lastElapsed=0;const dropCue=buildDropTargetCue(T,root);
  function add(key,room,position,size){
   const r=ROOMS.find(r=>r.id===room);let target=targets.get(key);
   if(!target){target=new T.Mesh(geometry,material);target.name=key;
@@ -62,6 +63,7 @@ export function createObjectInteractions(parent){
    nextRing.position.set(target.position.x,target.position.y-target.scale.y/2+.02,target.position.z);
    nextRing.scale.setScalar(Math.max(.55,target.scale.x+.14+wave*.1));
    nextRing.material.opacity=.42+.32*wave}
+   updateDropTargetCue(dropCue,state,targets,hideGuides);
   },
   project(camera,width,height){root.updateWorldMatrix(true,true);
   return [...targets].map(([key,
