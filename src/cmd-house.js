@@ -71,8 +71,10 @@ export const houseCommands={
 if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();return},
 'light':(app,value,origin)=>{
    if(app.ui.panel)app.ui.close();sim.changeLight(app.state);app.save();app.refreshUI();
-   const knock=app.state.mischief?.item?'nightStill':'nightHint-'+app.state.day%4;
-   if(sim.isNight(app.state))app.say(app.ui.t(knock));return;
+   const gone=app.state.mischief?.item;
+   const knock=gone?app.ui.t('nightStill')+' '+app.ui.t('mischief-item-'+gone)+'.':
+    app.ui.t('nightHint-'+app.state.day%4);
+   if(sim.isNight(app.state))app.say(knock);return;
   },
 'search':(app,value)=>{app.mischief?.search(value);return;},
 'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');return;},
