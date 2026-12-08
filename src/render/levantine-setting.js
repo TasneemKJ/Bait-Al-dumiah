@@ -97,7 +97,8 @@ export function createLevantineSetting(parent){
  box(staticRoot,.24,1.02,-1.285,.075,.13,.012,brass);box(staticRoot,.24,1.035,-1.277,.016,.016,.006,dark);
  box(staticRoot,.24,1.005,-1.277,.008,.03,.006,dark);
  // Extend the display's front edge into a narrow courtyard, outside room slots.
- box(staticRoot,0,-.37,2.93,10.2,.32,1.64,wood,true);
+ // its wood reaches down to the plinth's foot line (y -.70): at -.53 the courtyard hung over the table (2026-12-08)
+ box(staticRoot,0,-.455,2.93,10.2,.49,1.64,wood,true);
  box(staticRoot,0,-.20,2.93,10.24,.055,1.67,stone,true);
  const tile=new T.Mesh(new T.PlaneGeometry(9.92,1.45),
    new T.MeshStandardMaterial({map:floorMap(),roughness:.86}));tile.rotation.x=-Math.PI/2;

@@ -5,7 +5,8 @@ import * as T from 'three';
 // pattern keeps one size on every device. `home` eases to 0 on Play, which leaves the play backdrop untouched.
 // Room colours are written as sRGB and linearised (pow 2.2) before the shader's colour-space step.
 export const HOME_GLSL=`
-uniform float home; uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr; uniform vec4 plinth;
+uniform float home; uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
+uniform vec4 plinth; uniform vec4 porch;
 float boxSd(vec2 p,float s){vec2 d=abs(p)-vec2(s);return length(max(d,0.))+min(max(d.x,d.y),0.);}
 // An eight-point star (khatam): two squares, one turned an eighth of a turn.
 float khatam(vec2 p,float s){vec2 r=vec2(p.x-p.y,p.x+p.y)*.7071;return min(boxSd(p,s),boxSd(r,s));}
@@ -24,6 +25,13 @@ vec3 homeWall(vec2 px,vec2 uv,float night){
  float edge=smoothstep(.35,1.05,length((uv-vec2(.5,.55))*vec2(1.,1.15)));
  return c*(1.-edge*mix(.16,.42,night));
 }
+// One slab's contact shadow: its front bottom edge (x0,y0)-(x1,y1) in uv, a tight dark line then a soft penumbra.
+float contact(vec2 uv,vec4 e,float night){
+ float t=clamp((uv.x-e.x)/max(e.z-e.x,1e-4),0.,1.),below=(mix(e.y,e.w,t)-uv.y)*res.y;
+ float side=smoothstep(e.x-.02,e.x+.03,uv.x)*(1.-smoothstep(e.z-.03,e.z+.02,uv.x));
+ float b=max(below,0.);
+ return side*step(-1.,below)*(mix(.62,.72,night)*exp(-b/2.5)+mix(.30,.38,night)*exp(-b/16.));
+}
 vec3 homeTable(vec2 px,vec2 uv,float night){
  float depth=clamp((horizon-uv.y)/max(horizon,.05),0.,1.);
  vec3 c=mix(mix(vec3(.55,.38,.33),vec3(.25,.17,.17),night),mix(vec3(.36,.24,.22),vec3(.12,.08,.09),night),depth);
@@ -34,11 +42,10 @@ vec3 homeTable(vec2 px,vec2 uv,float night){
  c+=exp(-dot(d,d)*3.)*mix(vec3(.05,.035,.025),vec3(.16,.09,.04),night);
  float rim=1.-smoothstep(0.,2.5,(horizon-uv.y)*res.y);
  c=mix(c,mix(vec3(.75,.60,.52),vec3(.45,.33,.26),night),rim*.5);
- // the plinth's contact shadow on the wood, just in front of its bottom edge, so the house rests on the table
- float t=clamp((uv.x-plinth.x)/max(plinth.z-plinth.x,1e-4),0.,1.),edge=mix(plinth.y,plinth.w,t);
- float below=(edge-uv.y)*res.y;
- float inside=smoothstep(plinth.x-.01,plinth.x+.03,uv.x)*(1.-smoothstep(plinth.z-.03,plinth.z+.01,uv.x));
- return c*(1.-inside*step(0.,below)*exp(-below/7.)*mix(.42,.55,night));
+ // contact shadows on the wood in front of the plinth and of the courtyard slab, so the house rests on the table;
+ // each slab's mesh hides the shadow behind it, so the darker of the two is right everywhere
+ float occl=max(contact(uv,plinth,night),contact(uv,porch,night));
+ return c*(1.-min(occl,.8)); // a tight dark contact line, then a soft penumbra on the wood
 }
 vec3 homeRoom(vec3 play,float night){
  if(home<=0.)return play;
@@ -48,11 +55,14 @@ vec3 homeRoom(vec3 play,float night){
  return mix(play,room,home);
 }`;
 export function homeUniforms(){return {home:{value:0},horizon:{value:.3},focus:{value:new T.Vector2(.5,.55)},
- res:{value:new T.Vector2(390,844)},dpr:{value:1},plinth:{value:new T.Vector4(0,-1,0,-1)}}}
+ res:{value:new T.Vector2(390,844)},dpr:{value:1},
+ plinth:{value:new T.Vector4(0,-1,0,-1)},porch:{value:new T.Vector4(0,-1,0,-1)}}}
 const back=new T.Vector3(),middle=new T.Vector3(),size=new T.Vector2(),fl=new T.Vector3(),fr=new T.Vector3();
 // The plinth's front bottom corners in the house's own frame (ornaments.js createGarden: 12.8 wide, bottom y -.70,
 // front z .08+2.5), carried through the house's world matrix: the house is turned, so the edge slopes on screen.
 export const PLINTH_FRONT={x:6.4,y:-.7,z:2.58};
+// The courtyard slab's front bottom corners (levantine-setting.js: 10.2 wide, bottom -.70, front 2.93+.82).
+export const PORCH_FRONT={x:5.1,y:-.7,z:3.75};
 // The table's far edge sits just behind the house's plinth, and the lamp pool behind the middle of the house.
 export function updateHomeUniforms(u,{mix=0,camera,renderer,house=null}={}){
  u.home.value=mix;if(!(mix>0)||!camera||!renderer)return;
@@ -60,9 +70,13 @@ export function updateHomeUniforms(u,{mix=0,camera,renderer,house=null}={}){
  back.set(0,-.7,-3.4).project(camera);middle.set(0,6.2,0).project(camera);
  u.horizon.value=T.MathUtils.clamp(back.y*.5+.5,.04,.9);
  u.focus.value.set(middle.x*.5+.5,middle.y*.5+.5);
- if(!house){u.plinth.value.set(0,-1,0,-1);return;}
+ if(!house){u.plinth.value.set(0,-1,0,-1);u.porch.value.set(0,-1,0,-1);return;}
  house.updateMatrixWorld();const {x,y,z}=PLINTH_FRONT;
  house.localToWorld(fl.set(-x,y,z)).project(camera);house.localToWorld(fr.set(x,y,z)).project(camera);
  if(fl.x>fr.x)[fl.x,fr.x,fl.y,fr.y]=[fr.x,fl.x,fr.y,fl.y];
  u.plinth.value.set(fl.x*.5+.5,fl.y*.5+.5,fr.x*.5+.5,fr.y*.5+.5);
+ const P=PORCH_FRONT;house.localToWorld(fl.set(-P.x,P.y,P.z)).project(camera);
+ house.localToWorld(fr.set(P.x,P.y,P.z)).project(camera);
+ if(fl.x>fr.x)[fl.x,fr.x,fl.y,fr.y]=[fr.x,fl.x,fr.y,fl.y];
+ u.porch.value.set(fl.x*.5+.5,fl.y*.5+.5,fr.x*.5+.5,fr.y*.5+.5);
 }
