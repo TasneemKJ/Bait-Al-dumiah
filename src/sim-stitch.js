@@ -9,8 +9,20 @@ export function createStitch(s,mode){
  const level=mode==='mend'?0:activityLevel(s,'stitch'),patternId=mode==='mend'?
    'bear-seam':['leaf','diamond','jasmine','heart'][level];
  const p=STITCH_PATTERNS.find(p=>p.id===patternId).sections[0][0],needle={x:p[0],y:p[1]};
- return {id:'stitch',mode,phase:'sew',level,patternId,section:0,distance:0,needle,target:{...needle},
+ const a={id:'stitch',mode,phase:'sew',level,patternId,section:0,distance:0,needle,target:{...needle},
    pressed:false,loose:false,travel:0,alignmentTravel:0,repairs:0,capture:null,result:null};
+ // An unfinished seam left on the hoop is picked up where it stopped
+ // (three blind runs, 2026-12-08, lost it on leaving).
+ const h=s.activities.hoop;s.activities.hoop=null;
+ if(h&&h.mode===mode&&h.patternId===patternId&&h.section<stitchSections(a).length){
+  a.section=h.section;a.distance=h.distance;a.needle=stitchFront(a,stitchSections(a));a.target={...a.needle}}
+ return a;
+}
+// Leaving the cloth mid-seam keeps the place: only its pattern, section and distance, so a save can hold it too.
+export function hoopStitch(s){
+ const a=s.activities.active;
+ if(a?.id==='stitch'&&a.phase==='sew'&&(a.section>0||a.distance>0))
+  s.activities.hoop={mode:a.mode,patternId:a.patternId,section:a.section,distance:a.distance};
 }
 export function stitchStatus(s){
  const a=stitchActive(s);if(!a)return null;const sections=stitchSections(a),e=stitchEdge(a,sections);

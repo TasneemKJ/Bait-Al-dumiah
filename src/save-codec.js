@@ -1,5 +1,5 @@
 import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,MILESTONES,SEW_DAILY,BASKET_MAX,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,
-  ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS} from './content.js';
+  ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS,STITCH_PATTERNS} from './content.js';
 import {createState} from './sim-state.js';
 import {clamp,integer,has} from './sim-util.js';
 import {restoreArc} from './sim-arc.js';
@@ -58,6 +58,10 @@ function restoreValid(v){
    clamp(v.activities.lastReward[a.id],-ACTIVITY_COOLDOWN,s.elapsed):-ACTIVITY_COOLDOWN}
  if(Array.isArray(v.activities?.teaRecords))s.activities.teaRecords=s.activities.teaRecords.map((_,
    i)=>Number.isFinite(v.activities.teaRecords[i])?integer(v.activities.teaRecords[i],0,100):null);
+ {const h=v.activities?.hoop,p=h&&STITCH_PATTERNS.find(p=>p.id===h.patternId);
+  if(p&&['ritual','mend'].includes(h.mode)&&Number.isInteger(h.section)&&h.section>=0&&
+   h.section<p.sections.length&&Number.isFinite(h.distance))
+   s.activities.hoop={mode:h.mode,patternId:p.id,section:h.section,distance:clamp(h.distance,0,8)}}
  if(Array.isArray(v.activities?.stitchRecords))s.activities.stitchRecords=s.activities.stitchRecords.map((_,
    i)=>Number.isFinite(v.activities.stitchRecords[i])?integer(v.activities.stitchRecords[i],0,100):null);
  for(const r of ROOMS)s.restoration[r.id]=integer(v.restoration?.[r.id],0,3);

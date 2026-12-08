@@ -14,7 +14,7 @@ export function createState(){
   activities:{mastery:Object.fromEntries(ACTIVITIES.map(a=>[a.id,0])),
     completed:Object.fromEntries(ACTIVITIES.map(a=>[a.id,0])),
     lastReward:Object.fromEntries(ACTIVITIES.map(a=>[a.id,-ACTIVITY_COOLDOWN])),teaRecords:[null,null,
-      null,null],stitchRecords:[null,null,null,null],active:null},
+      null,null],stitchRecords:[null,null,null,null],active:null,hoop:null},
   restoration:Object.fromEntries(ROOMS.map(r=>[r.id,0])),
   story:{chapter:0,step:0,lastAction:null,lastActionAt:-10},
   introSeen:false,arc:freshArc(),mischief:freshMischief(),music:freshMusic(),

@@ -1,7 +1,7 @@
 import {earn,emit,grantWish,checkMilestones,growBond,activityDef,activityLevel,completeActivity,
   storyStatus} from './sim-core.js';
 import {createTea,stepTea,releaseTea} from './sim-tea.js';
-import {stitchActive,stitchSections,createStitch,releaseStitch} from './sim-stitch.js';
+import {stitchActive,stitchSections,createStitch,releaseStitch,hoopStitch} from './sim-stitch.js';
 import {stepChimes,cancelChime,replayChimes} from './sim-chimes.js';
 import {clamp,has,fail} from './sim-util.js';
 import {isNight,wishFor,bondLevel,wishReward,currentStreak,inFavoriteRoom,isContent,
@@ -201,7 +201,7 @@ export function beginActivity(s,id){
 // Ending a run hands back any story beat it completed, so callers never read the finished run.
 export function endActivity(s){
  const storyResult=s.activities.active?.result?.storyResult??null;
- releaseTea(s);releaseStitch(s);cancelChime(s);s.activities.active=null;return {ok:true,storyResult};
+ releaseTea(s);releaseStitch(s);cancelChime(s);hoopStitch(s);s.activities.active=null;return {ok:true,storyResult};
 }
 // Replay a physical ritual from its own surface: a finished run restarts; a lullaby still being played
 // replays its phrase for free instead.
