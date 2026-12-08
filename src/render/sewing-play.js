@@ -137,6 +137,8 @@ function sewingSnapshot({stitch,table,finish,tip,grip,spool,finishCenter}){
   finish:{center:finishCenter,size:[...table.finishSize],visible:finish.visible}};
 }
 
+// Seam guide: the house's plum, like tailor's chalk, 5.6:1 on the patch (was 1.63:1; three blind runs on 2026-12-08
+// could not see the seam). Gate: tests/seam-legible.test.mjs.
 export function createSewingPlay(parent){
  const table=STITCH_TABLE,room=ROOMS.find(r=>r.id===table.room),root=new T.Group();
  root.name='physical-sewing-table';root.visible=false;
@@ -145,7 +147,7 @@ export function createSewingPlay(parent){
  const linen=new T.MeshStandardMaterial({color:0xffffff,map:texture('fabric',['#f1e1c7',
    '#dccbab']),roughness:1,side:T.DoubleSide});
  const threadMaterial=new T.MeshStandardMaterial({color:0xa74345,roughness:.60,side:T.DoubleSide});
- const guideMaterial=new T.MeshStandardMaterial({color:0x947989,roughness:1,side:T.DoubleSide});
+ const guideMaterial=new T.MeshStandardMaterial({color:0x422535,roughness:1,side:T.DoubleSide});
  buildWorkboard(root,table,{cream,wood,brass});
  const cloth=mesh(root,new T.CircleGeometry(table.hoopRadius-.025,48),linen,[0,0,0],
    'stitch-working-cloth');cloth.rotation.x=-Math.PI/2;
@@ -173,7 +175,7 @@ export function createSewingPlay(parent){
     nextGuidePoint:null,finishedClothVisible:false};return}
   const key=JSON.stringify([stitch.patternId,stitch.sections]);
   if(key!==patternKey){const old=guide.geometry;
-  guide.geometry=strandGeometry(allPoints(stitch.sections),table.clothScale,.010,.003,
+  guide.geometry=strandGeometry(allPoints(stitch.sections),table.clothScale,.013,.003,
     .002);old.dispose();patternKey=key}
   const nextTrailKey=JSON.stringify(stitch.acceptedTrail);
   if(nextTrailKey!==trailKey){const old=trail.geometry,
