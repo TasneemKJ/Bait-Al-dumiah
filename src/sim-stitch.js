@@ -1,7 +1,7 @@
 // The physical sewing ritual: needle, thread, finish.
 import {activityLevel,completeActivity,storyStatus,advanceStory} from './sim-core.js';
 import {integer,fail} from './sim-util.js';
-import {requiredLength,stitchEdge,acceptedTrail} from './stitch-path.js';
+import {requiredLength,stitchEdge,stitchFront,acceptedTrail} from './stitch-path.js';
 import {STITCH_PATTERNS} from './content.js';
 export const stitchActive=s=>s.activities.active?.id==='stitch'?s.activities.active:null;
 export const stitchSections=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
@@ -45,11 +45,15 @@ export function releaseStitch(s){
  const a=stitchActive(s);if(!a)return fail('stitchNotActive');a.pressed=false;
  a.capture=null;a.target={...a.needle};return {ok:true};
 }
+const point0=p=>({x:p[0],y:p[1]});
 export function unpickStitch(s){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s);
  if(a.pressed)return fail('stitchHeld');
  if(a.section>=stitchSections(a).length||(!a.loose&&a.distance<=0))return fail('stitchNoRepair');
- const p=stitchSections(a)[a.section][0];a.distance=0;a.loose=false;a.capture=null;a.needle={x:p[0],y:p[1]};
+ // A slack thread is rethreaded at the last good stitch and keeps the work (two blind runs, 2026-12-08, lost a half
+ // seam to one slip); a spool tap on a taut seam still unpicks the section to redo it.
+ const p=a.loose?stitchFront(a,stitchSections(a)):(a.distance=0,point0(stitchSections(a)[a.section][0]));
+ a.loose=false;a.capture=null;a.needle={x:p.x,y:p.y};
  a.target={...a.needle};a.repairs++;return {ok:true};
 }
 export function finishStitch(s){
