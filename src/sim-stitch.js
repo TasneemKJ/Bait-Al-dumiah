@@ -1,7 +1,7 @@
 // The physical sewing ritual: needle, thread, finish.
 import {activityLevel,completeActivity,storyStatus,advanceStory} from './sim-core.js';
 import {integer,fail} from './sim-util.js';
-import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain} from './stitch-path.js';
+import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain,moveStitch} from './stitch-path.js';
 import {STITCH_PATTERNS} from './content.js';
 export const stitchActive=s=>s.activities.active?.id==='stitch'?s.activities.active:null;
 export const stitchSections=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
@@ -52,11 +52,17 @@ export function controlStitch(s,input){
    Object.keys(input).some(k=>!['x','y','pressed'].includes(k))||!Number.isFinite(input.x)||
    input.x< -1||input.x>1||!Number.isFinite(input.y)||input.y< -1||input.y>1||
      typeof input.pressed!=='boolean')return fail('invalid');
- const a=stitchActive(s);a.target={x:input.x,y:input.y};a.pressed=input.pressed;
+ const a=stitchActive(s);if(!input.pressed)landCapture(a);a.target={x:input.x,y:input.y};a.pressed=input.pressed;
  if(!input.pressed)a.capture=null;return {ok:true};
 }
-export function releaseStitch(s){
- const a=stitchActive(s);if(!a)return fail('stitchNotActive');a.pressed=false;
+// A lift while the seam's end is pulling the needle in lets that last stitch land (blind run 2026-12-08-22-24: the
+// needle trails the finger, the lift cancelled the pull, and the seam stayed at 97% for five tries).
+function landCapture(a){
+ if(!a.capture||a.loose||!a.pressed)return;const sections=stitchSections(a);
+ for(let k=0;k<40&&a.capture&&!a.loose;k++)moveStitch(a,sections,.05);
+}
+export function releaseStitch(s,{land=true}={}){
+ const a=stitchActive(s);if(!a)return fail('stitchNotActive');if(land)landCapture(a);a.pressed=false;
  a.capture=null;a.target={...a.needle};return {ok:true};
 }
 const point0=p=>({x:p[0],y:p[1]});

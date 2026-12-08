@@ -72,7 +72,7 @@ function newDay(s){
  emit(s,{type:'dawn',day:s.day,wishes,fresh,earned:s.earnedToday,streak:currentStreak(s)});s.earnedToday=0;
 }
 export function step(s,dt){
- if(s.paused){if(s.activities.active?.id==='stitch')releaseStitch(s);cancelChime(s);
+ if(s.paused){if(s.activities.active?.id==='stitch')releaseStitch(s,{land:false});cancelChime(s);
  return}if(!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,1);s.elapsed+=dt;s.clock+=dt;s.dayTime=Math.min(1e6,s.dayTime+dt);
  stepTea(s,dt);stepChimes(s,dt);const stitching=stitchActive(s);

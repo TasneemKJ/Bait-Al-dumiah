@@ -74,11 +74,13 @@ test('jasmine acute turn and 30/120Hz cadence consume equivalent paid movement',
  const run=dt=>{const s=sim.createState();s.activities.mastery.stitch=5;sim.beginActivity(s,'stitch');fillStitch(s,dt);return active(s)};
  const a=run(1/30),b=run(1/120);assert.equal(a.section,5);assert.equal(b.section,5);near(a.travel,b.travel,1e-6);near(a.alignmentTravel,b.alignmentTravel,1e-6);
 });
-test('cancel inside vertex disk cannot stationary rearm but new valid forward movement can',()=>{
+// 2026-12-09: a lift inside the vertex disk lands the last stitch (blind run 2026-12-08-22-24 stalled at 97% when the
+// lift cancelled the pull); it still never re-arms from standing still afterwards.
+test('a lift inside the vertex disk lands the stitch and never rearms from standing still',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');const a=active(s),p=sim.stitchStatus(s).sections[0][1];
- move(s,p[0]+.03,p[1],.54);assert.ok(a.capture,'capture should still be traveling');sim.releaseStitch(s);assert.equal(a.capture,null);
- move(s,a.needle.x,a.needle.y,.1);assert.equal(a.capture,null);const d=a.distance;
- move(s,p[0],p[1],.003);assert.ok(a.capture||a.distance>=.5-1e-8);assert.ok(a.distance>d);assert.ok(a.distance<=a.travel+1e-6);
+ move(s,p[0]+.03,p[1],.54);assert.ok(a.capture,'capture should still be traveling');const d=a.distance;sim.releaseStitch(s);
+ assert.equal(a.capture,null);assert.ok(a.distance>d,'the lift did not land the stitch');assert.ok(a.distance<=a.travel+1e-6);
+ const landed=a.distance;move(s,a.needle.x,a.needle.y,.1);assert.equal(a.capture,null);assert.equal(a.distance,landed);
 });
 test('last vertex freezes held needle and all waste until explicit release and finish',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');fillStitch(s);const a=active(s);sim.controlStitch(s,{x:1,y:1,pressed:true});
