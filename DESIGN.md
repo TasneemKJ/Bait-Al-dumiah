@@ -164,9 +164,8 @@ Sheets on a phone floor every text run at 15 px (17 px with Large text); the aud
 Settings in the app offers **A picture of your house → Share**: the renderer draws the player's own whole house at night once, the page crops it 4:5 and adds both names, the day and the dolls' names on a plum band, and TasKit's existing share sheet takes the PNG (no account, no network; `NSPhotoLibraryAddUsageDescription` set for Save Image). Not offered on the web.
 
 ## 1.1: a first week with a destination, and a house that breathes (2026-11-13)
-Free days 5–7 had nothing new and the reason to return was thin. Craft borrowed, nothing copied: Cozy Grove's
-paced daily drip (but counted in our own visit days, not a real-time lock), Spiritfarer's unsaid memories (spoken
-here by our canary), Unpacking's "the room tells the story" (strands of jasmine thread, a ribbon on the jasmine).
+Free days 5–7 had nothing new and the reason to return was thin. Craft borrowed, nothing copied: the paced daily drip of a cozy ghost-town life sim (but counted in our own visit days, not a real-time lock), the unsaid memories of a cozy farewell-management game (spoken
+here by our canary), the "the room tells the story" idea of a wordless object-placement puzzle (strands of jasmine thread, a ribbon on the jasmine).
 - **Visit days, not dawns** (`src/sim-arc.js`): a visit day is a new, later calendar date the house was opened (or
   left open past midnight). Hurried dawns never count; a clock set back counts nothing. Saved as `arc`
   (whitelisted, clamped; older saves start at 0, so every player gets the whole arc). The date is passed in; the
@@ -194,7 +193,7 @@ here by our canary), Unpacking's "the room tells the story" (strands of jasmine 
 
 
 ## Backlog from random stimulus (2026-11-14)
-- **(Built in 1.2, see below.) The midnight visitor takes something.** Each night the little visitor takes one small thing (a button, a ribbon, the teaspoon) and hides it somewhere in the house. Tapping rooms and objects searches (this also gives scene taps a purpose: in a WebKit play test most scene taps did nothing). Found by the next night: the doll who owned it brightens. Missed: she is quiet for a day. Each loss gets a short dry elegy in fusha with gentle dark humour, e.g. «رحلت الملعقة الصغيرة في ظروف غامضة، ولم يحضر جنازتها أحد». Makes the "creepy" half visible, gives stakes and a reason to return daily. Comparables: Hidden Folks (tap-to-search), Toca Boca (touch exploration), Animal Crossing (mischief, never cruel).
+- **(Built in 1.2, see below.) The midnight visitor takes something.** Each night the little visitor takes one small thing (a button, a ribbon, the teaspoon) and hides it somewhere in the house. Tapping rooms and objects searches (this also gives scene taps a purpose: in a WebKit play test most scene taps did nothing). Found by the next night: the doll who owned it brightens. Missed: she is quiet for a day. Each loss gets a short dry elegy in fusha with gentle dark humour, e.g. «رحلت الملعقة الصغيرة في ظروف غامضة، ولم يحضر جنازتها أحد». Makes the "creepy" half visible, gives stakes and a reason to return daily. Comparables: a hidden-object search game (tap-to-search), a dollhouse play game (touch exploration), a cozy island-life sim (mischief, never cruel).
 - Also from the play test: the decor placement card stays open across other actions; offer a clear cancel/close.
 
 ## 1.2: The canary's silence (صمت الكناري) (2026-11-14)
@@ -246,10 +245,10 @@ house did nothing. Now the little visitor has a face the player acts against, ev
 - **Memory:** the journal's *Borrowed by the visitor* keeps the last twelve, safely home or with its elegy.
 - **Save:** `mischief` (nights, what and where, deadline, quiet days, log), whitelisted and clamped in `restore()`;
   everything shown is drawn from it, so a reload mid-night shows the same house. Never sold, nothing to buy.
-- **Comparables, learned not copied:** *Hidden Folks* answers every tap with a little sound or rustle and keeps the
+- **Comparables, learned not copied:** *A hidden-object search game* answers every tap with a little sound or rustle and keeps the
   search inside the picture; ours does too, but hunts one thing with an owner and a deadline, and wrong touches
-  say warmer or colder by room. *Toca Life* makes every object touchable with no failure; ours keeps that
-  generosity (every nook answers) but adds a small, kind stake. *Animal Crossing*'s lost items return to a neighbour
+  say warmer or colder by room. *A dollhouse play game* makes every object touchable with no failure; ours keeps that
+  generosity (every nook answers) but adds a small, kind stake. *A cozy island-life sim*'s lost items return to a neighbour
   for friendship; ours is hidden on purpose by a creature you can see, on a clock, and its loss gets a funeral. The
   dry elegies, the thing's ghost and the footprints are this house's own.
 - **Budgets:** the whole house at night with a thing missing (390x844) draws 374 calls (ceiling 388; 361 before)
@@ -259,7 +258,7 @@ house did nothing. Now the little visitor has a face the player acts against, ev
 ## Backlog from random stimulus (2026-11-14, round 2)
 
 ## Stimulus #11 (2026-11-14 06:25): broken clock · radio static · a seed
-**Comparables:** Unpacking (a story told by objects), Gris (wordless sadness), What Remains of Edith Finch (each room is one life).
+**Comparables:** A wordless object-placement puzzle (a story told by objects), a wordless grief story (sadness without words), a family-memory story game (each room is one life).
 - **Broken clock → «الساعة الواقفة».** Every room has a clock stopped at the moment its occupant left. Tea poured at exactly that minute moves the clock forward one minute, and a short memory appears on the wall. Each correct pour restores something in the house, which gives the tea a meaning beyond a recipe.
 - **Radio static → «الإذاعة».** A radio in the sitting room picks up a single phrase each night between the static. Tuning it is a gentle drag gesture, and the phrase is a clue for the next night. For subscribers, a weekly broadcast with a new story. Dark humour: «نشرة الأحوال الجوية: غيوم فوق المقبرة، وصفاء في غرفة الجلوس».
 - **Seed → a plant on the windowsill** that grows only when the dolls are cared for. It needs no extra screens.
@@ -271,30 +270,30 @@ The hallway mirror shows one doll more than the room holds, standing where a dol
 ## Backlog from random stimulus (2026-11-14, round 3)
 ## #19 (random-stimulus) «خيال الظل»
 Some nights Noor's lamp throws the dolls' shadows on the bedroom wall. The ghost casts a shape (a bird, a cat, a camel); you drag a doll's arms to answer it with the same shadow before the lamp gutters. Get the sequence right and the shadows play a short scene of how the house came to be (the girl who owned it, the first tea, the night the ghost arrived), one scene per success, in warm silhouette on the plaster. A miss: the ghost's shadow laughs silently and the lamp goes out. Subscription (the canary): a new shadow story each month. Dry line: «الأشباح لا تملك ظلًّا. هذا ظلّ مستعار».
-Comparables: Simon (memory), Limbo (silhouette mood), the Levantine shadow theatre (Karagöz / Haci Ivat tradition). Ours: the dolls' own hands make the story.
+Comparables: a memory-sequence game (memory), a wordless shadow platformer (silhouette mood), the Levantine shadow theatre (Karagöz / Haci Ivat tradition). Ours: the dolls' own hands make the story.
 
 ## #19b «رسائل صاحبة البيت»
 Letters from the grown girl who once owned the dollhouse, now far away, asking after each doll by name. Your care that week is what the reply says.
 - **The ghost's cobwebs (بيت العنكبوت), random stimulus #25:** rooms left untouched for a few days gather dust and fine cobwebs in their corners (drawn as pale silver threads that catch the lamplight). Wiping them (a sweep of the finger across the corner) pleases the dolls; Lina hums. But the ghost has been collecting them: each wiped web makes it sulk for a night (it hides, no visit, no gift), and each web left alone becomes a tiny lace curtain it hangs in the attic. A house too clean is a lonely ghost; too dusty and the dolls cough. Dry line from the ghost: «هذا ليس غبارًا. هذا ديكور».
 - **The music box (صندوق الموسيقى), #25b:** wind it with a circular drag; while it plays the dolls dance and the visitor stays away. Overwind and the spring snaps; mend it with the needle.
-- Comparables: Unpacking (care through objects), Animal Crossing (a house that reacts), Luigi's Mansion (a ghost with tastes). Ours: two kinds of tenants who want opposite houses.
+- Comparables: a wordless object-placement puzzle (care through objects), a cozy island-life sim (a house that reacts), a haunted-mansion game (a ghost with tastes). Ours: two kinds of tenants who want opposite houses.
 - **The ghost's tea party (حفلة شاي الشبح), random stimulus #31:** once a week the ghost leaves an invitation on the parlour table, in wobbly handwriting. Lina pours for every guest with the existing teapot pour, but each guest takes it differently and says so only once: Sami half a cup with the steam still rising, Noor a quarter (she "does not drink, only holds"), the visiting neighbour doll strong and to the brim, and the ghost "cold and empty, poured with respect" (tilt the pot over its cup without letting a drop fall). Get every cup right and the ghost gives a gift from the attic; spill and the guests make polite faces and leave early. Uses the pour players already know, but rewards memory and a steady hand. Ghost: «الشاي البارد الفارغ هو الأصيل. الباقي تقليد».
 - **The snow globe night (ليلة كرة الثلج), #31b:** a crack in the attic lets snow into the house; drag to shake the house gently and settle it, or everything inside stirs and the dolls tumble, to the ghost's delight.
-- Comparables: Cooking Mama (precise motions), Overcooked (orders to remember), Animal Crossing (guests with tastes). Ours: hospitality as a skill, with a guest who wants nothing at all.
+- Comparables: Cooking Mama (precise motions), a co-op kitchen-chaos game (orders to remember), a cozy island-life sim (guests with tastes). Ours: hospitality as a skill, with a guest who wants nothing at all.
 - **Noor's lullaby (تهويدة نور), random stimulus #37:** some nights Noor will not sleep. Rock her bed with a slow side-to-side drag; the canary hums a lullaby in time with your hand. Too fast and she sits up again, too slow and the song falters; a steady rhythm and her eyes close one at a time. The ghost tries to help by singing along, a beat behind and a little flat; let it (tap the ghost) and Noor giggles herself awake, or ask it to hush and it sulks in the attic until morning. A well-slept Noor wakes with more comfort and tells a dream at breakfast (one dry line each morning). Ghost: «صوتي ليس نشازًا. أنا أغنّي لآذانٍ من القرن القادم».
 - **The moth at the lamp (فراشة المصباح), #37b:** a moth circles Noor's lamp every night; shoo it out of the window, or let it stay and find the ghost has named it.
-- Comparables: Florence (gesture as feeling), Neko Atsume (small daily rituals), Spiritfarer (care at bedtime). Ours: the canary's song played by your own hand.
+- Comparables: a wordless relationship story in app form (gesture as feeling), a cat-visiting collector game (small daily rituals), a cozy farewell-management game (care at bedtime). Ours: the canary's song played by your own hand.
 
 ## #43 (random-stimulus) «لوح التصوير الطويل» — stimuli: a Victorian photographer · a pawn shop · "everything upside down"
-- **The long-exposure portrait (best).** Once a week, an old box camera sets up in the hall and the house sits for a portrait. The exposure lasts ten seconds, and the player must touch nothing: a doll that moves comes out blurred. While the player holds still, the ghost walks around the rooms. It never shows in the room, only on the plate. The plates collect in a family album on the hall wall, and over the weeks the ghost gets a little closer to the dolls. The challenge is holding still while something moves. The value: the album is a record of the house that cannot be faked, and only the subscription adds a second, night plate («لوح الليل»). Album line: «في اللوح الثالث يقف أحدٌ خلف لينا. لا أحد يذكر أنه كان هناك.» / "In the third plate, someone is standing behind Lina. No one remembers being there." Comparables: Fatal Frame (the camera shows the ghost), What Remains of Edith Finch (a house of memories), Unpacking (a story told through objects). Take the craft, not the content.
+- **The long-exposure portrait (best).** Once a week, an old box camera sets up in the hall and the house sits for a portrait. The exposure lasts ten seconds, and the player must touch nothing: a doll that moves comes out blurred. While the player holds still, the ghost walks around the rooms. It never shows in the room, only on the plate. The plates collect in a family album on the hall wall, and over the weeks the ghost gets a little closer to the dolls. The challenge is holding still while something moves. The value: the album is a record of the house that cannot be faked, and only the subscription adds a second, night plate («لوح الليل»). Album line: «في اللوح الثالث يقف أحدٌ خلف لينا. لا أحد يذكر أنه كان هناك.» / "In the third plate, someone is standing behind Lina. No one remembers being there." Comparables: Fatal Frame (the camera shows the ghost), a family-memory story game (a house of memories), a wordless object-placement puzzle (a story told through objects). Take the craft, not the content.
 - **Pawn for the Midnight Visitor.** A doll's keepsake can be pledged to the Visitor to get a lost doll back. The keepsake leaves the room for good.
 
 ## #49 (random-stimulus) «مفتاح الصندوق الموسيقي» — stimuli: a music box running down · "the house shrinks in winter" · a seamstress's tape measure
-- **The music box key (best).** Each doll has a small music box in her room. It runs down slowly over the night. There is only one brass key in the house, and the player carries it by dragging it from room to room and turns it with a circular finger motion. A box wound before midnight plays to its end, and its doll dances quietly in the dark. A box left to run down stops halfway through the tune, its doll sits still until morning, and she says nothing. The challenge is one key, three rooms and not enough time, so which room first? It gives the night a gentle rhythm of care instead of a timer. Line (understated): «توقّف صندوق نور عند منتصف اللحن. بقيت نور تنتظر بقيّته.» / "Noor's box stopped halfway through the tune. Noor stayed waiting for the rest of it." Comparables: Spiritfarer (caring as play), Neko Atsume (the reason to come back), Animal Crossing (a daily ritual). Take the craft, not the content.
+- **The music box key (best).** Each doll has a small music box in her room. It runs down slowly over the night. There is only one brass key in the house, and the player carries it by dragging it from room to room and turns it with a circular finger motion. A box wound before midnight plays to its end, and its doll dances quietly in the dark. A box left to run down stops halfway through the tune, its doll sits still until morning, and she says nothing. The challenge is one key, three rooms and not enough time, so which room first? It gives the night a gentle rhythm of care instead of a timer. Line (understated): «توقّف صندوق نور عند منتصف اللحن. بقيت نور تنتظر بقيّته.» / "Noor's box stopped halfway through the tune. Noor stayed waiting for the rest of it." Comparables: a cozy farewell-management game (caring as play), a cat-visiting collector game (the reason to come back), a cozy island-life sim (a daily ritual). Take the craft, not the content.
 - **The door-frame marks.** Pencil lines on the door frame record each doll's height across the seasons. A line that stays where it is says something without a word.
 
 ## #55 (random-stimulus) «مرآة الممرّ» — stimuli: a dusty hall mirror · a shadow-puppet theatre · "by candlelight only"
-Comparables: Monument Valley (a view that changes what is true), Unpacking (objects tell the story of a home), Little Nightmares (unease you can see). Ours stays ours: a dollhouse that remembers how it used to be.
+Comparables: an impossible-geometry puzzle game (a view that changes what is true), a wordless object-placement puzzle (objects tell the story of a home), a creepy-platformer horror game (unease you can see). Ours stays ours: a dollhouse that remembers how it used to be.
 - **Idea (best): the hall mirror.** An old mirror hangs in the hall, dusty, showing nothing. Wipe it (drag) and it shows the same room as it was years ago: the same furniture, but things stand in different places (the clock on the other wall, the cradle-less corner with a rocking chair, a photo that is now missing). Each evening one object in the real house is "wrong" against the mirror; putting it back where the mirror shows calms the house for the night (the ghost whispers less, and the canary sings at dusk). Ignoring it costs a little: the object moves again at night and the mirror clouds over. It teaches without words and rewards looking closely, which is exactly what the 3D dollhouse is good at.
 - The mirror also carries the slow mystery (STUDIO-BAR rule): each restored evening the mirror shows the past room a little more clearly, and a figure in it, never the face, until the last evening.
 - **The canary (subscription):** on a mirror evening it hops to the sill of the room where the wrong object stands, a gentle hint for subscribers only. Free players find it by looking.
@@ -302,7 +301,7 @@ Comparables: Monument Valley (a view that changes what is true), Unpacking (obje
 - Second idea (backlog): «مسرح الظلّ». By candlelight, moving the lamp throws the furniture's shadows on the walls, and one shadow shows the borrowed thing hidden behind something.
 
 ## #61 (random-stimulus) «ليلة الشمعة الواحدة»: stimuli: a power cut · a weather vane · "only one of anything"
-Comparables: Don't Starve (light as a resource that runs out), Kingdom Two Crowns (the night presses in), Unpacking (rooms tell the story). Ours stays ours: one candle, and the house decides who you sit with tonight.
+Comparables: a dark-night survival sim (light as a resource that runs out), a side-view kingdom-building game (the night presses in), a wordless object-placement puzzle (rooms tell the story). Ours stays ours: one candle, and the house decides who you sit with tonight.
 - **Idea (best): the night of one candle.**
   - Once a week the electricity goes out at dusk. The house goes dark except for one candle, which the player carries (drag) from room to room.
   - The candle burns down over the night. Each room needs a little light to settle: a doll who can't sleep, the canary's cage, the tea kettle that must not boil dry.
@@ -314,7 +313,7 @@ Comparables: Don't Starve (light as a resource that runs out), Kingdom Two Crown
 - **Second idea (backlog): the weather vane.** A vane on the roof turns with the evening wind. Whichever way it points, that room's window rattles later that night. A player who reads the vane closes the right shutter in time, and the room keeps its warmth for the morning tea.
 
 ## #67 (random-stimulus) «حلقة المفاتيح»: stimuli: a hotel night porter · a pocket watch on a chain · "not a single button"
-Comparables: Gone Home (the house is the interface), Return of the Obra Dinn (one object holds every tool), Unpacking (a home read through its things). Ours stays ours: a dollhouse whose doors open as the family trusts you.
+Comparables: a quiet house-exploration story game (the house is the interface), a ship-mystery deduction game (one object holds every tool), a wordless object-placement puzzle (a home read through its things). Ours stays ours: a dollhouse whose doors open as the family trusts you.
 - **Idea (best): the key ring by the door.** This serves D7 (fold the bar into the house, pillar 1).
   - The bottom bar goes. A brass key ring hangs on a hook inside the front door. Each tool is a key to a real place:
     - the hall dresser drawer holds the keepsakes;
@@ -335,15 +334,15 @@ Comparables: Gone Home (the house is the interface), Return of the Obra Dinn (on
   - A wet thing is not lost. It dries by morning with a mark that stays (a stain on the drawing, a curled letter), so the house remembers the night you couldn't cover.
   - The house says it plainly: «المطر يعرف طريقه إلى السقف. عندك وعاءان فقط.» At dawn, the count of dry rooms.
   - Act in the house (pillar 1), a ritual with a small cost (pillar 2), and a real choice of which thing to save. Challenge comes from triage under a moving threat, with no timer bar: the drip sound is the clock.
-  - Comparables, learned from but not copied: Mini Metro (demand that moves), A Little to the Left (household objects as the puzzle), Unpacking (a life told through things). Ours is one roof, two bowls, and things that keep their marks.
+  - Comparables, learned from but not copied: a minimal metro-line puzzle game (demand that moves), a tidy-the-shelves puzzle game (household objects as the puzzle), a wordless object-placement puzzle (a life told through things). Ours is one roof, two bowls, and things that keep their marks.
 - **Second idea (subscription value, not power): the canary's songbook.** Each night the canary learns a short tune from what happened in the house (the kettle, the rain on the bowls, the music box, the visitor's steps), made in code from that night's events. On the seventh night it sings the week back, and the songbook keeps every week. Something new every night for a subscriber; it never changes a search, a forecast or a score.
 - Test: the rain night must be losable without being cruel. A bot that moves bowls after the wind should keep at least 2 of 3 rooms dry; a bot that never moves them should keep 1. If both keep 3, add a drip.
 
 ## #80 (random-stimulus) «ثقب الباب»: stimuli: a moth at a lamp · an echo in a stairwell · "you may only see the house through a keyhole"
 Comparables, learned from but not copied:
 - Five Nights at Freddy's: limited looks at rooms you cannot enter freely. Ours inverts it: you look in to care, not to survive.
-- Return of the Obra Dinn: deduce from small signs.
-- Gone Home: a house read through its details.
+- A ship-mystery deduction game: deduce from small signs.
+- A quiet house-exploration story game: a house read through its details.
 
 Ours stays ours: a gentle bedtime round where opening a door has a cost.
 - **Idea (best): the bedtime round (جولة ما قبل النوم).** This is an everyday night challenge, not a weekly event, so Bait's evening always asks for a decision (owner: "easy, boring").
@@ -378,8 +377,8 @@ Ours stays ours: a gentle bedtime round where opening a door has a cost.
 - **Gentle dark humour:** «لم يستيقظ أحد. باستثناء القطّ، وهو لن يقول شيئاً… هذه المرّة».
 - **Comparables (learn, not copy):**
   - Untitled Goose Game sneaks for mischief;
-  - Unpacking tells a life through things;
-  - A Little to the Left orders the house.
+  - A wordless object-placement puzzle tells a life through things;
+  - A tidy-the-shelves puzzle game orders the house.
   - None makes stealth an act of kindness inside a dollhouse, with a creak map learned by daylight.
 - **D9:** free for everyone. The canary's subscription gets no creak warning and no extra cover. The canary's song (#74) may mark the night, as atmosphere only.
 - **Art:** the coin is a gold dot carried on the fingertip, and a creaking board flashes a faint ring of moonlight. Noor's room is lit only by the window light. No new panel; one line in the morning.
@@ -400,9 +399,9 @@ The jar fills before your eyes. To spend, you take buttons out of it with your h
 - **Secrets found by noticing (pillar 3):** when the jar is full of a single colour, a doll stops at it and says something about the past of the house.
 - **Gentle dark humour:** «الجرّة لا تنسى من أين جاء كلّ زرّ، حتى حين تنسى الدمى».
 - **Comparables (learn, not copy):**
-  - Animal Crossing's bells are a number;
-  - Unpacking tells a life through things;
-  - A Little to the Left sorts by colour.
+  - The bells of a cozy island-life sim are a number;
+  - A wordless object-placement puzzle tells a life through things;
+  - A tidy-the-shelves puzzle game sorts by colour.
   - None makes the currency things you sort and hold, with a memory you can keep or spend.
 - **D9:** free for everyone. The canary's subscription gives no extra button and no rare colour.
 - **Art:** the glass jar is drawn in 3D with refraction from the existing material; buttons are small discs with two or four holes, in the colours of their sources. Their sound on the glass is a soft tap. No new panel.
@@ -412,7 +411,7 @@ The jar fills before your eyes. To spend, you take buttons out of it with your h
 **Kernel:** on rainy nights a black umbrella stands dripping in the hall that no doll owns. Its owner is another shy guest, hiding somewhere in the house until dawn, and the drips are the only trail.
 - **Play (no menu):** follow the drops: on tiles they shine, on the rug they darken, on the stairs they stop where the owner hesitated. Tap the room where you think the guest hides; open its cupboard, lift its sheet.
 - **Challenge, a gentle deduction:** two trails cross on the second rainy night (the visitor's own and the stranger's), and only one leads to a room with a cold draught. A right guess before dawn: the guest leaves a seed in the window pot, and it grows a little each rainy night after. A wrong guess: the umbrella is gone at dawn, and the next rainy night has no guest.
-- **Comparables (learn, not copy):** Animal Crossing has visitors who simply arrive; Unpacking tells a story through objects; A Little to the Left has tidy puzzles. None hides a guest you find by reading rain on the floor.
+- **Comparables (learn, not copy):** A cozy island-life sim has visitors who simply arrive; a wordless object-placement puzzle tells a story through objects; a tidy-the-shelves puzzle game has tidy puzzles. None hides a guest you find by reading rain on the floor.
 - **Subscription rule (owner, 2026-11-15):** free for everyone; the canary brings nothing extra here and promises nothing.
 - **Art:** the drops as small lit points that dry over 2 minutes (a real clock for the hunt); the umbrella's black cloth beaded with light; the pot's sprout drawn leaf by leaf.
 - **Second idea (backlog):** the seed alone: a pot that grows only from what the dolls tell it at night.

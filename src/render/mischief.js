@@ -43,7 +43,8 @@ function place(root,def){
 }
 function createPuffs(root){
  // Drawn over the furniture it leaves and in a darker sepia, so it reads on cream plaster and on the jars
- // (iOS QA: pale and depth-tested, it hid inside the nook). Hidden Folks answers every wrong tap visibly too.
+ // (iOS QA: pale and depth-tested, it hid inside the nook).
+ // A hidden-object search game answers every wrong tap visibly too.
  const pool=Array.from({length:7},()=>{const s=sprite(root,PUFF,0);
   s.material.depthTest=false;s.renderOrder=20;return s});let born=-1,at=new T.Vector3(),kind='dust';
  return {

@@ -292,7 +292,7 @@ IDEAL: identify = Correct echoes and wrong-note recovery used nearly identical s
 10. Keep the response still under reduced motion; selected with a finite event window.
 11. Add a bright star particle for every correct note; deferred because mastery already owns earned stars.
 12. Alter charm pendulum speed by correctness; deferred because physical pull/release should remain consistent.
-13. Let the accepted halo decay within less than a second; selected to return attention to the next note.
+13. Let the accepted halo decay within less tha second; selected to return attention to the next note.
 14. Keep a recovery ring into the next demonstrated phrase; deferred because it would overlap the lesson.
 15. Draw a tiny reverse arrow on each charm; deferred because sequence direction is already in localized instructions.
 16. Give each wrong note a separate caption; deferred because audio-free light cues already show the demonstration.

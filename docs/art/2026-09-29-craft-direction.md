@@ -14,7 +14,7 @@ marks repay attention. Microdetail must average away cleanly on a phone.
 
 **Ornament follows construction.** Put stitches on hems, cuffs and chest panels;
 leave the pocket and central linen quiet. Grain follows the timber surface rather
-than a uniform noise field. Ceramics have a smoother glaze than cloth; brass uses
+tha uniform noise field. Ceramics have a smoother glaze than cloth; brass uses
 small variations of polish rather than glitter or a mirror finish. These are
 art-direction rules, not claims of physically exact artisan manufacture.
 
