@@ -121,7 +121,7 @@ Required fairness cases include valid .01–.03 offsets near ordinary corners/fi
 
 ## Repair, scoring and public commands
 
-Pressed movement adds actual length to travel. AlignmentTravel adds length weighted by max(0,1-corridorDistance/.11), with invalid samples contributing zero and assisted samples capped as above. Repairs do not reset cumulative totals.
+Pressed movement adds actual length to travel. AlignmentTravel adds length weighted by max(0,1-corridorDistance/STITCH_CORRIDOR) (.16 since 2026-12-08; the score only sets the personal best, so bests are a little easier from then), with invalid samples contributing zero and assisted samples capped as above. Repairs do not reset cumulative totals.
 
 Finish score is round(100 * alignmentTravel/travel * min(1,requiredContourLength/travel)), clamped 0..100. No score for empty/unfinished paths. This measures accuracy and inefficient travel without a timer or repair exploit.
 

@@ -44,7 +44,7 @@
 **Produces:** STITCH_TABLE/STITCH_PATTERNS,controlStitch(s,{x,y,pressed}),releaseStitch(s),unpickStitch(s),finishStitch(s),stitchStatus(s),generic endActivity(s). Exact spec geometry/path/state fields; status supplies authored sections/accepted trail/completed prefix/next guide/ready/result/best.
 
 - [ ] Write failing coverage tests for stationary needle,endpoint teleport,bend chord,reverse/future-edge skipping and valid2D traces; run node --test tests/stitch-play.test.mjs and record RED.
-- [ ] Implement sequential swept coverage at .02 spacing,.11 corridor,.90units/sec. Initialize needle/rawtarget first contour point,section/distance0,pressed/loose false,capture null.
+- [ ] Implement sequential swept coverage at .02 spacing,.11 corridor (now .16, spec line 79),.90units/sec. Initialize needle/rawtarget first contour point,section/distance0,pressed/loose false,capture null.
 - [ ] Add RED tests for valid .01–.03 near-corner/final offsets,146.4°jasmine turn,raw-only valid capture entry,cadence equivalence,disk-entry no free progress,acceptedarc<=actualtravel.
 - [ ] Implement .04vertex disks and serializable capture. Split sweep at exact entry/arrival; share .90*dt budget/count travel; cap assisted alignment at entry weight; assistance cannot arm another corner. Keep rawtarget separate.
 - [ ] Test release/cancel/pause clearing capture, stationary fresh press unable to arm, new paid forward rearm inside the disk, local unpick preserving finished prefix/cumulative measurements, and terminal finish/idempotence. Implement through one cleanup boundary.
