@@ -110,9 +110,18 @@ export function moveStitch(a,sections,dt){
   const before=a.distance,sectionBefore=a.section;
   sweep(a,e,from,to,assisted?a.capture.alignmentWeight:undefined);
   a.needle=to;budget-=traveled;
+  // A pull that reaches the end bead lands it, also when it came back onto the bead from past the end (overrun).
+  if(assisted&&length(to,destination)<=EPS&&a.section===sectionBefore&&!a.loose&&a.distance<e.offset+e.size){
+   a.distance=e.offset+e.size;if(e.last){a.section++;a.distance=0}
+  }
   if(a.section>=sections.length){a.capture=null;break}
   if(assisted&&length(to,destination)<=EPS)a.capture=null;
-  if(arm&&!a.loose&&a.section===sectionBefore&&a.distance>before+EPS&&
+  // Overrun: the front is already at the end's disk and the needle passes the end beside the bead, inside the
+  // corridor; pull it onto the bead (blind run 2026-12-08-22-38 sat at "100%" with the needle past the end).
+  const overrun=!a.capture&&!assisted&&!a.loose&&a.section===sectionBefore&&
+    e.offset+e.size-a.distance<=STITCH_VERTEX_RADIUS+EPS&&project(to,e)>=e.size-EPS&&
+    Math.abs(signed(to,e))<=STITCH_CORRIDOR+EPS;
+  if(overrun||arm&&!a.loose&&a.section===sectionBefore&&a.distance>before+EPS&&
     e.offset+e.size-a.distance<=STITCH_VERTEX_RADIUS+EPS){
    a.capture={section:e.section,edge:e.edge,point:{...e.end},alignmentWeight:Math.max(0,
      1-Math.abs(signed(to,e))/STITCH_CORRIDOR)};
