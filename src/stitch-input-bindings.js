@@ -1,5 +1,6 @@
 import {point} from './stitch-view.js';
 import {lastPointerWasMouse} from './pointer-kind.js';
+import {pickStitchTarget} from './stitch-input.js';
 
 // Pointer, keyboard and lifecycle input for the stitch work surface. The surface
 // owns state and rendering; this module turns browser events into commands.
@@ -11,7 +12,7 @@ function pointerHandlers(ctx){
    update,gesture,keyboard,canvas,dispatch,setInputMode}=ctx;
  function pointerdown(e){
   const stitch=active();if(!stitch||blocked())return;stop(e);if(gesture.pointerId!==null)return;
-  const target=hit(e),projected=project(e);
+  const projected=project(e),target=pickStitchTarget(hit(e),stitch,projected);
   if(!gesture.down(e,target,stitch,projected))return;
   keyboard.cancel();dispatch('stitch-release');
   setInputMode('pointer');clearFeedback();canvas.focus({preventScroll:true});

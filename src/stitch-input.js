@@ -1,12 +1,19 @@
 // Transient input only. The simulation moves the actual needle and judges seam
 // coverage. This boundary supplies raw targets, never progress, travel or score.
-export const STITCH_INPUT=Object.freeze({dragThreshold:8,keyboardSpeed:.9});
+export const STITCH_INPUT=Object.freeze({dragThreshold:8,keyboardSpeed:.9,pointGrab:.12});
 const clamp=value=>Math.max(-1,Math.min(1,value));
 const point=value=>Number.isFinite(value?.x)&&Number.isFinite(value?.y);
 const bounded=value=>point(value)&&Math.abs(value.x)<=1&&Math.abs(value.y)<=1;
 const validPointer=e=>Number.isInteger(e.pointerId)&&
   Number.isFinite(e.clientX)&&Number.isFinite(e.clientY);
 const targets=new Set(['needle','spool','cloth']);
+
+// Players press the needle's point, not the grip (three blind runs, 2026-12-08/09): a press on the hoop within
+// pointGrab of the point picks the needle up as the grip does; the relative drag then keeps the point under the finger.
+export function pickStitchTarget(target,stitch,projected){
+ if(target||stitch?.phase!=='sew'||!point(projected)||!point(stitch.needle))return target??null;
+ return Math.hypot(projected.x-stitch.needle.x,projected.y-stitch.needle.y)<=STITCH_INPUT.pointGrab?'needle':null;
+}
 
 export function createStitchGesture(){
  let pointer=null;
