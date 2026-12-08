@@ -395,3 +395,4 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - Bored about minute 6: night 2 repeated night 1 (same line, same button, same morning). Best: four footprints for three dolls.
 - Done: the line at the door now rotates over four nights (tests/night-knocks.test.mjs). The button and what you do are still the same; a different thing to do each night is not built. The goal card also sits on the sewing room for minutes: not checked (the player could not finish sewing, maybe the test tool).
 - Seen on screen: NOT ASSESSED, so not done.
+- [x] 2026-12-08 the night visitor's first visit comes 8 s after dark even on a hurried day (it waited for a full minute of day, so a new player pressing for night never met it). tests/first-visit.test.mjs. Seen on a fresh build: studio/play/evidence/2026-12-08-first-visit-night.png. Later visits keep the lived-day rule. Whether night 2 now feels different: NOT ASSESSED.

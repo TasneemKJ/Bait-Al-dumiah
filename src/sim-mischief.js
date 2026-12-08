@@ -11,6 +11,7 @@ import {DOLLS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WI
 
 // Elegies per thing (copy keys `elegy-<item>-<n>` in locale-mischief.js); a thing lost again gets the next one.
 export const ELEGIES=Object.freeze({teaspoon:2,strainer:1,thimble:2,'blue-button':2,spool:1,ribbon:2,hairpin:1,bell:1});
+export const FIRST_VISIT_SECONDS=8;
 export const FOUND_BOND=4,FOUND_COMFORT=10,QUIET_NEED=.75,QUIET_BOND=.5;
 const ORDER=['lina','noor','sami'];
 const floorOf=room=>ROOMS.find(r=>r.id===room)?.y??0;
@@ -65,9 +66,10 @@ function lose(s){
 // A lived-in day (the wish rule): hurrying dawn or dusk with the light control never takes or loses anything.
 const lived=s=>s.dayTime>=WISH_REFRESH_SECONDS;
 export function stepMischief(s){
- const m=s.mischief;if(!m||!isNight(s)||s.activities.active||!lived(s))return;
- if(m.item){if(s.day>m.takenDay&&s.elapsed-m.takenAt>=MISCHIEF_GRACE)lose(s);return}
- if(m.lastDay!==s.day)take(s);
+ const m=s.mischief;if(!m||!isNight(s)||s.activities.active)return;
+ if(m.item){if(lived(s)&&s.day>m.takenDay&&s.elapsed-m.takenAt>=MISCHIEF_GRACE)lose(s);return}
+ // The first visit does not wait for a lived day: a new player presses for night at once.
+ if(m.lastDay!==s.day&&(m.nights?lived(s):s.dayTime>=FIRST_VISIT_SECONDS))take(s);
 }
 // The canary's silence (the app's subscription, drawn only for it): at dusk it knows tonight's visitor
 // from the very choice nightfall will make, and faces the room the visitor comes to first: the borrowed
