@@ -139,7 +139,7 @@ export const MISCHIEF_ITEMS=[
 // Where it can hide: a nook is a touchable place of its own (room-local centre and size); `prop` hides inside
 // an existing story object instead. Nothing hides behind the closed door.
 export const MISCHIEF_SPOTS=[
- {id:'kettle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40]},
+ {id:'kettle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
  {id:'jars',room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
  {id:'oven',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
  {id:'hearth',room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},

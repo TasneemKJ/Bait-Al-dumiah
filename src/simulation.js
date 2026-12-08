@@ -15,7 +15,7 @@ import {stepArc} from './sim-arc.js';
 import {stepMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
 import {stepMusic} from './sim-musicbox.js';
 export {moveKey,turnKey,musicStatus,boxOf,windingOpen} from './sim-musicbox.js';
-export {search,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,forecast,canaryWatch,
+export {search,nookTouch,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,forecast,canaryWatch,
  visitorLastNight,CANARY_DUSK,CANARY_SLEEP} from './sim-mischief.js';
 export {ARC,markVisit,raining,gatherRoom,garlands,anniversary,arcGreeting} from './sim-arc.js';
 export {createState};

@@ -76,7 +76,10 @@ function pickFromScene(data){
   if(data.roomTap)return dispatch('focus-room',data.roomTap);
   // A bare wall or floor: the doll who lives in the room turns and waves (no sheet, nothing to read).
   if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);if(d)dispatch('greet-doll',d.id);return}
-  if(data.nook)return dispatch(focused===data.room?'search':'focus-room',focused===data.room?data.nook:data.room);
+  if(data.nook&&focused!==data.room)return dispatch('focus-room',data.room);
+  const nook=data.nook&&sim.nookTouch(app.state,data.nook);
+  if(nook?.search)return dispatch('search',nook.search);
+  if(nook?.object)data={...data,object:nook.object};
   const spot=data.object&&sim.spotForObject(data.object);
   if(spot&&focused===spot.room&&sim.missing(app.state)?.spot===spot.id)return dispatch('search',spot.id);
   // A new household's first tea needs no second touch: the tea set opens its ritual at once.

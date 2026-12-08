@@ -18,6 +18,12 @@ const floorOf=room=>ROOMS.find(r=>r.id===room)?.y??0;
 export const itemDef=id=>MISCHIEF_ITEMS.find(i=>i.id===id)??null;
 export const spotDef=id=>MISCHIEF_SPOTS.find(p=>p.id===id)??null;
 // A story object that doubles as a hiding place ('prop:moon-bed' -> the quilt).
+// A touch on a nook: search it when the borrowed thing hides there; a nook that is also a story thing (the kettle
+// the opening line names) otherwise opens that thing, so the touch is never only dust (four blind runs, 2026-12).
+export function nookTouch(s,spotId){
+ const spot=spotDef(spotId);if(!spot)return null;
+ return spot.opens&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
+}
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
 export const freshMischief=()=>({nights:0,item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,
