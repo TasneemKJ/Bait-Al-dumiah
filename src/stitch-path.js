@@ -35,6 +35,11 @@ export function acceptedTrail(a,sections){
  }
  return trail;
 }
+// How hard the needle pulls on the thread: 0 on the seam, 1 at the corridor's edge, where it goes slack.
+export function stitchStrain(a,sections){
+ if(!a.pressed||a.loose||a.phase!=='sew')return 0;const e=stitchEdge(a,sections);if(!e)return 0;
+ return Math.min(1,Math.abs(signed(a.needle,e))/STITCH_CORRIDOR);
+}
 const project=(p,e)=>(p.x-e.start.x)*e.ux+(p.y-e.start.y)*e.uy;
 const signed=(p,e)=>(p.x-e.start.x)*e.uy-(p.y-e.start.y)*e.ux;
 // Integral of absolute linear perpendicular offset, including crossing the seam.

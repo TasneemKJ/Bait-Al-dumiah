@@ -1,7 +1,7 @@
 // The physical sewing ritual: needle, thread, finish.
 import {activityLevel,completeActivity,storyStatus,advanceStory} from './sim-core.js';
 import {integer,fail} from './sim-util.js';
-import {requiredLength,stitchEdge,stitchFront,acceptedTrail} from './stitch-path.js';
+import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain} from './stitch-path.js';
 import {STITCH_PATTERNS} from './content.js';
 export const stitchActive=s=>s.activities.active?.id==='stitch'?s.activities.active:null;
 export const stitchSections=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
@@ -28,7 +28,9 @@ export function stitchStatus(s){
  const a=stitchActive(s);if(!a)return null;const sections=stitchSections(a),e=stitchEdge(a,sections);
  return {...structuredClone(a),sections:structuredClone(sections),
    completedSections:Math.min(a.section,sections.length),acceptedTrail:acceptedTrail(a,
-   sections),nextGuidePoint:e?{...e.end}:null,requiredLength:requiredLength(sections),
+   sections),nextGuidePoint:e?{...e.end}:null,
+   strain:stitchStrain(a,sections),front:a.section<sections.length?stitchFront(a,sections):null,
+   requiredLength:requiredLength(sections),
      best:a.mode==='ritual'?s.activities.stitchRecords[a.level]:null,
    ready:a.phase==='sew'&&a.section===sections.length&&!a.pressed&&!a.loose&&!a.capture};
 }

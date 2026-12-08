@@ -137,6 +137,23 @@ function sewingSnapshot({stitch,table,finish,tip,grip,spool,finishCenter}){
   finish:{center:finishCenter,size:[...table.finishSize],visible:finish.visible}};
 }
 
+// The thread from the last stitch to the needle: it pales and thins as the needle drifts off the seam, so slack is
+// seen coming (blind runs 2-6, 2026-12-08: slack came with no warning). Gate: tests/stitch-strain.test.mjs.
+function buildPulledThread(root){
+ const material=new T.MeshStandardMaterial({color:0xa74345,roughness:.6});
+ const o=mesh(root,new T.CylinderGeometry(1,1,1,6),material,[0,.012,0],'stitch-pulled-thread');o.visible=false;
+ const calm=new T.Color(0xa74345),taut=new T.Color(0xff5a2e),up=new T.Vector3(0,1,0);
+ return {update(stitch,tip,scale){
+  const f=stitch.pressed&&!stitch.loose&&stitch.front?{x:stitch.front.x*scale,z:stitch.front.y*scale}:null;
+  const pull=f?new T.Vector3(tip.x-f.x,0,tip.z-f.z):null,span=pull?pull.length():0;
+  o.visible=span>.004;if(!o.visible)return;
+  const k=stitch.strain*stitch.strain,r=.005*(1-.5*k);
+  o.position.set(f.x+pull.x/2,.012,f.z+pull.z/2);o.quaternion.setFromUnitVectors(up,pull.normalize());
+  o.scale.set(r,span,r);material.color.copy(calm).lerp(taut,k);
+ }};
+}
+const IDLE_SNAPSHOT={active:false,phase:null,patternId:null,needle:null,loose:false,section:0,completedSections:0,
+ trail:[],nextGuidePoint:null,finishedClothVisible:false};
 // Seam guide: the house's plum, like tailor's chalk, 5.6:1 on the patch (was 1.63:1; three blind runs on 2026-12-08
 // could not see the seam). Gate: tests/seam-legible.test.mjs.
 export function createSewingPlay(parent){
@@ -159,13 +176,12 @@ export function createSewingPlay(parent){
  const guideBead=mesh(root,new T.SphereGeometry(.014,10,6),brass.clone(),[0,.021,0],'stitch-next-guide-point');
  const feedback={section:null,at:-Infinity};
  const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{cream,brass});
- const spoolBody=buildSpool(root,table);
+ const spoolBody=buildSpool(root,table),pulled=buildPulledThread(root);
  const looseLoop=mesh(root,new T.TorusGeometry(.047,.006,4,24),threadMaterial,[0,.022,0],
    'stitch-loose-loop');looseLoop.rotation.x=-Math.PI/2;
  const {finish,finishCloth,finishedThread}=buildFinish(root,table,{linen,brass,threadMaterial,trail});
  const targets=[grip,spoolBody,finishCloth];
- let patternKey=null,trailKey=null,actual={active:false,phase:null,patternId:null,needle:null,
-   loose:false,section:0,completedSections:0,trail:[],nextGuidePoint:null,finishedClothVisible:false};
+ let patternKey=null,trailKey=null,actual={...IDLE_SNAPSHOT,trail:[]};
  function localPoint(o){root.updateWorldMatrix(true,true);
  return root.worldToLocal(o.getWorldPosition(new T.Vector3())).toArray()}
  return {root,targets,update(state){
@@ -186,9 +202,10 @@ export function createSewingPlay(parent){
   needle.position.set(stitch.needle.x*table.clothScale,lifted,stitch.needle.y*table.clothScale);
   mendPatch.visible=stitch.mode==='mend';threadMaterial.color.set(stitch.mode==='mend'?0xb44946:0xa74345);
   const complete=stitch.completedSections>=stitch.sections.length;
-  finish.visible=complete||stitch.phase==='finished';looseLoop.visible=stitch.loose;
-  looseLoop.position.set(needle.position.x+.030,.022,needle.position.z+.020);
-  placeGuideBead(guideBead,stitch.nextGuidePoint,complete,table.clothScale);
+  finish.visible=complete||stitch.phase==='finished';looseLoop.visible=stitch.loose;looseLoop.position.set(
+   needle.position.x+.030,.022,needle.position.z+.020);
+  placeGuideBead(guideBead,stitch.nextGuidePoint,complete,table.clothScale);pulled.update(stitch,needle.position,
+   table.clothScale);
   actual=sewingSnapshot({stitch,table,finish,tip:localPoint(tipAnchor),grip:localPoint(grip),
    spool:localPoint(spoolBody),finishCenter:localPoint(finishCloth)});
  },points(){if(!root.visible)return [];root.updateWorldMatrix(true,true);
