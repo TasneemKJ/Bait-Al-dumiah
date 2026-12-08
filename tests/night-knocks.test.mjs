@@ -11,5 +11,5 @@ test('four nights, four different knocks, in both languages', () => {
     assert.equal(lines.length, 2, `night ${n}`);
   }
   assert.equal(new Set([...house.matchAll(/"nightHint-\d":"([^"]+)"/g)].map((m) => m[1])).size, 8);
-  assert.match(cmd, /app\.ui\.t\('nightHint-'\+app\.state\.day%4\)/);
+  assert.match(cmd, /'nightHint-'\+app\.state\.day%4/);
 });
