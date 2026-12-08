@@ -5,7 +5,7 @@ import * as T from 'three';
 // pattern keeps one size on every device. `home` eases to 0 on Play, which leaves the play backdrop untouched.
 // Room colours are written as sRGB and linearised (pow 2.2) before the shader's colour-space step.
 export const HOME_GLSL=`
-uniform float home; uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
+uniform float home; uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr; uniform vec4 plinth;
 float boxSd(vec2 p,float s){vec2 d=abs(p)-vec2(s);return length(max(d,0.))+min(max(d.x,d.y),0.);}
 // An eight-point star (khatam): two squares, one turned an eighth of a turn.
 float khatam(vec2 p,float s){vec2 r=vec2(p.x-p.y,p.x+p.y)*.7071;return min(boxSd(p,s),boxSd(r,s));}
@@ -33,7 +33,12 @@ vec3 homeTable(vec2 px,vec2 uv,float night){
  vec2 d=(uv-vec2(focus.x,horizon))*vec2(res.x/res.y*.6,2.4);
  c+=exp(-dot(d,d)*3.)*mix(vec3(.05,.035,.025),vec3(.16,.09,.04),night);
  float rim=1.-smoothstep(0.,2.5,(horizon-uv.y)*res.y);
- return mix(c,mix(vec3(.75,.60,.52),vec3(.45,.33,.26),night),rim*.5);
+ c=mix(c,mix(vec3(.75,.60,.52),vec3(.45,.33,.26),night),rim*.5);
+ // the plinth's contact shadow on the wood, just in front of its bottom edge, so the house rests on the table
+ float t=clamp((uv.x-plinth.x)/max(plinth.z-plinth.x,1e-4),0.,1.),edge=mix(plinth.y,plinth.w,t);
+ float below=(edge-uv.y)*res.y;
+ float inside=smoothstep(plinth.x-.01,plinth.x+.03,uv.x)*(1.-smoothstep(plinth.z-.03,plinth.z+.01,uv.x));
+ return c*(1.-inside*step(0.,below)*exp(-below/7.)*mix(.42,.55,night));
 }
 vec3 homeRoom(vec3 play,float night){
  if(home<=0.)return play;
@@ -43,13 +48,21 @@ vec3 homeRoom(vec3 play,float night){
  return mix(play,room,home);
 }`;
 export function homeUniforms(){return {home:{value:0},horizon:{value:.3},focus:{value:new T.Vector2(.5,.55)},
- res:{value:new T.Vector2(390,844)},dpr:{value:1}}}
-const back=new T.Vector3(),middle=new T.Vector3(),size=new T.Vector2();
+ res:{value:new T.Vector2(390,844)},dpr:{value:1},plinth:{value:new T.Vector4(0,-1,0,-1)}}}
+const back=new T.Vector3(),middle=new T.Vector3(),size=new T.Vector2(),fl=new T.Vector3(),fr=new T.Vector3();
+// The plinth's front bottom corners in the house's own frame (ornaments.js createGarden: 12.8 wide, bottom y -.70,
+// front z .08+2.5), carried through the house's world matrix: the house is turned, so the edge slopes on screen.
+export const PLINTH_FRONT={x:6.4,y:-.7,z:2.58};
 // The table's far edge sits just behind the house's plinth, and the lamp pool behind the middle of the house.
-export function updateHomeUniforms(u,{mix=0,camera,renderer}={}){
+export function updateHomeUniforms(u,{mix=0,camera,renderer,house=null}={}){
  u.home.value=mix;if(!(mix>0)||!camera||!renderer)return;
  renderer.getSize(size);u.res.value.set(Math.max(1,size.x),Math.max(1,size.y));u.dpr.value=renderer.getPixelRatio();
  back.set(0,-.7,-3.4).project(camera);middle.set(0,6.2,0).project(camera);
  u.horizon.value=T.MathUtils.clamp(back.y*.5+.5,.04,.9);
  u.focus.value.set(middle.x*.5+.5,middle.y*.5+.5);
+ if(!house){u.plinth.value.set(0,-1,0,-1);return;}
+ house.updateMatrixWorld();const {x,y,z}=PLINTH_FRONT;
+ house.localToWorld(fl.set(-x,y,z)).project(camera);house.localToWorld(fr.set(x,y,z)).project(camera);
+ if(fl.x>fr.x)[fl.x,fr.x,fl.y,fr.y]=[fr.x,fl.x,fr.y,fl.y];
+ u.plinth.value.set(fl.x*.5+.5,fl.y*.5+.5,fr.x*.5+.5,fr.y*.5+.5);
 }
