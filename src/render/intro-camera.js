@@ -11,18 +11,21 @@ export const SETTLE_RESPONSE=2,SKIP_RESPONSE=.9;
 const PLAY_EYE=[5.8,5.6,24],RADIUS=Math.hypot(...PLAY_EYE);
 const PLAY_ANGLES=[Math.atan2(PLAY_EYE[0],PLAY_EYE[2]),Math.acos(PLAY_EYE[1]/RADIUS)];
 // Azimuth and polar angles stay inside the OrbitControls limits (±0.48, 1.10 to 1.50), so its update never clamps.
+export const REVEAL_PUSH=1.12;
 const eyeAt=([azimuth,polar])=>[RADIUS*Math.sin(polar)*Math.sin(azimuth),RADIUS*Math.cos(polar),
   RADIUS*Math.sin(polar)*Math.cos(azimuth)];
 
-// Four keys: low and far, the whole house, the upper rooms, then the kitchen exactly as play frames it.
+// Four keys: low and far, the whole house, the whole house a little closer and turned (the reveal: its line names
+// all three dolls, so all three stay in frame and above the caption; it framed the bedroom until 2026-12-08, which
+// filled the screen with roof and left the ground-floor dolls under the caption), then the kitchen as play frames it.
 // Zoom never drops below the controls' minimum; the far shot widens the orthographic span instead.
 export function introKeys(width,height,presentation={}){
- const house=houseFraming(width,height,null,presentation),upper=houseFraming(width,height,'bedroom',presentation);
+ const house=houseFraming(width,height,null,presentation);
  const kitchen=houseFraming(width,height,'kitchen',presentation);
  return [
   {target:[0,4.3,0],angles:[-.42,1.46],zoom:house.zoom,height:house.height*1.55},
   {target:house.target,angles:[-.1,1.32],zoom:house.zoom,height:house.height},
-  {target:upper.target,angles:[.34,1.24],zoom:upper.zoom*.86,height:upper.height},
+  {target:house.target,angles:[.3,1.28],zoom:house.zoom*REVEAL_PUSH,height:house.height},
   {target:kitchen.target,angles:PLAY_ANGLES,zoom:kitchen.zoom,height:kitchen.height,eye:PLAY_EYE},
  ];
 }
