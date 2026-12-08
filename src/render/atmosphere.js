@@ -19,6 +19,27 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }`;
+// 2026-12-08 (owner: assets well placed, nothing floating): in the intro and in play the house hung in the pale
+// room with nothing under it, because phones draw no shadow map (SHADOWS.md §2) and the key light throws the
+// map's shade behind the house. A soft-mask blob under the plinth and the courtyard slab (SHADOWS.md recipe "Give
+// a new object a shadow", step 2: plum 0x422535, 0.17-0.35, depthWrite false, a hair above the floor) sets it down
+// on every tier. Footprint from home-backdrop.js: plinth 12.8 wide, z -2.42..2.58; slab front z 3.75; floor y -.70.
+export const FOOT_SHADE={width:15.2,depth:8.4,z:.67,y:-.695,color:0x422535,opacity:.35,inner:[.86,.80]};
+function footShadeTexture(){
+ const c=document.createElement('canvas');c.width=256;c.height=144;const g=c.getContext('2d');
+ const [iw,ih]=FOOT_SHADE.inner,w=256*iw,h=144*ih,r=18;
+ // shadowBlur, not ctx.filter (older iOS WebKit ignores filter): the shape is drawn off the canvas and only its
+ // blurred shadow lands inside.
+ g.shadowColor='#fff';g.shadowBlur=7;g.shadowOffsetX=1000;g.fillStyle='#fff';g.beginPath();
+ g.roundRect((256-w)/2-1000,(144-h)/2,w,h,r);g.fill();
+ return new T.CanvasTexture(c);
+}
+export function houseFootShade(root){
+ const m=new T.Mesh(new T.PlaneGeometry(FOOT_SHADE.width,FOOT_SHADE.depth),new T.MeshBasicMaterial({
+   map:footShadeTexture(),color:FOOT_SHADE.color,transparent:true,opacity:FOOT_SHADE.opacity,depthWrite:false}));
+ m.name='house-foot-shade';m.rotation.x=-Math.PI/2;m.position.set(0,FOOT_SHADE.y,FOOT_SHADE.z);m.renderOrder=-1;
+ root.add(m);return m;
+}
 export function createAtmosphere(scene){
  const sky=nightSky();
  const backdrop=new T.Mesh(new T.PlaneGeometry(160,90),
@@ -56,8 +77,11 @@ export function createAtmosphere(scene){
  const moths=[];for(let i=0;i<5;i++){const m=new T.Sprite(new T.SpriteMaterial({map:soft,
    color:0xf6d6a1,opacity:.75,transparent:true,depthWrite:false,
    blending:T.AdditiveBlending}));m.name='lantern-firefly';m.scale.set(.07,.07,1);scene.add(m);moths.push(m)}
+ let footShade=null;
  return {update(state,mix,level='high',home={}){
   updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value;
+  if(home.house&&!footShade)footShade=houseFootShade(home.house);
+  if(footShade)footShade.material.opacity=FOOT_SHADE.opacity*(1-room); // Home's table draws its own contact
   const dusk=duskGlow(state.clock);
   backdrop.material.uniforms.night.value=mix;backdrop.material.uniforms.dusk.value=dusk;
   stars.material.opacity=mix*.78*(1-room);moon.visible=mix>.05&&room<1;
