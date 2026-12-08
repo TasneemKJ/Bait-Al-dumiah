@@ -10,7 +10,9 @@ function interactStory(app,key){
  // Optional detail sheets are paused; close first so the same command boundary applies.
  if(app.ui.panel)app.ui.close();
  const result=sim.interactStory(app.state,key);
- if(!result.ok){app.storyUI?.respond(result.reason);return}
+ // Holding a story item, a wrong object names where the item goes (story-ui fills {place}).
+ const heldMiss=result.reason==='storyNotHere'&&sim.storyStatus(app.state).held;
+ if(!result.ok){app.storyUI?.respond(heldMiss?'storyHeldNotHere':result.reason);return}
  if(result.startedActivity){app.enterWork(result.startedActivity);return}
  const o=objectInfo(app.state,key);if(o){app.world?.focusRoom(o.room,true);
  app.host.dataset.focusRoom=o.room;app.host.dataset.focusDoll=''}

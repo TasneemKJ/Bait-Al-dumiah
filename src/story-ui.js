@@ -79,7 +79,10 @@ function layoutRibbon(root,host,pointOf){
 }
 
 // The held item token, the selection paper and the scene response.
-function storyMarkup(s,{t,held,object,action,feedback}){
+// What the player holds names where it goes (blind runs 2026-12-08: "Drag to an object" sent the thread to the kettle).
+export function storyMarkup(s,{t:raw,held,object,action,feedback}){
+ const next=held?storyStatus(s).next?.object:null,place=next?raw('object-'+next):'';
+ const t=k=>raw(k).replace('{place}',place);
  const label=action?t(action.label).replace('{item}',t('held-'+action.item)):'';
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
