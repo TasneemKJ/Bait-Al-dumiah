@@ -76,7 +76,7 @@ STITCH_PATTERNS contains stable IDs and ordered sections, each a polyline of at 
 - Level 2 jasmine: five sections through anchors [[0,-.68],[.65,-.21],[.40,.55],[-.40,.55],[-.65,-.21],[0,-.68]]; each midpoint is the endpoints' midpoint multiplied by .45, making visible inward bends.
 - Level 3 heart: eight sections through anchors [[0,-.15],[.35,-.45],[.65,-.15],[.40,.35],[0,.65],[-.40,.35],[-.65,-.15],[-.35,-.45],[0,-.15]]; each midpoint is the endpoints' midpoint.
 
-Difficulty changes shape/section count. Corridor tolerance stays .11 normalized units; physical targets remain at least 44px. Paths remain visible; no memory/reverse-answer mechanic remains for stitch.
+Difficulty changes shape/section count. Corridor tolerance stays .16 normalized units (was .11 until 2026-12-08: ~9 px on a phone, under a fingertip; gate tests/stitch-finger.test.mjs); physical targets remain at least 44px. Paths remain visible; no memory/reverse-answer mechanic remains for stitch.
 
 ## Simulation, coverage and exact-corner fairness
 
