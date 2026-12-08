@@ -222,8 +222,8 @@ in the world, read only by looking at it, and holds nothing back from free playe
 ## 1.2: The Midnight Visitor (الزائر عند منتصف الليل) (2026-11-14)
 Players found the house easy and the creepy half nearly invisible; nothing could be lost and most taps on the 3D
 house did nothing. Now the little visitor has a face the player acts against, every night.
-- **One thing a night** (`src/sim-mischief.js`): at nightfall, after a lived day (the wish rule: the light control
-  never takes or loses anything), the visitor borrows one of the dolls' things (Lina's teaspoon or tea strainer,
+- **One thing a night** (`src/sim-mischief.js`): a few seconds after nightfall (2026-12-08: no longer after a lived
+  day, so a hurried night 2 is not night 1 again; the light control still never loses anything), the visitor borrows one of the dolls' things (Lina's teaspoon or tea strainer,
   Sami's thimble, blue button or spool, Noor's ribbon, hairpin or little bell) and hides it in one of twelve places
   (eleven nooks: behind the kettle, among the jars, in the oven, the hearth, the floor lamp, behind the portrait, the
   yarn basket, between the books, the thread rack, the curtain, the hatbox; and under Noor's quilt). Its owner's turn

@@ -68,8 +68,9 @@ const lived=s=>s.dayTime>=WISH_REFRESH_SECONDS;
 export function stepMischief(s){
  const m=s.mischief;if(!m||!isNight(s)||s.activities.active)return;
  if(m.item){if(lived(s)&&s.day>m.takenDay&&s.elapsed-m.takenAt>=MISCHIEF_GRACE)lose(s);return}
- // The first visit does not wait for a lived day: a new player presses for night at once.
- if(m.lastDay!==s.day&&(m.nights?lived(s):s.dayTime>=FIRST_VISIT_SECONDS))take(s);
+ // A visit does not wait for a lived day: a new player presses for night at once (2026-12-08: after a found
+ // teaspoon a hurried night 2 took nothing, so night 2 was night 1 again). Losing still waits for one.
+ if(m.lastDay!==s.day&&s.dayTime>=FIRST_VISIT_SECONDS)take(s);
 }
 // The canary's silence (the app's subscription, drawn only for it): at dusk it knows tonight's visitor
 // from the very choice nightfall will make, and faces the room the visitor comes to first: the borrowed
