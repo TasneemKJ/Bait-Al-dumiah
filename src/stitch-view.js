@@ -22,7 +22,7 @@ export function stitchView(state,stitch,{inputMode='pointer',reason=null}={}){
  const shortInstructions=keyboard&&prefix==='stitchPointer'?
    t('stitchKeyboardShort'):keyboard?instructions:t(prefix+'Short');
  let progress=fill(t('stitchProgress'),{done:n(stitch.completedSections),total:n(total)});
- let status=stitch.loose?t('stitchLoose'):covered?t('stitchReadyStatus'):fill(t('stitchSectionProgress'),
+ let status=covered?t('stitchReadyStatus'):stitch.loose?t('stitchLoose'):fill(t('stitchSectionProgress'),
    {section:n(section),percent:n(percent)}),detail='';
  const position=(key,value)=>fill(t(key),{x:n(coordinate(value.x)),y:n(coordinate(value.y))});
  let readout=position('stitchNeedlePosition',stitch.needle);
