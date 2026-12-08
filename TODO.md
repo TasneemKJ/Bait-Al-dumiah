@@ -390,3 +390,8 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - Done: outside read of 844 Arabic lines; "and X brightens" tails on found items, filler tails and "Empty hands. Curious heart." removed, both languages (tests/quiet-words.test.mjs).
 - Not looked at on screen (Q6): these lines need found items and finished rooms. NOT ASSESSED, so not done.
 - Open (creative): the reader finds the funeral jokes for lost items (locale-mischief.js, elegy-*) overused; they are the feature's humour, kept for now.
+
+## 2026-12-08 Blind first ten minutes (one run, AI player)
+- Bored about minute 6: night 2 repeated night 1 (same line, same button, same morning). Best: four footprints for three dolls.
+- Done: the line at the door now rotates over four nights (tests/night-knocks.test.mjs). The button and what you do are still the same; a different thing to do each night is not built. The goal card also sits on the sewing room for minutes: not checked (the player could not finish sewing, maybe the test tool).
+- Seen on screen: NOT ASSESSED, so not done.
