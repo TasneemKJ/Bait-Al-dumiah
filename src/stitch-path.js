@@ -1,5 +1,5 @@
 // Geometry-only sewing rules. No rendering, clocks, rewards or input ownership here.
-export const STITCH_SPEED=.90,STITCH_CORRIDOR=.16,STITCH_VERTEX_RADIUS=.04;
+export const STITCH_SPEED=.90,STITCH_CORRIDOR=.16,STITCH_VERTEX_RADIUS=.10;
 const EPS=1e-9;
 const point=p=>({x:p[0],y:p[1]});
 const length=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
