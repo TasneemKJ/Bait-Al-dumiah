@@ -36,7 +36,7 @@ test('material foley respects mute, pause and disposal and releases completed so
  cameraCommands['panel-state'](app,'journal');cameraCommands['focus-room'](app,'parlor');
  beginActivity(state,'tea');state.activities.active.cups[0].fill=.9;activitiesCommands['tea-empty'](app,0);
  state.activities.active=null;beginActivity(state,'stitch');
- state.activities.active.distance=.3;activitiesCommands['stitch-unpick'](app);
+ state.activities.active.distance=.3;state.activities.active.loose=true;activitiesCommands['stitch-unpick'](app);
  assert.deepEqual(effects,['paper','room:parlor','porcelain','stitch']);
 });
 

@@ -49,7 +49,7 @@ test('spool and cloth taps need matching real targets and can never be a returne
  assert.equal(g.move(pointer(50,10),null),null);
  assert.equal(g.up(pointer(10,10),'spool'),null);
  g.down(pointer(10,10),'cloth',sewing,null);
- assert.equal(g.up(pointer(50,10),'cloth'),null);
+ assert.deepEqual(g.up(pointer(50,10),'cloth'),{type:'drag',target:'cloth'});// 2026-12-09: named, never a tap
 });
 
 test('finished needle and cloth are taps, with no new sewing control from their drags',()=>{
@@ -298,6 +298,6 @@ test('accessible announcements change for a loose section rather than every need
   assert.equal(announcement.textContent,before);
   assert.notEqual(f.root.querySelector('#stitch-needle-readout').textContent,readout);
   f.state.activities.active.loose=true;f.view.update(.016);
-  assert.notEqual(announcement.textContent,before);assert.ok(announcement.textContent.includes('spool'));
+  assert.notEqual(announcement.textContent,before);assert.ok(announcement.textContent.includes('taut'));
  }finally{f.close()}
 });

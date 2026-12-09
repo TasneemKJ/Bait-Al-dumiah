@@ -52,7 +52,10 @@ export function controlStitch(s,input){
    Object.keys(input).some(k=>!['x','y','pressed'].includes(k))||!Number.isFinite(input.x)||
    input.x< -1||input.x>1||!Number.isFinite(input.y)||input.y< -1||input.y>1||
      typeof input.pressed!=='boolean')return fail('invalid');
- const a=stitchActive(s);if(!input.pressed)landCapture(a);a.target={x:input.x,y:input.y};a.pressed=input.pressed;
+ const a=stitchActive(s);if(!input.pressed)landCapture(a);
+ // A new press starts a pass; its start lets a release say when the pass sewed nothing (blind critics 2026-12-09).
+ if(input.pressed&&!a.pressed)a.passFrom={section:a.section,distance:a.distance};
+ a.target={x:input.x,y:input.y};a.pressed=input.pressed;
  if(!input.pressed)a.capture=null;return {ok:true};
 }
 // A lift while the seam's end is pulling the needle in lets that last stitch land (blind run 2026-12-08-22-24: the
@@ -62,19 +65,25 @@ function landCapture(a){
  for(let k=0;k<40&&a.capture&&!a.loose;k++)moveStitch(a,sections,.05);
 }
 export function releaseStitch(s,{land=true}={}){
- const a=stitchActive(s);if(!a)return fail('stitchNotActive');if(land)landCapture(a);a.pressed=false;
- a.capture=null;a.target={...a.needle};return {ok:true};
+ const a=stitchActive(s);if(!a)return fail('stitchNotActive');if(land)landCapture(a);
+ const from=a.pressed?a.passFrom:null;a.pressed=false;a.passFrom=null;a.capture=null;
+ // Lifting a slack needle pulls the thread taut at the last good stitch: the lift-then-spool rule was hidden from
+ // three of three blind critics (2026-12-09). The spool still does it for a thread left slack.
+ if(a.loose&&a.phase==='sew'){rethread(a);return {ok:true,rethreaded:true}}
+ a.target={...a.needle};
+ const missed=Boolean(from&&a.phase==='sew'&&a.section===from.section&&a.distance<=from.distance+1e-9);
+ return missed?{ok:true,missed}:{ok:true};
 }
-const point0=p=>({x:p[0],y:p[1]});
+function rethread(a){const p=stitchFront(a,stitchSections(a));a.loose=false;a.capture=null;a.needle={x:p.x,y:p.y};
+ a.target={...a.needle};a.repairs++}
 export function unpickStitch(s){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s);
  if(a.pressed)return fail('stitchHeld');
- if(a.section>=stitchSections(a).length||(!a.loose&&a.distance<=0))return fail('stitchNoRepair');
- // A slack thread is rethreaded at the last good stitch and keeps the work (two blind runs, 2026-12-08, lost a half
- // seam to one slip); a spool tap on a taut seam still unpicks the section to redo it.
- const p=a.loose?stitchFront(a,stitchSections(a)):(a.distance=0,point0(stitchSections(a)[a.section][0]));
- a.loose=false;a.capture=null;a.needle={x:p.x,y:p.y};
- a.target={...a.needle};a.repairs++;return {ok:true};
+ if(a.section>=stitchSections(a).length)return fail('stitchNoRepair');
+ // A slack thread is rethreaded at the last good stitch and keeps the work (two blind runs, 2026-12-08). A spool tap
+ // on a taut seam no longer unpicks it: a critic lost a 70% section that way with no word (2026-12-09).
+ if(!a.loose)return fail('stitchTaut');
+ rethread(a);return {ok:true};
 }
 export function finishStitch(s){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s),sections=stitchSections(a);

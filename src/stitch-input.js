@@ -12,7 +12,10 @@ const targets=new Set(['needle','spool','cloth']);
 // pointGrab of the point picks the needle up as the grip does; the relative drag then keeps the point under the finger.
 export function pickStitchTarget(target,stitch,projected){
  if(target||stitch?.phase!=='sew'||!point(projected)||!point(stitch.needle))return target??null;
- return Math.hypot(projected.x-stitch.needle.x,projected.y-stitch.needle.y)<=STITCH_INPUT.pointGrab?'needle':null;
+ // Elsewhere on the hoop it is the cloth, so a drag away from the needle is named (2026-12-09: the working cloth had
+ // no target and a blind critic's drags there went silent for minutes).
+ if(Math.hypot(projected.x-stitch.needle.x,projected.y-stitch.needle.y)<=STITCH_INPUT.pointGrab)return 'needle';
+ return bounded(projected)?'cloth':null;
 }
 
 export function createStitchGesture(){
@@ -43,6 +46,9 @@ export function createStitchGesture(){
    if(!pointer||e.pointerId!==pointer.id)return null;
    const p=pointer;pointer=null;
    if(p.target==='needle'&&p.phase==='sew')return {type:'release'};
+   // A drag on the cloth while sewing is named, not dropped (a blind critic dragged from the old start for minutes).
+   if(p.target==='cloth'&&p.phase==='sew'&&validPointer(e)&&(p.moved||Math.hypot(e.clientX-p.x,
+     e.clientY-p.y)>STITCH_INPUT.dragThreshold))return {type:'drag',target:'cloth'};
    if(!validPointer(e)||p.moved||Math.hypot(e.clientX-p.x,
      e.clientY-p.y)>STITCH_INPUT.dragThreshold||target!==p.target)return null;
    return {type:'tap',target:p.target};

@@ -50,9 +50,9 @@ test('off-corridor loose loop requires local repair and retains completed sectio
  const s=sim.createState();sim.beginActivity(s,'stitch');const first=sim.stitchStatus(s).sections[0];
  for(const [x,y] of first.slice(1)){move(s,x,y,1);while(Math.hypot(active(s).needle.x-x,active(s).needle.y-y)>1e-8)sim.step(s,.1)}
  assert.equal(active(s).section,1);move(s,.1,-.9,.5);assert.equal(active(s).loose,true);
- const a=active(s),travel=a.travel,aligned=a.alignmentTravel;assert.equal(sim.unpickStitch(s).reason,'stitchHeld');sim.releaseStitch(s);
- assert.equal(sim.unpickStitch(s).ok,true);assert.equal(a.section,1);assert.equal(a.distance,0);assert.equal(a.loose,false);assert.equal(a.repairs,1);assert.equal(a.travel,travel);assert.equal(a.alignmentTravel,aligned);
- assert.equal(sim.unpickStitch(s).reason,'stitchNoRepair');fillStitch(s);const r=sim.finishStitch(s);assert.ok(r.score<100);
+ const a=active(s),travel=a.travel,aligned=a.alignmentTravel;assert.equal(sim.unpickStitch(s).reason,'stitchHeld');// 2026-12-09: the lift itself pulls the thread taut; a later spool tap on the taut seam is refused, never an unpick.
+ assert.equal(sim.releaseStitch(s).rethreaded,true);assert.equal(a.section,1);assert.equal(a.distance,0);assert.equal(a.loose,false);assert.equal(a.repairs,1);assert.equal(a.travel,travel);assert.equal(a.alignmentTravel,aligned);
+ assert.equal(sim.unpickStitch(s).reason,'stitchTaut');fillStitch(s);const r=sim.finishStitch(s);assert.ok(r.score<100);
 });
 test('invalid, paused and finished controls preserve state; pause defensively cancels capture',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');
@@ -133,7 +133,7 @@ test('every accepted arc is bounded by actual travel under adversarial future-ed
  }
 });
 test('fresh controls reject wrong activity and premature commands without economy or state changes',()=>{
- const s=sim.createState();assert.equal(sim.stitchStatus(s),null);assert.equal(sim.controlStitch(s,{x:0,y:0,pressed:true}).reason,'stitchNotActive');sim.beginActivity(s,'stitch');const before=snap(s);assert.equal(sim.finishStitch(s).reason,'stitchNotReady');assert.equal(sim.unpickStitch(s).reason,'stitchNoRepair');assert.equal(snap(s),before);assert.equal(sim.beginActivity(s,'tea').reason,'activityBusy');
+ const s=sim.createState();assert.equal(sim.stitchStatus(s),null);assert.equal(sim.controlStitch(s,{x:0,y:0,pressed:true}).reason,'stitchNotActive');sim.beginActivity(s,'stitch');const before=snap(s);assert.equal(sim.finishStitch(s).reason,'stitchNotReady');assert.equal(sim.unpickStitch(s).reason,'stitchTaut');assert.equal(snap(s),before);assert.equal(sim.beginActivity(s,'tea').reason,'activityBusy');
 });
 
 test('lifted needle can cross the accepted front then resume without an exact stationary landing',()=>{

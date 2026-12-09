@@ -12,7 +12,7 @@ test('a press on the hoop at the needle point picks the needle up',()=>{
  assert.equal(pickStitchTarget('needle',sew,{x:.5,y:.5}),'needle','the grip still works');
 });
 test('a press far from the point, or after the sewing, is not a grab',()=>{
- assert.equal(pickStitchTarget(null,sew,{x:.3,y:.4}),null);
+ assert.equal(pickStitchTarget(null,sew,{x:.3,y:.4}),'cloth','not a grab: the cloth, so a drag there is named (2026-12-09)');
  assert.equal(pickStitchTarget(null,{...sew,phase:'finished'},{x:-.58,y:-.05}),null);
  assert.equal(pickStitchTarget('spool',sew,{x:-.58,y:-.05}),'spool','the spool keeps its tap');
  assert.ok(STITCH_INPUT.pointGrab>0&&STITCH_INPUT.pointGrab<=.15);

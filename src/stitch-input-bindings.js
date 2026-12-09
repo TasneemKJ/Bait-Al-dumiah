@@ -9,7 +9,7 @@ import {bindAll} from './event-bindings.js';
 // Pointer input: pick up the needle, drag it, tap the cloth, spool or needle.
 function pointerHandlers(ctx){
  const {root,active,blocked,stop,hit,project,releaseCapture,invoke,cancel,clearFeedback,
-   update,gesture,keyboard,canvas,dispatch,setInputMode}=ctx;
+   update,gesture,keyboard,canvas,dispatch,setInputMode,respond}=ctx;
  function pointerdown(e){
   const stitch=active();if(!stitch||blocked())return;stop(e);if(gesture.pointerId!==null)return;
   const projected=project(e),target=pickStitchTarget(hit(e),stitch,projected);
@@ -37,6 +37,7 @@ function pointerHandlers(ctx){
   if(blocked()){cancel();return}
   const id=gesture.pointerId,result=gesture.up(e,hit(e));releaseCapture(id);root.classList.remove('stitch-holding');
   if(result?.type==='release'){invoke('stitch-release');canvas.style.cursor='grab';update(0);return}
+  if(result?.type==='drag'){respond('stitchGrabNeedle');return}
   if(result?.type!=='tap')return;
   if(result.target==='needle'&&stitch.phase==='finished')invoke('stitch-replay');
   else if(result.target==='cloth')invoke(stitch.phase==='finished'?'stitch-exit':'stitch-finish');

@@ -81,7 +81,7 @@ export function createStitchUI(host,canvas,getState,dispatch,{pick,pointAt}){
   }
  }
  const unbindInput=bindStitchInput({root,active,blocked,stop,hit,project,releaseCapture,
-   invoke,cancel,clearFeedback,update,gesture,keyboard,canvas,
+   invoke,cancel,clearFeedback,respond,update,gesture,keyboard,canvas,
    dispatch,setInputMode:mode=>{inputMode=mode},setLost:()=>{lost=true},parts});
  update(0);
  return {update,cancel,respond,dispose(){if(disposed)return;cancel();disposed=true;unbindInput();

@@ -19,8 +19,10 @@ test('embroidery starts on real cloth, refuses answers and lifts/repairs without
  const s=sim.createState(),buttons=s.buttons;sim.beginActivity(s,'stitch');assert.equal(s.activities.active.phase,'sew');assert.deepEqual(sim.activityAnswer(s),[]);assert.equal(sim.activityInput(s,0).reason,'stitchPhysical');
  const before=structuredClone(s);assert.equal(sim.startRecall(s).ok,false);assert.equal(sim.toggleActivityHint(s).ok,false);assert.deepEqual(s,before);
  sim.controlStitch(s,{x:-.3,y:-.4,pressed:true});sim.step(s,.1);assert.ok(s.activities.active.distance>0);assert.equal(sim.unpickStitch(s).reason,'stitchHeld');const travel=s.activities.active.travel;sim.releaseStitch(s);
- const needle=structuredClone(s.activities.active.needle);sim.step(s,.2);assert.deepEqual(s.activities.active.needle,needle);assert.equal(s.buttons,buttons);assert.equal(sim.unpickStitch(s).ok,true);assert.equal(s.activities.active.distance,0);assert.equal(s.activities.active.travel,travel);assert.equal(s.activities.active.repairs,1);assert.equal(s.activities.mastery.stitch,0);
- const result=finishStitch(s);assert.equal(result.reward,7);assert.ok(result.score<100);assert.equal(s.activities.mastery.stitch,1);assert.equal(s.activities.active.phase,'finished');assert.equal(sim.finishStitch(s).reason,'stitchFinished');
+ const needle=structuredClone(s.activities.active.needle);sim.step(s,.2);assert.deepEqual(s.activities.active.needle,needle);assert.equal(s.buttons,buttons);const kept=s.activities.active.distance;assert.equal(sim.unpickStitch(s).reason,'stitchTaut');assert.equal(s.activities.active.distance,kept);assert.equal(s.activities.active.travel,travel);assert.equal(s.activities.active.repairs,0);// 2026-12-09: a taut spool tap keeps the work
+ assert.equal(s.activities.mastery.stitch,0);
+ const result=finishStitch(s);assert.equal(result.reward,7);assert.ok(result.score<=100);// no unpick now (2026-12-09)
+ assert.equal(s.activities.mastery.stitch,1);assert.equal(s.activities.active.phase,'finished');assert.equal(sim.finishStitch(s).reason,'stitchFinished');
 });
 test('physical activity conflicts preserve both current work and economy until explicit exit',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');sim.controlStitch(s,{x:-.3,y:-.4,pressed:true});sim.step(s,.1);const before=structuredClone(s);

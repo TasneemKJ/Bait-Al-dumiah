@@ -8,13 +8,13 @@ const go=(s,x,y)=>{sim.controlStitch(s,{x,y,pressed:true});for(let k=0;k<80&&Mat
 test('a slack thread is rethreaded at the last good stitch, keeping the progress',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');
  go(s,-.45,-.2);const kept=active(s).distance;assert.ok(kept>.2,`sewed ${kept}`);
- go(s,0,.59);assert.equal(active(s).loose,true);sim.releaseStitch(s);
- assert.equal(sim.unpickStitch(s).ok,true);
+ go(s,0,.59);assert.equal(active(s).loose,true);// 2026-12-09: the lift rethreads by itself (the spool step was hidden from three blind critics).
+ assert.equal(sim.releaseStitch(s).rethreaded,true);
  const a=active(s);assert.equal(a.loose,false);assert.ok(Math.abs(a.distance-kept)<1e-9,`progress ${a.distance} kept ${kept}`);
  assert.ok(Math.hypot(a.needle.x+.45,a.needle.y+.2)<.02,'needle back at the front of the seam');
  go(s,-.3,-.4);go(s,0,-.6);assert.equal(a.section,1,'the seam goes on from there');
 });
-test('a spool tap on a taut seam still unpicks the section',()=>{
- const s=sim.createState();sim.beginActivity(s,'stitch');go(s,-.45,-.2);sim.releaseStitch(s);
- assert.equal(sim.unpickStitch(s).ok,true);assert.equal(active(s).distance,0);
+test('a spool tap on a taut seam keeps the section (2026-12-09: it used to unpick it silently)',()=>{
+ const s=sim.createState();sim.beginActivity(s,'stitch');go(s,-.45,-.2);sim.releaseStitch(s);const kept=active(s).distance;
+ assert.equal(sim.unpickStitch(s).ok,false);assert.equal(active(s).distance,kept);
 });
