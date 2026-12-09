@@ -11,7 +11,7 @@ import {DOLLS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WI
 
 // Elegies per thing (copy keys `elegy-<item>-<n>` in locale-mischief.js); a thing lost again gets the next one.
 export const ELEGIES=Object.freeze({teaspoon:2,strainer:1,thimble:2,'blue-button':2,spool:1,ribbon:2,hairpin:1,bell:1});
-export const FIRST_VISIT_SECONDS=8;
+export const FIRST_VISIT_SECONDS=8,DUSK_WARN=100;
 export const FOUND_BOND=4,FOUND_COMFORT=10,QUIET_NEED=.75,QUIET_BOND=.5;
 const ORDER=['lina','noor','sami'];
 const floorOf=room=>ROOMS.find(r=>r.id===room)?.y??0;
@@ -25,7 +25,7 @@ export function nookTouch(s,spotId){
  return spot.opens&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
-export const freshMischief=()=>({nights:0,item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
+export const freshMischief=()=>({nights:0,warnedDay:0,item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,
   quiet:Object.fromEntries(DOLLS.map(d=>[d.id,0])),log:[]});
 
@@ -72,7 +72,11 @@ function lose(s){
 // A lived-in day (the wish rule): hurrying dawn or dusk with the light control never takes or loses anything.
 const lived=s=>s.dayTime>=WISH_REFRESH_SECONDS;
 export function stepMischief(s){
- const m=s.mischief;if(!m||!isNight(s)||s.activities.active)return;
+ const m=s.mischief;if(!m||s.activities.active)return;
+ // Dusk with the thing still away says so once (3 of 3 blind players, 2026-12-09: the deadline was never felt).
+ if(!isNight(s)){if(m.item&&s.day>m.takenDay&&lived(s)&&s.clock>=DUSK_WARN&&m.warnedDay!==s.day){
+  m.warnedDay=s.day;
+  emit(s,{type:'mischief-dusk',item:m.item,doll:itemDef(m.item).doll})}return}
  if(m.item){if(lived(s)&&s.day>m.takenDay&&s.elapsed-m.takenAt>=MISCHIEF_GRACE)lose(s);return}
  // A visit does not wait for a lived day: a new player presses for night at once (2026-12-08: after a found
  // teaspoon a hurried night 2 took nothing, so night 2 was night 1 again). Losing still waits for one.
@@ -108,7 +112,8 @@ export function search(s,spotId){
 }
 export function restoreMischief(v,day,elapsed){
  const m=freshMischief();if(!v||typeof v!=='object'||Array.isArray(v))return m;
- m.nights=integer(v.nights,0,9999);m.losses=integer(v.losses,0,9999);m.lastDay=integer(v.lastDay,0,day);
+ m.nights=integer(v.nights,0,9999);m.warnedDay=integer(v.warnedDay,0,day);
+ m.losses=integer(v.losses,0,9999);m.lastDay=integer(v.lastDay,0,day);
  if(itemDef(v.item)&&spotDef(v.spot)&&m.nights>0){m.item=v.item;m.spot=v.spot;
   m.takenDay=integer(v.takenDay,1,day);m.takenAt=clamp(v.takenAt,0,elapsed)}
  if(itemDef(v.gone)){m.gone=v.gone;m.goneDay=integer(v.goneDay,0,day)}

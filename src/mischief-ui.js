@@ -13,7 +13,10 @@ export function whereKey(m){
 }
 // The short lines an event says, one slip each: what is missing, then where to look; an elegy, then who is quiet.
 export function mischiefLines(event,t){
- if(event.type==='mischief-take')return [t('mischief-missing-'+event.item),t(whereKey(event))];
+ // The third line says what is at stake (2026-12-09: a cost never said reads as no cost).
+ if(event.type==='mischief-take')return [t('mischief-missing-'+event.item),t(whereKey(event)),
+  t('mischief-stake-'+event.doll)];
+ if(event.type==='mischief-dusk')return [t('mischief-dusk-'+event.doll)];
  if(event.type==='mischief-lost')return [t(`elegy-${event.item}-${event.elegy}`),t('mischief-quiet-'+event.doll)];
  if(event.type==='mischief-found')return [t('mischief-found-'+event.item)];
  return [];
@@ -61,6 +64,7 @@ export function installMischief(app){
    item:event.item,...extra})}
  function event(e){
   if(e.type==='mischief-take')line(e);
+  if(e.type==='mischief-dusk')line(e,{doll:e.doll});
   // A loss retires any stale 'where to look' still waiting behind a notice.
   if(e.type==='mischief-lost'){appStore.noteFailure();queue.length=0;line(e,{doll:e.doll});app.audio.effect('elegy')}
  }
