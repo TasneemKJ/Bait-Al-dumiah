@@ -238,10 +238,18 @@ house did nothing. Now the little visitor has a face the player acts against, ev
   lifts the thing out, carries it home in an arc and its owner waves: +10 comfort and +4 closeness, never buttons.
 - **Pacing:** the visitor's own night count, so an old save starts gently. Night 1 is taught: the teaspoon, behind the
   kettle, with a glint and "Touch the kitchen". Nights 2-3: the owner's room. 4-5: the owner's floor. Then anywhere.
-- **Missed by the next nightfall** (at least 150 s of play later and a lived day): a dry, kind elegy on a plum slip
+- **Home by dawn** (2026-12-09, studio kit/PRESSURE.md): a new house opens at mid-morning, so the first night
+  comes at about 80 s. A thing taken on a lived night (60 s or more of it) must be home by dawn; 25 s before dawn its
+  owner says so on the scene, once. Careless searching is heard: a wrong nook past the night's allowance (first night
+  1, room 2, floor 3, house 5, each enough for a player reading the clues) and the visitor carries it off; the last
+  allowed one warns. A hurried dawn after a short night keeps the old deadline (the next nightfall), so the light
+  control loses nothing. A loss names its cause first ("Dawn came before it was home."), costs the owner 25 comfort,
+  and a dawn loss leaves the next night its visitor.
+- **Missed** (at dawn, by stirring, or by the next nightfall after a hurried dawn): a dry, kind elegy on a plum slip
   by the doll ("The little spoon departed under mysterious circumstances. No one attended its funeral."), the ghost
   drifts up and fades, and the owner is quiet for a day: head bowed, care lands at three quarters and closeness at
-  half. Never refused, never blocking, and the thing is back on its hook at dawn. No mischief that night.
+  half. Never refused, never blocking, and the thing is back on its hook the dawn after. No mischief the night after a
+  nightfall loss.
 - **Memory:** the journal's *Borrowed by the visitor* keeps the last twelve, safely home or with its elegy.
 - **Save:** `mischief` (nights, what and where, deadline, quiet days, log), whitelisted and clamped in `restore()`;
   everything shown is drawn from it, so a reload mid-night shows the same house. Never sold, nothing to buy.

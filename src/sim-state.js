@@ -3,9 +3,12 @@ import {freshMischief} from './sim-mischief.js';
 import {freshMusic} from './sim-musicbox.js';
 import {DOLLS,ROOMS,ACTIVITIES,ACTIVITY_COOLDOWN} from './content.js';
 
+export const FIRST_CLOCK=40;
 // A fresh house: the state every new game and every failed load starts from.
 export function createState(){
- return {version:1,elapsed:0,clock:0,day:1,buttons:36,unease:12,cares:0,
+// A new house opens at mid-morning (FIRST_CLOCK), so the first night comes inside the first minute and a half and
+// is lost by dawn when left alone (2026-12-09, kit PRESSURE). Its lived time (dayTime) still starts at 0.
+ return {version:1,elapsed:0,clock:FIRST_CLOCK,day:1,buttons:36,unease:12,cares:0,
   dolls:DOLLS.map(d=>({id:d.id,room:d.room,hunger:d.hunger,energy:d.energy,
     comfort:d.comfort,lastCare:-10,action:'idle',actionUntil:0,bond:0,sew:0})),
   decor:[],nextId:1,wishes:[],journal:[],lastSecretDay:0,paused:false,

@@ -21,6 +21,7 @@ export function installDebug(app){
     mischief:()=>({missing:sim.missing(app.state),gone:sim.goneItem(app.state),line:app.mischief?.line??null,
       spots:app.world?.mischiefSpots()??[]}),
     mischiefPoint:(kind,id)=>app.world?.mischiefPoint(kind,id),
+    mischiefSearch:spot=>app.mischief?.search(spot),
     // The canary (drawn only for a subscriber): where it keeps watch, and a song on demand to see its notes.
     canary:()=>({watch:sim.canaryWatch(app.state),forecast:sim.forecast(app.state),point:app.world?.canaryPoint?.()}),
     canarySing:()=>app.world?.canarySing?.(app.state.elapsed,sim.isNight(app.state)),

@@ -20,12 +20,13 @@ test('the take says what losing the thing costs, in both languages, for every do
  }
 });
 test('dusk warns once, only while the thing is still away on a lived day',()=>{
- const s=fresh();wait(s,130);assert.ok(sim.missing(s),'taken on night 1');
- wait(s,240-130+60);s.events.splice(0); // dawn, then a lived morning
+ // Since the home-by-dawn rule a dusk warning is for a thing carried over a hurried dawn.
+ const s=fresh();wait(s,90);assert.ok(sim.missing(s),'taken on night 1');
+ sim.changeLight(s);assert.ok(sim.missing(s),'a hurried dawn keeps it out');wait(s,60);s.events.splice(0);
  wait(s,50);const warns=s.events.splice(0).filter(e=>e.type==='mischief-dusk');
  assert.equal(warns.length,1);assert.equal(warns[0].doll,'lina');
  wait(s,5);assert.equal(s.events.splice(0).filter(e=>e.type==='mischief-dusk').length,0,'once');
- const f=fresh();wait(f,130);const m=sim.missing(f);sim.search(f,m.spot);
+ const f=fresh();wait(f,90);const m=sim.missing(f);sim.search(f,m.spot);
  wait(f,240-130+110);assert.equal(f.events.filter(e=>e.type==='mischief-dusk').length,0,'not when found');
 });
 test('the dusk warning has a line in both languages',()=>{

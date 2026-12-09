@@ -1,8 +1,9 @@
 // The midnight visitor's mischief. Each night (one a game day, never on a hurried one) the little visitor
 // borrows one small thing that belongs to a doll and hides it somewhere in the house. Touching the right
-// place before the next nightfall brings it home and its owner brightens (closeness and comfort, never
-// buttons). Missed, its owner is quiet for a day and the house gets a short elegy; the thing itself comes
-// back at dawn, so nothing is ever lost for good. Hiding places widen over the visitor's own first nights:
+// place before dawn (the next nightfall after a hurried dawn) brings it home and its owner brightens (closeness
+// and comfort, never buttons). Missed, its owner loses comfort, is quiet for a day and the house gets a short
+// elegy; the thing itself comes back the dawn after, so nothing is ever lost for good.
+// Hiding places widen over the visitor's own first nights:
 // the first night is taught in the owner's room with a glint, then the room, then the floor, then the house.
 import {emit,growBond,checkMilestones} from './sim-core.js';
 import {isNight} from './sim-queries.js';
@@ -12,6 +13,14 @@ import {DOLLS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WI
 // Elegies per thing (copy keys `elegy-<item>-<n>` in locale-mischief.js); a thing lost again gets the next one.
 export const ELEGIES=Object.freeze({teaspoon:2,strainer:1,thimble:2,'blue-button':2,spool:1,ribbon:2,hairpin:1,bell:1});
 export const FIRST_VISIT_SECONDS=8,DUSK_WARN=100;
+// Home by dawn (2026-12-09, kit PRESSURE: blind players never saw a loss, which came a day later). A night lived
+// for NIGHT_LIVED seconds with the thing still away ends at dawn with its loss; DAWN_WARN says so on the scene
+// first. A hurried dawn keeps the old deadline (the next nightfall), so the light control still loses nothing.
+// Rummaging is heard: past STIRS[scope] wrong nooks in one night, the visitor carries the thing off. Each allowance
+// is what a reader of the clues needs at worst (the glint: none; its room: 2 of 3 nooks; its floor: one nook of
+// the cold room, then 2; the house: one per cold room, then 2), plus one; blind rummaging runs out first.
+export const NIGHT_LIVED=60,DAWN_WARN=215,LOST_COMFORT=25;
+export const STIRS=Object.freeze({first:1,room:2,floor:3,house:5});
 export const FOUND_BOND=4,FOUND_COMFORT=10,QUIET_NEED=.75,QUIET_BOND=.5;
 const ORDER=['lina','noor','sami'];
 const floorOf=room=>ROOMS.find(r=>r.id===room)?.y??0;
@@ -25,7 +34,8 @@ export function nookTouch(s,spotId){
  return spot.opens&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
-export const freshMischief=()=>({nights:0,warnedDay:0,item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
+export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,
+ item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,
   quiet:Object.fromEntries(DOLLS.map(d=>[d.id,0])),log:[]});
 
@@ -56,23 +66,35 @@ export const quietDoll=(s,id)=>(s.mischief?.quiet?.[id]??0)>=s.day;
 function record(s,entry){s.mischief.log.push(entry);if(s.mischief.log.length>MISCHIEF_LOG)s.mischief.log.shift()}
 function take(s){
  const m=s.mischief,n=Math.min(9999,m.nights+1),item=pickItem(s,n),spot=pickSpot(s,n,item);
- Object.assign(m,{nights:n,item,spot,takenDay:s.day,takenAt:s.elapsed,lastDay:s.day});
+ Object.assign(m,{nights:n,item,spot,takenDay:s.day,takenAt:s.elapsed,lastDay:s.day,due:false,stirs:0});
  emit(s,{type:'mischief-take',...missing(s)});
 }
-function lose(s){
+// why: 'night' (the old next-nightfall deadline), 'dawn' (home by dawn), 'stirred' (heard in the wrong rooms).
+// A dawn loss falls on the new day, so that very day is the quiet one; the others quiet the day after.
+function lose(s,why='night'){
  // Each thing's own losses choose its elegy: its first loss gets its first line, a second loss the next.
  const m=s.mischief,item=itemDef(m.item),elegy=m.lost[item.id]%ELEGIES[item.id];
  m.losses=Math.min(9999,m.losses+1);m.lost[item.id]=Math.min(9999,m.lost[item.id]+1);
- m.quiet[item.doll]=s.day+1;m.gone=item.id;m.goneDay=s.day;
+ m.quiet[item.doll]=why==='dawn'?s.day:s.day+1;m.gone=item.id;m.goneDay=s.day;
+ const d=s.dolls.find(x=>x.id===item.doll);if(d)d.comfort=clamp(d.comfort-LOST_COMFORT);
  record(s,{item:item.id,day:s.day,found:false,elegy});
- // No new mischief on a night that has just cost something.
- Object.assign(m,{item:'',spot:'',lastDay:s.day});
- emit(s,{type:'mischief-lost',item:item.id,doll:item.doll,elegy});
+ // No new mischief on a night that has just cost something (a dawn loss leaves the coming night its visitor).
+ Object.assign(m,{item:'',spot:'',lastDay:why==='dawn'?m.lastDay:s.day,due:false,stirs:0});
+ emit(s,{type:'mischief-lost',item:item.id,doll:item.doll,elegy,why});
 }
 // A lived-in day (the wish rule): hurrying dawn or dusk with the light control never takes or loses anything.
 const lived=s=>s.dayTime>=WISH_REFRESH_SECONDS;
+// Called at every dawn (natural or hurried): a thing still away after a lived night is due.
+export function dawnMischief(s){const m=s.mischief;
+ if(m?.item&&s.elapsed-m.takenAt>=NIGHT_LIVED&&s.day>m.takenDay)m.due=true}
 export function stepMischief(s){
  const m=s.mischief;if(!m||s.activities.active)return;
+ // Lost at dawn, after the ritual or sheet that held the moment (a panel never hides the loss).
+ if(m.due&&m.item&&!isNight(s)){lose(s,'dawn');return}
+ // The sky pales with the thing still away: said once, at its owner, before the dawn takes it.
+ if(isNight(s)&&m.item&&m.takenDay===s.day&&s.clock>=DAWN_WARN&&m.dawnWarned!==s.day&&
+  s.elapsed-m.takenAt+(240-s.clock)>=NIGHT_LIVED){m.dawnWarned=s.day;
+  emit(s,{type:'mischief-dawn',item:m.item,doll:itemDef(m.item).doll})}
  // Dusk with the thing still away says so once (3 of 3 blind players, 2026-12-09: the deadline was never felt).
  if(!isNight(s)){if(m.item&&s.day>m.takenDay&&lived(s)&&s.clock>=DUSK_WARN&&m.warnedDay!==s.day){
   m.warnedDay=s.day;
@@ -97,13 +119,19 @@ export function canaryWatch(s){
 }
 // The morning after the visitor took something, the canary has a word to say about it. Read from what a reload
 // keeps (a night's take or loss sets lastDay; only a loss sets goneDay), so a found thing still counts.
-export const visitorLastNight=s=>{const m=s.mischief;return Boolean(m?.nights)&&m.lastDay===s.day-1&&
- !(m.gone&&m.goneDay===s.day-1)};
+// The journal's last entry tells a loss of last night (at its nightfall, or at this dawn) from an older one.
+export const visitorLastNight=s=>{const m=s.mischief,last=m?.log.at(-1);return Boolean(m?.nights)&&
+ m.lastDay===s.day-1&&!(last&&!last.found&&last.day>=s.day-1)};
 // A touch on a hiding place. Wrong places answer whether the thing is in this room (`near`), never where.
 export function search(s,spotId){
  const spot=spotDef(spotId);if(!spot)return fail('invalid');if(s.paused)return fail('paused');
  const m=s.mischief;if(!m.item)return {ok:true,found:false,empty:true,spot:spot.id,room:spot.room};
- if(m.spot!==spot.id)return {ok:true,found:false,near:spotDef(m.spot).room===spot.room,spot:spot.id,room:spot.room};
+ if(m.spot!==spot.id){const near=spotDef(m.spot).room===spot.room;
+  const base={ok:true,found:false,near,spot:spot.id,room:spot.room};
+  // A wrong nook is heard. The last allowed one warns; one more and the visitor carries the thing off.
+  const allowed=STIRS[scopeFor(m.nights)];m.stirs=Math.min(99,m.stirs+1);
+  if(m.stirs>allowed){const item=m.item;lose(s,'stirred');return {...base,stirred:true,lost:true,item}}
+  return {...base,stirred:true,warn:m.stirs===allowed}}
  const item=itemDef(m.item),d=s.dolls.find(x=>x.id===item.doll);
  record(s,{item:item.id,day:s.day,found:true,elegy:0});Object.assign(m,{item:'',spot:''});
  d.comfort=clamp(d.comfort+FOUND_COMFORT);growBond(s,d,FOUND_BOND);checkMilestones(s);
@@ -112,10 +140,11 @@ export function search(s,spotId){
 }
 export function restoreMischief(v,day,elapsed){
  const m=freshMischief();if(!v||typeof v!=='object'||Array.isArray(v))return m;
- m.nights=integer(v.nights,0,9999);m.warnedDay=integer(v.warnedDay,0,day);
+ m.nights=integer(v.nights,0,9999);m.warnedDay=integer(v.warnedDay,0,day);m.dawnWarned=integer(v.dawnWarned,0,day);
  m.losses=integer(v.losses,0,9999);m.lastDay=integer(v.lastDay,0,day);
  if(itemDef(v.item)&&spotDef(v.spot)&&m.nights>0){m.item=v.item;m.spot=v.spot;
-  m.takenDay=integer(v.takenDay,1,day);m.takenAt=clamp(v.takenAt,0,elapsed)}
+  m.takenDay=integer(v.takenDay,1,day);m.takenAt=clamp(v.takenAt,0,elapsed);
+  m.due=v.due===true&&m.takenDay<day;m.stirs=integer(v.stirs,0,99)}
  if(itemDef(v.gone)){m.gone=v.gone;m.goneDay=integer(v.goneDay,0,day)}
  for(const d of DOLLS)m.quiet[d.id]=integer(v.quiet?.[d.id],0,day+1);
  for(const i of MISCHIEF_ITEMS)m.lost[i.id]=integer(v.lost?.[i.id],0,9999);

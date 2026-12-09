@@ -17,7 +17,12 @@ export function mischiefLines(event,t){
  if(event.type==='mischief-take')return [t('mischief-missing-'+event.item),t(whereKey(event)),
   t('mischief-stake-'+event.doll)];
  if(event.type==='mischief-dusk')return [t('mischief-dusk-'+event.doll)];
- if(event.type==='mischief-lost')return [t(`elegy-${event.item}-${event.elegy}`),t('mischief-quiet-'+event.doll)];
+ if(event.type==='mischief-dawn')return [t('mischief-dawn-'+event.doll)];
+ if(event.type==='mischief-stir')return [t('mischief-stir')];
+ // The cause first, in a few words, then the elegy and who is quiet (kit PRESSURE: named after).
+ const why=event.why==='dawn'||event.why==='stirred'?[t('mischief-why-'+event.why)]:[];
+ if(event.type==='mischief-lost')return [...why,
+  t(`elegy-${event.item}-${event.elegy}`),t('mischief-quiet-'+event.doll)];
  if(event.type==='mischief-found')return [t('mischief-found-'+event.item)];
  return [];
 }
@@ -64,7 +69,7 @@ export function installMischief(app){
    item:event.item,...extra})}
  function event(e){
   if(e.type==='mischief-take')line(e);
-  if(e.type==='mischief-dusk')line(e,{doll:e.doll});
+  if(e.type==='mischief-dusk'||e.type==='mischief-dawn')line(e,{doll:e.doll});
   // A loss retires any stale 'where to look' still waiting behind a notice.
   if(e.type==='mischief-lost'){appStore.noteFailure();queue.length=0;line(e,{doll:e.doll});app.audio.effect('elegy')}
  }
@@ -75,7 +80,9 @@ export function installMischief(app){
    app.audio.effect('found');queue.length=0;if(current)hide();
    line({type:'mischief-found',item:result.item});app.save();app.ui.tick();
    askForReview(appStore,setTimeout,()=>quietFor(app))}
-  else{app.world?.mischiefPuff?.(result.spot,result.near);app.audio.effect(result.near?'search-cold':'search-dust')}
+  else{app.world?.mischiefPuff?.(result.spot,result.near);app.audio.effect(result.near?'search-cold':'search-dust');
+   // The last wrong nook the visitor will let pass says so at once, before the next one costs the thing.
+   if(result.warn){queue.length=0;if(current)hide();line({type:'mischief-stir'})}}
   return result;
  }
  // A line of the house's own beside something in it (the canary's morning word), on the same paper slip.

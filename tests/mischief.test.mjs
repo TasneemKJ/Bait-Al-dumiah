@@ -15,7 +15,7 @@ const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;r
 const roomY=id=>ROOMS.find(r=>r.id===id).y;
 
 test('nothing is taken by day; the first night takes Lina’s teaspoon and hides it by the kettle, glinting',()=>{
- const s=fresh();wait(s,110);assert.equal(sim.missing(s),null);
+ const s=fresh();wait(s,119-s.clock);assert.equal(sim.missing(s),null);
  toNight(s);const m=sim.missing(s);
  assert.deepEqual([m.item,m.doll,m.home,m.spot,m.room,m.scope,m.glint],
    ['teaspoon','lina','kitchen','kettle','kitchen','first',true]);
@@ -35,8 +35,12 @@ test('a wrong place says only whether the thing is in this room; the right place
  assert.equal(sim.search(s,'kettle').empty,true,'nothing is missing yet');
  assert.equal(sim.search(s,'nowhere').ok,false);
  toNight(s);
- const far=sim.search(s,'hearth'),near=sim.search(s,'jars');
- assert.deepEqual([far.found,far.near,near.found,near.near],[false,false,false,true]);
+ // Night 1 lets one wrong nook pass (it warns); the 'near' breath is checked on a room night below.
+ const far=sim.search(s,'hearth');
+ assert.deepEqual([far.found,far.near,far.stirred,far.warn],[false,false,true,true]);
+ const room=fresh();room.mischief.nights=2;toNight(room);const m=sim.missing(room);
+ const other=MISCHIEF_SPOTS.find(p=>p.room===m.room&&p.id!==m.spot);
+ assert.equal(sim.search(room,other.id).near,true,'a nook in its room breathes cold');
  const lina=s.dolls.find(d=>d.id==='lina'),comfort=lina.comfort,bond=lina.bond,buttons=s.buttons;
  const found=sim.search(s,'kettle');
  assert.deepEqual([found.found,found.item,found.doll,found.home],[true,'teaspoon','lina','kitchen']);
@@ -51,18 +55,15 @@ test('the quilt hides things inside the moon bed: the story object doubles as a 
  for(const p of MISCHIEF_SPOTS)assert.ok(p.prop||p.at&&p.size,p.id);
 });
 
-test('missed by the next nightfall: an elegy, a quiet day for its owner, and the thing returns at dawn',()=>{
- const s=fresh();toNight(s);s.events.length=0;
+test('missed by dawn: the cause, an elegy, a quiet day for its owner, and the thing returns the dawn after',()=>{
+ const s=fresh();toNight(s);s.events.length=0;const lina=s.dolls.find(d=>d.id==='lina');
  wait(s,100);assert.ok(sim.missing(s),'still the same night: nothing lost yet');
- toNight(s);
+ const day=s.day;wait(s,240-s.clock-1);const before=lina.comfort;wait(s,2);assert.equal(s.day,day+1);
  const [lost]=events(s,'mischief-lost');
- assert.deepEqual([lost.item,lost.doll,lost.elegy],['teaspoon','lina',0]);
+ assert.deepEqual([lost.item,lost.doll,lost.elegy,lost.why],['teaspoon','lina',0,'dawn']);
+ assert.ok(before-lina.comfort>=sim.LOST_COMFORT-1,'a loss is felt: her comfort drops');
  assert.equal(sim.missing(s),null);assert.equal(sim.goneItem(s),'teaspoon');
- assert.ok(sim.quietDoll(s,'lina'));assert.ok(!sim.quietDoll(s,'noor'));
- assert.equal(s.mischief.quiet.lina,s.day+1);
- wait(s,60);assert.equal(sim.missing(s),null,'no new mischief on a night that has just cost something');
- const day=s.day;wait(s,240-s.clock+1);assert.equal(s.day,day+1);
- assert.equal(sim.goneItem(s),null,'back on its hook at dawn');assert.ok(sim.quietDoll(s,'lina'),'quiet for a day');
+ assert.ok(sim.quietDoll(s,'lina'),'quiet this very day');assert.ok(!sim.quietDoll(s,'noor'));
  toNight(s);assert.ok(sim.missing(s),'the visitor comes again the next night');
  wait(s,240-s.clock+1);assert.ok(!sim.quietDoll(s,'lina'),'the quiet day ends');
  assert.ok(MISCHIEF_GRACE>=120);
@@ -127,7 +128,8 @@ test('each lost thing gets its next elegy, and the journal keeps the record',()=
  for(const e of said)assert.ok(strings.en[`elegy-${e.item}-${e.elegy}`],e.item);
  assert.ok(s.mischief.log.length<=12&&s.mischief.log.every(e=>e.found===false));
  const t=k=>strings.ar[k]??k,lines=mischiefLines({type:'mischief-lost',...said[0]},t);
- assert.equal(lines.length,2);assert.equal(lines[1],strings.ar['mischief-quiet-'+said[0].doll]);
+ assert.equal(lines.length,3);assert.equal(lines[0],strings.ar['mischief-why-'+said[0].why]);
+ assert.equal(lines[2],strings.ar['mischief-quiet-'+said[0].doll]);
 });
 
 test('the save keeps what is missing and whitelists and clamps every visitor field',()=>{

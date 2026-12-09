@@ -35,21 +35,24 @@ test('the dusk forecast is what nightfall does: same thing, its own room, never 
   // Find some, miss others (a missed thing makes the next night ordinary).
   if(m&&night%3!==1){assert.ok(sim.search(s,m.spot).found);assert.equal(sim.canaryWatch(s),null,'it relaxes')}
  }
- assert.ok(warned>=8&&ordinary>=3,`${warned} warned, ${ordinary} ordinary`);
+ // Since 2026-12-09 a thing missed at dawn leaves the next night its visitor, so lived nights are all warned;
+ // ordinary dusks come from hurried days (the test above).
+ assert.ok(warned>=12,`${warned} warned, ${ordinary} ordinary`);
 });
 
 test('a hurried day brings no visitor and no warning; a thing still out keeps dusk ordinary',()=>{
- const s=fresh();toClock(s,121);assert.ok(sim.missing(s));
+ const s=fresh();toClock(s,121);assert.ok(sim.missing(s));sim.changeLight(s);
  toClock(s,sim.CANARY_DUSK+2);assert.equal(sim.forecast(s),null,'last night’s thing is still out');
- toClock(s,121);assert.equal(sim.missing(s),null);
+ toClock(s,121);wait(s,30);assert.equal(sim.missing(s),null);
  sim.changeLight(s);sim.changeLight(s);assert.ok(sim.isNight(s));wait(s,3);assert.equal(sim.missing(s),null);
  s.clock=sim.CANARY_DUSK+2;s.dayTime=10;s.mischief.lastDay=0;assert.equal(sim.forecast(s),null,'a day not lived');
 });
 
 test('the canary is silent while it keeps watch and under its cloth; it sings at dusk on ordinary nights',()=>{
- const s=fresh();wait(s,40);assert.equal(songGap(s),38);
- toClock(s,sim.CANARY_DUSK+2);assert.ok(sim.forecast(s));assert.equal(songGap(s),null,'night one: silent');
+ const s=fresh();wait(s,20);assert.equal(songGap(s),38);
+ toClock(s,sim.CANARY_DUSK+4);assert.ok(sim.forecast(s));assert.equal(songGap(s),null,'night one: silent');
  toClock(s,121);assert.equal(songGap(s),null,'watching while the thing is out');
+ sim.changeLight(s);assert.ok(sim.missing(s),'a hurried dawn keeps it out, so the next dusk is ordinary');
  toClock(s,sim.CANARY_DUSK+2);assert.equal(sim.forecast(s),null);assert.equal(songGap(s),12,'an ordinary dusk');
  toClock(s,130);assert.equal(songGap(s),45,'softly, early in the night');
  toClock(s,sim.CANARY_SLEEP+1);assert.equal(songGap(s),null,'asleep under the cloth');
@@ -59,16 +62,18 @@ test('the morning after: a visitor night counts after a find and a reload; a los
  const s=fresh();toClock(s,121);assert.ok(sim.search(s,sim.missing(s).spot).found);
  const back=sim.restore(JSON.stringify(s));toClock(back,1);assert.equal(back.day,2);
  assert.ok(sim.visitorLastNight(back),'found, saved, reopened: still a visitor night');
- toClock(back,121);assert.ok(sim.missing(back));toClock(back,1);toClock(back,121);
- assert.ok(sim.goneItem(back),'lost tonight');toClock(back,1);assert.equal(sim.visitorLastNight(back),false);
- toClock(back,121);toClock(back,1);assert.ok(sim.visitorLastNight(sim.restore(JSON.stringify(back))));
+ toClock(back,121);assert.ok(sim.missing(back));toClock(back,1);
+ assert.ok(sim.goneItem(back),'lost at dawn');assert.equal(sim.visitorLastNight(back),false);
+ toClock(back,121);assert.ok(sim.search(back,sim.missing(back).spot).found,'a dawn loss leaves the next night its visitor');
+ toClock(back,1);assert.ok(sim.visitorLastNight(sim.restore(JSON.stringify(back))));
 });
 
 function playNights(owned){
  const game=bootHome({store:owned?store({canaryMonthly:true}):store()});game.button('play').click();
  let t=0,lines=new Set();const frames=n=>{for(let i=0;i<n;i++){t+=100;game.frame(t);
   const l=game.window.dollhouse.mischief().line;if(l)lines.add(l)}};
- frames(5);game.window.dollhouse.advance(125);frames(20);game.window.dollhouse.advance(120);frames(400);
+ frames(5);const m=game.window.dollhouse.advance(85);game.window.dollhouse.mischiefSearch(m.spot);frames(20);
+ game.window.dollhouse.advance(120);frames(400);
  return {game,lines:[...lines],state:game.state()};
 }
 test('only the canary’s keeper hears its morning word; the house is the same for everyone',()=>{

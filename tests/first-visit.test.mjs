@@ -24,6 +24,6 @@ test('a hurried night 2 after a found teaspoon brings a new thing, in its owner\
   assert.ok(m, 'the visitor came on night 2');
   assert.notEqual(m.item, 'teaspoon');
   assert.equal(m.scope, 'room');
-  sim.changeLight(s); sim.changeLight(s); wait(s, 200);
+  sim.changeLight(s); sim.changeLight(s); wait(s, 100);
   assert.equal(sim.missing(s)?.item, m.item, 'hurried days still never lose it');
 });

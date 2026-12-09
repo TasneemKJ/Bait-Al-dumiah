@@ -12,10 +12,11 @@ import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_ST
     SEW_DAILY,BASKET_MAX} from './content.js';
 import {createState} from './sim-state.js';
 import {stepArc} from './sim-arc.js';
-import {stepMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
+import {stepMischief,dawnMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
 import {stepMusic} from './sim-musicbox.js';
 export {moveKey,turnKey,musicStatus,boxOf,windingOpen} from './sim-musicbox.js';
-export {search,nookTouch,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,forecast,canaryWatch,
+export {search,nookTouch,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,LOST_COMFORT,STIRS,
+ forecast,canaryWatch,
  visitorLastNight,CANARY_DUSK,CANARY_SLEEP} from './sim-mischief.js';
 export {ARC,markVisit,raining,gatherRoom,garlands,anniversary,arcGreeting} from './sim-arc.js';
 export {createState};
@@ -69,6 +70,7 @@ export function care(s,id,action){
 function newDay(s){
  const wishes=s.wishes.length,fresh=s.dayTime>=WISH_REFRESH_SECONDS;s.day=Math.min(99999,s.day+1);s.dayTime=0;
  if(fresh){s.wishes=[];s.sewnToday=0;for(const a of ACTIVITIES)s.activities.completed[a.id]=0}
+ dawnMischief(s);
  emit(s,{type:'dawn',day:s.day,wishes,fresh,earned:s.earnedToday,streak:currentStreak(s)});s.earnedToday=0;
 }
 export function step(s,dt){

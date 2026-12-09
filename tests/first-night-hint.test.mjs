@@ -6,7 +6,7 @@ const run=(s,seconds)=>{for(let i=0;i<seconds;i++)step(s,1)};
 const kinds=s=>s.events.map(e=>e.type);
 
 test('the first night gives one pointer, then never again',()=>{
- const s=createState();run(s,119);assert.equal(kinds(s).includes('first-night'),false);
+ const s=createState();run(s,119-s.clock);assert.equal(kinds(s).includes('first-night'),false);
  run(s,2);assert.equal(isNight(s),true);assert.equal(kinds(s).filter(k=>k==='first-night').length,1);
  s.events.length=0;run(s,60);assert.equal(kinds(s).includes('first-night'),false);assert.equal(s.hints.night,true);
 });
@@ -28,8 +28,8 @@ test('first-night copy exists in English and Arabic and names the button',()=>{
  assert.match(strings.ar.firstNightHint,/[؀-ۿ]/);assert.ok(strings.ar.firstNightHint.includes(strings.ar.investigate));
 });
 
-test('day one gets one calm line between minute 1.5 and 2, once, after the player has cared',()=>{
- const s=createState();s.cares=1;run(s,89);assert.equal(kinds(s).includes('calm'),false);
+test('day one gets one calm line in the half minute before dusk, once, after the player has cared',()=>{
+ const s=createState();s.cares=1;run(s,89-s.clock);assert.equal(kinds(s).includes('calm'),false);
  run(s,2);assert.equal(kinds(s).filter(k=>k==='calm').length,1);s.events.length=0;run(s,200);assert.equal(kinds(s).includes('calm'),false);
 });
 test('no calm line before any care, on later days, or for a save that is already past it',()=>{
