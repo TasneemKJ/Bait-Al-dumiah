@@ -22,7 +22,7 @@ export {createState};
 export const SECRET_COUNT=SECRETS.length;
 export * from './sim-queries.js';
 export {controlStitch,finishStitch,releaseStitch,stitchSectionProgress,stitchStatus,
-  unpickStitch} from './sim-stitch.js';
+  unpickStitch,strokeStitch} from './sim-stitch.js';
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus} from './sim-core.js';
 export {controlTea,emptyTeaCup,releaseTea,serveTea,teaStatus} from './sim-tea.js';

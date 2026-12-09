@@ -32,9 +32,15 @@ export const activitiesCommands={
 'tea-replay':app=>replayWork(app,'tea'),
 'tea-exit':app=>app.leaveWork('tea'),
 'stitch-control':(app,value,origin)=>{if(!app.fatal&&!app.panelOpen)sim.controlStitch(app.state,value);return;},
-'stitch-release':(app,value,origin)=>{const result=sim.releaseStitch(app.state);
+'stitch-release':(app,value,origin)=>{const result=sim.releaseStitch(app.state,{stroke:value?.stroke??null});
+   if(result.stroked){app.audio.effect('stitch');app.updateWorkUI();return}
    if(result.rethreaded)app.stitchUI?.respond('stitchRethreaded');
    else if(result.missed)app.stitchUI?.respond('stitchMissed');return;},
+'stitch-stroke':(app,value,origin)=>{if(app.fatal||app.panelOpen)return;
+   const result=sim.strokeStitch(app.state,value??{});
+   if(result.stitched)app.audio.effect('stitch');else app.stitchUI?.respond(result.missed??result.reason);
+   app.updateWorkUI();return;
+  },
 'stitch-unpick':(app,value,origin)=>{
    const result=sim.unpickStitch(app.state);app.stitchUI?.respond(result.ok?null:result.reason);
    if(result.ok)app.audio.effect('stitch');app.updateWorkUI();return;

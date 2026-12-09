@@ -13,6 +13,7 @@ export default {
   "stitchMissed":"No stitch. Start at the needle's point and follow the line toward the "+
    "brass bead.",
   "stitchGrabNeedle":"Press the needle first, where the thread ends, then drag along the line.",
+  "stitchStrokeWay":"No stitch. The seam runs toward the brass bead: drag along the line that way.",
   "stitchCanvasLabel":"Sewing cloth. "+
    "Arrow keys move the needle; hold Space to stitch. Release to stop. U pulls a loose "+
    "thread taut, Enter finishes or returns, and Escape leaves.",
@@ -100,6 +101,7 @@ export default {
   "stitchRethreaded":"خرجت الإبرة عن الخطّ. عادت إلى آخر غرزة سليمة والخيط مشدود.",
   "stitchMissed":"لا غرزة. ابدأ من رأس الإبرة واتبع الخطّ نحو الخرزة النحاسية.",
   "stitchGrabNeedle":"اضغط على الإبرة أولاً حيث ينتهي الخيط، ثم اسحبها على الخطّ.",
+  "stitchStrokeWay":"لا غرزة. يمضي الخطّ نحو الخرزة النحاسية: اسحب على الخطّ في اتجاهها.",
   "stitchCanvasLabel":"قماش الخياطة. الأسهم تحرّك الإبرة؛ اضغط مطوّلاً على المسافة لتخيط واترك لتتوقّف. U يشدّ "+
    "الخيط المرتخي، Enter ينهي أو يعيدك، وEscape يترك الطاولة.",
   "stitchWorkRegion":"خياطة على طاولة سامي",

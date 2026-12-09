@@ -35,8 +35,11 @@ function pointerHandlers(ctx){
  function pointerup(e){
   const stitch=active();if(!stitch)return;stop(e);if(e.pointerId!==gesture.pointerId)return;
   if(blocked()){cancel();return}
-  const id=gesture.pointerId,result=gesture.up(e,hit(e));releaseCapture(id);root.classList.remove('stitch-holding');
-  if(result?.type==='release'){invoke('stitch-release');canvas.style.cursor='grab';update(0);return}
+  const id=gesture.pointerId,result=gesture.up(e,hit(e),project(e));
+  releaseCapture(id);root.classList.remove('stitch-holding');
+  if(result?.type==='release'){invoke('stitch-release',result.stroke?{stroke:result.stroke}:undefined);
+   canvas.style.cursor='grab';update(0);return}
+  if(result?.type==='stroke'){invoke('stitch-stroke',{dx:result.dx,dy:result.dy});update(0);return}
   if(result?.type==='drag'){respond('stitchGrabNeedle');return}
   if(result?.type!=='tap')return;
   if(result.target==='needle'&&stitch.phase==='finished')invoke('stitch-replay');

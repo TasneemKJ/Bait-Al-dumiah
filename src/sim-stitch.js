@@ -1,7 +1,8 @@
 // The physical sewing ritual: needle, thread, finish.
 import {activityLevel,completeActivity,storyStatus,advanceStory} from './sim-core.js';
 import {integer,fail} from './sim-util.js';
-import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain,moveStitch} from './stitch-path.js';
+import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain,moveStitch,
+  STITCH_VERTEX_RADIUS,sectionLength} from './stitch-path.js';
 import {STITCH_PATTERNS} from './content.js';
 export const stitchActive=s=>s.activities.active?.id==='stitch'?s.activities.active:null;
 export const stitchSections=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
@@ -64,15 +65,72 @@ function landCapture(a){
  if(!a.capture||a.loose||!a.pressed)return;const sections=stitchSections(a);
  for(let k=0;k<40&&a.capture&&!a.loose;k++)moveStitch(a,sections,.05);
 }
-export function releaseStitch(s,{land=true}={}){
+export function releaseStitch(s,{land=true,stroke=null}={}){
  const a=stitchActive(s);if(!a)return fail('stitchNotActive');if(land)landCapture(a);
  const from=a.pressed?a.passFrom:null;a.pressed=false;a.passFrom=null;a.capture=null;
+ const sewing=a.phase==='sew'&&a.section<stitchSections(a).length;
+ const missed=Boolean(from&&sewing&&a.section===from.section&&a.distance<=from.distance+1e-9);
+ // A needle pass is also read as a stroke along its drag, measured from where the pass began; it counts when it
+ // reaches farther than the needle did (redesign 2026-12-09; the look found a pass that sewed 9% and stopped).
+ if(stroke&&from&&sewing&&a.section===from.section&&strokeFrom(a,from,stroke))return {ok:true,stroked:true};
  // Lifting a slack needle pulls the thread taut at the last good stitch: the lift-then-spool rule was hidden from
  // three of three blind critics (2026-12-09). The spool still does it for a thread left slack.
  if(a.loose&&a.phase==='sew'){rethread(a);return {ok:true,rethreaded:true}}
  a.target={...a.needle};
- const missed=Boolean(from&&a.phase==='sew'&&a.section===from.section&&a.distance<=from.distance+1e-9);
  return missed?{ok:true,missed}:{ok:true};
+}
+// A stroke: the drag's direction sews from the front toward the next bead, as far as the drag ran along the
+// seam. Redesign 2026-12-09 (sewing was the quit point in 3 of 3 title critics after six patches): their drags
+// ran along the seam but the needle trailed the finger and the pass lifted before it sewed. A stroke is graded
+// by its lean, so a straight hand still scores higher. A stroke ending within the bead's radius lands on it.
+export const STITCH_STROKE_MIN=.03,STITCH_STROKE_MAX_LEAN=Math.PI/3;
+// Moves {section,distance} len along the seam, across corners and beads; returns the point reached.
+function along(pos,sections,len){
+ while(pos.section<sections.length){const e=stitchEdge(pos,sections),left=e.size-e.front;
+  if(len<left-1e-12){pos.distance+=len;return stitchFront(pos,sections)}
+  len-=left;pos.distance=e.offset+e.size;if(e.last){pos.section++;pos.distance=0}else pos.distance+=1e-12;
+  if(len<=1e-12)break}
+ return pos.section<sections.length?stitchFront(pos,sections):{x:sections.at(-1).at(-1)[0],y:sections.at(-1).at(-1)[1]};
+}
+function applyStroke(a,dx,dy){
+ const sections=stitchSections(a);if(a.loose)rethread(a);
+ const size=Math.hypot(dx,dy);if(!(size>=STITCH_STROKE_MIN))return {ok:true,missed:'stitchMissed'};
+ const e=stitchEdge(a,sections);if(!e)return {ok:true,missed:'stitchMissed'};
+ // The drag is held against the current edge and against the chord to where its length reaches along the seam
+ // (the look, 2026-12-09: part 1 is a short edge, and the critics dragged along the long line they could see).
+ const front=stitchFront(a,sections),ahead=along({section:a.section,distance:a.distance},sections,size);
+ const cx=ahead.x-front.x,cy=ahead.y-front.y,chord=Math.hypot(cx,cy);
+ const edgeCos=(dx*e.ux+dy*e.uy)/size,chordCos=chord>1e-9?(dx*cx+dy*cy)/(size*chord):-1;
+ const cos=Math.max(edgeCos,chordCos);
+ if(cos<Math.cos(STITCH_STROKE_MAX_LEAN))return {ok:true,missed:'stitchStrokeWay'};
+ let sewn=size*cos,pos;const left=e.size-e.front;
+ if(edgeCos>=chordCos)sewn=Math.min(sewn,left);
+ // One stroke sews at most to the next bead: each part takes its own graded stroke
+ // (the look: one sweep sewed 1.7 parts).
+ sewn=Math.min(sewn,sectionLength(sections[a.section])-a.distance);
+ pos={section:a.section,distance:a.distance};along(pos,sections,sewn);
+ // A stroke that stops just short of a bead or corner lands on it (no 97% stall).
+ if(pos.section<sections.length){const f=stitchEdge(pos,sections);
+  if(f.size-f.front<=STITCH_VERTEX_RADIUS){sewn+=f.size-f.front;along(pos={section:a.section,distance:a.distance},
+   sections,sewn)}}
+ a.travel+=sewn/cos;a.alignmentTravel+=sewn*cos;a.section=pos.section;a.distance=pos.distance;
+ const p=a.section<sections.length?stitchFront(a,sections):along({...pos},sections,0);
+ // The needle glides to the new front (moveStitch, unpressed), it never pops.
+ a.capture=null;a.target={x:p.x,y:p.y};
+ return {ok:true,stitched:true};
+}
+function strokeFrom(a,from,{dx,dy}){
+ const keep={distance:a.distance,loose:a.loose,travel:a.travel,alignmentTravel:a.alignmentTravel,
+   target:a.target,repairs:a.repairs};
+ a.loose=false;a.distance=from.distance;const r=applyStroke(a,dx,dy);
+ if(r.stitched&&(a.section>from.section||a.distance>keep.distance+1e-9)){if(keep.loose)a.repairs++;return true}
+ Object.assign(a,keep,{section:from.section});return false;
+}
+export function strokeStitch(s,{dx,dy}={}){
+ const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s);
+ if(a.pressed)return fail('stitchHeld');if(!Number.isFinite(dx)||!Number.isFinite(dy))return fail('invalid');
+ if(a.section>=stitchSections(a).length)return fail('stitchNotReady');
+ return applyStroke(a,dx,dy);
 }
 function rethread(a){const p=stitchFront(a,stitchSections(a));a.loose=false;a.capture=null;a.needle={x:p.x,y:p.y};
  a.target={...a.needle};a.repairs++}

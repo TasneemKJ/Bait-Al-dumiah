@@ -36,19 +36,21 @@ export function createStitchGesture(){
   move(e,projected){
    if(!pointer||e.pointerId!==pointer.id||!validPointer(e))return null;
    pointer.moved ||= Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>STITCH_INPUT.dragThreshold;
+   if(point(projected))pointer.last={...projected};
    if(pointer.target!=='needle'||pointer.phase!=='sew'||!point(projected))return null;
    // Projection is deliberately unbounded: clamping it before subtracting the
    // elevated grip offset would make edge positions unreachable.
    return {x:clamp(pointer.needle.x+(projected.x-pointer.origin.x)),
     y:clamp(pointer.needle.y+(projected.y-pointer.origin.y)),pressed:true};
   },
-  up(e,target){
+  up(e,target,projected){
    if(!pointer||e.pointerId!==pointer.id)return null;
-   const p=pointer;pointer=null;
-   if(p.target==='needle'&&p.phase==='sew')return {type:'release'};
-   // A drag on the cloth while sewing is named, not dropped (a blind critic dragged from the old start for minutes).
-   if(p.target==='cloth'&&p.phase==='sew'&&validPointer(e)&&(p.moved||Math.hypot(e.clientX-p.x,
-     e.clientY-p.y)>STITCH_INPUT.dragThreshold))return {type:'drag',target:'cloth'};
+   const p=pointer;pointer=null;const end=point(projected)?projected:p.last;
+   // The drag's net vector on the hoop: a stroke that sews toward the next bead (redesign 2026-12-09).
+   const vector=p.origin&&point(end)?{dx:end.x-p.origin.x,dy:end.y-p.origin.y}:null;
+   if(p.target==='needle'&&p.phase==='sew')return vector?{type:'release',stroke:vector}:{type:'release'};
+   const dragged=validPointer(e)&&(p.moved||Math.hypot(e.clientX-p.x,e.clientY-p.y)>STITCH_INPUT.dragThreshold);
+   if(p.target==='cloth'&&p.phase==='sew'&&dragged)return vector?{type:'stroke',...vector}:{type:'drag',target:'cloth'};
    if(!validPointer(e)||p.moved||Math.hypot(e.clientX-p.x,
      e.clientY-p.y)>STITCH_INPUT.dragThreshold||target!==p.target)return null;
    return {type:'tap',target:p.target};
