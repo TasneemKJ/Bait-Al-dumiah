@@ -31,3 +31,6 @@ test('dusk warns once, only while the thing is still away on a lived day',()=>{
 test('the dusk warning has a line in both languages',()=>{
  for(const lang of ['en','ar'])assert.equal(mischiefLines({type:'mischief-dusk',item:'teaspoon',doll:'lina'},t(lang)).length,1);
 });
+test('the stake does not say tomorrow: the quiet day is the day after the next night (said on night 1)',()=>{
+ for(const d of DOLLS){assert.doesNotMatch(strings.ar['mischief-stake-'+d.id],/غد/);assert.doesNotMatch(strings.en['mischief-stake-'+d.id],/tomorrow/i)}
+});
