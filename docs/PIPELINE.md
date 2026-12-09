@@ -32,8 +32,8 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 <!-- check: ios/README.md :: The iPhone app is a thin native shell around the web game. -->
 - `ios/BaitAlDumiah/BaitConfig.swift` holds everything TasKit needs: scheme, save prefix, flush hook, the product
   catalog, legal links and Game Center. Its persisted names "never rename after a build has shipped".
-- App version 1.4 (`MARKETING_VERSION` in the Xcode project); bundle `Tas.BaitAlDumiah`.
-<!-- check: ios/BaitAlDumiah.xcodeproj/project.pbxproj :: MARKETING_VERSION = 1.4; -->
+- App version 1.4.3 (`MARKETING_VERSION` in the Xcode project); bundle `Tas.BaitAlDumiah`.
+<!-- check: ios/BaitAlDumiah.xcodeproj/project.pbxproj :: MARKETING_VERSION = 1.4.3; -->
 - Saves: localStorage key `bait-al-dumiah.v1` (`SAVE_KEY`, `src/content.js`), copied natively to a vault file;
   `restore()` whitelists and clamps every field (`ARCHITECTURE.md` rules 2 and 6).
 
