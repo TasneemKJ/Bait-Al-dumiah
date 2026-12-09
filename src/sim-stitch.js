@@ -72,11 +72,15 @@ export function releaseStitch(s,{land=true,stroke=null}={}){
  const missed=Boolean(from&&sewing&&a.section===from.section&&a.distance<=from.distance+1e-9);
  // A needle pass is also read as a stroke along its drag, measured from where the pass began; it counts when it
  // reaches farther than the needle did (redesign 2026-12-09; the look found a pass that sewed 9% and stopped).
- if(stroke&&from&&sewing&&a.section===from.section&&strokeFrom(a,from,stroke))return {ok:true,stroked:true};
+ const sr=stroke&&from&&sewing&&a.section===from.section?strokeFrom(a,from,stroke):null;
+ if(sr===true)return {ok:true,stroked:true};
+ // A pass that ran the wrong way says which way the seam runs (critic 1 on f36fea8: three such misses taught nothing).
+ const way=sr?.missed==='stitchStrokeWay';
  // Lifting a slack needle pulls the thread taut at the last good stitch: the lift-then-spool rule was hidden from
  // three of three blind critics (2026-12-09). The spool still does it for a thread left slack.
- if(a.loose&&a.phase==='sew'){rethread(a);return {ok:true,rethreaded:true}}
+ if(a.loose&&a.phase==='sew'){rethread(a);return way?{ok:true,rethreaded:true,way}:{ok:true,rethreaded:true}}
  a.target={...a.needle};
+ if(way)return {ok:true,missed:true,way};
  return missed?{ok:true,missed}:{ok:true};
 }
 // A stroke: the drag's direction sews from the front toward the next bead, as far as the drag ran along the
@@ -124,7 +128,7 @@ function strokeFrom(a,from,{dx,dy}){
    target:a.target,repairs:a.repairs};
  a.loose=false;a.distance=from.distance;const r=applyStroke(a,dx,dy);
  if(r.stitched&&(a.section>from.section||a.distance>keep.distance+1e-9)){if(keep.loose)a.repairs++;return true}
- Object.assign(a,keep,{section:from.section});return false;
+ Object.assign(a,keep,{section:from.section});return r;
 }
 export function strokeStitch(s,{dx,dy}={}){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s);

@@ -34,7 +34,8 @@ export const activitiesCommands={
 'stitch-control':(app,value,origin)=>{if(!app.fatal&&!app.panelOpen)sim.controlStitch(app.state,value);return;},
 'stitch-release':(app,value,origin)=>{const result=sim.releaseStitch(app.state,{stroke:value?.stroke??null});
    if(result.stroked){app.audio.effect('stitch');app.updateWorkUI();return}
-   if(result.rethreaded)app.stitchUI?.respond('stitchRethreaded');
+   if(result.way)app.stitchUI?.respond('stitchStrokeWay');
+   else if(result.rethreaded)app.stitchUI?.respond('stitchRethreaded');
    else if(result.missed)app.stitchUI?.respond('stitchMissed');return;},
 'stitch-stroke':(app,value,origin)=>{if(app.fatal||app.panelOpen)return;
    const result=sim.strokeStitch(app.state,value??{});

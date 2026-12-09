@@ -83,3 +83,22 @@ test('the critic\'s drag on the mend seam (48 degrees down, 76 off the first edg
  assert.equal(r.stitched,true,'the drag follows the seam ahead, not only the first edge');
  assert.equal(a.section,1,'sewn on to the first bead');assert.equal(a.distance,0,'and not past it: one stroke per part');
 });
+// Critic 1 on f36fea8 (studio/play/2026-12-09-critic-stroke.md, frames 008-010): its first three needle drags ran
+// 60-70 degrees off the seam and were told only «the needle left the line», so the first miss taught nothing about
+// the direction. A pass that misses because it ran the wrong way now says which way the seam runs.
+test('a needle pass the wrong way says which way the seam runs',()=>{
+ const s=begin();const d=edgeDir(s),a=active(s),n={...a.needle};const w={x:-d.y,y:d.x}; // straight across the seam
+ sim.controlStitch(s,{x:n.x+w.x*.4,y:n.y+w.y*.4,pressed:true});
+ const r=sim.releaseStitch(s,{stroke:{dx:w.x*.4,dy:w.y*.4}});
+ assert.equal(r.stroked,undefined);assert.equal(r.way,true);assert.equal(a.loose,false,'the thread is taut again');
+});
+// Critic 1 on f36fea8: "tap the cloth beside the hoop" ignored taps on the hoop; only the small outlined patch took
+// it. A tap on the hoop is picked as cloth on press (pickStitchTarget), but release compared it with the raw 3D hit
+// (null on the hoop), so the tap was dropped. Release now names its target the same way press does.
+test('a tap on the hoop is the same target on release as on press',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const src=readFileSync(new URL('../src/stitch-input-bindings.js',import.meta.url),'utf8');
+ assert.match(src,/gesture\.up\(e,pickStitchTarget\(hit\(e\)/);
+ const g=createStitchGesture(),st={phase:'sew',needle:{x:-.6,y:.1}},e={pointerId:1,clientX:100,clientY:100,button:0,isPrimary:true};
+ g.down(e,'cloth',st,{x:.2,y:.2});assert.deepEqual(g.up(e,'cloth',{x:.2,y:.2}),{type:'tap',target:'cloth'});
+});

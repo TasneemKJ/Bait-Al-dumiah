@@ -35,7 +35,7 @@ function pointerHandlers(ctx){
  function pointerup(e){
   const stitch=active();if(!stitch)return;stop(e);if(e.pointerId!==gesture.pointerId)return;
   if(blocked()){cancel();return}
-  const id=gesture.pointerId,result=gesture.up(e,hit(e),project(e));
+  const id=gesture.pointerId,at=project(e),result=gesture.up(e,pickStitchTarget(hit(e),stitch,at),at);
   releaseCapture(id);root.classList.remove('stitch-holding');
   if(result?.type==='release'){invoke('stitch-release',result.stroke?{stroke:result.stroke}:undefined);
    canvas.style.cursor='grab';update(0);return}
