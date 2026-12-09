@@ -31,3 +31,5 @@
   - Not done, next: the needle point is still 57 px from a grip press (relative drag kept); passes still earn little. Measure first: 3 fresh title critics on this build against medians Puzzles 5, Interface 5, quit at sewing 3/3. If sewing still stops them, the next batch is the cloth as a trackpad (drag anywhere moves the needle) or a snap to the line.
   - /better: pro = removes hidden rules and destructive taps before tuning skill; raw = critic 2's tap log (spool taps at 41.8-61.5 s); methods = gate on the sim, replay the critic's own taps; proof = the next 3-critic round.
   - Retro: slow = my first cloth fix aimed at the finished-cloth mesh, which is hidden while sewing; the live look caught it. Cost = the two replays. Lesson lives in the gate (pickStitchTarget names the working cloth) and in this row: check the target exists on screen before gating input on it.
+
+- [x] 2026-12-09 Submitted 1.4.3 (18) for App Review, from commit a74e289, release MANUAL (owner presses Release). Owner approved ("Run it, i approve all"). Not assessed before submit: real-device touch check and a fresh screenshot set.
