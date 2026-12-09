@@ -59,6 +59,6 @@ test('a touch on a bare wall or floor of a room is answered: the doll who lives 
 test('a new household\'s first touch on the tea set opens the ritual, and the served tea is Lina\'s wish',()=>{
  const main=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');
  assert.match(main,/const firstTea=data\.object==='prop:tea-set'&&app\.state\.cares===0&&!sim\.wishGranted\(app\.state,'lina'\);/);
- assert.match(main,/dispatch\(firstTea\|\|storyUI\?\.selected===data\.object\?'activate-object':'select-object',/);
+ assert.match(main,/dispatch\(firstTea\|\|questNext\|\|storyUI\?\.selected===data\.object\?'activate-object':'select-object',/);
  // The served tea granting Lina's wish is a simulation rule now (one act, one reward): tests/tea-wish.test.mjs.
 });

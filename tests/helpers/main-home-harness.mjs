@@ -10,6 +10,7 @@ import {appStore} from '../../src/app-store.js';
 import {nextStep} from '../../src/objective-ui.js';
 import {fifthRoomOpen,fifthRoomLocked,welcomeFifthRoom,clampImport} from '../../src/access.js';
 import {visitorHush} from '../../src/render/visual-policy.js';
+import {sceneObjectAction} from '../../src/object-ui.js';
 
 // Executes the actual main wiring. Only browser/renderer adapters are replaced;
 // simulation, save boundary, Home UI and emitted event callbacks are real.
@@ -29,7 +30,7 @@ export function bootHome({saved=null,preferences=null,readFails=false,writeFails
   createUI(host,getState,handler){dispatch=handler;let warning;ui={selected:'lina',panel:null,placement:null,t:key=>translate(getState().settings.locale,key),n:String,
    objective:()=>nextStep(getState(),key=>translate(getState().settings.locale,key),String,null),setPortraits:noop,refresh:noop,tick:noop,toast:message=>notices.push(message),setSaveWarning(message){if(message&&message!==warning)notices.push(message);warning=message},collapseTools:noop,open(name='household'){opens.push(name);this.panel=name;handler('panel-state',name)},close(){this.panel=null;handler('panel-state',null)},clearPlacement(){this.placement=null},clearObject:noop};return ui},
   createFilmUI:()=>({open:noop,close:noop,active:false}),createIntroSound:()=>({start:noop,advance:noop,finish:noop}),createIntroUI(root,options){intro={starts:0,updates:0,active:false,start(){this.starts++;if(introHolds){this.active=true;return true}options.onFinish();return true},update(){if(this.active)this.updates++},skip(result={skipped:true,seconds:1,still:false}){if(!this.active)return;this.active=false;options.onFinish(result)},beat:0};return intro},
-  createResidentLabel:adapter,createRoomViews:adapter,createKeyRing:adapter,createHouseAccess:(host,getState,options)=>{accessPick=options.onPick;return adapter()},createPorterBell:()=>({tick:noop,dispose:noop}),createObjectControls:adapter,createStoryUI:adapter,createTeaUI:adapter,createStitchUI:adapter,createChimeUI:adapter,createPlayfieldLayout:(host,fit,resize)=>{resizeCallback=resize;return{measure:noop}},bindPlacementEscape:noop,objectInfo:()=>null,sceneObjectAction:()=>null};
+  createResidentLabel:adapter,createRoomViews:adapter,createKeyRing:adapter,createHouseAccess:(host,getState,options)=>{accessPick=options.onPick;return adapter()},createPorterBell:()=>({tick:noop,dispose:noop}),createObjectControls:adapter,createStoryUI:adapter,createTeaUI:adapter,createStitchUI:adapter,createChimeUI:adapter,createPlayfieldLayout:(host,fit,resize)=>{resizeCallback=resize;return{measure:noop}},bindPlacementEscape:noop,objectInfo:()=>null,sceneObjectAction};
  // main.js is a thin composition root over the app-*.js modules; run them as one scope with imports and exports removed.
  const files=['app-feedback','app-view','cmd-home','cmd-camera','cmd-story','cmd-activities','cmd-house','cmd-save','cmd-store','app-commands','app-loop','debug-seam','idle-life','mischief-ui','main'];
  const source=files.map(name=>readFileSync(new URL(`../../src/${name}.js`,import.meta.url),'utf8').replace(/^import .*;\n/gm,'').replace(/^export /gm,'')).join('\n');new Function(...Object.keys(scope),source)(...Object.values(scope));

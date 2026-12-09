@@ -84,7 +84,10 @@ function pickFromScene(data){
   if(spot&&focused===spot.room&&sim.missing(app.state)?.spot===spot.id)return dispatch('search',spot.id);
   // A new household's first tea needs no second touch: the tea set opens its ritual at once.
   const firstTea=data.object==='prop:tea-set'&&app.state.cares===0&&!sim.wishGranted(app.state,'lina');
-  if(data.object)dispatch(firstTea||storyUI?.selected===data.object?'activate-object':'select-object',
+  // The object the story waits for acts on the first touch too (blind runs 2026-12-08: the tin's «tap again»
+  // stalled three players); anything else still selects first. tests/quest-object-one-tap.test.mjs
+  const story=sim.storyStatus(app.state),questNext=!story.held&&data.object==='prop:'+story.next?.object;
+  if(data.object)dispatch(firstTea||questNext||storyUI?.selected===data.object?'activate-object':'select-object',
    data.object,'scene');
   // A first touch greets (she waves, a soft sound, nothing to read); touching her again opens her sheet.
   if(data.doll){if(app.touchedDoll===data.doll)ui.open('household',data.doll);
