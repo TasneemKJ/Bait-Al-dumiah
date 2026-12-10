@@ -51,7 +51,11 @@ export const activitiesCommands={
    if(result.ok){app.audio.effect('place');app.save();app.ui.tick();app.storyUI?.update()}app.updateWorkUI();return;
   },
 'stitch-replay':app=>replayWork(app,'stitch'),
-'stitch-exit':app=>app.leaveWork('stitch'),
+'stitch-exit':app=>{
+   const result=sim.finishReadyStitch(app.state);
+   if(result?.ok){app.audio.effect('place');app.save();app.ui.tick();app.storyUI?.update()}
+   app.leaveWork('stitch');
+  },
 'chime-grab':(app,value,origin)=>{if(!app.fatal&&!app.panelOpen)sim.grabChime(app.state,value);return;},
 'chime-pull':(app,value,origin)=>{if(!app.fatal&&!app.panelOpen)sim.pullChime(app.state,value);return;},
 'chime-cancel':(app,value,origin)=>{sim.cancelChime(app.state);return;},

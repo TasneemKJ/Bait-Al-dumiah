@@ -147,6 +147,11 @@ export function unpickStitch(s){
  if(!a.loose)return fail('stitchTaut');
  rethread(a);return {ok:true};
 }
+// 2026-12-10 blind run: both seams sewn, a tap missed the cloth, then «اترك القماش» threw the mended bear away and the
+// machine started again at 0/2. Leaving a seam that is already ready now keeps it: the work finishes first.
+export function finishReadyStitch(s){
+ const a=stitchActive(s);if(!a||a.phase!=='sew'||!stitchStatus(s).ready)return null;return finishStitch(s);
+}
 export function finishStitch(s){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s),sections=stitchSections(a);
  if(a.pressed)return fail('stitchHeld');

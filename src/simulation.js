@@ -22,7 +22,7 @@ export {ARC,markVisit,raining,gatherRoom,garlands,anniversary,arcGreeting} from 
 export {createState};
 export const SECRET_COUNT=SECRETS.length;
 export * from './sim-queries.js';
-export {controlStitch,finishStitch,releaseStitch,stitchSectionProgress,stitchStatus,
+export {controlStitch,finishStitch,finishReadyStitch,releaseStitch,stitchSectionProgress,stitchStatus,
   unpickStitch,strokeStitch} from './sim-stitch.js';
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus} from './sim-core.js';
