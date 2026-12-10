@@ -1,0 +1,23 @@
+0ms open true opacity 0.40 matrix(1, 0, 0, 1, 0, 283.581238) running t=0
+14ms open true opacity 0.51 matrix(1, 0, 0, 1, 0, 230.790726) running t=19
+23ms open true opacity 0.60 matrix(1, 0, 0, 1, 0, 188.098984) running t=27
+30ms open true opacity 0.66 matrix(1, 0, 0, 1, 0, 158.381302) running t=35
+47ms open true opacity 0.81 matrix(1, 0, 0, 1, 0, 87.483398) running t=52
+64ms open true opacity 0.89 matrix(1, 0, 0, 1, 0, 50.997612) running t=68
+78ms open true opacity 0.93 matrix(1, 0, 0, 1, 0, 35.375294) running t=85
+96ms open true opacity 0.95 matrix(1, 0, 0, 1, 0, 23.137373) running t=102
+112ms open true opacity 0.97 matrix(1, 0, 0, 1, 0, 16.095293) running t=119
+128ms open true opacity 0.98 matrix(1, 0, 0, 1, 0, 11.153644) running t=134
+149ms open true opacity 0.99 matrix(1, 0, 0, 1, 0, 6.696163) running t=152
+162ms open true opacity 0.99 matrix(1, 0, 0, 1, 0, 4.738015) running t=168
+179ms open true opacity 0.99 matrix(1, 0, 0, 1, 0, 2.847368) running t=185
+196ms open true opacity 1.00 matrix(1, 0, 0, 1, 0, 1.54331) running t=202
+213ms open true opacity 1.00 matrix(1, 0, 0, 1, 0, 0.694104) running t=218
+229ms open true opacity 1.00 matrix(1, 0, 0, 1, 0, 0.22602) running t=235
+247ms open true opacity 1.00 matrix(1, 0, 0, 1, 0, 0.009969) running t=252
+263ms open true opacity 1.00 none no anim
+280ms open true opacity 1.00 none no anim
+296ms open true opacity 1.00 none no anim
+313ms open true opacity 1.00 none no anim
+330ms open true opacity 1.00 none no anim
+true 

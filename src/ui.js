@@ -1,4 +1,5 @@
 import {physicalActivity} from './simulation.js';
+import {settleIn} from './sheet-settle.js';
 import {createUIEvents} from './ui-events.js';
 import {shellMarkup,button} from './shell-markup.js';
 import {setDock,prependNotice,wireSheet,focusOrigin,restoreFocus,applyDocumentState,syncHud,syncClue,
@@ -23,7 +24,7 @@ export function createUI(host,getState,dispatch){
  }
  function open(name,id){placer.cancelIfActive();panel=name;resetConfirm=false;if(id)selected=id;
   previousFocus=focusOrigin(host);toolsExpanded=false;setDock(host,false);
-  renderPanel();host.querySelector('#sheet').showModal();dispatch('panel-state',name);
+  renderPanel();settleIn(host.querySelector('#sheet'));dispatch('panel-state',name);
   host.querySelector('#sheet [data-action="close"]').focus()}
  function close(){host.querySelector('#sheet')?.close();panel=null;renderedPanel=null;resetConfirm=false;
   toaster.leave();
