@@ -42,3 +42,6 @@
   - Retro: slow = my first cloth fix aimed at the finished-cloth mesh, which is hidden while sewing; the live look caught it. Cost = the two replays. Lesson lives in the gate (pickStitchTarget names the working cloth) and in this row: check the target exists on screen before gating input on it.
 
 - [x] 2026-12-09 Submitted 1.4.3 (18) for App Review, from commit a74e289, release MANUAL (owner presses Release). Owner approved ("Run it, i approve all"). Not assessed before submit: real-device touch check and a fresh screenshot set.
+
+- [x] 2026-12-10 (owner: "Yes fix and resubmit") 1.4.3 (20) built from 1d142a6 with the Antigravity play-pass fixes; the waiting review was cancelled and the new build submitted, release MANUAL. Waiting for review.
+  - Retro: one API run failed mid-way on another game and left it out of review until a retry; the resubmit script waits for the new build to be VALID before cancelling, but a failure after the cancel still needs a re-read. Lesson to move into engine/toolkit/release.
