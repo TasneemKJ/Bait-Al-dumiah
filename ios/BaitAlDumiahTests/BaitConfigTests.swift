@@ -86,6 +86,7 @@ final class BaitConfigTests: XCTestCase {
         XCTAssertEqual(config.legalPages["terms"]?.host, "www.apple.com")
         XCTAssertEqual(config.legalPages["privacy"]?.absoluteString, "https://tas-games.vercel.app/bait-al-dumiah/privacy.html")
         XCTAssertEqual(config.legalPages["support"], SiteLinks.support)
+        XCTAssertEqual(config.legalPages["more"]?.absoluteString, "https://tas-games.vercel.app/")
         XCTAssertEqual(SiteLinks.support.absoluteString, "https://tas-games.vercel.app/bait-al-dumiah/support.html")
     }
 }

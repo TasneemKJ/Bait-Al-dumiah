@@ -26,6 +26,8 @@ enum SiteLinks {
     static let base = URL(string: "https://tas-games.vercel.app/")!
     static let privacy = base.appendingPathComponent("bait-al-dumiah/privacy.html")
     static let support = base.appendingPathComponent("bait-al-dumiah/support.html")
+    /// The studio home: every Tas game with its clip and App Store link.
+    static let moreGames = base
 }
 
 enum Catalog {
@@ -100,7 +102,7 @@ extension TasGameConfig {
         ownedDefaultsKey: "store.owned",
         pricesDefaultsKey: "store.prices",
         gameCenter: BaitGameCenter.config,
-        legalPages: ["terms": appleStandardEULA, "privacy": SiteLinks.privacy, "support": SiteLinks.support],
+        legalPages: ["terms": appleStandardEULA, "privacy": SiteLinks.privacy, "support": SiteLinks.support, "more": SiteLinks.moreGames],
         launchColor: UIColor(named: "LaunchBackground") ?? UIColor(red: 0.945, green: 0.906, blue: 0.867, alpha: 1),
         ambientAudio: true, // the silent switch silences the music box
         shareDownloadedPNGs: false, // the game offers no image downloads

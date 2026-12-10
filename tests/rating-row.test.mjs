@@ -57,3 +57,15 @@ test('the app config names the game’s App Store ID (the review page)',()=>{
 test('the title row’s command is allowed before the house is entered',()=>{
  assert.match(src('src/app-commands.js'),/const BEFORE_ENTRY=\[[^\]]*'home-rate'/);
 });
+
+test('the in-game Settings link to the other Tas games, in the app only',()=>{
+ assert.equal(translate('ar','moreGames'),'ألعاب أخرى من Tas Games');
+ assert.equal(translate('en','moreGames'),'More games by Tas Games');
+ for(const lang of ['en','ar']){
+  const html=appInfoMarkup(ctx(lang),{inApp:true,haptics:true});
+  assert.match(html,/data-action="store-page"[^>]*data-id="more"|data-id="more"[^>]*data-action="store-page"/,lang);
+  assert.ok(html.includes(translate(lang,'moreGames')),lang);
+ }
+ assert.doesNotMatch(appInfoMarkup(ctx('en'),{inApp:false,haptics:true}),/data-id="more"/,'never on the web');
+ assert.match(src('ios/BaitAlDumiah/BaitConfig.swift'),/"more": SiteLinks\.moreGames/,'the app knows the page');
+});
