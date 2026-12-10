@@ -22,8 +22,10 @@ export const houseCommands={
    const result=sim.care(app.state,value.id,value.action);
    if(result.ok){app.ui.close();
    for(const mate of result.company??[])app.world?.greet?.(mate);
-   app.say(app.ui.t(value.action+'Success')+(result.reward?
-     ` +${app.ui.n(result.reward)} ${app.ui.t('reward')}`:''));app.audio.effect('care:'+value.action);
+   // the toast names what the counter gains, the care's cost taken off (2026-12-10 F2: +8 said, +6 counted)
+   const gain=result.reward-(result.cost??0);
+   app.say(app.ui.t(value.action+'Success')+(result.reward&&gain>0?
+     ` +${app.ui.n(gain)} ${app.ui.t('reward')}`:''));app.audio.effect('care:'+value.action);
    app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
   },
 'objective':(app,value,origin)=>{

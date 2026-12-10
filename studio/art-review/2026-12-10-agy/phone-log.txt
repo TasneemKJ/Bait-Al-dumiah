@@ -1,0 +1,95 @@
+3.1s open Bait-Al-dumiah fresh save
+29.3s strip 3000ms 8 frames
+61.0s strip 3000ms 8 frames after tap 196,735
+87.7s strip 9500ms 8 frames
+108.0s wait 100ms
+135.6s strip 1200ms 8 frames after tap 290,132
+149.5s wait 100ms
+3.1s open Bait-Al-dumiah fresh save
+3.1s open Bait-Al-dumiah fresh save
+19.9s strip 3000ms 8 frames
+73.4s strip 3000ms 8 frames after tap 196,735
+101.3s wait 9500ms
+123.2s strip 2000ms 8 frames after tap 290,132
+139.6s wait 100ms
+156.8s strip 1200ms 8 frames after tap 223,387
+176.5s strip 2000ms 8 frames after tap 196,680
+192.9s drag 148,218->60,320
+216.5s strip 2000ms 8 frames after tap 114,380
+235.7s strip 1200ms 8 frames after tap 50,795
+252.5s wait 100ms
+3.2s open Bait-Al-dumiah fresh save
+25.1s strip 3000ms 8 frames
+71.8s strip 3000ms 8 frames after tap 196,735
+92.5s tap 38,818
+115.8s strip 2000ms 8 frames after tap 290,132
+137.1s strip 1500ms 8 frames after tap 349,795
+3.1s open Bait-Al-dumiah fresh save
+26.5s strip 3000ms 8 frames
+57.8s strip 3000ms 8 frames after tap 196,735
+87.1s tap 38,818
+106.5s tap 290,132
+123.8s tap 349,795
+141.5s strip 2000ms 8 frames after tap 115,380
+157.8s tap 275,420
+171.7s tap 67,184
+191.5s tap 66,182
+211.5s tap 38,815
+229.6s strip 1200ms 8 frames after tap 275,545
+247.6s tap 274,540
+277.7s tap 196,542
+298.8s drag 200,715->150,610
+326.8s drag 200,755->200,285
+370.2s tap 200,260
+390.8s tap 260,50
+409.8s drag 200,725->196,500
+427.5s drag 200,725->196,475
+449.6s tap 196,286
+466.7s tap 196,475
+489.1s tap 45,212
+505.8s drag 200,725->196,462
+525.8s tap 196,462
+551.9s tap 205,468
+574.4s tap 200,755
+594.8s tap 349,795
+613.7s strip 1200ms 8 frames after tap 298,795
+633.6s drag 196,600->196,250 (scrolled)
+655.9s drag 196,600->196,200 (scrolled)
+722.3s tap 325,800
+747.4s drag 196,600->196,450 (scrolled)
+774.1s tap 172,800
+790.3s drag 196,250->196,700 (scrolled)
+809.4s drag 196,250->196,650 (scrolled)
+829.9s strip 1200ms 8 frames after tap 35,174
+862.8s strip 1200ms 8 frames after tap 238,795
+889.7s tap 290,380
+913.9s tap 196,818
+937.0s tap 196,698
+958.7s strip 1200ms 8 frames after tap 178,795
+977.5s tap 196,504
+1003.5s strip 1200ms 8 frames after tap 35,174
+1041.9s reload (save kept)
+1084.3s strip 2000ms 8 frames after tap 196,735
+1141.7s tap 144,580
+1168.0s drag 100,450->280,450
+1192.5s drag 280,450->100,450
+1218.8s tap 280,380
+1240.6s tap 295,540
+1273.4s strip 4000ms 8 frames
+1299.2s strip 2000ms 8 frames after tap 44,100
+1320.9s tap 280,680
+1347.8s tap 349,795
+1363.3s tap 280,500
+1387.6s tap 300,580
+1412.1s tap 196,260
+1432.4s tap 196,266
+1457.9s tap 349,795
+1480.7s tap 115,510
+1505.1s tap 148,585
+1560.2s tap 162,545
+1583.9s strip 1500ms 8 frames after tap 196,266
+1614.2s tap 196,612
+1643.3s path 4 points 138,338->250,432
+1671.6s path 3 points 196,355->250,432
+1702.3s drag 225,355->258,432
+1726.8s tap 50,795
