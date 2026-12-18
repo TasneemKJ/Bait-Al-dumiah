@@ -26,7 +26,8 @@ export function createUIEvents(host,ctx){
  if(action==='remove')ctx.renderPanel()};
  for(const action of COLLECT)routes[action]=el=>{dispatch(action,el.dataset.id);if(ctx.panelOpen())ctx.renderPanel()};
  const click=event=>{
-  const target=event.target.closest('[data-action]');
+  const target=event.target.closest('[data-action]')??(event.target.closest('.time-tools')?
+   host.querySelector('#light-button'):null);
   if(!target||target.disabled)return;
   const action=target.dataset.action;
   if(action.startsWith('panel-'))return ctx.open(action.slice(6));

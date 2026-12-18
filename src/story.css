@@ -49,7 +49,7 @@
  .camera-tools{inset-inline-end:12px;bottom:130px;padding:0;gap:0;flex-direction:row}.camera-tools>button{width:44px;height:44px;padding:9px}.camera-tools>button[data-action="zoom-in"],.camera-tools>button[data-action="zoom-out"]{display:none}
  .object-ribbon{bottom:190px;width:calc(100% - 24px);max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:5px;padding:10px;border-radius:14px}.ribbon-copy{max-width:none;min-width:0}.ribbon-copy h2{font-size:16px}.ribbon-copy small{font-size:8px}.object-ribbon .scene-primary{grid-column:1/4;grid-row:2;max-width:none;width:100%;min-height:44px;font-size:11px}.scene-inspect{grid-column:2;grid-row:1}.object-ribbon>.icon-button:last-child{grid-column:3;grid-row:1}
  .ribbon-copy p{display:block;font-size:9px;line-height:1.35;max-width:220px}
- .held-item{bottom:130px;inset-inline-start:50%;transform:translateX(-50%);min-width:142px;max-width:200px;padding:5px 9px 5px 5px;gap:8px;border-radius:28px}.held-art{width:39px;height:39px}.held-art .icon{width:25px;height:25px}.held-item strong{font-size:12px}.held-item small{display:none}.held-item em{display:block;font-size:9px;line-height:1.35;margin-top:0}
+ .held-item{bottom:130px;inset-inline-start:50%;transform:translateX(-50%);min-width:142px;max-width:min(264px,calc(100vw - 32px));padding:7px 14px;gap:9px;border-radius:28px}.held-art{width:39px;height:39px}.held-art .icon{width:25px;height:25px}.held-item strong{font-size:12px}.held-item small{display:none}.held-item em{display:block;font-size:9.5px;line-height:1.45;margin-top:1px}
  .held-item:active:not(:disabled){transform:translateX(-50%)}
  .scene-response{bottom:302px;font-size:12px;max-width:calc(100vw - 28px);padding:8px 11px;line-height:1.55}.story-playfield:not(:has(.object-ribbon)) .scene-response{bottom:194px}
  #ui[data-object-selected]:not([data-object-selected=""]) .objective{visibility:hidden}
@@ -87,7 +87,7 @@
    Real target sizes stay generous; the surrounding filled chrome is removed. */
 #ui{--ribbon-safe-top:env(safe-area-inset-top,0px);--edge-bottom:max(10px,env(safe-area-inset-bottom));--edge-paper:#ecd9c7;--thread:#9b5065;--edge-ink:#62444e}
 .night #ui{--edge-paper:#292635;--thread:#d5a6a9;--edge-ink:#efdbc3}
-.objective,.night .objective{top:106px;width:244px;padding:0;border:1px solid #bb9b714d;border-inline-start:2px solid var(--thread);border-radius:3px 12px 12px 3px;background:var(--story-text-scrim);box-shadow:0 3px 9px #3823250d}
+.objective,.night .objective{top:106px;width:244px;padding:0;overflow:hidden;border:1px solid #bb9b714d;border-inline-start:2px solid var(--thread);border-radius:3px 12px 12px 3px;background:var(--story-text-scrim);box-shadow:0 3px 9px #3823250d}
 [dir=rtl] .objective{border-radius:12px 3px 3px 12px}
 #objective-detail{padding:12px 12px 0}
 .objective p{font-size:15px;line-height:1.55;margin:8px 0 10px;max-width:none}
@@ -95,6 +95,9 @@
 .objective #objective-action{flex:1;min-width:0;min-height:52px;justify-content:flex-start;text-align:start;padding:7px 10px;border:0;border-radius:0;background:none;box-shadow:none;font-size:12px;line-height:1.45;gap:7px}
 .objective #objective-action>.icon:last-child{display:none}
 .objective .clue-toggle{flex:none;width:44px;min-width:44px;min-height:52px;padding:10px;border:0;border-inline-start:1px dashed #bba07b70;border-radius:0 10px 10px 0;background:none;box-shadow:none;color:var(--edge-ink)}
+[dir=rtl] .objective .clue-toggle{border-radius:10px 0 0 10px}
+.objective[data-expanded=false] .clue-toggle{border-radius:0}
+.night #ui .objective .clue-toggle{background:transparent;border-color:#bba07b55;box-shadow:none;color:var(--edge-ink)}
 .objective .clue-toggle .icon{width:18px;height:18px}
 .objective[data-arrived=true]{border-inline-start-color:#92784d}
 .objective[data-expanded=true] .clue-toggle{background:#cbb18a22}

@@ -177,7 +177,7 @@ export function createGhost(parent){
    blending:T.AdditiveBlending}));halo.scale.set(1.45,1.65,1);halo.position.y=.36;root.add(halo);
  const hit=new T.Mesh(new T.SphereGeometry(.58,8,6),new T.MeshBasicMaterial({visible:false}));
  hit.position.y=.35;hit.userData.ghost=true;root.add(hit);
- root.position.set(3.15,5.38,2.15);root.visible=false;
+ root.position.set(3.36,5.38,.95);root.visible=false;
  let greetedAt=-Infinity,known=0;
  return {root,hit,update(t,night,reduced,discoveries=0){
   const count=Number.isFinite(discoveries)?Math.max(0,discoveries):0;

@@ -65,16 +65,16 @@ function buildSpool(root,table){
 
 // The finished tableau shown beside the board once a design is complete.
 function buildFinish(root,table,{linen,brass,threadMaterial,trail}){
- const finish=group(root,'stitch-finished-tableau');
+ const finish=group(root,'stitch-finished-tableau'),finishLinen=linen.clone();
  finish.position.set(table.finishOffset[0],table.finishOffset[1],table.finishOffset[2]);finish.visible=false;
- const finishCloth=mesh(finish,new T.PlaneGeometry(...table.finishSize),linen,[0,.003,0],
+ const finishCloth=mesh(finish,new T.PlaneGeometry(...table.finishSize),finishLinen,[0,.003,0],
    'stitch-finished-cloth');finishCloth.rotation.x=-Math.PI/2;finishCloth.userData.stitch='cloth';
  const trim=group(finish,'stitch-finished-cloth-border');const [fw,fd]=table.finishSize;
  for(const x of [-fw/2+.009,fw/2-.009])box(trim,[.008,.003,fd-.014],brass,[x,.006,0]);
  for(const z of [-fd/2+.009,fd/2-.009])box(trim,[fw-.014,.003,.008],brass,[0,.006,z]);batch(trim);
  const finishedThread=mesh(finish,trail.geometry,threadMaterial,[0,.004,0],
    'stitch-finished-embroidery');finishedThread.scale.set(.43,1,.60);
- return {finish,finishCloth,finishedThread};
+ return {finish,finishCloth,finishLinen,finishedThread};
 }
 
 // The held needle: metal shaft and tip, a brass grip that is the pick target, and a tip anchor.
@@ -91,9 +91,10 @@ function buildNeedle(root,table,{cream,brass}){
 }
 
 // Feedback remembers renderer events only; contours and repairs remain simulation-owned.
-function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMaterial){
+function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMaterial,finishLinen){
  if(!stitch){feedback.section=null;feedback.at=-Infinity;guideBead.scale.setScalar(1);
-   spoolBody.material.emissiveIntensity=0;if(threadMaterial)threadMaterial.emissiveIntensity=0;return;}
+   spoolBody.material.emissiveIntensity=0;if(threadMaterial)threadMaterial.emissiveIntensity=0;
+   if(finishLinen)finishLinen.emissiveIntensity=0;return;}
   if(feedback.section!==null&&stitch.completedSections<feedback.section)feedback.at=-Infinity;
   if(feedback.section!==null&&stitch.completedSections>feedback.section)feedback.at=state.elapsed;
   feedback.section=stitch.completedSections;
@@ -105,6 +106,9 @@ function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMa
   if(threadMaterial){threadMaterial.emissive.set(0x6b2025);
    threadMaterial.emissiveIntensity=stitch.completedSections>=stitch.sections.length?.16:
      stitch.completedSections>0?.06:0;}
+  if(finishLinen){const done=stitch.completedSections>=stitch.sections.length&&stitch.phase==='sew';
+   finishLinen.emissive.set(0xd4a45a);
+   finishLinen.emissiveIntensity=done?(state.settings.reducedMotion?.18:.12+.10*Math.sin(state.elapsed*3.5)):0;}
 }
 
 // The bead marks the next point the needle should reach, until the pattern is complete.
@@ -179,14 +183,14 @@ export function createSewingPlay(parent){
  const spoolBody=buildSpool(root,table),pulled=buildPulledThread(root);
  const looseLoop=mesh(root,new T.TorusGeometry(.047,.006,4,24),threadMaterial,[0,.022,0],
    'stitch-loose-loop');looseLoop.rotation.x=-Math.PI/2;
- const {finish,finishCloth,finishedThread}=buildFinish(root,table,{linen,brass,threadMaterial,trail});
+ const {finish,finishCloth,finishLinen,finishedThread}=buildFinish(root,table,{linen,brass,threadMaterial,trail});
  const targets=[grip,spoolBody,finishCloth];
  let patternKey=null,trailKey=null,actual={...IDLE_SNAPSHOT,trail:[]};
  function localPoint(o){root.updateWorldMatrix(true,true);
  return root.worldToLocal(o.getWorldPosition(new T.Vector3())).toArray()}
  return {root,targets,update(state){
   const stitch=stitchStatus(state);root.visible=Boolean(stitch);
-  updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMaterial);
+  updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMaterial,finishLinen);
   if(!stitch){actual={...actual,active:false,phase:null,patternId:null,needle:null,loose:false,trail:[],
     nextGuidePoint:null,finishedClothVisible:false};return}
   const key=JSON.stringify([stitch.patternId,stitch.sections]);

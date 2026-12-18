@@ -36,14 +36,14 @@ export function doorMarkup(s,{t,n,button,access=appStore.access()}){
        ><p>${t('door_'+d.id+'Text')}</p></div></article>`).join('');
  const next=step?`<div class="door-next"><div><strong>${t('door_'+step.id+'Title')}</strong><small>${ready?
    '':doorNeedCue(s,step,{t,n})}</small></div>${button('mend-door',
-     cost?t('mend')+' · '+n(cost):t('mend'),'button',`class="primary" ${ready&&canAfford(s,cost)?
+     cost?t('mend')+' ('+n(cost)+')':t('mend'),'button',`class="primary" ${ready&&canAfford(s,cost)?
    '':'disabled'}`)}</div><p class="door-progress" aria-hidden="true">${DOOR_STEPS.map((d,
      i)=>`<span class="${i<s.door?'done':''}"></span>`).join('')}</p>`:'';
  // The buyer's threshold gift shows at once; leaving gifts waits for the open door.
  const gifts=doorOpen(s)||s.gifts.length?
    `<h3 class="section-heading">${t('gifts')} <small>${n(s.gifts.length)}/${n(VISITOR_GIFTS.length)}</small></h3><p
    class="sheet-intro">${t('giftsIntro')}</p>${doorOpen(s)?button('gift',
-     t('leaveGift')+' · '+n(GIFT_COST),'ghost',`class="primary wide" ${isNight(s)&&
+     t('leaveGift')+' ('+n(GIFT_COST)+')','ghost',`class="primary wide" ${isNight(s)&&
      giftReady(s)?'':'disabled'}`):''}<div class="gift-grid">${VISITOR_GIFTS.map(g=>s.gifts.includes(g)?
    `<div class="gift${isNewestGift(s,g)?
    ' newest':''}"><span
@@ -154,7 +154,7 @@ export function journalMarkup(s,{t,n,button}){
       class="journal-illustration">${icon('ghost')}<span>✦</span>${icon('moon')}</div>${!s.journal.length?
     `<p class="empty-note">${t('noSecrets')}</p>`:''}<div class="journal-entries">${s.journal.map((id,
     i)=>`<article><span class="entry-number">${n(i+1).padStart(2,
-    '0')}</span><div><h3>${t(id+'Title')}</h3><p>${t(id+'Text')}</p></div></article>`).join('')}</div
+    n(0))}</span><div><h3>${t(id+'Title')}</h3><p>${t(id+'Text')}</p></div></article>`).join('')}</div
       >${secretsLeft(s)?(isNight(s)&&s.lastSecretDay===s.day?button('light',t('dawn'),'sun','class="wide"'):
     button(isNight(s)?'discover':'light',t(isNight(s)?'investigate':'night'),isNight(s)?'ghost':'moon',
     'class="primary wide"')):`<p class="ending-note">${t('complete')}</p>`}${isNight(s)&&
@@ -226,8 +226,8 @@ export const sheetMarkup=(panel,s,ctx)=>SHEETS[panel](s,ctx);
 
 export function placementMarkup(s,{t,n,button,placement,moveId,room,slot}){
  const entry=CATALOG.find(c=>c.id===placement);
- return `<div class="placement-head">${icon(entry.icon)}<div><strong>${t(placement)} · ${moveId!==null?
-   t('moveObject'):n(entry.price)+' '+t('buttons')}</strong><p>${t('placeHint')}</p></div
+ return `<div class="placement-head">${icon(entry.icon)}<div><strong>${t(placement)} (${moveId!==null?
+   t('moveObject'):n(entry.price)+' '+t('buttons')})</strong><p>${t('placeHint')}</p></div
      >${button('placement-cancel',t('cancel'),'close',
    'class="icon-button"')}</div><div class="placement-fields"><label class="sr-only"
      for="place-room">${t('room')}</label><select id="place-room"

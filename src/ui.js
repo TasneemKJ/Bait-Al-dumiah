@@ -48,7 +48,10 @@ export function createUI(host,getState,dispatch){
   select(id){selected=id;dispatch('select',id);renderPanel();
    host.querySelector(`[data-action="select"][data-id="${id}"]`)?.focus()},
   chooseItem:placer.chooseItem,cancelPlacement:placer.cancel,confirmPlacement:placer.confirm,
-  askReset(on){resetConfirm=on;renderPanel()},changeRoom:placer.changeRoom,changeSlot:placer.changeSlot});
+  askReset(on){resetConfirm=on;renderPanel();
+   if(on)host.querySelector('.reset-section')?.scrollIntoView?.({block:'end',
+    behavior:getState().settings.reducedMotion?'auto':'smooth'})},
+   changeRoom:placer.changeRoom,changeSlot:placer.changeSlot});
  build();
  return {collapseTools(){if(toolsExpanded)setTools(false)},
   openObject(key){if(!objectInfo(getState(),key))return false;selectedObject=key;open('object');return true},

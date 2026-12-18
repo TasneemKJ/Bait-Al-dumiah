@@ -84,6 +84,11 @@ export function carePose(v,d,t,still){
  for(const arm of v.arms){arm.forearm.rotation.set(0,0,0);arm.hand.rotation.set(0,0,0)}
  v.teaPhase=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*1.8):0;
  v.body.scale.set(1-breath*.005,1+breath*.014,1-breath*.005);
+ if(d.action==='idle'&&!still){
+  const sway=Math.sin(stopMotionTime(t,12)*.9);
+  v.body.rotation.z=sway*.018;
+  v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-1:1)*(.19+breath*.042)});
+ }
  if(d.action==='play'){
   const age=Math.max(0,t-(Number.isFinite(d.lastCare)?d.lastCare:0)),
     gap=still?.044:.028+.055*(.5+.5*Math.cos(age*Math.PI*3.2));

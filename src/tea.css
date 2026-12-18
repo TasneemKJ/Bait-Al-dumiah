@@ -17,7 +17,13 @@
 #ui[data-tea-active=true] .dock{
  top:max(14px,env(safe-area-inset-top));bottom:auto;left:auto;right:auto;inset-inline-end:16px;
  transform:none;display:flex;gap:0;width:96px;max-width:none;padding:4px;border-radius:28px;z-index:4;
+ background:#fff3def5;border:1px solid #c8ac7b;box-shadow:0 4px 16px #2d211424;color:#483c32;
 }
+.night #ui[data-tea-active=true] .dock{background:#292536f5;border-color:#ab916b;color:#ffedd1}
+#ui[data-tea-active=true] .dock>button[data-action=sound],
+#ui[data-tea-active=true] .dock>button[data-action=pause]{color:inherit}
+#ui[data-tea-active=true] .dock>button[data-action=sound]>.icon,
+#ui[data-tea-active=true] .dock>button[data-action=pause]>.icon{color:inherit}
 #ui[data-tea-active=true] .dock>button,
 #ui[data-tea-active=true] .dock>.dock-divider{display:none!important}
 #ui[data-tea-active=true] .dock>button[data-action=sound],

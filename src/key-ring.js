@@ -10,11 +10,13 @@ export const RING_KEYS=Object.freeze([
  // The first keepsake: once the day's three wishes are granted (the objective then asks for one), or the next day.
  {id:'drawer',action:'panel-decorate',has:s=>s.lastFullDay>0||s.decor.length>0||s.day>=2},
  // Something to read or collect: a reward waiting (the greeting points here), the first whisper, or day two.
- {id:'album',action:'panel-journal',has:s=>unclaimed(s).length>0||s.milestones.length>0||s.journal.length>0||s.day>=2},
+ {id:'album',action:'panel-journal',has:s=>unclaimed(s).length>0||s.milestones.length>0||s.journal.length>0||s.day>=2,
+  news:s=>unclaimed(s).length>0},
  // Full House is sold only where there is a store, and only from the second day.
  {id:'fifth',action:'panel-store',has:(s,o)=>Boolean(o.store)&&(s.day>=2||s.door>0)},
 ]);
-export const ringKeys=(s,options={})=>RING_KEYS.filter(k=>k.has(s,options)).map(({id,action})=>({id,action}));
+export const ringKeys=(s,options={})=>RING_KEYS.filter(k=>k.has(s,options)).map(({id,action,news})=>({id,action,
+ news:Boolean(news?.(s))}));
 
 // A brass key drawn in code: bow, shaft and bit, in the house's gold.
 const keyArt=`<svg class="ring-key-art" viewBox="0 0 24 48" aria-hidden="true"><circle cx="12" cy="9" r="6.5"
@@ -22,9 +24,10 @@ const keyArt=`<svg class="ring-key-art" viewBox="0 0 24 48" aria-hidden="true"><
  stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 export function keyRingMarkup(keys,t){
  return `<nav class="key-ring" aria-label="${t('keyRing')}"><span class="ring-hook" aria-hidden="true"></span>`+
-  `<span class="ring-loop" aria-hidden="true"></span>`+keys.map((k,i)=>`<button type="button" class="ring-key"`+
-  ` data-key="${k.id}" data-action="${k.action}" style="--i:${i}" aria-label="${t('key-'+k.id)}">${keyArt}`+
-  `<span class="ring-tag">${t('key-'+k.id)}</span></button>`).join('')+'</nav>';
+  `<span class="ring-loop" aria-hidden="true"></span>`+keys.map((k,i)=>
+   `<button type="button" class="ring-key${k.news?' has-news':''}"${k.entering?' data-entering="true"':''}`+
+   ` data-key="${k.id}" data-action="${k.action}" style="--i:${i}" aria-label="${t('key-'+k.id)}">${keyArt}`+
+   `<span class="ring-tag">${t('key-'+k.id)}</span></button>`).join('')+'</nav>';
 }
 // A thin DOM surface with the same update() as the room buttons it replaces. `say` announces a newly added key.
 export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
@@ -34,12 +37,16 @@ export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
   if(!holder.isConnected)host.append(holder);
   // Like the room buttons it replaced, the ring steps aside while a keepsake is being placed.
   holder.hidden=host.querySelector('.placement')?.hidden===false;
-  const s=getState(),keys=ringKeys(s,{store:store()}),ids=keys.map(k=>k.id),next=ids.join(',')+'|'+s.settings.locale;
+  const s=getState(),keys=ringKeys(s,{store:store()}),ids=keys.map(k=>k.id),
+   news=keys.map(k=>k.news?'1':'0').join(''),next=ids.join(',')+'|'+news+'|'+s.settings.locale;
   // The first time the ring grows past its two night-one keys, the house says what the ring is.
+  const added=new Set();
   if(known)for(const id of ids)if(!known.includes(id)){
+   added.add(id);
    if(known.length===2&&!toldFirst){toldFirst=true;say(t('ringFirst'))}
    say(t('ringNewKey').replace('{key}',t('key-'+id)))}
-  known=ids;if(next===signature)return;signature=next;holder.innerHTML=keyRingMarkup(keys,t);
+  known=ids;if(next===signature)return;signature=next;
+  holder.innerHTML=keyRingMarkup(keys.map(k=>({...k,entering:added.has(k.id)})),t);
  }
  update();return {update,holder,dispose(){holder.remove?.()}};
 }

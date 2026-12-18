@@ -1,6 +1,9 @@
 /* The hanging instrument is the controller; the strip only explains it. */
 #ui[data-chime-active=true] :is(.brand,.house-status,.objective,.time-tools,.room-views,.object-controls,.camera-tools,.story-playfield,.carry-ghost,.resident-name,.visitor-hint,.scene-caption,.saved-note,#toast){display:none!important}
-#ui[data-chime-active=true] .dock{top:max(12px,env(safe-area-inset-top));bottom:auto;left:auto;right:auto;inset-inline-end:12px;transform:none;display:flex;gap:0;width:96px;max-width:none;padding:4px;border-radius:28px;z-index:4}
+#ui[data-chime-active=true] .dock{top:max(12px,env(safe-area-inset-top));bottom:auto;left:auto;right:auto;inset-inline-end:12px;transform:none;display:flex;gap:0;width:96px;max-width:none;padding:4px;border-radius:28px;z-index:4;background:#fff1e3f5;border:1px solid #b59382;box-shadow:0 4px 16px #39282f24;color:#513b48}
+.night #ui[data-chime-active=true] .dock{background:#292737f5;border-color:#b39b74;color:#ffedcf}
+#ui[data-chime-active=true] .dock>button:is([data-action=sound],[data-action=pause]){color:inherit}
+#ui[data-chime-active=true] .dock>button:is([data-action=sound],[data-action=pause])>.icon{color:inherit}
 #ui[data-chime-active=true] .dock>button,#ui[data-chime-active=true] .dock>.dock-divider{display:none!important}
 #ui[data-chime-active=true] .dock>button:is([data-action=sound],[data-action=pause]){display:inline-flex!important;flex:none;width:44px;min-width:44px;height:44px;min-height:44px;padding:10px;border-radius:50%}
 #ui[data-chime-active=true] .pause-overlay{z-index:5}

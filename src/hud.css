@@ -172,6 +172,24 @@ html[lang=ar] #ui .dock[data-expanded=true]>button{font-size:max(16px,1rem)}
 /* 2026-11-14 play test: a toast never covers an open object card's button, and the HUD reads as resting while the intro owns the screen. */
 #app:has(.object-ribbon:not([hidden])) #toast{top:auto;bottom:calc(272px + env(safe-area-inset-bottom))}
 #app:has(.held-item):has(.object-ribbon:not([hidden])) #toast{top:auto;bottom:calc(334px + env(safe-area-inset-bottom))}
+/* 2026-12-18 F13/F1: on phone keep toasts in the clear table margin below the dollhouse plinth instead of over Sami, Lina or captions. */
+@media(max-width:680px){
+ #app:not(:has(.visitor-hint:not([hidden]))) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+ #app:not(:has(.visitor-hint:not([hidden])):has(.object-ribbon:not([hidden]))):has(.held-item) #toast{top:auto;bottom:calc(194px + env(safe-area-inset-bottom))}
+ #app:not(:has(.visitor-hint:not([hidden])):has(.object-ribbon:not([hidden]))):has(.scene-response) #toast{top:auto;bottom:calc(258px + env(safe-area-inset-bottom))}
+ #app:has(.story-playfield[data-ribbon-edge="top"] .object-ribbon:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+ #app:has(.story-playfield[data-ribbon-edge="top"] .object-ribbon:not([hidden])):has(.held-item) #toast{top:auto;bottom:calc(194px + env(safe-area-inset-bottom))}
+}
+/* 2026-12-18 F8: keep sheet close button pinned while scrolling Settings or Album. */
+dialog .sheet-header{position:sticky;top:-14px;z-index:3;background:var(--paper);padding-top:14px;margin-top:-14px}
+@media(min-width:681px){dialog .sheet-header{top:-20px;padding-top:20px;margin-top:-20px}}
+/* Make the entire day/night clock badge tappable on phone (eliminating dead tap on the day label). */
+#ui .time-tools{pointer-events:auto;cursor:pointer}
+#toast{transition:opacity .22s ease,transform .22s ease}
+#ui .key-ring .ring-key[data-entering=true]{animation:keyDropIn .32s cubic-bezier(.22,1,.36,1)}
+@keyframes keyDropIn{from{opacity:0;transform:translateY(-8px) scale(.92)}to{opacity:1;transform:none}}
+.reduced-motion #ui .key-ring .ring-key[data-entering=true],.reduced-motion #toast{animation:none;transition:none}
+@media(prefers-reduced-motion:reduce){#ui .key-ring .ring-key[data-entering=true],#toast{animation:none;transition:none}}
 #ui[inert]{opacity:.45;transition:opacity .4s}
 /* The midnight visitor's line (src/mischief-ui.js): a slip of cream paper with a rose-thread edge, beside the
    empty place or the doll, that fades by itself. Never a sheet, never under a finger. */
