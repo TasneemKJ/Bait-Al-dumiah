@@ -90,17 +90,28 @@ function buildNeedle(root,table,{cream,brass}){
  return {needle,grip,tipAnchor,cueObj:buildGrabCue(T,needle,table.gripHeight,table.gripDiameter/2+.006)};
 }
 
+// Tactile stitch/pin snap (1.08 -> 1.0 back-out) on stitch/repair; rest state 1.0 under reduced motion.
+export function stitchSnapScale(age,reducedMotion=false){
+ if(reducedMotion||!Number.isFinite(age)||age<0||age>=.24)return 1;
+ const t=age/.24;return 1.08-.08*(1-(1-t)**3);
+}
 // Feedback remembers renderer events only; contours and repairs remain simulation-owned.
 function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMaterial,finishLinen){
- if(!stitch){feedback.section=null;feedback.at=-Infinity;guideBead.scale.setScalar(1);
+ if(!stitch){feedback.section=null;feedback.repairs=null;feedback.at=-Infinity;feedback.snapAt=-Infinity;
+   guideBead.scale.setScalar(1);spoolBody.scale.setScalar(1);
    spoolBody.material.emissiveIntensity=0;if(threadMaterial)threadMaterial.emissiveIntensity=0;
    if(finishLinen)finishLinen.emissiveIntensity=0;return;}
-  if(feedback.section!==null&&stitch.completedSections<feedback.section)feedback.at=-Infinity;
-  if(feedback.section!==null&&stitch.completedSections>feedback.section)feedback.at=state.elapsed;
-  feedback.section=stitch.completedSections;
+  if(feedback.section!==null&&stitch.completedSections<feedback.section){
+    feedback.at=-Infinity;feedback.snapAt=-Infinity;}
+  if(feedback.section!==null&&stitch.completedSections>feedback.section){
+    feedback.at=state.elapsed;feedback.snapAt=state.elapsed;}
+  if(feedback.repairs!==null&&stitch.repairs>feedback.repairs)feedback.snapAt=state.elapsed;
+  feedback.section=stitch.completedSections;feedback.repairs=stitch.repairs;
   const arrived=state.settings.reducedMotion?0:
     Math.max(0,1-(state.elapsed-feedback.at)/.6);
-  guideBead.scale.setScalar(1+arrived*.6);guideBead.material.emissive.set(0xe0bc7c);
+  const snap=stitchSnapScale(state.elapsed-(feedback.snapAt??-Infinity),state.settings.reducedMotion);
+  guideBead.scale.setScalar((1+arrived*.6)*snap);guideBead.material.emissive.set(0xe0bc7c);
+  spoolBody.scale.setScalar(snap);
   guideBead.material.emissiveIntensity=.08+arrived*.35;
   spoolBody.material.emissive.set(0xf0c28a);spoolBody.material.emissiveIntensity=stitch.loose?.18:0;
   if(threadMaterial){threadMaterial.emissive.set(0x6b2025);

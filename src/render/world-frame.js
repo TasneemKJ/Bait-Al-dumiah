@@ -2,9 +2,20 @@ import * as T from 'three';
 import {isNight,stitchStatus,musicStatus} from '../simulation.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor} from './visual-policy.js';
-import {applyLighting} from './world-lighting.js';
+import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
 
+function revealLampJuice(st,canvas,state){
+ if(st.lastJournalLen===undefined)st.lastJournalLen=state.journal.length;
+ if(state.journal.length>st.lastJournalLen)st.revealAt=state.elapsed;
+ st.lastJournalLen=state.journal.length;
+ const age=state.elapsed-(st.revealAt??-Infinity);
+ const tremor=revealTremorPx(age,st.reducedMotion);
+ const tx=(Math.sin(state.elapsed*47)*tremor).toFixed(2);
+ const ty=(Math.cos(state.elapsed*53)*tremor*.6).toFixed(2);
+ if(canvas.style)canvas.style.transform=tremor>0?`translate(${tx}px,${ty}px)`:'';
+ return revealLampDip(age,st.reducedMotion);
+}
 function updateAndClampPhonePan(w){
  const {st,canvas,camera,controls,cameraMove,working}=w;
  const width=canvas.clientWidth,canPan=width>0&&width<PHONE_PAN_WIDTH&&!working()&&!st.homeStage;
@@ -48,8 +59,9 @@ export function renderFrame(w,state,dt,selected){
  for(const {id:room} of ROOMS)st.lampFocus[room]=state.settings.reducedMotion?
    Number(room===focusRoom):T.MathUtils.damp(st.lampFocus[room]??0,Number(room===focusRoom),3,dt);
  w.firstWeek.update(state,dt,st.reducedMotion);
+ const lampDip=revealLampJuice(st,canvas,state);
  applyLighting({renderer,depthFog,hemi,key,fill,house,courtyard},{state,
-   nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
+   nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
  details.update(st.nightMix);
  atmosphere.update(state,st.nightMix,st.quality,{mix:st.homeMix,camera,renderer,house:house?.root??house});

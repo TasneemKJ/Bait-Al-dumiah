@@ -130,4 +130,5 @@ motion on in Settings.
 
 ## Changelog
 - v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
+- 2026-12-19 (owner-approved juice pass): tactile stitch/pin snap (`1.08 -> 1.0` back-out, `stitchSnapScale` in `src/render/sewing-play.js`), subtle eerie lamp-dip + `1.5 px` damped tremor on story reveals (`revealLampDip`, `revealTremorPx` in `src/render/world-lighting.js` / `src/render/world-frame.js`), and weighted panel settle easing (`src/sheet-settle.js`), all gated to zero/rest under `reducedMotion`.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
