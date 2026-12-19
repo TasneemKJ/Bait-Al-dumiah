@@ -4,7 +4,7 @@
    above the roof and on the table in portrait, beside the house in landscape. A feathered scrim of the wall's
    own colour sits only behind the words. */
 #home{--home-scrim:#f3e7dcf5;--home-name:#663a44;--home-alt:#6f4b54;--home-line:#5f4850;
- position:absolute;inset:0;z-index:3;color:var(--ink);pointer-events:none}
+ position:absolute;inset:0;z-index:3;color:var(--ink);pointer-events:none;overflow:hidden}
 #home[hidden],#home [hidden],#ui[hidden]{display:none!important}
 #home button{pointer-events:auto;min-height:44px;font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.3;transition:transform .14s ease,box-shadow .14s ease}
 #home .home-title{position:absolute;inset-inline:16px;top:max(24px,env(safe-area-inset-top));text-align:center;font-size:clamp(26px,6vw,44px);line-height:1.15;letter-spacing:-.04em;color:var(--home-name);text-shadow:0 1px 0 #fff8f2aa;isolation:isolate}
@@ -76,3 +76,11 @@ html[lang=ar] #home .home-title .home-promise[data-kind=day]{font:17px/1.6 Tahom
 .night #home .home-preferences-title{color:#f0dfcf}
 /* Arabic letters join: no tracking on Arabic lines. */
 html[lang=ar] #home .home-title,html[lang=ar] #home .home-title .home-promise{letter-spacing:0}
+/* Gentle ambient lamp and curtain pulse on Home title when motion is allowed. */
+@keyframes homeLampPulse{0%,100%{opacity:.92;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
+@keyframes homeCurtainBreathe{0%,100%{opacity:.22;transform:translateX(-2px)}50%{opacity:.34;transform:translateX(2px)}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.reduced-motion) #home[data-view="home"]:not([hidden]) .home-title:before{animation:homeLampPulse 6.5s ease-in-out infinite}
+ body:not(.reduced-motion) #home[data-view="home"]:not([hidden])::before{content:"";position:absolute;inset:0 -6px;pointer-events:none;background:radial-gradient(ellipse 68% 30% at 50% 0%,#ffdfb240 0%,transparent 72%),linear-gradient(90deg,#f5d8b82e 0%,transparent 16%,transparent 84%,#f5d8b82e 100%);animation:homeCurtainBreathe 8s ease-in-out infinite}
+ body.night:not(.reduced-motion) #home[data-view="home"]:not([hidden])::before{background:radial-gradient(ellipse 64% 32% at 50% 4%,#ffb87042 0%,transparent 74%),linear-gradient(90deg,#c88f6426 0%,transparent 18%,transparent 82%,#c88f6426 100%)}
+}

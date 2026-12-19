@@ -4,6 +4,20 @@ import * as T from 'three';
 // damped spring (no overshoot) that starts from the camera's current pose and velocity, so a new destination,
 // the intro's handoff or a skip never restarts from rest. Direct camera input still cancels it at once.
 export const ROOM_RESPONSE=.45;
+export const PHONE_PAN_WIDTH=700,HOUSE_PAN_MAX_X=2,ROOM_PAN_MAX_X=3.2;
+// Bounded horizontal pan for narrow phone viewports: keeps target.x inside the house
+// and locks y/z to the drag's starting plane so side rooms stay inspectable without losing the house.
+export function clampHorizontalPan(target,camera,width,{maxX=ROOM_PAN_MAX_X,baseY=null,baseZ=null}={}){
+ if(!target||!camera||!Number.isFinite(width)||width<=0||width>=PHONE_PAN_WIDTH)return false;
+ const nextX=T.MathUtils.clamp(target.x,-maxX,maxX);
+ const dx=nextX-target.x;
+ const dy=Number.isFinite(baseY)?baseY-target.y:0;
+ const dz=Number.isFinite(baseZ)?baseZ-target.z:0;
+ if(Math.abs(dx)<1e-6&&Math.abs(dy)<1e-6&&Math.abs(dz)<1e-6)return false;
+ target.x+=dx;target.y+=dy;target.z+=dz;
+ camera.position.x+=dx;camera.position.y+=dy;camera.position.z+=dz;
+ return true;
+}
 const RAMP=.3;
 const CHANNELS=8;// target xyz, camera position xyz, zoom, orthographic height
 // Exact critically damped step for any dt: stable at low frame rates where Euler integration would explode.

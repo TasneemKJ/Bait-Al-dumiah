@@ -7,7 +7,6 @@ import {createStitch} from '../src/sim-stitch.js';
 // the thread taut and the last stitch within the corner radius now closes it; a lift far from the end does not.
 const A=s=>s.activities.active;
 function go(s,x,y){sim.controlStitch(s,{x,y,pressed:true});for(let k=0;k<80&&Math.hypot(A(s).needle.x-x,A(s).needle.y-y)>1e-6;k++)sim.step(s,.05)}
-function lift(s){sim.controlStitch(s,{x:A(s).needle.x,y:A(s).needle.y,pressed:false});sim.step(s,.05)}
 function nearEnd(stop){
  const s=sim.createState();s.activities.active=createStitch(s,'mend');
  go(s,-.44,-.13);go(s,-.30,-.20);go(s,-.15,-.13);go(s,0,-.05);go(s,.15,.05);go(s,.30,.15);

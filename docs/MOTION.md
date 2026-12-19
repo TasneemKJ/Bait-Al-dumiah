@@ -1,6 +1,6 @@
 # Bait Al-dumiah motion bible
-Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Status: draft v1.1 · 2026-12-19 · owner-approved unlock over v1 (2026-11-29)
+Locked: v1.1 · 2026-12-19 · changes need the owner
 
 How the camera moves, how a gesture feels under the finger, and how reduced motion is decided and applied. Every
 concrete value names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in
@@ -14,9 +14,14 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
 <!-- check: src/render/world-frame.js ::  // The camera is presentation, not time: a glide finishes even while a sheet pauses the game (round 7: a glide -->
 
 ## 2. The camera
-- An orthographic camera on `OrbitControls`: no pan, damping 0.10, azimuth ±0.48 rad, polar 1.10 to 1.50, zoom 0.8
-  to 3.5; one finger turns, two fingers pinch and turn (`buildScene`, `src/render/world-scene.js`).
+- An orthographic camera on `OrbitControls`: damping 0.10, azimuth ±0.48 rad, polar 1.10 to 1.50, zoom 0.8
+  to 3.5; wide viewports keep pan off and one finger turns, while narrow phone viewports (< 700 px) enable bounded
+  horizontal pan (`screenSpacePanning=false`, `target.x` clamped to `±2.0` on the whole house and `±3.2` when zoomed
+  or focused on a room with `y`/`z` locked) so side rooms are inspectable without losing the house; two fingers pinch
+  and turn (`buildScene`, `src/render/world-scene.js`; `clampHorizontalPan`, `src/render/camera-motion.js`;
+  `renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-scene.js ::  controls.minAzimuthAngle=-.48;controls.maxAzimuthAngle=.48;controls.minPolarAngle=1.10; -->
+<!-- check: src/render/camera-motion.js :: export const PHONE_PAN_WIDTH=700,HOUSE_PAN_MAX_X=2,ROOM_PAN_MAX_X=3.2; -->
 - **Room glides** ride an exact critically damped spring over eight channels (target, eye, zoom, height), response
   0.45 s (`ROOM_RESPONSE`), with its pull eased in over the first 30 percent so a glide from rest gathers speed; a
   new destination inherits the live velocity, capped so it never overshoots. The whole-house reset is instant.
@@ -85,7 +90,9 @@ Gaps (animates with no reduced-motion branch, or only partly):
 3. The night lamp waver in `nightFrame` keeps a fixed 2 percent dip under reduced motion instead of none
    (`src/night-score.js`): not motion, but a constant offset.
 4. The Home preview keeps rendering at 15 fps (`HOME_FRAME_MS`, `src/app-loop.js`) with no motion check; the Home
-   stage itself has no moving parts found in code, so this is cost, not motion.
+   title's subtle warm lamp/curtain pulse (`homeLampPulse`, `homeCurtainBreathe`, `src/home.css`) runs only under
+   `@media(prefers-reduced-motion:no-preference)` and `body:not(.reduced-motion)`.
+<!-- check: src/home.css :: @keyframes homeLampPulse{ -->
 5. Play sparkles stay visible during a play action (only their spin stops) (`src/render/dolls.js`).
 6. CSS that answers only the class: if the class is not yet applied (before the first UI render), the
    `#home button` transform transition (`src/home.css`) and the `#ui[inert]` fade run; the OS media rules in
@@ -122,4 +129,5 @@ motion on in Settings.
   one frame per shot (`still:settings.reducedMotion`, `src/film-ui.js`), which agrees.
 
 ## Changelog
+- v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

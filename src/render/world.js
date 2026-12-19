@@ -78,6 +78,9 @@ const homeStageApi=({st,working,resize,cameraMove,focusPose})=>({setHomeStage(st
  const was=JSON.stringify(st.homeStage??null);st.homeStage=stage?{rtl:Boolean(stage.rtl)}:null;
  if(JSON.stringify(st.homeStage)===was||working())return;
  resize();cameraMove.moveTo(focusPose(),st.reducedMotion||Boolean(stage))}});
+function panStart(cameraMove,controls,st,working){
+ return ()=>{cameraMove.cancel();if(!working()&&!st.homeStage)st.panBase={y:controls.target.y,z:controls.target.z}};
+}
 export function createWorld(canvas,{onPick,onError}){
  const parts=buildScene(canvas);
  const {renderer,scene,camera,controls,house,residents,portraitCache,preview,objects,teaTable,sewingPlay,
@@ -87,13 +90,13 @@ export function createWorld(canvas,{onPick,onError}){
    previewPose:null,stitchSections:[],placement:null,disposed:false,lost:false,quality:'',pixelRatio:0,
    nightMix:0,lightingReady:false};
  const working=()=>st.teaActive||st.stitchActive||st.chimeActive;const cameraMove=createCameraMove(camera,controls);
- const cancelCameraMove=()=>cameraMove.cancel();controls.addEventListener('start',cancelCameraMove);
+ const cancelCameraMove=panStart(cameraMove,controls,st,working);controls.addEventListener('start',cancelCameraMove);
  const scenePointers=new Set();
  const presentation=createRoomPresentation(resized=>{if(st.focusedRoom&&
    !st.focusedDoll)cameraMove.moveTo(focusPose(),st.reducedMotion||resized)},
    ()=>Boolean(objects.selected)||!st.requestedEnabled||scenePointers.size>0);
  function focusPose(){return focusPoseFor(st,canvas,residents,house,presentation)}
- function applyFraming(){cameraMove.moveTo(focusPose(),true)}
+ function applyFraming(){st.panBase=null;cameraMove.moveTo(focusPose(),true)}
  function home(){if(working())return;st.focusedRoom=null;st.focusedDoll=null;applyFraming()}
  home();
  const ray=new T.Raycaster(),mouse=new T.Vector2();
@@ -113,7 +116,7 @@ export function createWorld(canvas,{onPick,onError}){
  function syncViewport(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(w===viewportWidth&&h===viewportHeight)return false;
   viewportWidth=w;viewportHeight=h;scenePointers.clear();tapGesture.cancel();resize();
-  if(st.focusedRoom||st.focusedDoll||st.homeStage)applyFraming();return true;
+  if(st.focusedRoom||st.focusedDoll||st.homeStage){st.panBase=null;applyFraming()}return true;
  }
  syncViewport();
  const w={...parts,st,canvas,cameraMove,presentation,picking,working,

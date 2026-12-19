@@ -30,7 +30,7 @@ export function buildScene(canvas){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-10,10,6,-6,.1,100);
  const depthFog=new T.FogExp2(0xe7d8c8,.0012);scene.fog=depthFog;
- const controls=new OrbitControls(camera,canvas);controls.enablePan=false;
+ const controls=new OrbitControls(camera,canvas);controls.enablePan=false;controls.screenSpacePanning=false;
  controls.enableDamping=true;controls.dampingFactor=.10;
  controls.minAzimuthAngle=-.48;controls.maxAzimuthAngle=.48;controls.minPolarAngle=1.10;
  controls.maxPolarAngle=1.50;controls.minZoom=.8;controls.maxZoom=3.5;

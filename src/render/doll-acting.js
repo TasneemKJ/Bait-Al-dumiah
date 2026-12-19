@@ -82,8 +82,8 @@ const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};
 export const stopMotionTime=(t,fps=12)=>Number.isFinite(t)&&fps>0?Math.floor(t*fps)/fps:0;
 export function carePose(v,d,t,still){
  for(const arm of v.arms){arm.forearm.rotation.set(0,0,0);arm.hand.rotation.set(0,0,0)}
- v.teaPhase=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*1.8):0;
- v.body.scale.set(1-breath*.005,1+breath*.014,1-breath*.005);
+ v.teaPhase=0;v.body.rotation.x=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*1.8):0;
+ v.body.scale.set(1-breath*.008,1+breath*.024,1-breath*.008);
  if(d.action==='idle'&&!still){
   const sway=Math.sin(stopMotionTime(t,12)*.9);
   v.body.rotation.z=sway*.018;
@@ -115,8 +115,10 @@ export function carePose(v,d,t,still){
  if(d.action==='tea'){
   const age=Math.max(0,t-(Number.isFinite(d.lastCare)?d.lastCare:t)),lift=still?1:age<.85?
     smooth(age/.85):age<=2.55?1:1-smooth((age-2.55)/1.30);
-  v.teaPhase=lift;aimArm(v.arms[1],[.085,.837,.204],lift);
-  aimArm(v.arms[0],[-.025,.804,.175],lift);v.head.rotation.x=.28*lift;
+  const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift;
+  v.teaPhase=lift;aimArm(v.arms[1],[.085,.837+sip*.048,.204-sip*.038],lift);
+  aimArm(v.arms[0],[-.025,.804+sip*.026,.175-sip*.018],lift);
+  v.head.rotation.x=.28*lift+.09*sip;v.body.rotation.x=.035*sip;
   v.arms.forEach((arm,i)=>{const parent=arm.quaternion.clone().multiply(arm.forearm.quaternion),
     palm=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),i===0?-Math.PI/2:-.35);
     arm.hand.quaternion.slerp(parent.invert().multiply(palm),lift)});

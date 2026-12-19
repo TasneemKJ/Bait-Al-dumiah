@@ -46,7 +46,7 @@ test('a drag the wrong way sews nothing and says why, in both languages',()=>{
  for(const lang of ['en','ar'])assert.ok(translate(lang,'stitchStrokeWay')&&translate(lang,'stitchStrokeWay')!=='stitchStrokeWay');
 });
 test('a slanted stroke still sews but grades lower than a straight one',()=>{
- const straight=begin(),slant=begin();const d=edgeDir(straight);
+ const straight=begin(),slant=begin();
  const rot=(x,y,t)=>({dx:x*Math.cos(t)-y*Math.sin(t),dy:x*Math.sin(t)+y*Math.cos(t)});
  // sew the whole pattern with strokes; the slanted hand leans 25 degrees off every edge
  for(const [s,lean] of [[straight,0],[slant,.44]]){

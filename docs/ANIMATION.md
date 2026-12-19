@@ -1,6 +1,6 @@
 # Bait Al-dumiah animation bible
-Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Status: draft v1.1 · 2026-12-19 · owner-approved unlock over v1 (2026-11-29)
+Locked: v1.1 · 2026-12-19 · changes need the owner
 
 How the dolls, the visitor and the timed effects move, and how long the authored moments last. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in that file. The
@@ -26,8 +26,9 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 - Feet are kept on the floor each frame by measuring the sole's lowest vertex (`groundWalkingFeet`).
 
 ## 3. Idle life of a doll
-- **Stop-motion breath**: idle dolls breathe on a 12 fps clock (`stopMotionTime(t, 12)`), chest up 1.4 percent.
+- **Stop-motion breath**: idle dolls breathe on a 12 fps clock (`stopMotionTime(t, 12)`), chest up 2.4 percent.
 <!-- check: src/render/doll-acting.js :: export const stopMotionTime=(t,fps=12)=>Number.isFinite(t)&&fps>0?Math.floor(t*fps)/fps:0; -->
+<!-- check: src/render/doll-acting.js ::  v.body.scale.set(1-breath*.008,1+breath*.024,1-breath*.008); -->
 - **Wander**: an idle doll drifts sideways by up to 0.26 (0.10 when sharing a room) on a slow sine (`t*.13`), eased
   with `damp(..., 3, dt)`; legs step only while she actually moves (`walkSpeed`), so a still doll never walks in place.
 - **Blink**: once every 4.8 s, 0.18 s long, offset per doll (`blinkOpen`, `src/render/dolls.js`).
@@ -41,8 +42,9 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 ## 4. Care actions (4 s each)
 - A care sets the doll's action for 4 seconds (`care`, `src/simulation.js`), then she returns to idle.
 <!-- check: src/simulation.js ::  d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+4; -->
-- **Tea**: both hands lift the cup in 0.85 s, hold to 2.55 s, lower over 1.30 s; the head bows 0.28; the cup is
+- **Tea**: both hands lift the cup in 0.85 s, hold to 2.55 s with a subtle 2.5 s sip cycle (from 0.25 s to 2.75 s: cup lifts toward the mouth, head bows 0.09 extra, torso leans 0.035), lower over 1.30 s; the head bows 0.28 base; the cup is
   kept level by `levelCup` so the steam never tilts (`carePose`).
+<!-- check: src/render/doll-acting.js ::   const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift; -->
 - **Play**: hands clap (gap 0.028 to 0.083 at 3.2 Hz), the body bounces (0.065) and rocks; sparkles turn.
 - **Rest**: head tilted 0.23 and 0.16, one hand under the cheek, slow breath; a sleep crescent shows; eyes nearly shut
   (0.12).
@@ -107,4 +109,5 @@ Gate: `npm test` (`tests/intro.test.mjs`, `tests/film.test.mjs`, `tests/idle-lif
 <!-- check: src/render/dolls.js :: // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged. -->
 
 ## Changelog
+- v1.1 · 2026-12-19: owner-approved unlock; raised stop-motion idle breath from 1.4% to 2.4% and added a subtle 2.5 s sip cycle during the Tea care hold.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

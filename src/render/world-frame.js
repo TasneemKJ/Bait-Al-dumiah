@@ -3,6 +3,18 @@ import {isNight,stitchStatus,musicStatus} from '../simulation.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor} from './visual-policy.js';
 import {applyLighting} from './world-lighting.js';
+import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
+
+function updateAndClampPhonePan(w){
+ const {st,canvas,camera,controls,cameraMove,working}=w;
+ const width=canvas.clientWidth,canPan=width>0&&width<PHONE_PAN_WIDTH&&!working()&&!st.homeStage;
+ controls.enablePan=canPan;
+ if(controls.touches)controls.touches.ONE=canPan?T.TOUCH.PAN:T.TOUCH.ROTATE;
+ if(controls.mouseButtons)controls.mouseButtons.LEFT=canPan?T.MOUSE.PAN:T.MOUSE.ROTATE;
+ controls.enableDamping=!working()&&!st.reducedMotion;controls.update();
+ if(canPan&&!cameraMove.active&&st.panBase)clampHorizontalPan(controls.target,camera,width,
+   {maxX:st.focusedRoom||camera.zoom>1.15?ROOM_PAN_MAX_X:HOUSE_PAN_MAX_X,baseY:st.panBase.y,baseZ:st.panBase.z});
+}
 
 // One animation frame: sync every layer with the state, then draw. `w` holds the scene parts and the world's
 // mutable view state.
@@ -61,5 +73,5 @@ export function renderFrame(w,state,dt,selected){
  w.canary.update(state,state.settings.reducedMotion||state.paused);
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;
- controls.enableDamping=!working()&&!state.settings.reducedMotion;controls.update();renderer.render(scene,camera);
+ updateAndClampPhonePan(w);renderer.render(scene,camera);
 }
