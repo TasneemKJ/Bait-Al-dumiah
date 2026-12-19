@@ -63,3 +63,7 @@
 
 - [x] 2026-12-10 (owner: "Yes fix and resubmit") 1.4.3 (20) built from 1d142a6 with the Antigravity play-pass fixes; the waiting review was cancelled and the new build submitted, release MANUAL. Waiting for review.
   - Retro: one API run failed mid-way on another game and left it out of review until a retry; the resubmit script waits for the new build to be VALID before cancelling, but a failure after the cancel still needs a re-read. Lesson to move into engine/toolkit/release.
+
+## Review of the 2026-12-18/19 outside pass (2026-12-20)
+- [ ] Arabic: «دبّ أُصلح لنور» (twice) to «أصلحتَ دبّ نور».
+- [ ] A5, needs the owner: c0c09d8 unlocked the ANIMATION and MOTION bibles.
