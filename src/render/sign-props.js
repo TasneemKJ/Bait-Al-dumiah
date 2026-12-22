@@ -76,25 +76,38 @@ function markedCup(parent,id,x,y,z,size){
 }
 // The family portrait: three residents, each with a cup of their own, and a chair nobody sits on.
 const SITTERS=[['lina',0x44313b,0xc16a83],['sami',0x3b3341,0xa08ab4],['noor',0x604535,0x789c95]];
+// A painted dress: narrow shoulders, a waist and a wide hem, so the sitters read as dolls and not as eggs.
+function dressShape(){const s=new T.Shape();s.moveTo(-.030,.085);
+ s.quadraticCurveTo(-.062,.080,-.066,.045);s.quadraticCurveTo(-.046,.010,-.048,-.020);
+ s.quadraticCurveTo(-.080,-.090,-.084,-.150);s.lineTo(.084,-.150);s.quadraticCurveTo(.080,-.090,.048,-.020);
+ s.quadraticCurveTo(.046,.010,.066,.045);s.quadraticCurveTo(.062,.080,.030,.085);s.closePath();return s}
+export const PORTRAIT_SKIN=0xb98a72;
+function sitter(g,x,id,hair,dress){
+ const body=new T.Mesh(new T.ExtrudeGeometry(dressShape(),{depth:.014,bevelEnabled:false,curveSegments:8}),mat(dress));
+ body.position.set(x,0,-.004);g.add(body);
+ for(const d of [-1,1]){line(g,[x+d*.060,.050,.014],[x+d*.030,-.062,.024],.011,id==='sami'?0xe9dcc8:dress);
+  ball(g,x+d*.026,-.068,.026,.013,.012,.008,PORTRAIT_SKIN);ball(g,x+d*.022,.076,.016,.026,.014,.006,0xf4e8d5)}
+ ball(g,x,.172,.002,.074,.080,.012,hair);ball(g,x,.150,.012,.060,.064,.012,PORTRAIT_SKIN);
+ // The parting: two soft locks over the forehead, as the dolls wear it.
+ for(const d of [-1,1]){const lock=ball(g,x+d*.030,.196,.019,.036,.020,.008,hair);lock.rotation.z=-d*.45}
+ if(id==='lina')for(const d of [-1,1]){for(const y of [.118,.088,.062])ball(g,x+d*.074,y,.010,.015,.018,.009,hair);
+  ball(g,x+d*.074,.044,.012,.013,.009,.008,0xe39aa6)}
+ if(id==='noor')ball(g,x,.262,.003,.032,.030,.010,hair);
+ for(const d of [-1,1]){ball(g,x+d*.022,.146,.025,.0075,.010,.003,P.ink);
+  ball(g,x+d*.0195,.150,.028,.0022,.0026,.001,0xffffff);ball(g,x+d*.037,.124,.022,.012,.008,.003,0xd0846f);
+  if(id==='sami')ring(g,x+d*.022,.146,.027,.018,.0025,P.gold,true)}
+ line(g,[x-.012,.112,.025],[x,.107,.026],.0028,0x7d3f40);line(g,[x,.107,.026],[x+.012,.112,.025],.0028,0x7d3f40);
+}
 export function buildPortrait(p,px,py,pz){
- const g=new T.Group();g.position.set(px,py,pz);p.add(g);
- const xs=[-.27,-.09,.09,.27],skin=0xe9c4ac;
- SITTERS.forEach(([id,hair,dress],i)=>{const x=xs[i];
-  ball(g,x,-.02,0,.083,.15,.012,dress);ball(g,x,.165,.004,.076,.084,.012,hair);ball(g,x,.145,.012,.062,.066,.012,skin);
-  if(id==='lina')for(const d of [-1,1])ball(g,x+d*.078,.12,.003,.026,.045,.010,hair);
-  if(id==='noor')ball(g,x,.262,.003,.032,.032,.010,hair);
-  for(const d of [-1,1]){ball(g,x+d*.022,.145,.024,.0065,.009,.003,P.ink);
-    ball(g,x+d*.036,.122,.022,.012,.008,.003,0xdb9a92);
-   if(id==='sami')ring(g,x+d*.022,.145,.026,.017,.0025,P.gold,true)}
-  line(g,[x-.012,.110,.024],[x,.106,.025],.0028,0x8d4a4c);line(g,[x,.106,.025],[x+.012,.110,.024],.0028,0x8d4a4c);
- });
+ const g=new T.Group();g.position.set(px,py,pz);p.add(g);const xs=[-.27,-.09,.09,.27];
+ SITTERS.forEach(([id,hair,dress],i)=>sitter(g,xs[i],id,hair,dress));
  // The fourth chair: a back, a seat, and no one.
  for(const d of [-.062,.062])box(g,xs[3]+d,.05,0,.014,.34,.014,0xb98e66);
  for(const y of [.20,.12])box(g,xs[3],y,0,.12,.02,.012,0xb98e66);box(g,xs[3],-.06,.006,.15,.026,.018,0xcaa279);
  box(g,0,-.235,.008,.74,.18,.012,0xe8d5b7);box(g,0,-.148,.012,.74,.012,.014,0xc9ad83);
  SITTERS.forEach(([id],i)=>{const cup=new T.Group();cup.position.set(xs[i],-.215,.02);g.add(cup);
-  ball(cup,0,0,0,.066,.062,.012,0xfaf3e6);ball(cup,.066,.005,-.004,.022,.026,.006,0xfaf3e6);
-    mark(cup,CUP_OWNERS[id],0,0,.012,.084)});
+  ball(cup,0,0,0,.056,.054,.012,0xfaf3e6);ring(cup,.060,.004,-.002,.018,.006,0xfaf3e6,true);
+  mark(cup,CUP_OWNERS[id],0,0,.012,.078)});
  return g;
 }
 // Two paper shapes on little feet, left at the doorstep.

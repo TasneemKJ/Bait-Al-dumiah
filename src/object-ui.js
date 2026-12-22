@@ -44,7 +44,8 @@ export function sceneObjectAction(s,key){
  if(o.prop&&o.care)return {action:'care',value:{id:o.resident,action:o.care},label:o.care,icon:o.icon};
  if(!o.prop&&usable.has(o.item))return {action:'use-object',value:o.id,label:useLabel(o),
    icon:o.icon,disabled:o.item==='plant'&&o.tendedDay===s.day};
- return {action:'inspect-object',value:key,label:'storyInspect',icon:'plus'};
+ // A thing with nothing to do says its few words on the paper; only a keepsake has more behind it.
+ return o.prop?null:{action:'inspect-object',value:key,label:'storyInspect',icon:'plus'};
 }
 export function objectMarkup(s,key,t,n,button){
  const o=objectInfo(s,key);if(!o)return `<h2 id="sheet-title">${t('roomObjects')}</h2><p>${t('objectGone')}</p>`;

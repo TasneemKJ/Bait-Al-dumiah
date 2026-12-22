@@ -4,7 +4,7 @@ export const LEAN_FILL=.58;
 // The screen the picture may use: below the task card, above the ribbon and what is in the hand.
 export function leanRoom(w,h){
  const phone=w<700&&h>w,short=h<560;
- return {top:phone?150:short?40:110,bottom:phone?Math.min(300,Math.round(h*.36)):short?120:190};
+ return {top:phone?150:short?40:110,bottom:phone?Math.min(330,Math.round(h*.39)):short?120:190};
 }
 export function leanFraming(width,height,center,size,fill=LEAN_FILL,room=leanRoom){
  const w=Number.isFinite(width)?Math.max(1,width):390,h=Number.isFinite(height)?Math.max(1,height):844,aspect=w/h;

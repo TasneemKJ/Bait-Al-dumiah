@@ -16,10 +16,11 @@ export function mischiefLines(event,t){
  if(event.type==='mischief-dusk')return [t('mischief-dusk-'+event.doll)];
  if(event.type==='mischief-dawn')return [t('mischief-dawn-'+event.doll)];
  if(event.type==='mischief-stir')return [t('mischief-stir')];
- // The cause first, in a few words, then the elegy and who is quiet (kit PRESSURE: named after).
+ // The cause first, in a few words, then who is quiet (kit PRESSURE: named after). The mock elegy waits in the
+ // album: a joke at the moment of the loss made light of it (blind buyer, 2026-12-22).
  const why=event.why==='dawn'||event.why==='stirred'?[t('mischief-why-'+event.why)]:[];
  if(event.type==='mischief-lost')return [...why,
-  t(`elegy-${event.item}-${event.elegy}`),t('mischief-quiet-'+event.doll)];
+  t('mischief-quiet-'+event.doll)];
  if(event.type==='mischief-found')return [t('mischief-found-'+event.item)];
  return [];
 }

@@ -75,12 +75,12 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
          t(prompt&&storyPicks(s).play?'object-tune':object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':''}>${feedback?
-      t(feedback.message):prompt?t('storyPick-'+object.id):action?t('storyTouchAgain').replace('{action}',
-    label):''}</p></div>${action?`<button type="button" class="scene-primary"
+      t(feedback.message):prompt?t('storyPick-'+object.id):object.sign?'':
+      t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"
       data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
-    'spark')}<span>${label}</span></button>`:''}<button type="button"
+    'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"
       class="icon-button scene-inspect" data-scene-action="inspect"
-    aria-label="${t('storyInspect')}">${icon('plus')}</button><button type="button" class="icon-button"
+    aria-label="${t('storyInspect')}">${icon('plus')}</button>`}<button type="button" class="icon-button"
       data-scene-action="close" aria-label="${t('close')}">${icon('close')}</button></div>`:''}
   ${object?'':response}`;
 }

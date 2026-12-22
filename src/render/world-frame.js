@@ -21,6 +21,11 @@ function openFront({st,camera,controls,objects,house,working},dt){
  if(Math.abs(next-camera.near)<1e-4)return;camera.near=Math.abs(next-goal)<.01?goal:next;
    camera.updateProjectionMatrix();
 }
+// The thing being looked at close, in its room's own x, so the dolls can step out of the picture (dolls.js).
+function lookedAt({st,objects,working}){
+ const close=st.lean&&!working()?objects.closeUp(st.lean):null,room=close&&ROOMS.find(r=>r.id===close.room);
+ return room?{room:room.id,x:close.at[0]-room.x,half:close.size[0]*.86}:null;
+}
 function revealLampJuice(st,canvas,state){
  if(st.lastJournalLen===undefined)st.lastJournalLen=state.journal.length;
  if(state.journal.length>st.lastJournalLen)st.revealAt=state.elapsed;
@@ -85,10 +90,10 @@ export function renderFrame(w,state,dt,selected){
  restoration.update(state,st.nightMix);
  storyProps.update(state,st.nightMix,objects.selected);
  if(house.originalTeaSet)house.originalTeaSet.visible=!st.teaActive&&!storyProps.cupsOut;teaTable.update(state);
-   sewingPlay.update(state);
- moonChimes.update(state,st.chimeSelection);
- roomFrame.show(working()?null:st.focusedRoom);
- roomFrame.tint(st.nightMix,dt,st.reducedMotion);preview.update(st.previewPose,state);
+   sewingPlay.update(state);moonChimes.update(state,st.chimeSelection);
+ roomFrame.show(working()?null:st.focusedRoom);roomFrame.tint(st.nightMix,dt,st.reducedMotion);
+ preview.update(st.previewPose,state);
+ residents.setLookedAt(lookedAt(w));
  residents.update(state,dt,selected,Math.atan2(camera.position.x-controls.target.x,
    camera.position.z-controls.target.z));
  w.mischief.update(state,dt,{residents,hidden:working()});

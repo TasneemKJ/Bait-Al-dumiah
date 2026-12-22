@@ -100,13 +100,21 @@ function makeDoll(def){
    faceHull,brows,mouth,nose,ears,arms,legs,eyes,hit,halo,tea,
    steam,wishGlow,comfortHearts,sleepCrescent,sparkles,room:null,id:def.id});
 }
+// While the player looks close at a thing, a doll standing before it steps out of the picture, to the nearer free side.
+export const STEP_CLEAR=.76,ROOM_REACH=1.72;
+export function stepAside(x,at){
+ if(!at)return x;const need=at.half+STEP_CLEAR;if(Math.abs(x-at.x)>=need)return x;
+ const sides=[at.x-need,at.x+need].filter(v=>Math.abs(v)<=ROOM_REACH).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
+ return sides[0]??(at.x>0?-ROOM_REACH:ROOM_REACH);
+}
 export function createDolls(parent){
  const dolls=DOLLS.map((def,i)=>{const v=makeDoll(def);parent.add(v.root);
  const r=ROOMS.find(x=>x.id===def.room);v.root.position.set(r.x+.85,r.y+.12,.88);return v});
- let previousSelection=null,visit=null;
+ let previousSelection=null,visit=null,lookedAt=null;
  // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged.
  const shownRoom=(state,d)=>gatherRoom(state)??(visit?.id===d.id?visit.room:d.room);
  return {dolls,targets:dolls.map(v=>v.hit),
+  setLookedAt(value){lookedAt=value},
   setVisit(value){visit=value?{id:value.id,room:value.room}:null},
   greet(id){const v=dolls.find(x=>x.id===id);if(v)v.greetNow=true},greetAll(times){dolls.forEach((v,
    i)=>{if(Number.isFinite(times[i]))v.greetedAt=times[i]})},update(state,dt,selected,viewerYaw=0){
@@ -124,7 +132,8 @@ export function createDolls(parent){
    v.room=at;v.formation=formation}
    const walk=motion&&d.action==='idle'?(mates.length>1?Math.sin(t*.13)*.10:Math.sin(t*.13+i*2)*.26):0;
    const previousX=v.root.position.x;
-   v.root.position.x=state.settings.reducedMotion?r.x+base:T.MathUtils.damp(v.root.position.x,r.x+base+walk,3,dt);
+   const near=lookedAt?.room===at?lookedAt:null,stand=stepAside(base+(near?0:walk),near);
+   v.root.position.x=state.settings.reducedMotion?r.x+stand:T.MathUtils.damp(v.root.position.x,r.x+stand,near?7:3,dt);
    if(!state.paused){const speed=Math.abs(v.root.position.x-previousX)/Math.max(dt,.001);v.walkSpeed=speed;
    v.legs.forEach((leg,j)=>{const phase=Math.sin(t*3.2+i+j*Math.PI),strength=motion&&
      d.action==='idle'?Math.min(1,speed*15):0;

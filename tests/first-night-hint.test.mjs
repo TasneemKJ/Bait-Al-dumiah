@@ -24,8 +24,9 @@ test('an old save without the field only hints a brand-new house',()=>{
  const whispered=createState();delete whispered.hints;whispered.journal=['music-box'];assert.equal(restore(JSON.stringify(whispered)).hints.night,true);
 });
 test('first-night copy exists in English and Arabic and names the button',()=>{
- assert.match(strings.en.firstNightHint,new RegExp(strings.en.investigate));
- assert.match(strings.ar.firstNightHint,/[؀-ۿ]/);assert.ok(strings.ar.firstNightHint.includes(strings.ar.investigate));
+ // 2026-12-22: no button at rest; the hint names the one thing to touch, the visitor itself.
+ assert.match(strings.en.firstNightHint,/touch the little visitor/);assert.doesNotMatch(strings.en.firstNightHint,/“/);
+ assert.match(strings.ar.firstNightHint,/[؀-ۿ]/);assert.match(strings.ar.firstNightHint,/انقر الضيف/);
 });
 
 test('day one gets one calm line in the half minute before dusk, once, after the player has cared',()=>{

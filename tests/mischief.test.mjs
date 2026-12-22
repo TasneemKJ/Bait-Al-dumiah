@@ -126,8 +126,9 @@ test('each lost thing gets its next elegy, and the journal keeps the record',()=
  for(const e of said)assert.ok(strings.en[`elegy-${e.item}-${e.elegy}`],e.item);
  assert.ok(s.mischief.log.length<=12&&s.mischief.log.every(e=>e.found===false));
  const t=k=>strings.ar[k]??k,lines=mischiefLines({type:'mischief-lost',...said[0]},t);
- assert.equal(lines.length,3);assert.equal(lines[0],strings.ar['mischief-why-'+said[0].why]);
- assert.equal(lines[2],strings.ar['mischief-quiet-'+said[0].doll]);
+ // 2026-12-22: the slips name the cause and who is quiet; the elegy is read in the album.
+ assert.equal(lines.length,2);assert.equal(lines[0],strings.ar['mischief-why-'+said[0].why]);
+ assert.equal(lines[1],strings.ar['mischief-quiet-'+said[0].doll]);
 });
 
 test('the save keeps what is missing and whitelists and clamps every visitor field',()=>{

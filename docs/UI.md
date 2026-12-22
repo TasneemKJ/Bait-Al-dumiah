@@ -58,6 +58,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - The ribbon keeps one place at the bottom, and a message stands on the highest paper, never over it
   (`liftMessages`, `src/story-ui.js`).
 <!-- check: src/story.css :: #app #ui[data-papers=true] #toast{top:auto;bottom:var(--paper-lift)} -->
+- The paper of a chosen thing holds its name, a few words of its own and one action, at 15 px or more; only a keepsake
+  has a second sheet (move, turn, put away). A doll before a thing steps out of its close-up (`stepAside`), and the music
+  cabinet is looked at from the bookcase's free side.
+<!-- check: src/render/dolls.js :: export const STEP_CLEAR=.76,ROOM_REACH=1.72; -->
 - Optional keyboard alternatives exist for every 3D pick (`DESIGN_RULES.md` rule 6).
 
 ## 4. Sizes, type and colour use

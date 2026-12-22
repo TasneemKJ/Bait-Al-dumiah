@@ -50,9 +50,10 @@ export function buildSeam(torn){
  const dot=(x,y,z,rx,ry,rz,color)=>{const m=new T.Mesh(new T.SphereGeometry(1,10,7),mat(color));
   m.position.set(x,y,z);m.scale.set(rx,ry,rz);torn.add(m)};
  dot(0,.128,.082,.036,.068,.014,0x5a3b33);
- // Cotton: many small lumps of uneven size, spilling out and down over the edge.
- for(let i=0;i<17;i++){const k=i/16,x=Math.sin(i*2.4)*.020*(1-.35*k),r=.009+.006*((i*7)%5)/4;
-  dot(x,.168-k*.106,.090+.012*Math.sin(k*Math.PI)+((i*3)%4)*.003,r*1.15,r,r,i%3?0xf6ead6:0xe9d8bd)}
+ // Cotton: one soft tuft that fills the opening and swells a little past its edges. Many small lumps read as spilled
+ // rice, and a tail of them as something worse (outside judge, 2026-12-22).
+ for(const [x,y,r] of [[0,.160,.021],[-.012,.134,.024],[.013,.128,.025],[0,.102,.024],[-.004,.144,.022]])
+  dot(x,y,.092,r,r*1.05,r*.72,0xf8efdf);
  for(const y of [.212,.248])cross(torn,y);
 }
 export function buildClosedSeam(earned){

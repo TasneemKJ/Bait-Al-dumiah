@@ -42,3 +42,15 @@
 .need-words p{display:flex;justify-content:space-between;gap:12px;margin:0;border-bottom:1px dashed var(--line);padding:6px 2px}
 .bond-beads{display:inline-flex;gap:6px;color:var(--rose)}
 .bond-beads .icon{width:18px;height:18px;opacity:.25}.bond-beads .icon[data-on=true]{opacity:1;fill:currentColor}
+/* The paper of a chosen thing: its name, a few words, one action, at a size that reads. */
+#app #ui .object-ribbon{grid-template-columns:minmax(0,1fr) 44px;border-radius:6px 18px 18px 6px;padding:12px 14px}
+[dir=rtl] #ui .object-ribbon{border-radius:18px 6px 6px 18px}
+#app #ui .object-ribbon:has(.scene-inspect){grid-template-columns:minmax(0,1fr) 44px 44px}
+#app #ui .object-ribbon .ribbon-copy{max-width:none}
+#app #ui .object-ribbon .ribbon-copy small{display:none}
+#app #ui .object-ribbon .ribbon-copy h2{font-size:18px}
+#app #ui .object-ribbon .ribbon-copy p{font-size:15px;line-height:1.55;max-width:none}
+#app #ui .object-ribbon .ribbon-copy p:empty{display:none}
+#app #ui .object-ribbon .scene-primary{font-size:15px;max-width:none}
+/* An emptied message leaves at once: a blank slip of paper must never linger. */
+#app #toast:empty{display:none}

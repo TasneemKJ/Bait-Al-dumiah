@@ -28,7 +28,6 @@ export default {
   "object-moon-bedRestoredStory":"The mended bear keeps Noor company by the pillow. One gentle touch rocks it back "+
    "to sleep.",
   "object-doorstepRestoredStory":"A cup, a lantern, and a small friend who is a little less shy now. Say hello.",
-  "storyTouchAgain":"Touch again to {action}",
   "storyInspect":"Look closer",
   "storyUseHeld":"Try the {item}",
   "storyDropMiss":"Nothing there to use it on. It goes to {place}, and it is still in your hand.",
@@ -245,7 +244,6 @@ export default {
   "object-jasmine-windowRestoredStory":"زهرات بيضاء تميل نحو الضوء. عطرها ما زال في فنجان الضيف.",
   "object-moon-bedRestoredStory":"الدبّ المُصلَح يؤنس نور قرب الوسادة. نقرة خفيفة تعيده إلى النوم.",
   "object-doorstepRestoredStory":"فنجان وفانوس ورفيق صغير، صار أقلّ خجلاً. سلّم عليه.",
-  "storyTouchAgain":"انقره مرة أخرى: {action}",
   "storyInspect":"تأمّله عن قرب",
   "storyUseHeld":"جرّب {item}",
   "storyDropMiss":"لا شيء هنا تستعمله عليه. مكانه عند {place}، وما زال في يدك.",

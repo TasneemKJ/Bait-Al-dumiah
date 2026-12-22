@@ -54,3 +54,16 @@ test('care and skill are said in words: no bar, percent or score out of a hundre
   for(const k of ['teaScore','teaBest','stitchScore','stitchBest','teaEffect','playEffect','restEffect','sootheEffect'])
    assert.doesNotMatch(strings[lang][k],/100|١٠٠|\+|%|٪/,k)}
 });
+test('a doll before the thing looked at steps out of the picture, inside her room; others keep their place',async()=>{
+ const {stepAside,STEP_CLEAR,ROOM_REACH}=await import('../src/render/dolls.js');
+ assert.equal(stepAside(.8,null),.8);assert.equal(stepAside(-1.2,{x:.8,half:.3}),-1.2);
+ for(const x of [-1.6,-.5,.22,1.1,1.6])for(const half of [.1,.3,.6]){const at={x,half},to=stepAside(x+.05,at);
+  assert.ok(Math.abs(to)<=ROOM_REACH);assert.ok(Math.abs(to-x)>=half+STEP_CLEAR-1e-9,`${x} ${half} ${to}`)}
+});
+test('the paper of a thing says its few words and offers its action once',async()=>{
+ const {storyMarkup}=await import('../src/story-ui.js'),{objectInfo,sceneObjectAction}=await import('../src/object-ui.js');
+ const s=createState();s.story.chapter=3;const t=k=>translate('en',k);
+ for(const id of ['tea-set','wash-basin','parlor-sofa']){const key='prop:'+id,object=objectInfo(s,key);
+  const html=storyMarkup(s,{t,object,action:sceneObjectAction(s,key)});
+  assert.ok(html.includes(t(object.story)),id);assert.doesNotMatch(html,/again|data-scene-action="inspect"/)}
+});

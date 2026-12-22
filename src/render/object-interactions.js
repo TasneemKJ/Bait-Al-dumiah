@@ -19,11 +19,15 @@ function syncStoryTargets(state,selected,picks,bear){
  const open=storyPicks(state)?.key;picks.update(open===selected?open:null);
  bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+.225,at[2]);
 }
+// The bookcase stands before the cabinet from the house's usual side; it is looked at from the other.
+const EYES={'prop:music-cabinet':[-9,5.6,20]};
 // What the camera fills the picture with: the open place itself when there is one, else the whole thing.
 function closeUpOf(key,targets,picks){
  const t=targets.get(key);if(!t?.visible)return null;const c=picks.list.length&&CLOSE_UP[key];
- if(!c)return {at:t.position.toArray(),size:t.scale.toArray(),opens:opensFront(key,t.position.z)};
- const r=ROOMS.find(r=>r.id===t.userData.room);return {at:[r.x+c.at[0],r.y+c.at[1],c.at[2]],size:c.size};
+ if(!c)return {at:t.position.toArray(),size:t.scale.toArray(),opens:opensFront(key,t.position.z),
+  room:t.userData.room,eye:EYES[key]};
+ const r=ROOMS.find(r=>r.id===t.userData.room);
+ return {at:[r.x+c.at[0],r.y+c.at[1],c.at[2]],size:c.size,room:r.id,eye:EYES[key]};
 }
 // The glint and ring on the object the story waits for: only once the player has asked for the answer.
 function pointAtNext(state,{targets,selected,glow,nextRing,hideGuides}){
