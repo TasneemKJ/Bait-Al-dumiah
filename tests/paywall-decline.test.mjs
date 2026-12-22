@@ -8,6 +8,8 @@ import {button} from '../src/shell-markup.js';
 import {translate,number} from '../src/i18n.js';
 import {createState} from '../src/simulation.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
+// Sold apart from the game, as a later room will be (today's are included: paid-includes-2026-12-22.test.mjs).
+const SOLD={included:[]};
 
 // A free player who says no to The Fifth Room and to the canary keeps a whole, usable house:
 // closing the card returns to play, nothing reopens it on its own, and the door stays visible.
@@ -32,7 +34,7 @@ const OUTCOMES={
 };
 
 for(const [outcome,answer] of Object.entries(OUTCOMES))test(`declining both sheets (${outcome}) leaves a usable house`,()=>{
- const w=page(),store=createAppStore(w);const saved=createState();saved.buttons=400;
+ const w=page(),store=createAppStore(w,SOLD);const saved=createState();saved.buttons=400;
  const game=bootHome({store,saved:JSON.stringify(saved)});game.button('play').click();let t=live(game,1,0);
  // The Fifth Room: the door asks, the card opens once, the player buys and backs out.
  game.dispatch()('mend-door');assert.deepEqual(game.opens,['store']);
@@ -58,7 +60,7 @@ for(const [outcome,answer] of Object.entries(OUTCOMES))test(`declining both shee
 });
 
 test('an ended canary plan simply leaves; no card opens and play goes on',()=>{
- const w=page(),store=createAppStore(w);
+ const w=page(),store=createAppStore(w,SOLD);
  const game=bootHome({store});game.button('play').click();let t=live(game,1,0);
  w.baitApp.update({owned:{canaryMonthly:true}});t=live(game,5,t);
  w.baitApp.update({owned:{canaryMonthly:false}});live(game,250,t);

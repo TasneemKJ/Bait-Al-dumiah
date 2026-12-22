@@ -105,7 +105,7 @@ function buildViews(){
   app.syncPause();
   app.residentLabel=createResidentLabel(host);
   // The key ring by the door and the porter's bell replace the bottom bar (DESIGN.md #67).
-  app.roomViews=createKeyRing(host,getState,{t:key=>app.ui.t(key),say:text=>app.say?.(text),store:()=>appStore.inApp});
+  app.roomViews=createKeyRing(host,getState,{t:key=>app.ui.t(key),say:text=>app.say?.(text),store:()=>appStore.sells});
   app.access=createHouseAccess(host,getState,{t:key=>app.ui.t(key),onPick:accessPick});
   app.bell=createPorterBell(host,getState,{t:key=>app.ui.t(key),sound:()=>app.audio.effect('mobile'),
     onTap:call=>dispatch('answer-bell',call)});

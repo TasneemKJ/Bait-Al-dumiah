@@ -9,13 +9,21 @@ import {OPEN_ACCESS} from './access.js';
 export const APP_NAMES=Object.freeze({handler:NATIVE_HANDLER,bridge:'baitApp',boot:'__baitAppBoot'});
 export const PRODUCTS=Object.freeze({fifthRoom:'fifthRoom',canaryMonthly:'canaryMonthly',canaryYearly:'canaryYearly'});
 
-export function accessFrom(bridge){
+// What the price of the game opens, by name (a paid game, owner 2026-12-22). A fixed list on purpose: a room added
+// later is its own purchase and stays locked until it is bought. The same list is in BaitConfig.swift
+// (tests/paid-includes-2026-12-22.test.mjs compares them).
+export const INCLUDED=Object.freeze([PRODUCTS.fifthRoom,PRODUCTS.canaryMonthly,PRODUCTS.canaryYearly]);
+
+export function accessFrom(bridge,included=INCLUDED){
  if(!bridge?.inApp)return OPEN_ACCESS;
- const fifthRoom=bridge.owns(PRODUCTS.fifthRoom);
- return {fifthRoom,canary:bridge.owns(PRODUCTS.canaryMonthly)||bridge.owns(PRODUCTS.canaryYearly),bought:fifthRoom};
+ const owns=key=>included.includes(key)||bridge.owns(key);
+ const {fifthRoom:room,canaryMonthly,canaryYearly}=PRODUCTS;
+ // `bought` hands the room over at once (welcomeFifthRoom). Included, it is opened by playing, as on the web.
+ return {fifthRoom:owns(room),canary:owns(canaryMonthly)||owns(canaryYearly),
+  bought:!included.includes(room)&&bridge.owns(room)};
 }
 
-export function createAppStore(w=globalThis){
+export function createAppStore(w=globalThis,{included=INCLUDED}={}){
  const listeners=new Set();
  const tell=()=>{for(const fn of listeners){try{fn()}catch{/* one listener's fault */}}};
  let bridge=null;
@@ -27,10 +35,12 @@ export function createAppStore(w=globalThis){
  const store={
   inApp,bridge,
   get status(){return inApp?bridge.status:''},
-  access:()=>accessFrom(bridge),
-  owns:key=>inApp?bridge.owns(key):true,
+  access:()=>accessFrom(bridge,included),
+  owns:key=>inApp?included.includes(key)||bridge.owns(key):true,
+  // Something is on sale inside the app, so its card is reachable.
+  get sells(){return inApp&&Object.values(PRODUCTS).some(key=>!included.includes(key))},
   price:key=>inApp?(bridge.prices[key]||''):'',
-  canary:()=>accessFrom(bridge).canary,
+  canary:()=>accessFrom(bridge,included).canary,
   // A purchase or a restore turns the session's rating ask off: the player has been at the shop.
   buy:key=>{store.session.off=true;return inApp&&bridge.buy(key)},
   restore:()=>{store.session.off=true;return inApp&&bridge.restore()},

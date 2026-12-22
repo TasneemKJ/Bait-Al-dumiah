@@ -12,6 +12,8 @@ import {translate,number} from '../src/i18n.js';
 import {createState} from '../src/simulation.js';
 import {DOOR_STEPS} from '../src/content.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
+// Sold apart from the game, as a later room will be (today's are included: paid-includes-2026-12-22.test.mjs).
+const SOLD={included:[]};
 
 // A window with the verbatim page bridge (public/tas-bridge.js) loaded, and optionally the app's handler.
 function page({inApp=true,boot=null}={}){
@@ -34,7 +36,7 @@ test('the names agree with ios/BaitAlDumiah/BaitConfig.swift and the catalog key
 });
 
 test('on the web nothing is sold: the door is open, the canary absent, nothing is posted',()=>{
- const w=page({inApp:false}),store=createAppStore(w);
+ const w=page({inApp:false}),store=createAppStore(w,SOLD);
  assert.equal(store.inApp,false);assert.deepEqual(store.access(),OPEN_ACCESS);
  assert.equal(store.owns('fifthRoom'),true);assert.equal(store.price('fifthRoom'),'');
  assert.equal(store.buy('fifthRoom'),false);assert.equal(w.baitApp,undefined,'no bridge global on the web');
@@ -43,7 +45,7 @@ test('on the web nothing is sold: the door is open, the canary absent, nothing i
 });
 
 test('in the app the App Store answers, at the moment it is asked, and the page hears every change',()=>{
- const w=page(),store=createAppStore(w);let heard=0;store.onChange(()=>heard++);
+ const w=page(),store=createAppStore(w,SOLD);let heard=0;store.onChange(()=>heard++);
  assert.equal(w.baitApp,store.bridge,'TasKit calls baitApp.update()');
  assert.equal(JSON.stringify(w.posts[0]),JSON.stringify({type:'price',data:null}),'asks again at load: prices sent earlier are lost');
  assert.deepEqual(store.access(),LOCKED);
@@ -61,7 +63,7 @@ test('in the app the App Store answers, at the moment it is asked, and the page 
 });
 
 test('the boot answer is read before the game asks, and a stray global on the web locks nothing',()=>{
- assert.deepEqual(createAppStore(page({boot:{owned:{fifthRoom:true}}})).access(),{fifthRoom:true,canary:false,bought:true});
+ assert.deepEqual(createAppStore(page({boot:{owned:{fifthRoom:true}}}),SOLD).access(),{fifthRoom:true,canary:false,bought:true});
  assert.deepEqual(createAppStore(page({inApp:false,boot:{owned:{fifthRoom:false}}})).access(),OPEN_ACCESS);
  assert.deepEqual(accessFrom(null),OPEN_ACCESS);
 });
@@ -95,7 +97,7 @@ test('the next-step clue never points at a door this copy has not opened',()=>{
 });
 
 test('the store card says what each one opens, prices left to right, and keeps Restore, Terms and Privacy',()=>{
- const w=page(),store=createAppStore(w);
+ const w=page(),store=createAppStore(w,SOLD);
  assert.match(storeMarkup(store,ctx('en')),/data-action="store-buy" data-id="fifthRoom"[^>]*disabled/,'no price, no buy');
  for(const lang of ['en','ar']){
   w.baitApp.update({owned:{},prices:{fifthRoom:'$4.99',canaryMonthly:'$1.99',canaryYearly:'$14.99'}});
@@ -116,7 +118,7 @@ test('the store card says what each one opens, prices left to right, and keeps R
 });
 
 test('nothing bought is ever written into the save',()=>{
- const w=page(),store=createAppStore(w);w.baitApp.update({owned:{fifthRoom:true,canaryYearly:true}});
+ const w=page(),store=createAppStore(w,SOLD);w.baitApp.update({owned:{fifthRoom:true,canaryYearly:true}});
  const game=bootHome({store});game.button('play').click();game.frame(1000);game.frame(3000);
  game.dispatch()('save');
  const saved=game.writes.map(x=>x.value).join('');
@@ -124,7 +126,7 @@ test('nothing bought is ever written into the save',()=>{
 });
 
 test('mending or a gift without The Fifth Room opens the card and changes nothing',()=>{
- const store=createAppStore(page());
+ const store=createAppStore(page(),SOLD);
  const rich=createState();rich.buttons=500;const saved=JSON.stringify(rich);
  const game=bootHome({store,saved});game.button('play').click();game.frame(1000);
  for(const action of ['mend-door','gift']){
@@ -140,7 +142,7 @@ test('a rating is asked for only in the app, after a pause, and the bridge posts
  const web=createAppStore(page({inApp:false})),later=[];
  askForReview(web,(fn,ms)=>later.push([fn,ms]));assert.equal(later.length,0,'never on the web');
  assert.equal(web.review(),false);
- const w=page(),store=createAppStore(w);w.posts.length=0;
+ const w=page(),store=createAppStore(w,SOLD);w.posts.length=0;
  askForReview(store,(fn,ms)=>later.push([fn,ms]));assert.equal(later.length,1);
  assert.equal(later[0][1],REVIEW_PAUSE);assert.ok(REVIEW_PAUSE>=3000,'the moment lands first');
  assert.equal(w.posts.length,0,'nothing asked yet');later[0][0]();

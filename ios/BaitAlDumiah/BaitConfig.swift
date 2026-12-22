@@ -98,6 +98,8 @@ extension TasGameConfig {
         // src/main.js; app.save() writes nothing before the player enters the house.
         flushSaveScript: "if(typeof window.__baitAlDumiahSave==='function')window.__baitAlDumiahSave();",
         catalog: Catalog.all,
+        // The game's price opens these by name; a room added later stays out of this list and is its own purchase.
+        includedKeys: [Catalog.fifthRoom.key, Catalog.canaryMonthly.key, Catalog.canaryYearly.key],
         primaryProductKey: Catalog.fifthRoom.key,
         ownedDefaultsKey: "store.owned",
         pricesDefaultsKey: "store.prices",

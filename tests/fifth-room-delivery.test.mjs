@@ -12,13 +12,15 @@ import {translate,number} from '../src/i18n.js';
 import * as sim from '../src/simulation.js';
 import {DOOR_STEPS,VISITOR_GIFTS,SECRETS} from '../src/content.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
+// Sold apart from the game, as a later room will be (today's are included: paid-includes-2026-12-22.test.mjs).
+const SOLD={included:[]};
 
 const BOUGHT={fifthRoom:true,canary:false,bought:true},UNBOUGHT={fifthRoom:false,canary:false,bought:false};
 const ctx=lang=>({t:key=>translate(lang,key),n:v=>number(lang,v),button});
 function store(owned={}){
  const w={};w.webkit={messageHandlers:{[APP_NAMES.handler]:{postMessage(){}}}};
  vm.runInNewContext(readFileSync(new URL('../public/tas-bridge.js',import.meta.url),'utf8'),{window:w});
- const s=createAppStore(w);w.baitApp.update({owned,prices:{fifthRoom:'$4.99'}});return {s,w};
+ const s=createAppStore(w,SOLD);w.baitApp.update({owned,prices:{fifthRoom:'$4.99'}});return {s,w};
 }
 const live=(game,seconds,from=0)=>{let t=from;for(let i=0;i<seconds*10;i++){t+=100;game.frame(t)}return t};
 

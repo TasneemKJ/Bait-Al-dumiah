@@ -194,7 +194,7 @@ export function settingsMarkup(s,{t,button,resetConfirm}){
     'selected':''}>${t(q)}</option>`).join('')}</select></label><p>${t('qualityHelp')}</p
       ><div class="setting-row"><span>${t('introSetting')}</span>${button('watch-intro',t('watchIntro'),
     'play')}</div><p>${t('introSettingHelp')}</p><div class="setting-row"><span>${t('filmLabel')}</span>
-    ${button('watch-film',t('filmWatch'),'play')}</div>${appStore.inApp?`<div
+    ${button('watch-film',t('filmWatch'),'play')}</div>${appStore.sells?`<div
     class="setting-row"><span>${t('storeSettings')}</span>${button('panel-store',t('storeSettingsOpen'),
     'spark')}</div>`:''}${appInfoMarkup({t,button},
     {inApp:appStore.inApp})}</div><details><summary>${t('helpTitle')}</summary><p

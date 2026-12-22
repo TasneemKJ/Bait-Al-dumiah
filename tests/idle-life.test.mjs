@@ -7,11 +7,13 @@ import {translate} from '../src/i18n.js';
 import {createState} from '../src/simulation.js';
 import {visitRoom,IDLE} from '../src/idle-life.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
+// Sold apart from the game, as a later room will be (today's are included: paid-includes-2026-12-22.test.mjs).
+const SOLD={included:[]};
 
 function store(owned={}){
  const w={};w.webkit={messageHandlers:{[APP_NAMES.handler]:{postMessage(){}}}};
  vm.runInNewContext(readFileSync(new URL('../public/tas-bridge.js',import.meta.url),'utf8'),{window:w});
- const s=createAppStore(w);w.baitApp.update({owned});return s;
+ const s=createAppStore(w,SOLD);w.baitApp.update({owned});return s;
 }
 function live(game,seconds,from=0){let t=from;for(let i=0;i<seconds*10;i++){t+=100;game.frame(t)}return t}
 const visits=game=>game.visitLog.filter(v=>v&&typeof v==='object');

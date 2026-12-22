@@ -7,6 +7,8 @@ import {createAppStore,APP_NAMES} from '../src/app-store.js';
 import {strings,translate} from '../src/i18n.js';
 import {songGap,CANARY_MORNINGS} from '../src/cmd-store.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
+// Sold apart from the game, as a later room will be (today's are included: paid-includes-2026-12-22.test.mjs).
+const SOLD={included:[]};
 
 // The canary's silence (the subscription): at dusk before the midnight visitor comes, the canary falls
 // silent and faces the room the visitor comes to first. Free players get the visitor exactly as before.
@@ -16,7 +18,7 @@ const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;r
 function store(owned={}){
  const w={};w.webkit={messageHandlers:{[APP_NAMES.handler]:{postMessage(){}}}};
  vm.runInNewContext(readFileSync(new URL('../public/tas-bridge.js',import.meta.url),'utf8'),{window:w});
- const s=createAppStore(w);w.baitApp.update({owned});return s;
+ const s=createAppStore(w,SOLD);w.baitApp.update({owned});return s;
 }
 
 test('the dusk forecast is what nightfall does: same thing, its own room, never the hiding place',()=>{
