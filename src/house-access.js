@@ -3,7 +3,7 @@
 // a touch on it does (main.js accessPick). It shows only while it holds keyboard focus, so a touch player sees
 // nothing new; VoiceOver reads it in either language.
 import {INTERACTIVE_PROPS,ROOMS,MUSIC_BOXES} from './content.js';
-import {musicStatus,storyStatus,storyPicks} from './simulation.js';
+import {missing,musicStatus,slateMark,storyStatus,storyPicks} from './simulation.js';
 
 // A story sign is read as it looks (the stitches left in the bear, the leaf on the board), and an open
 // place offers what lies in it, so the stories can be worked out by ear (2026-12-22).
@@ -13,6 +13,7 @@ function propEntries(s,r,selected){
   if(p.id==='noor-bear'&&first&&st.step===2)continue;
   const e={room:r.id,label:'object-'+p.id,pick:{object:'prop:'+p.id,room:r.id}};
   if(p.sign)e.seen=`object-${p.id}${p.mends&&!first?'MendedStory':'Story'}`;
+  if(p.slate)e.seen='slate-'+(slateMark(s,r.id)??'blank');
   if(p.id==='doorstep'&&st.index===2)e.seen='object-doorstepMarksStory';out.push(e);
   if(picks?.key!==e.pick.object||selected!==picks.key)continue;
   picks.picks.forEach((id,i)=>out.push({room:r.id,label:'pick-'+id,pick:{pick:id,at:picks.key,room:r.id},
@@ -21,10 +22,11 @@ function propEntries(s,r,selected){
  return out;
 }
 export function accessEntries(s,selected=null){
- const out=[],music=musicStatus(s);
+ const out=[],music=musicStatus(s),trail=missing(s)?.room;
  for(const r of ROOMS){
   out.push({room:r.id,label:null,pick:{roomTap:r.id}});
   for(const d of s.dolls.filter(x=>x.room===r.id))out.push({room:r.id,label:d.id,pick:{doll:d.id}});
+  if(trail===r.id)out.push({room:r.id,label:'trail-here',pick:{roomTap:r.id}});
   out.push(...propEntries(s,r,selected));
   for(const d of s.decor.filter(x=>x.room===r.id))
    out.push({room:r.id,label:d.item,pick:{object:'decor:'+d.id,room:r.id},n:d.id});

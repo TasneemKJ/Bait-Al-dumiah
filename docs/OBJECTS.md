@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-22 · changes need the owner
+Locked: v1.2 · 2026-12-22 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -84,6 +84,14 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 ## 5. The visitor's things
 - **Borrowed:** Lina's teaspoon and tea strainer, Sami's thimble, blue button and spool, Noor's ribbon, hairpin and
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
+- **The two signs of a night** (from the second night). *The trail:* four pairs of small footprints, flour `0xfff4dc`, across the
+  front of the floor of the room it hid in. *The slate:* a small board, `0x3f4a48` in a wooden frame `0x8f6c58`, by each owner's
+  keeping place; at night it shows three chalk rungs `0xf6efe2`, one filled in: high, middle or low. Every room has one hiding place
+  of each height, so only both signs name it. By day and on the first night the slate is wiped clean.
+<!-- check: src/render/mischief-art.js :: export const RUNGS=Object.freeze({high:.085,middle:0,low:-.085}); -->
+<!-- check: src/sim-mischief.js :: export const STIRS=Object.freeze({first:1,signs:1}); -->
+  Recipe: move a slate by its `position` in `INTERACTIVE_PROPS` (`slate:true`), nothing in front of it, then look at the moments
+  `night-slate` and `night-trail` (`node tools/skip-to.mjs Bait-Al-dumiah night-slate`).
 <!-- check: src/content.js ::  {id:'blue-button',doll:'sami',room:'studio',home:[.64,.865,-.70]}, -->
 - **Hiding places:** kettle, jars, oven, hearth, floor-lamp, portrait, yarn, books, spools, curtain, hatbox and
   the quilt (inside the moon bed). "Nothing hides behind the closed door."
@@ -150,3 +158,4 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).
+- v1.2 · 2026-12-22: the visitor's slates and trail, and one high, middle and low hiding place per room (§5).

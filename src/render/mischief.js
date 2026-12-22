@@ -1,20 +1,23 @@
 import * as T from 'three';
-import {ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS} from '../content.js';
+import {INTERACTIVE_PROPS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS} from '../content.js';
 import {missing,goneItem,quietDoll} from '../simulation.js';
 import {softTexture} from './textiles.js';
-import {buildItem,keepingPlaces,hatbox,footprints,bake,STANDS} from './mischief-art.js';
+import {buildItem,keepingPlaces,hatbox,footprints,slate,bake,STANDS} from './mischief-art.js';
 
 // The midnight visitor in the house (src/sim-mischief.js). Every borrowed thing lives at its keeping place;
 // when one is missing, its place shows the thing's ghost, a soft lavender glow (the visitor's own colour,
-// so it is never mistaken for the gold wish ring or the story glint) and small footprints walking away,
-// and its owner keeps glancing at the empty place. Hiding places are invisible touch volumes; a wrong
+// so it is never mistaken for the gold wish ring or the story glint), its small footprints cross the floor of the room
+// it hid in, the slate by the empty place carries its mark, and its owner keeps glancing
+// at the empty place. Hiding places are invisible touch volumes; a wrong
 // one breathes out dust (or a cold breath when the thing is in this room); the right one lifts the thing
 // out and carries it home. Everything here is drawn from saved state, so a reload shows the same house.
 const LAVENDER=0xa98bd6,PUFF=0x806a56,COLD=0xbfcaf0,GOLD=0xffd79a;
 const roomAt=id=>ROOMS.find(r=>r.id===id);
 const local=(room,[x,y,z])=>{const r=roomAt(room);return new T.Vector3(r.x+x,r.y+y,z)};
-// Where each room's small footprints begin (room-local x, z): clear of furniture, walking toward the front.
-const TRAILS={kitchen:[1.05,-.62],studio:[.74,-.30],bedroom:[.72,-.30]};
+// The slates are signs of the house (INTERACTIVE_PROPS), so a touch looks at them close.
+const SLATES=INTERACTIVE_PROPS.filter(p=>p.slate);
+// The trail crosses the front of a floor from side to side, clear of furniture and rugs' far edges (room-local).
+const TRAIL_AT=[-1.55,1.12];
 const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
 
 function sprite(parent,color,opacity,additive=false){
@@ -37,9 +40,7 @@ function place(root,def){
  glow.scale.setScalar(stand?1.2:1.5);
  // A small moonlit core over the ghost, so the place reads across the whole house by day and by night.
  const core=sprite(root,0xf3e8ff,.9,true);core.position.copy(glow.position);core.scale.setScalar(.42);
- const steps=footprints(root),floor=roomAt(def.room);
- const [tx,tz]=TRAILS[def.room];steps.position.set(floor.x+tx,floor.y+.128,tz);
- ghost.visible=false;steps.visible=false;return {def,home,item,ghost,glow,core,steps,goneAt:null};
+ ghost.visible=false;return {def,home,item,ghost,glow,core,goneAt:null};
 }
 function createPuffs(root){
  // Drawn over the furniture it leaves and in a darker sepia, so it reads on cream plaster and on the jars
@@ -65,6 +66,17 @@ function createTargets(root){
 const spotPoint=(id,props)=>{const p=MISCHIEF_SPOTS.find(s=>s.id===id);if(!p)return null;
  if(p.prop){const at=props?.(p.prop);return at?at.clone():local(p.room,[0,.9,-.4])}return local(p.room,p.at)};
 
+// The two signs of the night: the trail lies in the hiding room, the mark on the slate of the owner's room.
+function createSigns(root){
+ const trail=footprints(root),slates={};
+ for(const p of SLATES)slates[p.room]=slate(root,local(p.room,p.position).toArray());
+ return m=>{
+  trail.visible=Boolean(m);
+  if(m){const floor=roomAt(m.room);trail.position.set(floor.x+TRAIL_AT[0],floor.y+.135,TRAIL_AT[1])}
+  for(const [room,s] of Object.entries(slates))s.write(m&&!m.glint&&m.home===room?m.mark:null);
+ };
+}
+
 export function createMischief(parent){
  const root=new T.Group();root.name='midnight-visitor';root.userData.noBatch=true;parent.add(root);
  const still=new T.Group();still.name='keeping-places';root.add(still);
@@ -72,6 +84,7 @@ export function createMischief(parent){
   const r=roomAt(room);g.position.set(r.x,r.y,0);return g};
  keepingPlaces(add);hatbox(add);bake(still);
  const places=MISCHIEF_ITEMS.map(def=>place(root,def)),targets=createTargets(root),puffs=createPuffs(root);
+ const signs=createSigns(root);
  const glint=sprite(root,LAVENDER,.7,true),homeGlow=sprite(root,GOLD,0,true);
  let flight=null,clock=0,propPoint=null;
  function sign(p,state,now,still){
@@ -79,7 +92,7 @@ export function createMischief(parent){
   if(gone&&p.goneAt===null)p.goneAt=now;if(!gone)p.goneAt=null;
   const leaving=gone&&!still&&now-p.goneAt<3.5,k=leaving?(now-p.goneAt)/3.5:0;
   p.item.visible=!(taken||gone)||flying;p.ghost.visible=(taken&&!flying)||leaving;
-  p.glow.visible=taken&&!flying;p.steps.visible=p.core.visible=p.glow.visible;
+  p.glow.visible=taken&&!flying;p.core.visible=p.glow.visible;
   if(!flying&&!(taken||gone))p.item.position.copy(p.home);
   if(p.ghost.visible){const bob=still?0:Math.sin(now*1.3)*.025;p.ghost.position.copy(p.home);
    p.ghost.position.y+=bob+k*.9;p.ghost.rotation.z=still?0:Math.sin(now*.9)*.12;
@@ -114,7 +127,8 @@ export function createMischief(parent){
    const still=state.settings.reducedMotion;if(!state.paused)clock+=Math.min(dt,.1);
    root.visible=!hidden;const now=clock;
    for(const p of places)sign(p,state,now,still);fly(now,still);puffs.update(now,still);
-   const m=missing(state),at=m?.glint?spotPoint(m.spot,propPoint):null;glint.visible=Boolean(at)&&!hidden;
+   const m=missing(state),at=m?.glint?spotPoint(m.spot,propPoint):null;
+   signs(flight?null:m);glint.visible=Boolean(at)&&!hidden;
    if(at){glint.position.copy(at);glint.position.y+=.32;glint.scale.setScalar(.22);
     glint.material.opacity=still?.65:.45+.25*Math.sin(now*2.2)}
    if(residents)lookFor(residents,state,m,places,now,still,dt);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
 import {strings} from '../src/i18n.js';
 import {mischiefLines} from '../src/mischief-ui.js';
-import {MISCHIEF_SPOTS,ROOMS} from '../src/content.js';
+import {MISCHIEF_SPOTS} from '../src/content.js';
 import {NIGHT_LIVED,DAWN_WARN} from '../src/sim-mischief.js';
 import {probe,SEEDS} from '../tools/pressure-probe.mjs';
 
@@ -13,7 +13,6 @@ import {probe,SEEDS} from '../tools/pressure-probe.mjs';
 const wait=(s,n)=>{for(let i=0;i<n;i++)sim.step(s,1)};
 const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;return s};
 const toClock=(s,c)=>wait(s,Math.ceil((c-s.clock+240)%240));
-const floorOf=room=>ROOMS.find(r=>r.id===room).y;
 
 test('the first threat comes inside the first 90 seconds of a new house',()=>{
  const s=fresh();let at=null;
@@ -57,14 +56,8 @@ test('careless searching is heard: the last allowed wrong nook warns, one more a
  assert.equal(sim.missing(s),null);
 });
 
-test('each allowance covers a clue reader at worst: room nights 2, floor 3, house 5 wrong nooks',()=>{
- for(const [scope,room] of [['room','kitchen'],['floor','kitchen'],['house','kitchen']]){
-  const own=MISCHIEF_SPOTS.filter(p=>p.room===room).length,
-   rooms=new Set(MISCHIEF_SPOTS.filter(p=>scope==='house'||floorOf(p.room)===floorOf(room)).map(p=>p.room)).size;
-  const worst=scope==='room'?own-1:(rooms-1)+(own-1);
-  assert.ok(sim.STIRS[scope]>=worst,`${scope}: allows ${sim.STIRS[scope]}, a reader may need ${worst}`);
- }
- assert.equal(sim.STIRS.first,1,'the glint needs none; one slip is forgiven');
+test('one slip is forgiven every night; the second loses the thing (odds: night-signs-2026-12-22)',()=>{
+ assert.deepEqual({...sim.STIRS},{first:1,signs:1});
 });
 
 test('the save keeps the dawn deadline and the stirs, and clamps junk',()=>{

@@ -18,7 +18,7 @@ export function visitRoom(s,id){
 export function installIdleLife(app,store=appStore){
  // The quiet clock starts at the first watched moment, so a continued save never wakes on entry.
  let quietSince=null,visit=null,nextAt=0,turn=0;const sung={};
- const poke=()=>{quietSince=app.state.elapsed;if(visit)nextAt=app.state.elapsed+IDLE.rest};
+ const poke=()=>{sim.attend(app.state);quietSince=app.state.elapsed;if(visit)nextAt=app.state.elapsed+IDLE.rest};
  for(const target of [app.canvas,app.host])for(const type of ['pointerdown','keydown','wheel'])
   target?.addEventListener?.(type,poke,{capture:true,passive:true});
  const allowed=()=>{const s=app.state;return app.session?.entered&&!app.fatal&&!s.paused&&!app.ui?.panel&&

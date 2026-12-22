@@ -1,6 +1,6 @@
 import {INTERACTIVE_PROPS,CATALOG} from './content.js';
 import {icon} from './icons.js';
-import {storyStatus,storyPointing,storyPicks} from './simulation.js';
+import {slateMark,storyStatus,storyPointing,storyPicks} from './simulation.js';
 const usable=new Set(['plant','lamp','musicbox','mobile']);
 function useLabel(o){return o.item==='lamp'?`use-lamp-${o.active?'off':'on'}`:'use-'+o.item}
 function statusLabel(s,o){
@@ -16,7 +16,8 @@ export function objectInfo(s,key){
    prop.id==='jasmine-window'&&(story.index>=3||story.index===2&&
    story.step>=2)||prop.id==='moon-bed'&&story.index>=1||prop.id==='doorstep'&&story.finished;
  return {...prop,prop:true,title:'object-'+prop.id+(earned&&prop.id==='music-cabinet'?'Restored':''),
-   story:'object-'+prop.id+(prop.mends&&story.index>0?'MendedStory':prop.id==='doorstep'&&story.index===2?
+   story:prop.slate?'slate-'+(slateMark(s,prop.room)??'blank'):
+    'object-'+prop.id+(prop.mends&&story.index>0?'MendedStory':prop.id==='doorstep'&&story.index===2?
      'MarksStory':earned?'RestoredStory':'Story')}};
  const decor=s.decor.find(d=>'decor:'+d.id===key);if(decor){const c=CATALOG.find(c=>c.id===decor.item);
  return {...decor,prop:false,title:decor.item,story:decor.item+'Desc',icon:c.icon,price:c.price}}

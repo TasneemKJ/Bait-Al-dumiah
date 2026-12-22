@@ -76,7 +76,8 @@ test('the front of the house opens only for a thing on the back wall, and closes
 });
 test('every sign has a picture to look at, words in both languages, and no button',()=>{
  for(const p of INTERACTIVE_PROPS.filter(p=>p.sign)){assert.equal(sceneObjectAction(at(1,2),'prop:'+p.id),null);
-  for(const l of ['en','ar'])for(const k of ['object-'+p.id,`object-${p.id}Story`])assert.ok(strings[l][k],k)}
+  for(const l of ['en','ar'])for(const k of ['object-'+p.id,...p.slate?['slate-blank','slate-high','slate-middle','slate-low']:
+   [`object-${p.id}Story`]])assert.ok(strings[l][k],k)}
 });
 test('a save from before the questions, at any step of any story, finishes the house',()=>{
  const STEPS=[['mint-tin','sewing-machine','moon-bed'],['parlor-sofa','music-cabinet','sewing-machine','music-cabinet'],

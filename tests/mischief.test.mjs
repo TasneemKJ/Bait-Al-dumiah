@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as sim from '../src/simulation.js';
-import {MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,ROOMS,DOLLS} from '../src/content.js';
+import {MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,DOLLS} from '../src/content.js';
 import {strings} from '../src/i18n.js';
 import {mischiefLines,whereKey,placeLine,lineSeconds} from '../src/mischief-ui.js';
 
@@ -12,7 +12,6 @@ const events=(s,type)=>s.events.splice(0).filter(e=>e.type===type);
 // Live the day until nightfall (clock 120), as a player who leaves the house open would.
 const toNight=s=>wait(s,Math.ceil((120-s.clock+240)%240)+1);
 const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;return s};
-const roomY=id=>ROOMS.find(r=>r.id===id).y;
 
 test('nothing is taken by day; the first night takes Lina’s teaspoon and hides it by the kettle, glinting',()=>{
  const s=fresh();wait(s,119-s.clock);assert.equal(sim.missing(s),null);
@@ -79,12 +78,11 @@ test('a quiet doll still accepts care, a little softer: three quarters of the ne
  assert.equal(quiet.bond,Math.round(glad.bond*.5));
 });
 
-test('hiding places widen over the visitor’s own first week: room, then floor, then the whole house',()=>{
+test('the first night is taught; every later one hides anywhere and is named by its two signs',()=>{
  const s=fresh();const seen=[];
  for(let n=0;n<14;n++){toNight(s);const m=sim.missing(s);seen.push(m);sim.search(s,m.spot);wait(s,10)}
- assert.deepEqual(seen.map(m=>m.scope),['first','room','room','floor','floor',...Array(9).fill('house')]);
- for(const m of seen.slice(1,3))assert.equal(m.room,m.home);
- for(const m of seen.slice(3,5))assert.equal(roomY(m.room),roomY(m.home));
+ assert.deepEqual(seen.map(m=>m.scope),['first',...Array(13).fill('signs')]);
+ for(const m of seen)assert.equal(m.mark,MISCHIEF_SPOTS.find(p=>p.id===m.spot).mark);
  assert.ok(new Set(seen.slice(5).map(m=>m.room)).size>=3,'later nights hide anywhere in the house');
  assert.deepEqual(new Set(seen.map(m=>m.doll)),new Set(DOLLS.map(d=>d.id)),'every doll takes a turn');
  for(let i=1;i<seen.length;i++)assert.notEqual(seen[i].item,seen[i-1].item,'never the same thing twice running');
@@ -155,9 +153,8 @@ test('the visitor’s line sits clear of the HUD, inside the phone, and reads fo
  const low=placeLine({x:385,y:840},260,60,390,844);assert.ok(low.x<=390-16-130&&low.y+60<=844-236);
  assert.ok(placeLine(null,260,60,390,844).y>0);
  assert.ok(lineSeconds('short')>=3.5&&lineSeconds('x'.repeat(400))<=8);
- assert.equal(whereKey({scope:'floor',home:'studio'}),'mischief-where-floor-1');
- assert.equal(whereKey({scope:'floor',home:'kitchen'}),'mischief-where-floor-0');
- assert.equal(whereKey({scope:'room',home:'bedroom'}),'mischief-where-room-bedroom');
+ assert.equal(whereKey({scope:'first'}),'mischief-first');
+ assert.equal(whereKey({scope:'signs'}),'mischief-where-signs');
 });
 
 test('a search the browser cannot save still brings the thing home and warns, without losing the house',async()=>{

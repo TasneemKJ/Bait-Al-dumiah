@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-22 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -52,7 +52,8 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 - The visitor hush (LIGHTS.md §5) dips lamps before the visitor comes; the audio plays two soft wood taps once when
   the hush begins (SOUND.md).
 - The midnight visitor's mischief (`src/render/mischief.js`): a missing thing leaves its ghost in lavender at its
-  keeping place, small footprints walking away, and its owner glances at the empty place. "Everything here is drawn
+  keeping place, small floury footprints cross the floor of the room it hid in, the slate by the empty place carries its
+  mark (OBJECTS.md §5), and its owner glances at the empty place. "Everything here is drawn
   from saved state, so a reload shows the same house."
 <!-- check: src/render/mischief.js :: // out and carries it home. Everything here is drawn from saved state, so a reload shows the same house. -->
 
@@ -100,4 +101,5 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the visitor's footprints lie in the hiding room, floury and pale.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

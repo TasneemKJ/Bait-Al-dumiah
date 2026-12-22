@@ -91,15 +91,33 @@ export function hatbox(add){
  for(const s of [-1,1]){const loop=ball(g,-1.72+s*.05,.33,.40,.05,.022,.02,0xb57a8c);loop.rotation.z=s*.4}
  return g;
 }
-// Four pairs of small pale footprints walking away from an empty place, toward the front of the room:
+// Four pairs of small floury footprints crossing the floor of the room the visitor hid in, pale on every rug:
 // flat painted discs (a sole and three toes), opaque so the whole trail bakes into one draw.
 const DISC=new T.CircleGeometry(1,12).rotateX(-Math.PI/2);
 export function footprints(parent){
  const g=new T.Group();g.name='visitor-footprints';parent.add(g);
- const m=mat(0x9a80c6,{emissive:0x7d62ad,emissiveIntensity:.4});
+ const m=mat(0xfff4dc,{emissive:0xfff0d0,emissiveIntensity:.55});
  const disc=(x,z,rx,rz,turn=0)=>{const o=new T.Mesh(DISC,m);o.position.set(x,0,z);o.scale.set(rx,1,rz);
   o.rotation.y=turn;g.add(o)};
  for(let i=0;i<4;i++)for(const s of [-1,1]){const z=i*.32+(s>0?.16:0);disc(s*.055,z,.032,.05,s*.12);
   for(let k=0;k<3;k++)disc(s*.055+(k-1)*.017,z+.062,.0095,.0095)}
- batch(g);g.scale.setScalar(1.9);return g;
+ batch(g);g.scale.setScalar(2.5);g.rotation.y=Math.PI/2;return g;
+}
+
+// The visitor's slate: a small chalkboard by each keeping place, part of the room by day. At night the visitor leaves
+// its mark on it: three rungs, one of them filled in, for a high, a middle or a low hiding place.
+export const RUNGS=Object.freeze({high:.085,middle:0,low:-.085});
+export function slate(parent,[x,y,z]){
+ const g=new T.Group();g.name='visitor-slate';g.position.set(x,y,z);parent.add(g);
+ const wood=mat(0x8f6c58),chalk=mat(0xf6efe2,{emissive:0xf6efe2,emissiveIntensity:.45});
+ const box=(m,bx,by,bz,w,h,d)=>{
+  const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(bx,by,bz);g.add(o);return o};
+ box(mat(0x3f4a48),0,0,0,.27,.35,.012);
+ for(const s of [-1,1]){box(wood,s*.145,0,.004,.026,.40,.026);box(wood,0,s*.187,.004,.316,.026,.026)}
+ const marks={};
+ for(const [id,at] of Object.entries(RUNGS)){box(chalk,0,at,.009,.17,.012,.004).name='rung';
+  const full=box(chalk,0,at,.010,.19,.055,.006);full.visible=false;marks[id]=full}
+ const rungs=g.children.filter(o=>o.name==='rung');
+ return {root:g,write(mark){for(const r of rungs)r.visible=Boolean(mark);
+  for(const [id,o] of Object.entries(marks))o.visible=id===mark}};
 }

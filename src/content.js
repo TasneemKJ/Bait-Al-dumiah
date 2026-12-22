@@ -96,6 +96,13 @@ export const INTERACTIVE_PROPS=[
  {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.62,.80,.12],icon:'leaf',story:true,sign:true},
  {id:'family-portrait',room:'parlor',position:[.35,2.08,-1.44],size:[.88,1.03,.12],icon:'heart',story:true,sign:true},
  {id:'jasmine-window',room:'parlor',position:[-.90,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
+ // The visitor's slates: one by each owner's keeping place, looked at close like any sign.
+ {id:'slate-kitchen',room:'kitchen',position:[-.02,1.72,-1.43],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
+ {id:'slate-studio',room:'studio',position:[.22,1.05,-.70],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
+ {id:'slate-bedroom',room:'bedroom',position:[-1.22,1.62,-1.37],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
  {id:'doorstep',room:'parlor',position:[.2,.27,1.95],size:[.78,.40,.46],icon:'ghost',story:true},
 ];
 // Stable story steps define the only carried item; saved progress derives inventory.
@@ -159,20 +166,21 @@ export const MISCHIEF_ITEMS=[
  {id:'bell',doll:'noor',room:'bedroom',home:[-.18,1.52,-1.32]},
 ];
 // Where it can hide: a nook is a touchable place of its own (room-local centre and size); `prop` hides inside
-// an existing story object instead. Nothing hides behind the closed door.
+// an existing story object instead. Nothing hides behind the closed door. `mark`: each room has one high, one
+// middle and one low place, so the footprints (the room) and the slate (the mark) name a place only together.
 export const MISCHIEF_SPOTS=[
- {id:'kettle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
- {id:'jars',room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
- {id:'oven',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
- {id:'hearth',room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
- {id:'floor-lamp',room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
- {id:'portrait',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12]},
- {id:'yarn',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44]},
- {id:'books',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
- {id:'spools',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16]},
- {id:'curtain',room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
- {id:'hatbox',room:'bedroom',at:[-1.72,.20,.40],size:[.42,.40,.42]},
- {id:'quilt',room:'bedroom',prop:'moon-bed'},
+ {id:'kettle',mark:'middle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
+ {id:'jars',mark:'high',room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
+ {id:'oven',mark:'low',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
+ {id:'hearth',mark:'low',room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
+ {id:'floor-lamp',mark:'middle',room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
+ {id:'portrait',mark:'high',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12]},
+ {id:'yarn',mark:'low',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44]},
+ {id:'books',mark:'middle',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
+ {id:'spools',mark:'high',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16]},
+ {id:'curtain',mark:'high',room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
+ {id:'hatbox',mark:'low',room:'bedroom',at:[-1.72,.20,.40],size:[.42,.40,.42]},
+ {id:'quilt',mark:'middle',room:'bedroom',prop:'moon-bed'},
 ];
 // One house-wide game day, in seconds of the night/day clock, must pass before a hidden thing is lost.
 export const MISCHIEF_GRACE=150,MISCHIEF_LOG=12;

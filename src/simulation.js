@@ -12,9 +12,10 @@ import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_ST
     SEW_DAILY,BASKET_MAX} from './content.js';
 import {createState} from './sim-state.js';
 import {stepArc} from './sim-arc.js';
-import {stepMischief,dawnMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
+import {stepMischief,holdDusk,dawnMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
 import {stepMusic} from './sim-musicbox.js';
 export {moveKey,turnKey,musicStatus,boxOf,windingOpen} from './sim-musicbox.js';
+export {attend,slateMark} from './sim-mischief.js';
 export {search,nookTouch,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,LOST_COMFORT,STIRS,
  forecast,canaryWatch,
  visitorLastNight,CANARY_DUSK,CANARY_SLEEP} from './sim-mischief.js';
@@ -80,7 +81,7 @@ export function step(s,dt){
  dt=Math.min(dt,1);s.elapsed+=dt;s.clock+=dt;s.dayTime=Math.min(1e6,s.dayTime+dt);
  stepTea(s,dt);stepChimes(s,dt);const stitching=stitchActive(s);
  if(stitching)moveStitch(stitching,stitchSections(stitching),dt);
- if(s.clock>=240){s.clock-=240;newDay(s)}
+ holdDusk(s,dt);if(s.clock>=240){s.clock-=240;newDay(s)}
  stepArc(s);stepMischief(s);stepMusic(s,dt);
  // One gentle pointer the first time night falls, for a player who has not met the visitor yet.
  if(isNight(s)&&!s.hints.night){s.hints.night=true;emit(s,{type:'first-night'})}

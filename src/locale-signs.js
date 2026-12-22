@@ -2,6 +2,11 @@
 export default {
  en:{
   "object-doorstepMarksStory":"Two paper shapes stand here: a star and a moon.",
+  "object-slate-kitchen":"The slate in the kitchen","object-slate-studio":"The slate in the embroidery room",
+  "object-slate-bedroom":"The slate in the bedroom",
+  "slate-blank":"The slate is wiped clean.","slate-high":"Three rungs. The top one is filled in.",
+  "slate-middle":"Three rungs. The middle one is filled in.","slate-low":"Three rungs. The bottom one is filled in.",
+  "trail-here":"Small footprints on the floor",
   "object-family-portraitStory":"Lina's cup has a heart, Sami's a button, Noor's a star. The fourth chair is empty.",
   "object-family-portrait":"The family portrait",
   "object-flower-clothStory":"Mint on the left stem, rose on the middle one, lavender and gold on the right.",
@@ -76,6 +81,10 @@ export default {
  },
  ar:{
   "object-doorstepMarksStory":"هنا شكلان من ورق: نجمة وهلال.",
+  "object-slate-kitchen":"لوح المطبخ","object-slate-studio":"لوح غرفة التطريز","object-slate-bedroom":"لوح غرفة النوم",
+  "slate-blank":"اللوح ممسوح.","slate-high":"ثلاث درجات. العليا ممتلئة.",
+  "slate-middle":"ثلاث درجات. الوسطى ممتلئة.","slate-low":"ثلاث درجات. السفلى ممتلئة.",
+  "trail-here":"آثار أقدام صغيرة على الأرض",
   "object-family-portraitStory":"على فنجان لينا قلب، وعلى فنجان سامي زرّ، وعلى فنجان نور نجمة. والكرسي الرابع فارغ.",
   "object-family-portrait":"صورة أهل البيت",
   "object-flower-clothStory":"الخضراء على الساق اليسرى، والوردية على الوسطى، والبنفسجية والذهبية على اليمنى.",

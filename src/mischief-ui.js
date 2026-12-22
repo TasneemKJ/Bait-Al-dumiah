@@ -1,15 +1,12 @@
 // The midnight visitor on screen: no sheet, list or button. A short paper line appears beside the empty
 // place (or the doll) and fades; the search is a touch on the house itself; the journal keeps the record.
 import * as sim from './simulation.js';
-import {ROOMS} from './content.js';
 import {appStore,askForReview,quietFor} from './app-store.js';
 
 const MARGIN=16,TOP=176,BOTTOM=236;
-// Where tonight's thing may be: its owner's room, its floor, or the whole house.
+// The first night is taught; later nights name the two signs, never what they say.
 export function whereKey(m){
- if(m.scope==='first')return 'mischief-first';if(m.scope==='room')return 'mischief-where-room-'+m.home;
- if(m.scope==='floor')return 'mischief-where-floor-'+(ROOMS.find(r=>r.id===m.home).y>0?1:0);
- return 'mischief-where-house';
+ return m.scope==='first'?'mischief-first':'mischief-where-signs';
 }
 // The short lines an event says, one slip each: what is missing, then where to look; an elegy, then who is quiet.
 export function mischiefLines(event,t){

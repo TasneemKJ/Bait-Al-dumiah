@@ -71,10 +71,10 @@ export function storybook(){
  const p=c.getContext('2d');p.fillStyle='#ead8b8';
  p.fillRect(0,0,256,128);p.strokeStyle='#a38565';p.lineWidth=2;
  for(let y=24;y<110;y+=12){p.beginPath();p.moveTo(143,y);p.lineTo(235-(y%3)*9,y);
- p.stroke()}p.strokeStyle='#8b9d76';p.beginPath();p.moveTo(62,107);p.quadraticCurveTo(43,66,66,22);p.stroke();
- for(let k=0;k<5;k++){p.fillStyle=k%2?'#b08290':'#9aa884';p.beginPath();
- p.ellipse(58+(k%2?10:-10),32+k*13,12,5,k%2?-.6:.6,0,Math.PI*2);
- p.fill()}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ p.stroke()}// A small house, never a flower: two players read a drawn flower as the sign of the tune (2026-12-22).
+ p.fillStyle='#b08290';p.beginPath();p.moveTo(24,58);p.lineTo(64,26);p.lineTo(104,58);p.closePath();p.fill();
+ p.fillStyle='#cdb691';p.fillRect(34,58,60,44);p.fillStyle='#8f6c58';p.fillRect(56,74,16,28);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  storyMaterial=new T.MeshStandardMaterial({map,roughness:1,side:T.DoubleSide})}
  for(const sign of [-1,1]){const geo=new T.PlaneGeometry(.18,.26,10,2);
  geo.rotateX(-Math.PI/2);const p=geo.attributes.position,uv=geo.attributes.uv;

@@ -82,5 +82,25 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 4000
+ },
+ "night-slate": {
+  "is": "The visitor's mark on the slate by Lina's empty hook (the second sign of the night)",
+  "query": "",
+  "from": "night-signs",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (لوح المطبخ|The slate in the kitchen)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
+ },
+ "night-trail": {
+  "is": "The visitor's footprints on the floor of the room it hid in (the first sign of the night)",
+  "query": "",
+  "from": "night-signs",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (آثار أقدام صغيرة على الأرض|Small footprints on the floor)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
  }
 }
