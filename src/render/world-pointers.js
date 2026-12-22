@@ -59,6 +59,12 @@ function musicGestures(w,onPick,cast){
   cancel:release,
  };
 }
+// With a thing in the hand: the whole house opens the room under the finger; in a room, a lit spot takes the thing and
+// a neighbour opens. No touch on the house is thrown away.
+export function placingPick({focused,room,near}){
+ if(focused&&near?.room===focused)return {slot:near};
+ return room&&room!==focused?{roomTap:room}:null;
+}
 export function bindScenePointers(w,{onPick,onError}){
  const {st,canvas,camera,controls,ray,mouse,residents,objects,ghost,slots,tapGesture,scenePointers,mischief,house,
    musicBoxes,courtyard}=w;
@@ -72,19 +78,23 @@ export function bindScenePointers(w,{onPick,onError}){
   if(music.up(e)){tapGesture.cancel();return}
   if(!tapGesture.up(e)||!controls.enabled||st.lost)return;
   const rect=canvas.getBoundingClientRect();aim(e);
-  const targets=st.placement?slots.targets:[...residents.targets,...objects.targets,...mischief.targets,
+  if(st.placement){const shown=slots.targets.filter(o=>o.visible);
+   const near=firstHit(ray.intersectObjects(shown,false))??nearestTarget(shown,camera,rect,e.clientX,e.clientY,64);
+   const pick=placingPick({focused:st.focusedRoom,room:roomUnder(aim(e),house),near:near?.userData.slot});
+   if(pick)onPick(pick);return}
+  const targets=[...residents.targets,...objects.targets,...mischief.targets,
     ...musicBoxes.targets,...(courtyard?.doorHit?[courtyard.doorHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
   const exact=firstHit(ray.intersectObjects(targets,false));
-  const hit=exact??(st.placement?null:nearestTarget(targets,camera,rect,e.clientX,e.clientY));
+  const hit=exact??nearestTarget(targets,camera,rect,e.clientX,e.clientY);
   // On the whole house a prop is a few pixels wide, so a touch on or near one opens its room first
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.
   // Residents and the ghost still answer at once. A touch that hits nothing opens the room under it.
-  const whole=!st.placement&&!st.focusedRoom&&!st.focusedDoll;
+  const whole=!st.focusedRoom&&!st.focusedDoll;
   if(hit&&!(whole&&hit.userData.object))onPick(hit.userData);
   else if(whole){const room=roomUnder(ray,house);
    if(room)onPick({roomTap:room});else if(hit)onPick(hit.userData)}
   // Inside a room a touch on a bare wall or floor still gets an answer: whoever lives there looks up.
-  else if(!hit&&!st.placement&&st.focusedRoom)onPick({roomTouch:st.focusedRoom})
+  else if(!hit&&st.focusedRoom)onPick({roomTouch:st.focusedRoom})
  };
  const cancel=()=>{scenePointers.clear();tapGesture.cancel();music.cancel()};
  return bindAll([

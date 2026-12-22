@@ -11,6 +11,8 @@ const targets=new Set(['needle','spool','cloth']);
 // Players press the needle's point, not the grip (three blind runs, 2026-12-08/09): a press on the hoop within
 // pointGrab of the point picks the needle up as the grip does; the relative drag then keeps the point under the finger.
 export function pickStitchTarget(target,stitch,projected){
+ // A finished seam: a touch anywhere but the grip goes back to the house (the cloth was dead to two players).
+ if(!target&&stitch?.phase==='finished')return 'cloth';
  if(target||stitch?.phase!=='sew'||!point(projected)||!point(stitch.needle))return target??null;
  // Elsewhere on the hoop it is the cloth, so a drag away from the needle is named (2026-12-09: the working cloth had
  // no target and a blind critic's drags there went silent for minutes).

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {crescentGeometry} from './resident-effects.js';
+import {hangingMoon,ceilingMoons} from './hanging-moon.js';
 import {createLampPool} from './lamp-pool.js';
 import {buildPortrait} from './sign-props.js';
 import {drapedCurtain,valance,doily} from './fabric-shapes.js';
@@ -127,9 +128,7 @@ function bedroom(p){
  box(p,1.28,.35,-.97,.74,.70,.67,P.cream,true);box(p,1.28,.41,-.613,.62,.26,.035,0xe0c9bc);
  ball(p,1.28,.41,-.58,.035,.035,.025,P.gold);lamp(p,1.28,.71,-.98,.58);
  window(p,.5,1.23,0xc5a989,[]);
- const mobile=new T.Group();mobile.position.set(-1.7,2.55,-.6);p.add(mobile);line(mobile,[0,.25,0],[0,0,0],.008,P.gold);
- line(mobile,[-.35,0,0],[.35,0,0],.012,P.gold);for(let i=0;i<3;i++){const x=-.3+i*.3;
- line(mobile,[x,0,0],[x,-.30-(i%2)*.14,0],.005,P.gold);ball(mobile,x,-.39-(i%2)*.14,0,.09,.11,.02,0xf1d49e)}
+ const mobile=new T.Group();mobile.position.set(-1.7,2.55,-.6);p.add(mobile);ceilingMoons(mobile);
 }
 export function makeFurniture(id){const g=new T.Group();
  if(id==='plant')plant(g,0,0,0,.8);
@@ -146,10 +145,7 @@ export function makeFurniture(id){const g=new T.Group();
  box(g,0,.336,0,.5,.04,.39,P.cream);cylinder(g,0,.39,0,.12,.07,P.gold);
  ball(g,0,.58,0,.08,.10,.08,glaze(P.cream));cylinder(g,0,.47,0,.14,.15,craftMaterial(P.rose,'fabric'),1.6);
  line(g,[.29,.21,0],[.39,.21,0],.02,P.gold);ball(g,.40,.23,0,.03,.05,.03,glaze(P.cream))}
- if(id==='mobile'){cylinder(g,0,.025,0,.2,.05,P.wood);
- line(g,[0,0,0],[0,1.10,0],.019,P.gold);line(g,[-.31,1.05,0],[.31,1.05,0],.018,P.gold);
- for(let i=0;i<3;i++){let x=-.27+i*.27;line(g,[x,1.05,0],[x,.85-(i%2)*.2,0],.007,P.gold);
- ball(g,x,.75-(i%2)*.2,0,.09,.12,.035,[P.gold,glaze(P.cream),glaze(P.rose)][i])}}
+ if(id==='mobile')hangingMoon(g);
  if(id==='cup')cup(g,0,.02,0,P.cream);
  g.name=`furniture-${id}`;
  return g;

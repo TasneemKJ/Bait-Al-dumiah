@@ -52,5 +52,35 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 4000
+ },
+ "placing": {
+  "is": "A keepsake in the hand: the kitchen floor in view, three lit spots, one strip of words",
+  "query": "",
+  "from": "drawer-open",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(!window.__shop){const d=document.querySelector('[data-action=\"panel-decorate\"]');if(d){d.click();window.__shop=1}}const c=document.querySelector('[data-action=\"choose-item\"][data-id=\"mobile\"]');if(c){c.click();window.__passed=1}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 3000
+ },
+ "tune-pins": {
+  "is": "The cylinder's four pins at Sami's machine, to be set to the tune",
+  "query": "",
+  "from": "story2-tune",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (ماكينة خياطة سامي|Sami's sewing machine)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
+ },
+ "guest-cups": {
+  "is": "Five marked cups on the tea table: which is the guest's",
+  "query": "",
+  "from": "story3-cups",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (طقم الشاي|.*tea set)/i))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
  }
 }

@@ -178,3 +178,13 @@
 .story-playfield[data-target-dir=down] .held-item::after{content:'\2193';top:auto;bottom:-24px;inset-inline-end:50%;transform:none}
 @keyframes targetNudge{0%,100%{opacity:.55}50%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.story-playfield[data-target-dir] .held-item::after{animation:none;opacity:.9}}
+
+/* Placing happens on the house. The lists stay for the keyboard and VoiceOver, and show only while a key moves in them. */
+.placement-fields:not(:has(:focus-visible)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.placement:not(:has(.placement-fields :focus-visible)) .placement-head{margin-bottom:0}
+.placement .placement-head p{font-size:14px;line-height:1.5}
+[dir=rtl] .ribbon-copy small,[dir=rtl] .held-item small{letter-spacing:0;font-size:11px}
+/* While a thing is in the hand the house has the screen: no task card, one low strip of words. */
+#ui:has(.placement:not([hidden])):is([data-object-selected],:not([data-object-selected])) .objective{visibility:hidden}
+#ui:has(.placement:not([hidden])) .placement{z-index:2}
+.placement{bottom:calc(18px + env(safe-area-inset-bottom));padding:10px 14px}

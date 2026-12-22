@@ -65,6 +65,8 @@ export const houseCommands={
    const result=sim.place(app.state,value.item,value.room,value.slot);
    if(app.notify(result,'placed')){app.ui.clearPlacement();app.world?.setPlacement(null);app.audio.effect('place');
    app.dispatch('focus-room',value.room);
+   // The new thing is shown where it stands, close.
+   app.dispatch('select-object','decor:'+app.state.decor.at(-1).id,'scene');
    for(const id of result.loved)app.say(app.ui.t(id)+' · '+app.ui.t('lovedPlaced'));
    if(result.wish)app.say(app.ui.t(result.wish)+' · '+app.ui.t('keepsakeWishGranted'))}return;
   },

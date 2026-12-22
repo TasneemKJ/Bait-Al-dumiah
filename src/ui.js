@@ -61,7 +61,7 @@ export function createUI(host,getState,dispatch){
   clearObject(){selectedObject=null},beginMove:placer.beginMove,get moveId(){return placer.moveId},
   open,close,refresh,tick,toast,renderPanel,setSaveWarning:toaster.setWarning,
   objective:()=>nextStep(getState(),t,n,host.dataset.focusRoom),
-  clearPlacement:placer.clear,
+  clearPlacement:placer.clear,aimRoom:placer.aimRoom,
   setActivityResult(result){activityResult=result;
    const choice=host.querySelector('#sheet [data-choice]:focus')?.dataset.choice;renderPanel();
    focusActivityControl(host,result,choice)},

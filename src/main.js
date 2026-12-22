@@ -73,7 +73,7 @@ function pickFromScene(data){
   if(data.musicBox)return app.keyHeld?dispatch('move-key',data.room):
    dispatch('turn-key',{doll:data.musicBox,turns:.25});
   if(app.keyHeld&&(data.roomTap||data.roomTouch))dispatch('move-key',data.roomTap||data.roomTouch);
-  if(data.roomTap)return dispatch('focus-room',data.roomTap);
+  if(data.roomTap){dispatch('focus-room',data.roomTap);if(ui.placement)ui.aimRoom(data.roomTap);return}
   // A bare wall or floor: the doll who lives in the room turns and waves (no sheet, nothing to read).
   if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);if(d)dispatch('greet-doll',d.id);return}
   if(data.nook&&focused!==data.room)return dispatch('focus-room',data.room);

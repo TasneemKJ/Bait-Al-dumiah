@@ -37,6 +37,11 @@ function pointAtNext(state,{targets,selected,glow,nextRing,hideGuides}){
  nextRing.scale.setScalar(Math.max(.55,target.scale.x+.14+wave*.1));
  nextRing.material.opacity=.42+.32*wave}
 }
+function projectTargets(root,targets,camera,width,height){
+ root.updateWorldMatrix(true,true);
+ return [...targets].map(([key,target])=>{const p=target.getWorldPosition(new T.Vector3()).project(camera);
+  return {key,room:target.userData.room,x:(p.x+1)*width/2,y:(1-p.y)*height/2}});
+}
 export function createObjectInteractions(parent){
  const root=new T.Group();root.name='object-interactions';parent.add(root);
  const targets=new Map(),material=new T.MeshBasicMaterial({visible:false}),geometry=new T.BoxGeometry(1,1,1);
@@ -59,9 +64,16 @@ export function createObjectInteractions(parent){
  for(const p of INTERACTIVE_PROPS){const t=add('prop:'+p.id,p.room,p.position,p.size);t.userData.inner=Boolean(p.inner)}
  const picks=createPickTargets(root,geometry,material);
  const syncStory=state=>syncStoryTargets(state,selected,picks,targets.get('prop:noor-bear'));
+ function syncDecor(state){
+  const live=new Set(INTERACTIVE_PROPS.map(p=>'prop:'+p.id));
+  for(const d of state.decor){const slot=SLOTS[d.slot],
+    height=d.item==='rug'?.08:d.item==='mobile'?1.2:d.item==='lamp'?1.3:.85;
+  live.add('decor:'+d.id);add('decor:'+d.id,d.room,[slot.x,.13+height/2,slot.z],[.9,height,.9])}
+  for(const [key,target] of targets)if(!live.has(key)){target.removeFromParent();targets.delete(key)}
+ }
  function clear(){selected=null;frame.visible=false}
  const shown=()=>[...targets.values()].filter(t=>t.visible);
- return {root,frame,sync:syncStory,
+ return {root,frame,sync(state){syncDecor(state);syncStory(state)},
   closeUp:key=>closeUpOf(key,targets,picks),
   get targets(){return [...shown(),...picks.list]},
   get selected(){return selected},
@@ -70,11 +82,7 @@ export function createObjectInteractions(parent){
   const t=targets.get(key);burst.position.set(t.position.x,t.position.y-t.scale.y/2+.025,t.position.z);return true},
   update(state,hideGuides=false){
    lastElapsed=state.elapsed||0;syncStory(state);
-   const live=new Set(INTERACTIVE_PROPS.map(p=>'prop:'+p.id));
-   for(const d of state.decor){const slot=SLOTS[d.slot],
-     height=d.item==='rug'?.08:d.item==='mobile'?1.2:d.item==='lamp'?1.3:.85;
-   live.add('decor:'+d.id);add('decor:'+d.id,d.room,[slot.x,.13+height/2,slot.z],[.9,height,.9])}
-   for(const [key,target] of targets)if(!live.has(key)){target.removeFromParent();targets.delete(key)}
+   syncDecor(state);
    if(selected&&!targets.has(selected))clear();
    if(selected){const t=targets.get(selected),half=t.scale.clone().multiplyScalar(.5),
      pulse=state.settings.reducedMotion?1:1+.04*Math.sin(lastElapsed*3.2);
@@ -90,9 +98,6 @@ export function createObjectInteractions(parent){
    pointAtNext(state,{targets,selected,glow,nextRing,hideGuides});
    updateDropTargetCue(dropCue,state,targets,hideGuides);
   },
-  project(camera,width,height){root.updateWorldMatrix(true,true);
-  return [...targets].map(([key,
-    target])=>{const p=target.getWorldPosition(new T.Vector3()).project(camera);
-  return {key,room:target.userData.room,x:(p.x+1)*width/2,y:(1-p.y)*height/2}})}
+  project:(camera,width,height)=>projectTargets(root,targets,camera,width,height),
  };
 }

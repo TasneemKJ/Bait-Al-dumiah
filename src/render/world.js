@@ -1,5 +1,6 @@
 import {buildScene,disposeScene} from './world-scene.js';
-import {leanFraming} from './lean-camera.js';
+import {ROOMS} from '../content.js';
+import {leanFraming,floorFraming} from './lean-camera.js';
 import {bindScenePointers,firstHit} from './world-pointers.js';
 import {applyWorkActivity} from './world-work.js';
 import {cameraApi} from './world-camera.js';
@@ -24,6 +25,8 @@ function focusPoseFor(st,canvas,residents,house,presentation,objects){
  if(st.stitchActive)return stitchFraming(w,h);
  const near=st.lean&&objects.closeUp(st.lean);
  if(near)return leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size);
+ if(st.placement&&st.focusedRoom)
+  return floorFraming(w,h,ROOMS.find(r=>r.id===st.focusedRoom),house.root.position.toArray());
  const p=st.focusedDoll?residents.position(st.focusedDoll):null;
  if(p){p.add(house.root.position);return portraitFraming(w,h,p.toArray())}
  if(st.homeStage&&!st.focusedRoom)return homeFraming(w,h,st.homeStage);
@@ -85,9 +88,15 @@ function panStart(cameraMove,controls,st,working){
  return ()=>{cameraMove.cancel();if(!working()&&!st.homeStage)st.panBase={y:controls.target.y,z:controls.target.z}};
 }
 // Looking close (2026-12-22): a chosen thing fills the picture; letting it go glides back to its room.
+// A thing in the hand: the floor of the open room comes into view with its free spots lit.
+const placingApi=({st,cameraMove,focusPose},slots,preview)=>({setPlacement(item){
+ st.placement=item;slots.setActive(item);
+ if(!item){st.previewPose=null;preview.clear();return}
+ st.lean=null;st.subject=null;cameraMove.moveTo(focusPose(),st.reducedMotion)}});
 const lookApi=({objects,st,working,cameraMove,focusPose})=>{
  const glide=()=>{st.panBase=null;if(!working())cameraMove.moveTo(focusPose(),st.reducedMotion)};
- return {selectObject(key,state){if(!objects.select(key))return false;if(state)objects.sync(state);
+ return {selectObject(key,state){if(state)objects.sync(state);if(!objects.select(key))return false;
+  if(state)objects.sync(state);
   if(!working()){st.lean=key;glide()}return true},
   clearObjectSelection(){objects.clear();if(st.lean){st.lean=null;glide()}}};
 };
@@ -140,7 +149,7 @@ export function createWorld(canvas,{onPick,onError}){
   setPresentation(value,viewport){if(!working())presentation.update(value,viewport)},...homeStageApi(w),
   visualStatus(){return visualStatus(w)},getPortraits(){return portraitCache.getAll()},
   ...cameraApi(w),
-  setPlacement(item){st.placement=item;slots.setActive(item);if(!item){st.previewPose=null;preview.clear()}},
+  ...placingApi(w,slots,preview),
   setPreview(pose){st.previewPose=pose},picture:(s,use)=>takePicture(w,s,use),stirCurtain:parts.roomEffects.stir,
   ...mischiefApi(parts,canvas,camera,house,objects),
   ...canaryApi(parts.canary,canvas,camera,house),setVisit:parts.residents.setVisit,

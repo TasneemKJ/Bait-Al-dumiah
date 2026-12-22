@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-22 · changes need the owner
+Locked: v1.2 · 2026-12-22 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -59,6 +59,16 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   `--muted`, `--paper`, `--line` and `--rose-dark` later in the cascade, so those are the values that render.
 <!-- check: src/visual-upgrade.css :: :root{--ink:#53404d;--muted:#7e6670;--paper:#fbf1e1;--line:#cfb89f;--rose-dark:#775166} -->
 
+
+## 4b. Placing a keepsake (2026-12-22)
+The house has the screen: the task card steps aside, the floor of the open room is framed wall to wall (`floorFraming`,
+MOTION.md) and its free spots are pools of warm light on the floor. One low strip says what to do: touch a lit spot, or
+another room; on the whole house, touch a room; in a full room, touch another. The thing follows to the room touched. Put
+down, it is shown close. No list and no confirm button on the picture: the room and spot lists are there for the keyboard
+and VoiceOver and show only while a key moves in them. No touch on the house is thrown away (`placingPick`).
+<!-- check: src/render/world-pointers.js :: export function placingPick({focused,room,near}){ -->
+<!-- check: src/story.css :: .placement-fields:not(:has(:focus-visible)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} -->
+
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
 left-to-right span in both languages, and keeps Restore, Manage subscription, Terms and Privacy on the card. "What
@@ -101,3 +111,4 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).
+- v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.

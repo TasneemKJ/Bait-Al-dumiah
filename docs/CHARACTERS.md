@@ -43,7 +43,7 @@ wish rotation, favourite room, treasured keepsake and starting needs.
 | doll | English bio | Arabic bio | role in the rituals |
 |---|---|---|---|
 | Lina «لينا» | "Keeper of the mint-tea ritual" | «لا تحلو الجلسة بلا شايها» | tea table (kitchen) |
-| Noor «نور» | "A dreamer beside the jasmine window" | «يحلم قرب نافذة الياسمين» | moon chimes (bedroom) |
+| Noor «نور» | "A dreamer beside the jasmine window" | «تحلم قرب نافذة الياسمين» | moon chimes (bedroom) |
 | Sami «سامي» | "Collector of keys and little stories" | «يجمع مفاتيح وحكايات صغيرة» | sewing (studio) |
 <!-- check: src/locale-house.js :: "linaBio":"Keeper of the mint-tea ritual", -->
 <!-- check: src/locale-house.js :: "samiBio":"يجمع مفاتيح وحكايات صغيرة", -->
@@ -91,17 +91,10 @@ separate models. There are no image files for the cast.
 
 ## 7. Grammatical gender of the cast (Arabic)
 - Lina is feminine in every source. Sami is masculine in every source.
-- **Noor is not settled.** `src/locale-arc.js` says Noor is "he" in Arabic, and most Arabic lines agree
-  («نور نعسان ويريد», `noorWish`). `src/locale-mischief.js` says "Lina and Noor are she", and its Arabic has both
-  forms («نور صامتة اليوم» and «... ليس في مكانه» for Noor's things). The English uses "her" for Noor (mischief
-  lines, `locale-story.js`), and so does the `src/sim-arc.js` header ("at nightfall she is given a keepsake").
-  The model wears a dress, apron and ribbon like Lina (§4). `docs/NATIVE-REVIEW.md`
-  (1.1 fusha pass) records "Noor and Sami are masculine, Lina feminine".
+- **Noor is feminine, in both languages** (decided 2026-12-22 under the owner's delegation of 2026-12-21: the model wears
+  a dress, apron and ribbon, and the English already said "her"). Gate: `tests/noor-is-she-2026-12-22.test.mjs`.
 <!-- check: src/locale-mischief.js :: own doll, so Arabic agreement never depends on a placeholder: Lina and Noor are she, Sami is he. -->
-<!-- check: src/locale-arc.js :: // Noor is "he" in Arabic (نور يحلم); English keeps to the name. -->
-<!-- check: docs/NATIVE-REVIEW.md :: Noor and Sami are masculine, Lina feminine -->
-- Until the owner picks one, a new Noor line should avoid gendered verbs and adjectives (name the doll, use a verbal
-  noun) and must not add a third pattern.
+<!-- check: src/locale-arc.js :: // Lina and Noor are she, Sami is he, in both languages (decided 2026-12-22). -->
 
 ## Recipes
 
@@ -127,8 +120,6 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 `python3 ~/Projects/tas-studio-notes/bibles/gates/arabic_lint.py ~/Projects/Bait-Al-dumiah` shows no new finding.
 
 ## Contradictions found
-- Noor's gender (§7): `locale-arc.js` and `NATIVE-REVIEW.md` say masculine in Arabic; `locale-mischief.js` says
-  feminine and its lines mix both; English says "her"; the model is dressed like Lina.
 - The store says the canary hangs "in the liwan" (product descriptions in `ios/store/listing.json`) and "by the
   sitting-room window" (description); the game names that room "The jasmine sitting room" and never says liwan
   in shown copy. `BaitConfig.swift` and `canary.js` also say liwan.

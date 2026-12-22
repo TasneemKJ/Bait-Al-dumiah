@@ -34,8 +34,10 @@ export function buildFlowerCloth(g){
  for(const y of [-.33,.33])for(let i=0;i<13;i++)box(g,-.24+i*.04,y,.012,.022,.008,.004,0xc4708a);
  stems(g,.016,.17,-.27,.05,0x6f8a5c);
  // Two flowers share the right stem; the height on a stem is only room to grow, and the card asks for the stem.
+ line(g,[.13,-.10,.016],[.215,.16,.016],.009,0x6f8a5c);
  const high={mint:.10,rose:.12,gold:.20,lavender:.02};
- for(const [id,stem] of Object.entries(FLOWER_STEM))flower(g,id,STEM_X[stem]*.17,high[id],.022,.15);
+ for(const [id,stem] of Object.entries(FLOWER_STEM))
+  flower(g,id,STEM_X[stem]*.17+(id==='gold'?.05:0),high[id],.022,.15);
 }
 export function buildFlowerString(g){
  cylinder(g,0,.44,.0,.028,.05,P.gold).rotation.x=Math.PI/2;line(g,[0,.44,.02],[0,-.44,.02],.006,P.gold);

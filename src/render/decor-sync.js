@@ -2,6 +2,7 @@ import * as T from 'three';
 import {ROOMS,SLOTS} from '../content.js';
 import {slotTaken} from '../simulation.js';
 import {makeFurniture} from './house.js';
+import {softTexture} from './textiles.js';
 import {poolOpacity} from './lamp-pool.js';
 
 // Slot markers shown while placing or moving a keepsake: a visible ring and an
@@ -10,11 +11,14 @@ export function createSlotMarkers(root){
  const targets=[];
  const group=new T.Group();root.add(group);
  for(const room of ROOMS)for(let i=0;i<SLOTS.length;i++){
-  const slot=SLOTS[i],material=new T.MeshBasicMaterial({color:0xd2a972,side:T.DoubleSide,
-    transparent:true,opacity:.85,depthWrite:false});
-  const mesh=new T.Mesh(new T.RingGeometry(.21,.25,24),material);mesh.rotation.x=-Math.PI/2;
+  const slot=SLOTS[i],material=new T.MeshBasicMaterial({map:softTexture(),color:0xffe0a0,
+    transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending});
+  // A pool of warm light on the floor, as wide as the thing that will stand in it; a thin ring keeps its edge by day.
+  const mesh=new T.Mesh(new T.PlaneGeometry(1.5,1.5),material);
+  const edge=new T.Mesh(new T.RingGeometry(.40,.43,40),new T.MeshBasicMaterial({color:0xfff3d2,transparent:true,
+    opacity:.9,depthWrite:false,side:T.DoubleSide}));edge.position.z=.004;mesh.add(edge);mesh.rotation.x=-Math.PI/2;
   mesh.position.set(room.x+slot.x,room.y+.14,slot.z);mesh.userData.slot={room:room.id,slot:i};
-  const disk=new T.Mesh(new T.CircleGeometry(.42,20),
+  const disk=new T.Mesh(new T.CircleGeometry(.55,20),
     new T.MeshBasicMaterial({visible:false}));disk.rotation.x=-Math.PI/2;
   disk.position.copy(mesh.position);disk.userData.slot={room:room.id,slot:i};group.add(mesh,disk);targets.push(disk);
  }

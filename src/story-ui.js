@@ -40,8 +40,9 @@ export function targetDirection(point,width,height,pad=12){
 // Physical input uses the same simulation command as keyboard activation.
 // The papers keep one place at the bottom: the camera leans in and leaves it free (lean-camera.js). Messages stand on
 // the highest paper, never over it (the same fault in six of six plays, 2026-12-22).
-function liftMessages(root,host){
- const tops=[...root.querySelectorAll('.object-ribbon,.held-item,.scene-response')].filter(n=>n.getClientRects().length)
+export function liftMessages(host){
+ const tops=[...host.querySelectorAll('.object-ribbon,.held-item,.scene-response,.placement')]
+   .filter(n=>n.getClientRects().length)
   .map(n=>n.getBoundingClientRect().top),floor=host.getBoundingClientRect().bottom;
  const lift=tops.length?Math.round(floor-Math.min(...tops)+10)+'px':'';
  if(host.style.getPropertyValue('--paper-lift')===lift)return;
@@ -71,7 +72,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
      >${t('held-'+held.id)}</strong>${short}</span></button>`:''}
   ${object?`<div class="object-ribbon" aria-label="${t('selectedObject')}"><span class="ribbon-emblem"
     aria-hidden="true">${icon(object.icon)}</span><div
-      class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${t(object.title)}</h2><p
+      class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
+         t(prompt&&storyPicks(s).play?'object-tune':object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':''}>${feedback?
       t(feedback.message):prompt?t('storyPick-'+object.id):action?t('storyTouchAgain').replace('{action}',
     label):''}</p></div>${action?`<button type="button" class="scene-primary"
@@ -133,7 +135,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
  const current=()=>objectInfo(getState(),selected);
  function placeRibbon(){
   if(drag.active)return; // Never move paper or a drop target mid-gesture.
-  liftMessages(root,host);
+  liftMessages(host);
   syncTargetDir(root,host,storyStatus(getState()),project,storyPointing(getState()));
  }
  function update(){

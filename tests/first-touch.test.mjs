@@ -53,7 +53,7 @@ test('a touch on a bare wall or floor of a room is answered: the doll who lives 
  game.pick({roomTouch:'kitchen'});assert.deepEqual(game.greeted(),['lina'],'Lina looks up from the kitchen');
  game.pick({roomTouch:'parlor'});assert.deepEqual(game.greeted(),['lina'],'an empty room stays quiet');
  const src=readFileSync(new URL('../src/render/world-pointers.js',import.meta.url),'utf8');
- assert.match(src,/else if\(!hit&&!st\.placement&&st\.focusedRoom\)onPick\(\{roomTouch:st\.focusedRoom\}\)/);
+ assert.match(src,/else if\(!hit&&st\.focusedRoom\)onPick\(\{roomTouch:st\.focusedRoom\}\)/);
 });
 
 test('a new household\'s first touch on the tea set opens the ritual, and the served tea is Lina\'s wish',()=>{

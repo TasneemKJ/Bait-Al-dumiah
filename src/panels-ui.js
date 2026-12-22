@@ -224,10 +224,10 @@ const SHEETS={
 };
 export const sheetMarkup=(panel,s,ctx)=>SHEETS[panel](s,ctx);
 
-export function placementMarkup(s,{t,n,button,placement,moveId,room,slot}){
+export function placementMarkup(s,{t,n,button,placement,moveId,room,slot,hint='placeHint'}){
  const entry=CATALOG.find(c=>c.id===placement);
  return `<div class="placement-head">${icon(entry.icon)}<div><strong>${t(placement)} (${moveId!==null?
-   t('moveObject'):n(entry.price)+' '+t('buttons')})</strong><p>${t('placeHint')}</p></div
+   t('moveObject'):n(entry.price)+' '+t('buttons')})</strong><p role="status">${t(hint)}</p></div
      >${button('placement-cancel',t('cancel'),'close',
    'class="icon-button"')}</div><div class="placement-fields"><label class="sr-only"
      for="place-room">${t('room')}</label><select id="place-room"

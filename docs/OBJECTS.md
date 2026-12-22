@@ -102,9 +102,11 @@ the parlor on the music cabinet (`KEY_REST`). Two full turns wind a box; a half-
 One thing, one look, one name. The code has three pairs that share a name or a role:
 - **Music box:** the 20-button keepsake (`musicbox`, «علبة موسيقى») and the three room music boxes
   («صندوق لينا الموسيقي», `src/locale-store.js`) are different objects with two Arabic words for the same thing.
-- **Moon mobile:** the 16-button keepsake (`mobile`) and the bedroom's hanging moon mobile prop (`moon-mobile`,
+- **Moon mobile** (redrawn 2026-12-22: a gold crescent `0xd9a94e`, a cream and a rose star, on a bent walnut arm; plain
+  ovals before, read as eggs on a stand)**:** the 16-button keepsake (`mobile`) and the bedroom's hanging moon mobile prop (`moon-mobile`,
   the chime instrument).
 - **Bear:** the 14-button keepsake "Old teddy" and Noor's bear mended in the first story (`mended-bear`).
+<!-- check: src/render/hanging-moon.js :: export const MOON={gold:0xd9a94e,cream:0xf6ead2,rose:0xc4849a}; -->
 A new object must not add a fourth pair; when one of these is redrawn, decide with the owner whether the pair
 becomes one object.
 

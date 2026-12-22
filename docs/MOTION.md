@@ -41,6 +41,8 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
   front of the house opens: the near plane slides past the front drape and pillar and back (`openNear`, damped at 5; at
   once under reduced motion).
 <!-- check: src/render/lean-camera.js :: export const OPEN_ROOM=.95; -->
+- **Placing:** the floor of the open room fills the width (`floorFraming`); at once under reduced motion.
+<!-- check: src/render/lean-camera.js :: export const FLOOR=[4.3,2.2,1]; -->
 
 ## 3. Gesture feel
 - **A tap** is a primary pointer that moved no more than 12 px ("a fingertip on a phone wobbles more than 7px in an

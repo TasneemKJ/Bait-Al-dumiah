@@ -6,7 +6,7 @@ import {createState, restore} from '../src/simulation.js';
 test('Arabic is plain fusha: the language is named العربية and resident wishes carry no dialect verbs', () => {
   assert.equal(strings.ar.languageArabic, 'العربية');
   assert.match(strings.ar.linaWish, /تشتهي/);
-  assert.match(strings.ar.noorWish, /يريد/);
+  assert.match(strings.ar.noorWish, /تريد/);
   assert.match(strings.ar.samiWish, /يريد/);
   for (const [key, value] of Object.entries(strings.ar)) {
     assert.doesNotMatch(value, /(^|[\s«(])(شو|هيك|مش|ليش|هلّق|هلق|لسّا|لسا|كمان|شوي|بكرا|مبارح|عم|رح|بدّ?[هوين]ا?)(?=$|[\s.,،؛:!؟»)])/, key);

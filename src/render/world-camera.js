@@ -13,7 +13,7 @@ export function cameraApi(w){
  return {
   focusRoom(id,immediate=false){if(working()||!ROOMS.some(r=>r.id===id))return false;
   st.focusedRoom=id;st.focusedDoll=null;st.subject=null;st.panBase=null;st.lean=null;
-  cameraMove.moveTo(framing(canvas.clientWidth,canvas.clientHeight,id,presentation.value),
+  cameraMove.moveTo(st.placement?focusPose():framing(canvas.clientWidth,canvas.clientHeight,id,presentation.value),
     st.reducedMotion||immediate);return true},
   // Centre a room-local point of the focused room (night one: the tea set); the next focus clears it.
   frameSubject(subject){if(working()||!st.focusedRoom)return false;st.subject=subject;st.panBase=null;
