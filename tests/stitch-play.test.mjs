@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
 import * as content from '../src/content.js';
-import {fillStitch,finishStitch} from './tea-test-helpers.mjs';
+import {fillStitch,finishStitch,playTheTune} from './tea-test-helpers.mjs';
 const active=s=>s.activities.active;
 const move=(s,x,y,dt=.1,pressed=true)=>{assert.equal(sim.controlStitch(s,{x,y,pressed}).ok,true);sim.step(s,dt)};
 const snap=s=>JSON.stringify(s);
@@ -110,8 +110,8 @@ test('mending exit/reload retains the item, guarded finish cannot advance a chan
  const s=sim.createState();sim.interactStory(s,'prop:mint-tin','red');sim.interactStory(s,'prop:sewing-machine');move(s,-.3,-.2,.1);sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'red-thread');
  const r=sim.restore(JSON.stringify(s));assert.equal(sim.storyStatus(r).held,'red-thread');sim.interactStory(r,'prop:sewing-machine');fillStitch(r);r.story={chapter:1,step:2,lastAction:null,lastActionAt:0};const before=snap(r);assert.equal(sim.finishStitch(r).reason,'storyNotHere');assert.equal(snap(r),before);
 });
-test('lost song cylinder still uses the original one-step action, not the mending ritual',()=>{
- const s=sim.createState();s.story.chapter=1;s.story.step=2;const r=sim.interactStory(s,'prop:sewing-machine');assert.equal(r.held,'repaired-cylinder');assert.equal(r.startedActivity,undefined);assert.equal(active(s),null);
+test('the lost song cylinder is set by hand, not by the mending ritual',()=>{
+ const s=sim.createState();s.story.chapter=1;s.story.step=2;const r=playTheTune(s);assert.equal(r.held,'repaired-cylinder');assert.equal(r.startedActivity,undefined);assert.equal(active(s),null);
 });
 
 test('near final endpoint offsets are paid to the exact vertex then freeze without extra waste',()=>{

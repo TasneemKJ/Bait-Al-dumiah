@@ -46,7 +46,7 @@ test('the guest\'s story tea never grants Lina\'s wish',()=>{
  for(const id of ['mint-tin','sewing-machine','moon-bed','parlor-sofa','music-cabinet','sewing-machine','music-cabinet','wash-basin','jasmine-window'])
   assert.equal(storyAction(s,id).ok,true);
  s.wishes=[];assert.equal(sim.wishFor(s,'lina'),'tea');
- const begun=sim.interactStory(s,'prop:tea-set');assert.equal(begun.startedActivity,'tea');
+ const begun=sim.interactStory(s,'prop:tea-set','moon');assert.equal(begun.startedActivity,'tea');
  fillTea(s);const served=sim.serveTea(s);assert.equal(served.mode,'guest');assert.equal(sim.wishGranted(s,'lina'),false);
 });
 

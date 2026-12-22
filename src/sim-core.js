@@ -2,7 +2,7 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,STORY_QUESTIONS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
+  STORY_CHAPTERS,STORY_QUESTIONS,STORY_THREADS,CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
 // Events are transient notices for the presentation layer; they are never restored from a save.
@@ -77,6 +77,15 @@ export function storyStatus(s){
 export function storyPointing(s){
  const {chapter,step}=storyStatus(s);if(!chapter)return false;
  const turns=STORY_QUESTIONS[chapter.id]?.[step];return !turns||(s.story.help??0)>=turns;
+}
+// Where the player looks in and touches the answer itself (a spool, a key, a pin, a cup).
+export function storyPicks(s){
+ const {index,step}=storyStatus(s);
+ if(index===0&&step===0)return {key:'prop:mint-tin',picks:STORY_THREADS};
+ if(index===1&&step===0)return {key:'prop:parlor-sofa',picks:['key']};
+ if(index===1&&step===2)return {key:'prop:sewing-machine',picks:['pin-0','pin-1','pin-2','pin-3'],play:true};
+ if(index===2&&step===2)return {key:'prop:tea-set',picks:CUP_MARKS};
+ return null;
 }
 export function askStoryHelp(s){
  if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};

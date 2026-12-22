@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,SLOTS} from '../content.js';
-import {storyStatus,storyPointing} from '../simulation.js';
+import {storyStatus,storyPointing,storyPicks} from '../simulation.js';
 import {BEAR_TORN,BEAR_HOME} from './story-props.js';
-import {createThreadTargets} from './thread-props.js';
+import {CLOSE_UP,createPickTargets,opensFront} from './sign-props.js';
 import {softTexture} from './textiles.js';
 import {buildDropTargetCue,updateDropTargetCue} from './drop-target-cue.js';
 
@@ -14,10 +14,16 @@ function makeRing(inner,outer,color,opacity,parent,name){
  m.rotation.x=-Math.PI/2;if(name)m.name=name;parent.add(m);return m;
 }
 // The bear's touch volume follows it: torn on the quilt, in the player's hand (none), or home by the pillow.
-function syncStoryTargets(state,selected,threads,bear){
+function syncStoryTargets(state,selected,picks,bear){
  const st=storyStatus(state),first=st.index===0,room=ROOMS.find(r=>r.id==='bedroom'),at=first?BEAR_TORN:BEAR_HOME;
- threads.update(first&&st.step===0&&selected==='prop:mint-tin');
+ const open=storyPicks(state)?.key;picks.update(open===selected?open:null);
  bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+.225,at[2]);
+}
+// What the camera fills the picture with: the open place itself when there is one, else the whole thing.
+function closeUpOf(key,targets,picks){
+ const t=targets.get(key);if(!t?.visible)return null;const c=picks.list.length&&CLOSE_UP[key];
+ if(!c)return {at:t.position.toArray(),size:t.scale.toArray(),opens:opensFront(key,t.position.z)};
+ const r=ROOMS.find(r=>r.id===t.userData.room);return {at:[r.x+c.at[0],r.y+c.at[1],c.at[2]],size:c.size};
 }
 // The glint and ring on the object the story waits for: only once the player has asked for the answer.
 function pointAtNext(state,{targets,selected,glow,nextRing,hideGuides}){
@@ -51,11 +57,14 @@ export function createObjectInteractions(parent){
   target.scale.set(...size);target.userData.room=room;return target;
  }
  for(const p of INTERACTIVE_PROPS){const t=add('prop:'+p.id,p.room,p.position,p.size);t.userData.inner=Boolean(p.inner)}
- const threads=createThreadTargets(root,ROOMS.find(r=>r.id==='kitchen'),geometry,material);
- const syncStory=state=>syncStoryTargets(state,selected,threads,targets.get('prop:noor-bear'));
+ const picks=createPickTargets(root,geometry,material);
+ const syncStory=state=>syncStoryTargets(state,selected,picks,targets.get('prop:noor-bear'));
  function clear(){selected=null;frame.visible=false}
  const shown=()=>[...targets.values()].filter(t=>t.visible);
- return {root,frame,sync:syncStory,get targets(){return [...shown(),...threads.list]},get selected(){return selected},
+ return {root,frame,sync:syncStory,
+  closeUp:key=>closeUpOf(key,targets,picks),
+  get targets(){return [...shown(),...picks.list]},
+  get selected(){return selected},
   clear,
   select(key){if(!targets.has(key))return false;selected=key;burstAt=lastElapsed;
   const t=targets.get(key);burst.position.set(t.position.x,t.position.y-t.scale.y/2+.025,t.position.z);return true},
@@ -72,7 +81,7 @@ export function createObjectInteractions(parent){
    frame.box.min.copy(t.position).sub(half);
    frame.box.max.copy(t.position).add(half);frame.position.set(t.position.x,t.position.y-half.y+.012,t.position.z);
    medallion.scale.set(Math.max(.5,t.scale.x+.12)*pulse,Math.max(.5,t.scale.z+.12)*pulse,1);
-   frame.visible=true;frame.updateMatrixWorld(true)}
+   frame.visible=!opensFront(selected,t.position.z);frame.updateMatrixWorld(true)}
    if(hideGuides)frame.visible=false;
    const age=lastElapsed-burstAt;
    const showBurst=burstAt>0&&age>=0&&age<.55&&!state.settings.reducedMotion&&!hideGuides;

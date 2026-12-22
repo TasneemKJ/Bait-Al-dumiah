@@ -39,20 +39,10 @@ export function buildBoard(board,group,finish,staticParts){
  ['red','blue','ochre'].forEach((id,i)=>spool(back,PEGS[i],ROW,.12,THREAD_COLORS[id],.068,.19));finish(back);
  return {leaf,back};
 }
-// Where the three spools stand in the open tin, from the tin's own corner; the touch targets use the same places.
-const TIN_AT=[-.30,1.04,-1.04],TIN_SPOOLS={red:[-.135,.40,.03],blue:[0,.42,.05],ochre:[.135,.40,.03]};
+// Where the three spools stand in the open tin, from the tin's own corner;
+// sign-props.js keeps the touch places.
+const TIN_SPOOLS={red:[-.135,.34,.03],blue:[0,.36,.05],ochre:[.135,.34,.03]};
 export function buildTinSpools(tin){for(const [id,p] of Object.entries(TIN_SPOOLS))spool(tin,...p,THREAD_COLORS[id])}
-// Touch volumes of the spools: they exist only while the player looks into the tin with the question open.
-export function createThreadTargets(root,room,geometry,material){
- const live=new Map();
- return {get list(){return [...live.values()]},update(on){
-  for(const [id,p] of Object.entries(TIN_SPOOLS)){const old=live.get(id);
-   if(on&&!old){const t=new T.Mesh(geometry,material);t.name='thread:'+id;
-    t.userData={thread:id,room:room.id,inner:true};t.scale.set(.13,.26,.12);root.add(t);live.set(id,t);
-    t.position.set(room.x+TIN_AT[0]+p[0],room.y+TIN_AT[1]+p[1],TIN_AT[2]+p[2]+.12)}
-   else if(!on&&old){old.removeFromParent();live.delete(id)}}
- }};
-}
 // One seam down the bear's front. Torn: open below with the stuffing out, and the top stitches still holding.
 // Mended: the same seam, closed, with the same red cross stitches all the way down.
 const cross=(p,y)=>{for(const d of [-1,1])box(p,0,y,.094,.011,.046,.010,THREAD_COLORS.red).rotation.z=d*.75};
@@ -60,7 +50,9 @@ export function buildSeam(torn){
  const dot=(x,y,z,rx,ry,rz,color)=>{const m=new T.Mesh(new T.SphereGeometry(1,10,7),mat(color));
   m.position.set(x,y,z);m.scale.set(rx,ry,rz);torn.add(m)};
  dot(0,.128,.082,.036,.068,.014,0x5a3b33);
- for(const [x,y,r] of [[-.012,.092,.026],[.014,.128,.028],[-.008,.162,.022]])dot(x,y,.099,r,r*.8,r*.6,P.cream);
+ // Cotton: many small lumps of uneven size, spilling out and down over the edge.
+ for(let i=0;i<17;i++){const k=i/16,x=Math.sin(i*2.4)*.020*(1-.35*k),r=.009+.006*((i*7)%5)/4;
+  dot(x,.168-k*.106,.090+.012*Math.sin(k*Math.PI)+((i*3)%4)*.003,r*1.15,r,r,i%3?0xf6ead6:0xe9d8bd)}
  for(const y of [.212,.248])cross(torn,y);
 }
 export function buildClosedSeam(earned){

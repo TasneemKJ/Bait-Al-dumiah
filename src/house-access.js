@@ -2,19 +2,21 @@
 // house can act on is also a button in a visually hidden list, in the page's tab order. Activating one does what
 // a touch on it does (main.js accessPick). It shows only while it holds keyboard focus, so a touch player sees
 // nothing new; VoiceOver reads it in either language.
-import {INTERACTIVE_PROPS,ROOMS,MUSIC_BOXES,STORY_THREADS} from './content.js';
-import {musicStatus,storyStatus} from './simulation.js';
+import {INTERACTIVE_PROPS,ROOMS,MUSIC_BOXES} from './content.js';
+import {musicStatus,storyStatus,storyPicks} from './simulation.js';
 
-// A story sign is read as it looks (the stitches left in the bear, the leaf on the board), and the open tin offers its
-// three threads, so the first story can be worked out by ear (2026-12-22).
+// A story sign is read as it looks (the stitches left in the bear, the leaf on the board), and an open
+// place offers what lies in it, so the stories can be worked out by ear (2026-12-22).
 function propEntries(s,r,selected){
- const st=storyStatus(s),first=st.index===0,out=[];
+ const st=storyStatus(s),first=st.index===0,picks=storyPicks(s),out=[];
  for(const p of INTERACTIVE_PROPS.filter(x=>x.room===r.id)){
   if(p.id==='noor-bear'&&first&&st.step===2)continue;
   const e={room:r.id,label:'object-'+p.id,pick:{object:'prop:'+p.id,room:r.id}};
-  if(p.sign)e.seen=`object-${p.id}${first?'Story':'MendedStory'}`;out.push(e);
-  if(p.id==='mint-tin'&&selected==='prop:mint-tin'&&first&&st.step===0)for(const id of STORY_THREADS)
-   out.push({room:r.id,label:`held-${id}-thread`,pick:{thread:id,room:r.id}});
+  if(p.sign)e.seen=`object-${p.id}${p.mends&&!first?'MendedStory':'Story'}`;
+  if(p.id==='doorstep'&&st.index===2)e.seen='object-doorstepMarksStory';out.push(e);
+  if(picks?.key!==e.pick.object||selected!==picks.key)continue;
+  picks.picks.forEach((id,i)=>out.push({room:r.id,label:'pick-'+id,pick:{pick:id,at:picks.key,room:r.id},
+   ...(picks.play?{seen:'pick-stem-'+s.story.pins[i]}:{})}));
  }
  return out;
 }

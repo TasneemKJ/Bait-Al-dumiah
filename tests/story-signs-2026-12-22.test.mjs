@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createState,interactStory,storyStatus} from '../src/simulation.js';
 import {accessEntries,accessName} from '../src/house-access.js';
-import {leanFraming,LEAN_FILL} from '../src/render/lean-camera.js';
+import {leanFraming,leanRoom,LEAN_FILL} from '../src/render/lean-camera.js';
 import {THREAD_COLORS} from '../src/render/thread-props.js';
 import {firstHit} from '../src/render/world-pointers.js';
 import {storyCommands} from '../src/cmd-story.js';
@@ -18,7 +18,7 @@ test('VoiceOver hears both signs as they look, and never the answer in one of th
  assert.equal(names(s,'ar').some(n=>/undefined|Story/.test(n)),false);
 });
 test('the three threads are offered by ear only while the tin is looked into',()=>{
- const s=createState(),threads=sel=>accessEntries(s,sel).filter(e=>e.pick.thread).map(e=>e.pick.thread);
+ const s=createState(),threads=sel=>accessEntries(s,sel).filter(e=>e.pick.pick).map(e=>e.pick.pick);
  assert.deepEqual(threads(null),[]);assert.deepEqual(threads('prop:mint-tin').sort(),['blue','ochre','red']);
  interactStory(s,'prop:mint-tin','red');assert.deepEqual(threads('prop:mint-tin'),[]);
 });
@@ -29,7 +29,7 @@ test('the bear in the hand is not also on the bed',()=>{
 test('looking close fills over half the width of a phone with the thing, clear of the papers',()=>{
  for(const [w,h] of [[360,640],[393,852],[430,932]]){
   const size=[.42,.56,.30],f=leanFraming(w,h,[0,0,0],size),span=f.height/f.zoom;
-  const wide=size[0]/(span*w/h),tall=size[1]/span*h,free=h-150-250;
+  const wide=size[0]/(span*w/h),tall=size[1]/span*h,{top,bottom}=leanRoom(w,h),free=h-top-bottom;
   assert.ok(wide<=LEAN_FILL+1e-6);assert.ok(wide>=.5||tall>=free*.8,`${w}x${h}: ${wide.toFixed(2)}`);
   assert.ok(tall<=free,'it fits between the card and the paper');
  }

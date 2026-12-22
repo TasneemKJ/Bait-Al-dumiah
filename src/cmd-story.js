@@ -4,7 +4,16 @@ import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {appStore,askForReview,quietFor} from './app-store.js';
 
 // What a story mended is shown close, not only told (three of three players, 2026-12-22: results never seen).
-const SHOWS={'mended-friend':'prop:noor-bear'};
+const SHOWS={'mended-friend':'prop:noor-bear','lost-song':'prop:music-cabinet','guest-tea':'prop:doorstep'};
+// The three stems sound low, middle and high; a tune is its four notes, one after another.
+const STEM_NOTE=[0,1,3],NOTE_GAP=420;
+function playTune(app,tune){tune.forEach((p,i)=>setTimeout(()=>app.audio?.chime?.(STEM_NOTE[p]),i*NOTE_GAP))}
+// A touch that stays where the player is looking: a pin moved, a tune tried, a cup put back.
+function stayThere(app,result){
+ if(result.tune)playTune(app,result.tune);
+   else if(Number.isInteger(result.note))app.audio?.chime?.(STEM_NOTE[result.note]);
+ app.storyUI?.respond(result.message??null);app.save();app.ui.tick();app.access?.update?.();
+}
 const storySound=r=>['mint-tin','moon-bed'].includes(r.effect)?r.effect:r.chapterComplete?
   'secret':r.effect==='music-cabinet'?'musicbox':'care';
 function interactStory(app,value){
@@ -16,6 +25,10 @@ function interactStory(app,value){
  // Holding a story item, a wrong object names where the item goes (story-ui fills {place}).
  const heldMiss=result.reason==='storyNotHere'&&sim.storyStatus(app.state).held;
  if(!result.ok){app.storyUI?.respond(heldMiss?'storyHeldNotHere':result.reason);return}
+ if(result.stay){stayThere(app,result);return}
+ // The right tune goes home by itself: nobody carries the cylinder back (first stop of two of three players).
+ if(result.tune&&result.held==='repaired-cylinder'){playTune(app,result.tune);
+  setTimeout(()=>interactStory(app,'prop:music-cabinet'),NOTE_GAP*5);app.save();return}
  if(result.startedActivity){app.enterWork(result.startedActivity);return}
  const o=objectInfo(app.state,key);if(o){app.world?.focusRoom(o.room,true);
  app.host.dataset.focusRoom=o.room;app.host.dataset.focusDoll=''}
@@ -23,7 +36,7 @@ function interactStory(app,value){
  // leaving a now-invalid source action as the largest control on a phone.
  app.storyUI?.clear();app.world?.clearObjectSelection();
  const shown=result.chapterComplete&&SHOWS[result.chapterId];
- if(shown&&app.storyUI?.select(shown))app.world?.selectObject(shown,app.state);
+ if(shown&&app.storyUI?.select?.(shown))app.world?.selectObject(shown,app.state);
  app.storyUI?.respond(result.message,result.chapterComplete,result.reward);app.audio.effect(storySound(result));
  app.save();app.ui.tick();app.roomViews.update();app.objectControls?.update();
  // The house's story has just ended: a won climax.
@@ -67,7 +80,8 @@ app.world?.setEnabled(!app.panelOpen&&!app.manualPause&&!app.fatal);return;},
 'drop-story-item':(app,value,origin)=>{
    if(app.fatal||app.manualPause||app.panelOpen||!sim.storyStatus(app.state).held)return;
    const key=app.world?.objectAt(value.x,value.y);
-   if(key)app.dispatch('story-interact',key);else app.storyUI?.respond('storyDropMiss');return;
+   if(key&&key===sim.storyPicks(app.state)?.key)app.dispatch('select-object',key);
+   else if(key)app.dispatch('story-interact',key);else app.storyUI?.respond('storyDropMiss');return;
   },
 'play-story-keepsake':(app,value,origin)=>{
    if(app.fatal||app.manualPause)return;if(app.ui.panel)app.ui.close();

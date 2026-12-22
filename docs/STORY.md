@@ -72,13 +72,22 @@ The last whisper, "Your room is ready. There are only four rooms.", is the hook 
 - **Closeness names:** Shy, Getting acquainted, Friends, Dear friends, Family (`bond0`-`bond4`).
 - **Milestones:** 13 in `MILESTONES`, from first-care (5 buttons) to all-gifts (40), each paid only when collected.
 
-### How a story is asked (first story, 2026-12-22)
+### How a story is asked (2026-12-22)
 The card asks; the house answers. "A friend with a loose seam" asks which thread and where it went. Two signs in two
 rooms answer together: the red stitches left in Noor's bear (bedroom) and the mint leaf left on Sami's thread board
 (sewing room), the same leaf as on the tin (kitchen). The tin holds three threads; a wrong one is refused at the machine
 with the reason, and goes back. No text, glint, ring or arrow names a place until the player has asked for help three
 times; the answer is then given plainly.
-<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1]}; -->
+
+Each story asks in its own way, never the same trick twice:
+- **"The tune behind the wood":** four notes, each a flower. Noor's string gives the order from the top down
+  (lavender, rose, gold, mint); the stitched cloth gives the stem (mint left, rose middle, gold and lavender right). The
+  cylinder has a pin per note; playing it says only whether it is the tune. The right tune goes home by itself.
+- **"Tea for someone shy":** the guest's cup by leaving out. The portrait shows heart (Lina), button (Sami), star (Noor)
+  and an empty chair; the doorstep holds a paper star and a paper moon. So the guest drinks from the moon.
+<!-- check: src/content.js :: export const TUNE_ORDER=['lavender','rose','gold','mint']; -->
+<!-- check: src/content.js :: export const CUP_OWNERS={lina:'heart',sami:'button',noor:'star'},DOORSTEP_MARKS=['star','moon'],GUEST_CUP='moon'; -->
+<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,0,3,0],'guest-tea':[0,0,2,0]}; -->
 
 ## 6. Words that sell (studio rules applied here)
 - Name exact content; never "all", "every", "full" or "onward" about what a purchase gives (studio rule, owner
@@ -147,4 +156,4 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
-- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the first story is worked out from two signs (§5).
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the three stories are worked out from signs (§5).

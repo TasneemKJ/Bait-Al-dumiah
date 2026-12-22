@@ -1,3 +1,4 @@
+import {openNear} from './lean-camera.js';
 import * as T from 'three';
 import {isNight,stitchStatus,musicStatus} from '../simulation.js';
 import {ROOMS} from '../content.js';
@@ -5,6 +6,16 @@ import {detail,pixelGovernor} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
 
+// Looking close at the back wall opens the front of the house (lean-camera.js openNear).
+const viewDir=new T.Vector3(),leanAt=new T.Vector3();
+function openFront({st,camera,objects,house,working},dt){
+ st.near??=camera.near;const near=st.lean&&!working()?objects.closeUp(st.lean):null;
+ const centre=near?.opens?house.root.localToWorld(leanAt.set(...near.at)).toArray():null;
+ const goal=openNear(st.near,camera.position.toArray(),camera.getWorldDirection(viewDir).toArray(),centre,near?.size);
+ const next=st.reducedMotion?goal:T.MathUtils.damp(camera.near,goal,5,dt);
+ if(Math.abs(next-camera.near)<1e-4)return;camera.near=Math.abs(next-goal)<.01?goal:next;
+   camera.updateProjectionMatrix();
+}
 function revealLampJuice(st,canvas,state){
  if(st.lastJournalLen===undefined)st.lastJournalLen=state.journal.length;
  if(state.journal.length>st.lastJournalLen)st.revealAt=state.elapsed;
@@ -67,7 +78,9 @@ export function renderFrame(w,state,dt,selected){
  atmosphere.update(state,st.nightMix,st.quality,{mix:st.homeMix,camera,renderer,house:house?.root??house});
  roomEffects.update(state,st.nightMix,{lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
  restoration.update(state,st.nightMix);
- storyProps.update(state,st.nightMix,objects.selected);teaTable.update(state);sewingPlay.update(state);
+ storyProps.update(state,st.nightMix,objects.selected);
+ if(house.originalTeaSet)house.originalTeaSet.visible=!st.teaActive&&!storyProps.cupsOut;teaTable.update(state);
+   sewingPlay.update(state);
  moonChimes.update(state,st.chimeSelection);
  roomFrame.show(working()?null:st.focusedRoom);
  roomFrame.tint(st.nightMix,dt,st.reducedMotion);preview.update(st.previewPose,state);
@@ -85,5 +98,5 @@ export function renderFrame(w,state,dt,selected){
  w.canary.update(state,state.settings.reducedMotion||state.paused);
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;
- updateAndClampPhonePan(w);renderer.render(scene,camera);
+ updateAndClampPhonePan(w);openFront(w,dt);renderer.render(scene,camera);
 }

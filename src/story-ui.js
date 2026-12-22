@@ -1,5 +1,5 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
-import {storyStatus,storyPointing,physicalActivity} from './simulation.js';
+import {storyStatus,storyPointing,storyPicks,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
@@ -58,6 +58,7 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
  const label=action?t(action.label).replace('{item}',t('held-'+action.item)):'';
  if(quiet&&['storyDropMiss','storyHeldNotHere'].includes(feedback?.message))
   feedback={...feedback,message:'storyNotHere'};
+ const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
@@ -72,7 +73,7 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
     aria-hidden="true">${icon(object.icon)}</span><div
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${t(object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':''}>${feedback?
-      t(feedback.message):action?t('storyTouchAgain').replace('{action}',
+      t(feedback.message):prompt?t('storyPick-'+object.id):action?t('storyTouchAgain').replace('{action}',
     label):''}</p></div>${action?`<button type="button" class="scene-primary"
       data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
     'spark')}<span>${label}</span></button>`:''}<button type="button"
@@ -175,7 +176,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
     host.querySelector('[data-object-toggle]'):previousFocus;
   if(origin?.isConnected&&origin.getClientRects().length)origin.focus({preventScroll:true});
   else document.querySelector('#world')?.focus({preventScroll:true})}},
-  respond(message,complete=false,reward=0){feedback={message,complete,reward};update()},
+  respond(message,complete=false,reward=0){feedback=message?{message,complete,reward}:null;update()},
   get feedback(){return feedback},
   update,cancelDrag,layout:placeRibbon,
   dispose(){cancelDrag();root.remove();ghost.remove()},

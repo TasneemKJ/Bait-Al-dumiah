@@ -36,6 +36,8 @@ function restoreStory(s,v){
   s.story.lastAction=INTERACTIVE_PROPS.some(p=>'prop:'+p.id===v.story.lastAction)?v.story.lastAction:null;
   const turns=chapter&&STORY_QUESTIONS[chapter.id]?.[s.story.step];
   s.story.help=turns?integer(v.story.help,0,turns):0;
+  if(Array.isArray(v.story.pins)&&v.story.pins.length===4&&v.story.pins.every(p=>[0,1,2].includes(p)))
+   s.story.pins=[...v.story.pins];
   const holding=s.story.chapter===0&&s.story.step===1;
   s.story.pick=holding&&STORY_THREADS.includes(v.story.pick)?v.story.pick:null;
   s.story.lastActionAt=Number.isFinite(v.story.lastActionAt)?clamp(v.story.lastActionAt,-10,s.elapsed):-10;

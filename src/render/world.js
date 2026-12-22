@@ -22,8 +22,8 @@ function focusPoseFor(st,canvas,residents,house,presentation,objects){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h);
  if(st.stitchActive)return stitchFraming(w,h);
- const near=st.lean&&objects.targets.find(t=>t.userData.object===st.lean);
- if(near)return leanFraming(w,h,near.getWorldPosition(new T.Vector3()).toArray(),near.scale.toArray());
+ const near=st.lean&&objects.closeUp(st.lean);
+ if(near)return leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size);
  const p=st.focusedDoll?residents.position(st.focusedDoll):null;
  if(p){p.add(house.root.position);return portraitFraming(w,h,p.toArray())}
  if(st.homeStage&&!st.focusedRoom)return homeFraming(w,h,st.homeStage);

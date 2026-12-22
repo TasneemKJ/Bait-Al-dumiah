@@ -30,7 +30,9 @@ test(`${locale}, step ${step}: nothing on the screen names the answer until help
   assert.doesNotMatch(text,GIVEAWAY[locale][step],`${where}: ${text}`);
  assert.equal(sim.storyPointing(s),false);
  assert.ok(dropTargetsFor(st,PROPS.map(p=>'prop:'+p),sim.storyPointing(s)).every(x=>!x.accepts),'no ring on the answer');
- if(held){const labels=new Set(PROPS.map(p=>sceneObjectAction(s,'prop:'+p)?.label));
+ if(held){const signs=INTERACTIVE_PROPS.filter(p=>p.sign&&p.id!=='noor-bear').map(p=>p.id);
+  assert.ok(signs.every(p=>sceneObjectAction(s,'prop:'+p)===null),'a sign is only looked at');
+  const labels=new Set(PROPS.filter(p=>!signs.includes(p)&&!(p==='noor-bear'&&step===2)).map(p=>sceneObjectAction(s,'prop:'+p)?.label));
   assert.deepEqual([...labels],['storyUseHeld'],'the held thing may be tried anywhere, and no object says it is the one')}
 });
 

@@ -1,6 +1,6 @@
 # Bait Al-dumiah motion bible
 Status: draft v1.1 · 2026-12-19 · owner-approved unlock over v1 (2026-11-29)
-Locked: v1.1 · 2026-12-19 · changes need the owner
+Locked: v1.2 · 2026-12-22 · changes need the owner
 
 How the camera moves, how a gesture feels under the finger, and how reduced motion is decided and applied. Every
 concrete value names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in
@@ -36,6 +36,11 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
   the finger's spin (`src/intro-ui.js`).
 <!-- check: src/render/intro-camera.js :: export const SETTLE_RESPONSE=2,SKIP_RESPONSE=.9; -->
 - Keyboard: arrows turn 0.09 rad, `+` and `-` zoom, `H` resets (`src/app-loop.js`).
+
+- **Looking close** (2026-12-22): a chosen thing fills the picture (`leanFraming`), and for a thing on the back wall the
+  front of the house opens: the near plane slides past the front drape and pillar and back (`openNear`, damped at 5; at
+  once under reduced motion).
+<!-- check: src/render/lean-camera.js :: export const OPEN_ROOM=.95; -->
 
 ## 3. Gesture feel
 - **A tap** is a primary pointer that moved no more than 12 px ("a fingertip on a phone wobbles more than 7px in an
@@ -132,3 +137,4 @@ motion on in Settings.
 - v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
 - 2026-12-19 (owner-approved juice pass): tactile stitch/pin snap (`1.08 -> 1.0` back-out, `stitchSnapScale` in `src/render/sewing-play.js`), subtle eerie lamp-dip + `1.5 px` damped tremor on story reveals (`revealLampDip`, `revealTremorPx` in `src/render/world-lighting.js` / `src/render/world-frame.js`), and weighted panel settle easing (`src/sheet-settle.js`), all gated to zero/rest under `reducedMotion`.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close and the opening front (§2).

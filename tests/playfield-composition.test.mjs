@@ -26,16 +26,15 @@ test('width-limited phone brings the kitchen down into recovered canvas without 
 test('arriving in the clue room points to the real object without completing anything',()=>{
  for(const locale of ['en','ar']){
   // The second story: the first one asks a question and points nowhere (story-is-worked-out-2026-12-22.test.mjs).
-  const state=createState();state.story.chapter=1;const before=JSON.stringify(state),t=key=>translate(locale,key);
+  const state=createState();state.story.chapter=1;state.story.step=1;const before=JSON.stringify(state),t=key=>translate(locale,key);
   const away=storyObjective(state,t,null),arrived=storyObjective(state,t,'parlor');
   assert.notEqual(arrived.label,away.label,'arrival must stop repeating Look in the room');
-  assert.ok(arrived.label.includes(t('object-parlor-sofa')));
+  assert.ok(arrived.label.includes(t('object-music-cabinet')));
   assert.equal(arrived.action,'story-hint');assert.equal(arrived.value,'parlor');
   assert.equal(arrived.arrived,true);assert.equal(away.arrived,false);
   assert.equal(JSON.stringify(state),before);
-  interactStory(state,'prop:parlor-sofa');
-  assert.equal(storyObjective(state,t,'kitchen').arrived,false);
-  assert.equal(storyObjective(state,t,'parlor').arrived,true);
+  interactStory(state,'prop:music-cabinet');
+  assert.equal(storyObjective(state,t,'parlor').arrived,false,'a question names no room');
  }
 });
 

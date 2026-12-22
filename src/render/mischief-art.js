@@ -4,7 +4,8 @@ import {palette as P,ball,cylinder,line,ring,mat,batch} from './primitives.js';
 // The small things the midnight visitor borrows, and the places they live, in the house's own primitives
 // and glazes. Each thing is a little exaggerated so it reads on a phone, like the dolls' teacups.
 const silver=()=>mat(0xd9d3cf,{metalness:.62,roughness:.32});
-const thread=0xc4566f,buttonBlue=0x6f8fb8,ribbonRose=0xd889a0;
+// Lavender, never red: a red spool on this tray was a second answer to the first story (blind reader, 2026-12-22).
+const thread=0x8f7bb0,buttonBlue=0x6f8fb8,ribbonRose=0xd889a0;
 
 function teaspoon(g){
  line(g,[0,.02,0],[0,-.15,0],.011,silver());ball(g,0,-.19,.004,.034,.048,.014,silver());

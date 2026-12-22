@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {crescentGeometry} from './resident-effects.js';
 import {createLampPool} from './lamp-pool.js';
+import {buildPortrait} from './sign-props.js';
 import {drapedCurtain,valance,doily} from './fabric-shapes.js';
 import {craftMaterial} from './textiles.js';
 import {ROOMS} from '../content.js';
@@ -95,8 +96,7 @@ function parlor(p){
  box(p,1.94,.82,-.85,.5,1.64,.54,P.wood);
  for(let i=0;i<3;i++){box(p,1.94,.18+i*.54,-.52,.44,.04,.56,P.cream);books(p,1.74,.2+i*.54,-.62)}
  box(p,.35,2.08,-1.51,.88,1.03,.09,P.gold,true);
- box(p,.35,2.08,-1.45,.75,.90,.025,0x73616f);ball(p,.35,2.18,-1.413,.18,.22,.008,0xd6b7a6);
- box(p,.35,1.86,-1.413,.4,.27,.008,0xa09fa4);for(const x of [.28,.42])ball(p,x,2.19,-1.396,.025,.032,.009,0x51434d);
+ box(p,.35,2.08,-1.45,.75,.90,.025,0x73616f);buildPortrait(p,.35,2.08,-1.43);
 }
 function studio(p){
  box(p,-.2,.77,-.8,2.48,.12,.90,P.cream,true);

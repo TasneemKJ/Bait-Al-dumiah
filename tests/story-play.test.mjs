@@ -22,7 +22,7 @@ const saved=s=>JSON.stringify(s);
 
 test('fresh house offers an empty-handed first discovery without prerequisites',()=>{
  const s=sim.createState();
- assert.deepEqual(s.story,{chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0});
+ assert.deepEqual(s.story,{chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0,pins:[1,0,1,2]});
  assert.equal(typeof sim.storyStatus,'function');
  const status=sim.storyStatus(s);
  assert.equal(status.chapter.id,'mended-friend');assert.equal(status.index,0);assert.equal(status.step,0);
@@ -92,7 +92,7 @@ test('every carried item and completed chapter persists through version-one relo
 
 test('old and malformed story records load safe defaults with no extra reward',()=>{
  const baseline=sim.createState();delete baseline.story;
- const defaults={chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0};
+ const defaults={chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0,pins:[1,0,1,2]};
  for(const story of [undefined,null,[],true,'chapter',{}]){
   const s=sim.restore(JSON.stringify({...baseline,story}));assert.deepEqual(s.story,defaults);assert.equal(s.buttons,36);
  }
@@ -108,7 +108,7 @@ test('restored story indices and timestamps stay within valid current chapter bo
   [{chapter:2.8,step:2.9,lastAction:'prop:tea-set',lastActionAt:7},{chapter:2,step:2,lastAction:'prop:tea-set',lastActionAt:7}],
   [{chapter:999,step:999,lastAction:'prop:doorstep',lastActionAt:15},{chapter:3,step:0,lastAction:'prop:doorstep',lastActionAt:15}],
  ];
- for(const [story,want] of fixtures)assert.deepEqual(sim.restore(JSON.stringify({...base,story})).story,{pick:null,help:0,...want});
+ for(const [story,want] of fixtures)assert.deepEqual(sim.restore(JSON.stringify({...base,story})).story,{pick:null,help:0,pins:[1,0,1,2],...want});
  const finished=sim.restore(JSON.stringify({...base,story:{chapter:999,step:999}}));
  assert.equal(sim.storyStatus(finished).held,null);assert.equal(use(finished,'mint-tin').reason,'storyFinished');assert.equal(finished.buttons,36);
 });

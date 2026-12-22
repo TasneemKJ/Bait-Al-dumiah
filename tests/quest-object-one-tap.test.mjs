@@ -10,9 +10,9 @@ const house=(set=()=>{})=>{const s=createState();s.cares=1;s.clock=130;set(s);
  const game=bootHome({saved:JSON.stringify(s)});game.button('play').click();game.frame(1000);return game};
 
 test('one touch on the object the story waits for acts at once, once a story points',()=>{
- const game=house(st=>{st.story.chapter=1});assert.equal(storyStatus(game.state()).next.object,'parlor-sofa');
- game.pick({object:'prop:parlor-sofa',room:'parlor'});
- assert.equal(storyStatus(game.state()).held,'brass-key');
+ const game=house(st=>{st.story.chapter=2});assert.equal(storyStatus(game.state()).next.object,'wash-basin');
+ game.pick({object:'prop:wash-basin',room:'kitchen'});
+ assert.equal(storyStatus(game.state()).held,'water-ewer');
 });
 
 // The first story asks a question (2026-12-22): the tin opens for a look like any other thing, and one touch on a
@@ -20,7 +20,7 @@ test('one touch on the object the story waits for acts at once, once a story poi
 test('the tin gives nothing away by being quicker; a spool in it is taken by one touch',()=>{
  const game=house();game.pick({object:'prop:mint-tin',room:'kitchen'});
  assert.equal(storyStatus(game.state()).held,null);
- game.pick({thread:'blue',room:'kitchen'});assert.equal(storyStatus(game.state()).held,'blue-thread');
+ game.pick({pick:'blue',at:'prop:mint-tin',room:'kitchen'});assert.equal(storyStatus(game.state()).held,'blue-thread');
 });
 
 test('any other object still selects first',()=>{

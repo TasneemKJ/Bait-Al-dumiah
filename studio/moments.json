@@ -25,5 +25,32 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 4000
+ },
+ "flower-string": {
+  "is": "Noor's string of flowers seen close (the order of the tune)",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (خيط أزهار نور|Noor's string of flowers)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
+ },
+ "flower-cloth": {
+  "is": "The stitched cloth seen close (the stem of each note)",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (القماش المطرّز|The stitched cloth)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
+ },
+ "family-portrait": {
+  "is": "The family portrait seen close: three marked cups, an empty chair",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (صورة أهل البيت|The family portrait)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
  }
 }

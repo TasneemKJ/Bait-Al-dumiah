@@ -1,10 +1,12 @@
 import * as T from 'three';
 import {ROOMS} from '../content.js';
-import {storyStatus} from '../simulation.js';
+import {storyStatus,storyPicks} from '../simulation.js';
 import {palette as P,box,cylinder,ring,line,mat,glaze,cup,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {mintLeaf,buildBoard,buildTinSpools,buildSeam,
  buildClosedSeam} from './thread-props.js';
+import {CUPS_Y,CUPS_Z,FRAME_AT,KEY_AT,PIN_X,buildCups,buildDancer,buildFlowerCloth,buildFlowerString,buildPaperMarks,
+ buildPinFrame,buildSofaKey} from './sign-props.js';
 
 // Authored story landmarks are a view of the save, never an inventory or clock.
 // Small painted parts share vertex colour; walnut, brass, enamel and cloth retain their finish.
@@ -61,10 +63,7 @@ function buildCabinet(root,staticParts){
  for(let i=0;i<9;i++)box(mechanism,-.18+i*.045,.102,.025,.014,.022,.022,P.gold);
  for(const x of [-.24,.24])cylinder(mechanism,x,0,0,.045,.05,P.gold).rotation.z=Math.PI/2;
  finish(mechanism);
- const dancer=group(cabinet,'story-music-dancer');dancer.position.set(0,.67,.01);
- cylinder(dancer,0,.013,0,.07,.025,P.gold);cylinder(dancer,0,.075,0,.055,.10,P.gold,1.8);
- ball(dancer,0,.154,0,.035,.04,.035,P.gold);
- line(dancer,[-.08,.12,0],[.08,.12,0],.011,P.gold);finish(dancer);
+ const dancer=group(cabinet,'story-music-dancer');dancer.position.set(-.12,.88,.06);buildDancer(dancer);finish(dancer);
  return {door,mechanism,dancer};
 }
 
@@ -137,7 +136,25 @@ function buildDoorstep(root,staticParts){
  return {tea,guest,glow,shade};
 }
 
-const BOARD_AT=['story-thread-board','studio',[.62,1.80,-1.39]];
+const BOARD_AT=['story-thread-board','studio',[.40,1.70,-1.39]];
+// The signs of the second and third stories, and what lies open to the hand (sign-props.js).
+function buildSigns(root){
+ const put=(name,room,at,build)=>{const g=anchor(root,name,room,at);const parts=build(g);finish(g);return {g,parts}};
+ put('story-flower-cloth','parlor',[1.28,2.00,-1.43],buildFlowerCloth);
+ put('story-flower-string','bedroom',[-1.84,1.34,-1.44],buildFlowerString);
+ const frame=anchor(root,'story-pin-frame','studio',FRAME_AT),pins=buildPinFrame(frame);
+ for(const pin of pins){pin.userData.noBatch=true;finish(pin)}finish(frame);
+ return {frame,pins,key:put('story-sofa-key','parlor',KEY_AT,buildSofaKey).g,
+  cups:put('story-five-cups','kitchen',[0,CUPS_Y,CUPS_Z],buildCups).g,
+  marks:put('story-paper-marks','parlor',[.2,.16,2.02],buildPaperMarks).g};
+}
+function updateSigns({frame,pins,key,cups,marks},state,story,looking,still){
+ const open=storyPicks(state)?.key;
+ frame.visible=open==='prop:sewing-machine'&&looking===open;key.visible=open==='prop:parlor-sofa';
+ cups.visible=open==='prop:tea-set'&&looking===open;marks.visible=story.index===2;
+ pins.forEach((pin,i)=>{const to=PIN_X[state.story.pins[i]],by=still||!frame.visible?1:.28;
+  pin.position.x+=(to-pin.position.x)*by});
+}
 export function createStoryProps(parent){
  const root=new T.Group();root.name='hidden-house-stories';root.userData.noBatch=true;parent.add(root);
  const staticArt=new T.Group();staticArt.name='story-static-furnishings';root.add(staticArt);
@@ -148,14 +165,15 @@ export function createStoryProps(parent){
    staticParts),{blooms}=buildJasmine(root,staticParts);
  const {water,ripple}=buildBasin(root,staticParts),{bear,torn,earned}=buildBear(root,staticParts);
  const {tea,guest,glow,shade}=buildDoorstep(root,staticParts);
- finish(staticArt);
+ finish(staticArt);const signs=buildSigns(root);
  const all=[tinLid,tinSpools,leaf,back,torn,earned,door,mechanism,dancer,blooms,bear,tea,guest];
  all.forEach(g=>g.userData.noBatch=true);
  let snapshot={tinOpen:false,cabinetOpen:false,bearVisible:false,musicRepaired:false,
    jasmineBloomed:false,guestVisible:false};
  let visualTime=null;const bearRoom=ROOMS.find(r=>r.id==='bedroom');
- return {root,update(state,nightMix=0,looking=null){
-  const story=storyStatus(state),still=state.settings.reducedMotion,mix=Math.max(0,Math.min(1,nightMix));
+ return {root,get cupsOut(){return signs.cups.visible},update(state,nightMix=0,looking=null){
+  const story=storyStatus(state),still=state.settings.reducedMotion;updateSigns(signs,state,story,looking,still);
+  const mix=Math.max(0,Math.min(1,nightMix));
   // Initialize from the save even when the first frame is paused. Reduced
   // motion changes poses, never the age of a deliberate story interaction.
   if(visualTime===null||!state.paused)visualTime=state.elapsed;
