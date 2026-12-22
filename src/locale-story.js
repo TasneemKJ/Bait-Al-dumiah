@@ -142,8 +142,8 @@ export default {
    "tray.",
   "activityRule-stitch":"Hold the needle and follow the visible seam. Release to lift; touch the spool to repair "+
    "only this section.",
-  "activityRule-lullaby":"The house sings; you answer. Echo the melody backwards: start at the rightmost note, "+
-   "marked 1.",
+  "activityRule-lullaby":"Watch and listen. Pull the hanging charms in reverse order; "+
+   "the little moon repeats the song.",
   "object-tea-set":"The shared tea set",
   "object-tea-setStory":"Mint leaves, an enamel pot, and porcelain cups waiting for a steady hand. Pour to their "+
    "gold lines and share the tray with Lina.",
@@ -190,7 +190,7 @@ export default {
   "activity-stitchIntro":"Guide the real needle around a little Levantine pattern. Lift, repair a loose section, "+
    "and finish the cloth.",
   "activity-lullaby":"Noor’s moon song",
-  "activity-lullabyIntro":"Arrange a gentle melody for the last light of the day.",
+  "activity-lullabyIntro":"Pull and release moon chimes. Listen to their song, then echo it backwards.",
   "choice-tea-0":"Mint",
   "choice-tea-1":"Pour",
   "choice-tea-2":"Sweeten",
@@ -359,7 +359,7 @@ export default {
   "object-sewing-machineStory":"إبرة وطوق قماش ودرزة مرسومة. اتبعها مع سامي، ارفع يدك لتستريح، واترك تطريزة صغيرة "+
    "في البيت.",
   "object-moon-bed":"سرير نور القمري",
-  "object-moon-bedStory":"زاوية هادئة تحت القمر. أجب نور بلحن لطيف أو ساعده ليستريح.",
+  "object-moon-bedStory":"زاوية هادئة تحت القمر. أجب نور بلحن لطيف أو ساعدها لتستريح.",
   "object-parlor-sofa":"أريكة الياسمين",
   "object-parlor-sofaStory":"هنا متّسع لحكاية وقليل من اللعب. اجلس لحظة هانئة مع لينا.",
   "activities":"طقوس صغيرة",

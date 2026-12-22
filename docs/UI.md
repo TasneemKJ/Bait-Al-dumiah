@@ -69,6 +69,10 @@ and VoiceOver and show only while a key moves in them. No touch on the house is 
 <!-- check: src/render/world-pointers.js :: export function placingPick({focused,room,near}){ -->
 <!-- check: src/story.css :: .placement-fields:not(:has(:focus-visible)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} -->
 
+**News waits.** A milestone or a new key is told only when nothing is being looked at up close (`tellNews`); an answer to what
+the player just did is told at once.
+<!-- check: src/app-feedback.js ::  app.tellNews=message=>{news.add(message);say(message)}; -->
+
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
 left-to-right span in both languages, and keeps Restore, Manage subscription, Terms and Privacy on the card. "What

@@ -100,8 +100,6 @@ export function createCraftDetails(parent){
   for(const side of [-1,1])box(g,x+side*.30,.47,-1.555,.02,.55,.024,P.cream);
   for(const y of [.20,.75])box(g,x,y,-1.555,.62,.018,.024,P.cream)}
   box(g,0,1.01,-1.54,4.68,.023,.025,P.gold);box(g,0,3.00,-1.48,4.72,.04,.10,P.gold);
-  // Small floral carving along the open floor edge never hides the playfield.
-  for(let j=0;j<12;j++){const x=-2.19+j*.4;ball(g,x,-.017,1.845,.025,.025,.018,P.gold)}
   for(const x of [-2.3,2.3]){box(g,x,1.57,-1.54,.10,2.95,.12,P.cream);rosette(g,x,2.83,-1.45,.065)}
   sconce(g,room.id==='parlor'?-1.82:1.94,2.35,-1.43,room);
   // Contact shadows remain available even in battery-friendly shadowless mode.
@@ -111,6 +109,10 @@ export function createCraftDetails(parent){
     shadow.userData.noBatch=true;g.add(shadow);
   ROOM_DRESSING[room.id]?.(g,room,halo,bulb);
  }
+ // The gold nails of the floor edges are one group: the open front takes them away with the edge they sit in.
+ const nails=new T.Group();nails.name='front-nails';nails.userData.noBatch=true;root.add(nails);
+ for(const room of ROOMS)for(let j=0;j<12;j++)
+  ball(nails,room.x-2.19+j*.4,room.y-.017,1.845,.025,.025,.018,P.gold);
  // Carved scalloped eaves and corbels: the silhouette reads as a handmade miniature.
  for(const sign of [-1,1]){
   for(let i=0;i<17;i++){const x=sign*(.23+i*.29),y=8.14-Math.abs(x)*.367;eaveScallop(root,x,y-.04,1.975,-sign*.35)}

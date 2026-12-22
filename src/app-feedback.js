@@ -16,12 +16,17 @@ export function installFeedback(app){
  return false}if(success)say(app.ui.t(success));save();app.ui.tick();return true}
  // Notices queue so a reward, a level-up and a milestone never overwrite one another.
  app.notices=[];app.noticeAt=0;
+ // News (a milestone, a new key) waits while the player looks close: two blind readers found it in the way.
+ const news=new Set();
+ app.dueNotice=()=>app.storyUI?.selected||app.ui?.placement?
+  app.notices.findIndex(m=>!news.has(m)):app.notices.length?0:-1;
+ app.tellNews=message=>{news.add(message);say(message)};
  function say(message){if(app.notices.length<8)app.notices.push(message);
  if(app.notices.length===1&&performance.now()>=app.noticeAt)showNotice(performance.now())}
- function showNotice(now){if(!app.notices.length||app.physicalActivity())return;
- app.ui.toast(app.notices.shift());app.noticeAt=now+2400}
+ function showNotice(now){const i=app.dueNotice();if(i<0||app.physicalActivity())return;
+  const [message]=app.notices.splice(i,1);news.delete(message);app.ui.toast(message);app.noticeAt=now+2400}
  function announce(event){
-  const t=app.ui.t,n=app.ui.n;
+  const t=app.ui.t,n=app.ui.n,say=app.tellNews;
   if(event.type==='milestone')say(`${t('milestoneReached')} ${t('ms-'+event.id+'Title')} `+
    `· +${n(event.reward)} ${t('buttons')}`);
   if(event.type==='bond'){

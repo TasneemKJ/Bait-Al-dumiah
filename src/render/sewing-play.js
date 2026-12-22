@@ -78,14 +78,18 @@ function buildFinish(root,table,{linen,brass,threadMaterial,trail}){
 }
 
 // The held needle: metal shaft and tip, a brass grip that is the pick target, and a tip anchor.
-function buildNeedle(root,table,{cream,brass}){
+function buildNeedle(root,table,{brass}){
  const needle=group(root,'stitch-held-needle'),metal=group(needle,'stitch-needle-metal');
  const tip=mesh(metal,new T.ConeGeometry(.007,.027,8),silver,[0,.0135,0],'stitch-needle-tip');tip.rotation.z=Math.PI;
  cylinder(metal,.006,table.gripHeight-.027,silver,[0,(table.gripHeight+.027)/2,0],'stitch-needle-shaft');batch(metal);
- const grip=mesh(needle,new T.SphereGeometry(table.gripDiameter/2,20,12),brass,[0,table.gripHeight,0],
-   'stitch-needle-grip');grip.userData.stitch='needle';
- mesh(needle,new T.CircleGeometry(.055,16),cream,[0,table.gripHeight,
-   table.gripDiameter/2+.003],'stitch-grip-cream-inlay');
+ // The handle is a sewing tool: turned walnut, a brass collar. The finger's target round it stays wide and unseen.
+ const grip=mesh(needle,new T.SphereGeometry(table.gripDiameter/2,20,12),new T.MeshBasicMaterial({visible:false}),
+  [0,table.gripHeight,0],'stitch-needle-grip');grip.userData.stitch='needle';grip.castShadow=false;
+ const turned=[[0,-.15],[.030,-.15],[.034,-.11],[.026,-.09],[.044,-.02],[.052,.05],[.044,.11],[.024,.14],[0,.145]];
+ const handle=mesh(needle,new T.LatheGeometry(turned.map(([r,y])=>new T.Vector2(r,y)),20),mat(0x7d4a35),
+  [0,table.gripHeight,0],'stitch-needle-handle');handle.castShadow=true;
+ mesh(needle,new T.TorusGeometry(.033,.009,8,20),brass,[0,table.gripHeight-.125,0],'stitch-needle-collar')
+  .rotation.x=Math.PI/2;
  const tipAnchor=new T.Object3D();tipAnchor.name='stitch-tip-anchor';needle.add(tipAnchor);
  return {needle,grip,tipAnchor,cueObj:buildGrabCue(T,needle,table.gripHeight,table.gripDiameter/2+.006)};
 }
@@ -190,7 +194,7 @@ export function createSewingPlay(parent){
  const trail=mesh(root,emptyGeometry(),threadMaterial,[0,0,0],'stitch-accepted-thread');
  const guideBead=mesh(root,new T.SphereGeometry(.014,10,6),brass.clone(),[0,.021,0],'stitch-next-guide-point');
  const feedback={section:null,at:-Infinity};
- const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{cream,brass});
+ const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{brass});
  const spoolBody=buildSpool(root,table),pulled=buildPulledThread(root);
  const looseLoop=mesh(root,new T.TorusGeometry(.047,.006,4,24),threadMaterial,[0,.022,0],
    'stitch-loose-loop');looseLoop.rotation.x=-Math.PI/2;

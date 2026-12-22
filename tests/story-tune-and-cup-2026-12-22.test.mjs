@@ -10,8 +10,9 @@ import {storyObjective} from '../src/story-ui.js';
 import {sceneObjectAction} from '../src/object-ui.js';
 import {accessEntries} from '../src/house-access.js';
 import {PICK_SPOTS} from '../src/render/sign-props.js';
+import {installFeedback} from '../src/app-feedback.js';
 import {openNear} from '../src/render/lean-camera.js';
-import {playTheTune} from './tea-test-helpers.mjs';
+import {playTheTune,storyAction} from './tea-test-helpers.mjs';
 
 const at=(chapter,step)=>{const s=sim.createState();s.cares=1;s.story.chapter=chapter;s.story.step=step;return s};
 const SEW='prop:sewing-machine',TEA='prop:tea-set';
@@ -76,4 +77,19 @@ test('the front of the house opens only for a thing on the back wall, and closes
 test('every sign has a picture to look at, words in both languages, and no button',()=>{
  for(const p of INTERACTIVE_PROPS.filter(p=>p.sign)){assert.equal(sceneObjectAction(at(1,2),'prop:'+p.id),null);
   for(const l of ['en','ar'])for(const k of ['object-'+p.id,`object-${p.id}Story`])assert.ok(strings[l][k],k)}
+});
+test('a save from before the questions, at any step of any story, finishes the house',()=>{
+ const STEPS=[['mint-tin','sewing-machine','moon-bed'],['parlor-sofa','music-cabinet','sewing-machine','music-cabinet'],
+  ['wash-basin','jasmine-window','tea-set','doorstep']];
+ for(let c=0;c<3;c++)for(let st=0;st<STEPS[c].length;st++){const v=JSON.parse(JSON.stringify(at(c,st)));
+  for(const k of ['pins','pick','help'])delete v.story[k];const s=sim.restore(JSON.stringify(v));
+  assert.equal(sim.storyStatus(s).step,st);assert.equal(s.story.chapter,c);
+  for(let i=c;i<3;i++)for(let j=i===c?st:0;j<STEPS[i].length;j++)
+   assert.equal(storyAction(s,STEPS[i][j]).ok,true,`from ${c}/${st}: ${STEPS[i][j]}`);
+  assert.equal(sim.storyStatus(s).finished,true,`${c}/${st}`)}
+});
+test('news waits while a sign is being read; an answer to the player does not',()=>{
+ const shown=[],app={session:{},host:{},ui:{toast:m=>shown.push(m)},physicalActivity:()=>false,storyUI:{selected:'prop:flower-string'}};
+ installFeedback(app);app.tellNews('news');app.say('answer');app.showNotice(1e12);app.showNotice(1e12+9999);
+ assert.deepEqual(shown,['answer']);app.storyUI.selected=null;app.showNotice(1e12+99999);assert.deepEqual(shown,['answer','news']);
 });

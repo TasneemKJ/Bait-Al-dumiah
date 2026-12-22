@@ -54,11 +54,11 @@
   "settle": 4000
  },
  "placing": {
-  "is": "A keepsake in the hand: the kitchen floor in view, three lit spots, one strip of words",
+  "is": "A keepsake in the hand: the sewing room's floor in view, its lit spots, one strip of words",
   "query": "",
   "from": "drawer-open",
   "start": "tap(/واصل|Continue/)",
-  "act": "tap(/تخط|Skip/);if(!window.__shop){const d=document.querySelector('[data-action=\"panel-decorate\"]');if(d){d.click();window.__shop=1}}const c=document.querySelector('[data-action=\"choose-item\"][data-id=\"mobile\"]');if(c){c.click();window.__passed=1}",
+  "act": "tap(/تخط|Skip/);if(!window.__shop){const d=document.querySelector('[data-action=\"panel-decorate\"]');if(d){d.click();window.__shop=1}}const c=document.querySelector('[data-action=\"choose-item\"][data-id=\"mobile\"]');if(c&&!window.__hand){c.click();window.__hand=1}const r=document.querySelector('#place-room');if(window.__hand&&r){r.value='studio';r.dispatchEvent(new Event('change',{bubbles:true}));window.__passed=1}",
   "until": "window.__passed",
   "max": 60,
   "settle": 3000

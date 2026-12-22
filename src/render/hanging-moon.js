@@ -28,6 +28,6 @@ export function hangingMoon(g){
 }
 export function ceilingMoons(mobile){
  line(mobile,[0,.25,0],[0,0,0],.008,P.gold);line(mobile,[-.35,0,0],[.35,0,0],.012,P.gold);
- strand(mobile,-.3,0,-.26);star(mobile,-.3,-.33,MOON.cream,.075);strand(mobile,0,0,-.28);crescent(mobile,0,-.45,.17);
- strand(mobile,.3,0,-.20);star(mobile,.3,-.27,MOON.rose,.075);
+ strand(mobile,-.3,0,-.18);star(mobile,-.3,-.25,MOON.cream,.07);strand(mobile,0,0,-.10);crescent(mobile,0,-.23,.13);
+ strand(mobile,.3,0,-.20);star(mobile,.3,-.27,MOON.rose,.07);
 }

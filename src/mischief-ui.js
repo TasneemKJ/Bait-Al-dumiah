@@ -58,7 +58,7 @@ export function installMischief(app){
   // A sheet or ritual opening mid-line puts it back to wait, unless it has mostly been read.
   if(current&&blocked()&&current.until-now>2000)queue.unshift(current);
   if(current&&(now>=current.until||blocked()))hide();
-  if(!current&&queue.length&&!blocked()&&now>=app.noticeAt&&!app.notices.length)show(queue.shift(),now);
+  if(!current&&queue.length&&!blocked()&&now>=app.noticeAt&&!(app.dueNotice?.()>=0))show(queue.shift(),now);
   if(!current)return;
   const point=anchor(current),{x,y}=placeLine(point,node.offsetWidth,node.offsetHeight,window.innerWidth,
    window.innerHeight);

@@ -40,7 +40,8 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
 - **Looking close** (2026-12-22): a chosen thing fills the picture (`leanFraming`), and for a thing on the back wall the
   front of the house opens: the near plane slides past the front drape and pillar and back (`openNear`, damped at 5; at
   once under reduced motion).
-<!-- check: src/render/lean-camera.js :: export const OPEN_ROOM=.95; -->
+<!-- check: src/render/lean-camera.js :: export const OPEN_ROOM=1.35; -->
+- **Sewing:** the roof edge steps out of the view the same way while the cloth is on the table.
 - **Placing:** the floor of the open room fills the width (`floorFraming`); at once under reduced motion.
 <!-- check: src/render/lean-camera.js :: export const FLOOR=[4.3,2.2,1]; -->
 

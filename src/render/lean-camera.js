@@ -23,7 +23,7 @@ export function floorFraming(width,height,room,origin=[0,0,0]){
 }
 // The front of the house opens for a thing on the back wall: the near plane slides past the front drape and pillar, and
 // slides back when the player lets go. `centre` is a world point, `forward` the unit view direction.
-export const OPEN_ROOM=.95;
+export const OPEN_ROOM=1.35;
 export function openNear(base,eye,forward,centre,size){
  if(!centre)return base;
  return Math.max(base,centre.reduce((d,v,i)=>d+(v-eye[i])*forward[i],0)-size[2]/2-OPEN_ROOM);

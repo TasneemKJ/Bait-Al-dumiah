@@ -98,6 +98,10 @@ the parlor on the music cabinet (`KEY_REST`). Two full turns wind a box; a half-
 (`WIND_TURNS`, `WIND_SLIP`).
 <!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
 
+- **The sewing needle** (redrawn 2026-12-22): a turned walnut handle `0x7d4a35` with a brass collar on a steel needle. It was a
+  gold ball. The finger's target round it is the old wide sphere, unseen.
+<!-- check: src/render/sewing-play.js ::   [0,table.gripHeight,0],'stitch-needle-handle');handle.castShadow=true; -->
+
 ## 7. The rule of one object (where it is broken today)
 One thing, one look, one name. The code has three pairs that share a name or a role:
 - **Music box:** the 20-button keepsake (`musicbox`, «علبة موسيقى») and the three room music boxes

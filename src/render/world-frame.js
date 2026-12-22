@@ -8,11 +8,16 @@ import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from 
 
 // Looking close at the back wall opens the front of the house (lean-camera.js openNear).
 const viewDir=new T.Vector3(),leanAt=new T.Vector3();
-function openFront({st,camera,objects,house,working},dt){
+function openFront({st,camera,controls,objects,house,working},dt){
  st.near??=camera.near;const near=st.lean&&!working()?objects.closeUp(st.lean):null;
  const centre=near?.opens?house.root.localToWorld(leanAt.set(...near.at)).toArray():null;
- const goal=openNear(st.near,camera.position.toArray(),camera.getWorldDirection(viewDir).toArray(),centre,near?.size);
+ let goal=openNear(st.near,camera.position.toArray(),camera.getWorldDirection(viewDir).toArray(),centre,near?.size);
+ // The sewing table is seen from above, through the roof edge: that edge steps aside too.
+ if(st.stitchActive)
+  goal=openNear(st.near,camera.position.toArray(),viewDir.toArray(),controls.target.toArray(),[0,0,0]);
  const next=st.reducedMotion?goal:T.MathUtils.damp(camera.near,goal,5,dt);
+ const nails=st.frontNails??=house.root.getObjectByName('front-nails');
+ if(nails)nails.visible=next<st.near+.5;
  if(Math.abs(next-camera.near)<1e-4)return;camera.near=Math.abs(next-goal)<.01?goal:next;
    camera.updateProjectionMatrix();
 }
