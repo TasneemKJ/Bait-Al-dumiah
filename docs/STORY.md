@@ -150,9 +150,9 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
 - The store promo calls the dolls "Three little souls" and the whisper titles "secrets"; the Arabic arc header says
   the dolls are «قلوب صغار», "never spirits", while the English name "souls" stays. The two languages give the cast
   different words on purpose; keep it so.
-- The English store description says the tea is poured by grabbing and tilting; the Arabic adds «نقرة على الإبريق
-  تصبّ فنجاناً» (a tap pours a cup). Both exist in code (`tests/tea-tap-pour.test.mjs`), but the two listings
-  describe different first actions.
+- The tea is poured by holding a cup and lifting the finger at the gold line; a tap is one splash (2026-12-22,
+  `tests/tea-tap-pour.test.mjs`). Both store descriptions still tell the older ways (grab and tilt; a tap pours a cup)
+  and are corrected in the next store draft.
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

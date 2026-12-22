@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.2 · 2026-12-22 · changes need the owner
+Locked: v1.3 · 2026-12-22 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -73,6 +73,14 @@ and VoiceOver and show only while a key moves in them. No touch on the house is 
 the player just did is told at once.
 <!-- check: src/app-feedback.js ::  app.tellNews=message=>{news.add(message);say(message)}; -->
 
+## 4c. Pouring the tea (2026-12-22)
+- Hold a cup: the pot pours until the finger lifts. A tap is one splash. Nothing stops at the line for the player and
+  nothing is served for them; the tray serves. A touch beside the cups means the cup nearest the finger.
+- On a phone the tray fills the width. While a finger pours, the screen writes no percent and no counter: the level
+  and the gold line (`0x9a6420`, `0xe3b95a` when ready) say it. Numbers stay in the screen-reader text and for keys.
+<!-- check: src/tea-ui.js :: export const SPLASH_SECONDS=.45,HOLD_TILT=.61; -->
+<!-- check: src/render/tea-table.js :: v.band.material.color.set(c.ready?0xe3b95a:0x9a6420); -->
+
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
 left-to-right span in both languages, and keeps Restore, Manage subscription, Terms and Privacy on the card. "What
@@ -116,3 +124,4 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
+- v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).

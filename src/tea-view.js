@@ -34,8 +34,10 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
   }
  }
  if(reason)status=t(reason);
+ // The cups themselves show the level. Numbers stay for a keyboard player and in the screen-reader text.
+ const bare=!keyboard&&!served,shownStatus=bare&&!reason?'':status,shownProgress=bare?'':progress;
  return {title:t(guest?'story-guest-tea-title':'activity-tea'),instructions,
-   shortInstructions,progress,status,detail,cups};
+   shortInstructions,progress,status,shownStatus,shownProgress,detail,cups};
 }
 
 // Builds the tea work surface beside #ui and returns it with the elements the surface updates.
@@ -64,8 +66,10 @@ export function mountTeaSurface(host){
 
 // Writes the computed view into the work strip.
 export function paintTeaView(parts,view,t){
- setText(parts.title,view.title);setText(parts.progress,view.progress);parts.progress.hidden=!view.progress;
- setText(parts.full,view.instructions);setText(parts.short,view.shortInstructions);setText(parts.status,view.status);
+ setText(parts.title,view.title);setText(parts.progress,view.shownProgress);parts.progress.hidden=!view.shownProgress;
+ setText(parts.full,view.instructions);setText(parts.short,view.shortInstructions);
+ setText(parts.status,view.shownStatus);
+ parts.status.hidden=!view.shownStatus;
  setText(parts.detail,view.detail);parts.detail.hidden=!view.detail;
  setAttribute(parts.strip,'aria-label',t('teaWorkRegion'));setText(parts.exit.querySelector('span'),t('teaWorkExit'));
  setAttribute(parts.cups,'aria-label',t('teaCupList'));setText(parts.cups,view.cups.join('. '));

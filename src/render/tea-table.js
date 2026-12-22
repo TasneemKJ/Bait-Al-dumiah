@@ -74,7 +74,7 @@ function buildCup(presentation,i,{brass,cream}){
  const handle=torus(cup,.058,.010,brass,[i===0?-.16:.16,.13,0]);handle.scale.y=1.18;
  torus(cup,r-.004,.006,brass,[0,h-.006,0],true);
  // A second interior engraving remains legible where the surface meets it.
- const band=torus(cup,inner-.005,.0028,brass.clone(),[0,fillY(.7),0],true);
+ const band=torus(cup,inner-.006,.0062,brass.clone(),[0,fillY(.7),0],true);
  band.name='tea-target-band';band.material.emissiveIntensity=0;
  const liquid=cylinder(cup,inner-.009,.008,amber.clone(),[0,fillY(0)-.004,0]);liquid.name='tea-liquid-surface';
  return {root:cup,vessel,band,liquid,handle};
@@ -155,7 +155,7 @@ export function createTeaTable(parent){
   cupViews.forEach((v,i)=>{const c=tea.cups[i];v.root.visible=Boolean(c);cupHits[i].visible=Boolean(c);if(!c)return;
   v.root.position.set(c.x,0,TEA_TABLE.cupZ);v.band.position.y=fillY(c.target);
   v.liquid.position.y=fillY(c.fill)-.004;v.liquid.visible=c.fill>0;
-  v.band.material.color.set(c.ready?0xc9b57a:P.gold);
+  v.band.material.color.set(c.ready?0xe3b95a:0x9a6420);
   updateTeaCupFeedback(v,c,tea,state,served);});
   const start=localPoint(spout),cup=tea.cups.find(c=>c.id===tea.aimedCup),surface=cup?
     fillY(cup.fill):.035,end=new T.Vector3(start.x,surface,start.z);

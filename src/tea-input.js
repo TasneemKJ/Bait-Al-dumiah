@@ -4,6 +4,7 @@ import {TEA_TABLE} from './content.js';
 export const TEA_INPUT=Object.freeze({
  dragThreshold:8,tiltDeadzone:8,tiltDistance:80,keyboardAimSpeed:.9,keyboardTilt:.64,
 });
+export const GRAB_DELAY=.18;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 // 2026-11-14 (owner: "not able to pour tea at all"): on a phone the pot is grabbed by its body, so a player who
 // drags the pot over a cup leaves the spout beside it. While tilting, the spout glides onto the nearest cup
@@ -24,6 +25,7 @@ export function createTeaGesture(){
  return {
   get pointerId(){return pointer?.id??null},
   get target(){return pointer?.target??null},
+  get moved(){return pointer?.moved??false},
   down(e,target,tea,projectedAim){
    if(pointer||!validPointer(e)||e.isPrimary===false||(e.button!==undefined&&
      e.button!==0)||!validTarget(target))return false;
@@ -45,8 +47,8 @@ export function createTeaGesture(){
   up(e,target){
    if(!pointer||e.pointerId!==pointer.id)return null;
    const p=pointer;pointer=null;
-   // 2026-11-14 (first 30 s: a new player taps, never holds): a touch that never moved off the pot is a tap,
-   // and a tap pours one cup to its line (src/tea-ui.js startPour). A hold and drag stays the skilled pour.
+   // 2026-11-14 (first 30 s: a new player taps, never holds): a touch that never moved off the pot is a tap or a
+   // still hold; both pour the nearest open cup (src/tea-ui.js createHoldPour). A drag aims the pot by hand.
    if(p.target==='pot'&&p.phase==='pour')return !p.moved&&validPointer(e)&&Math.hypot(e.clientX-p.x,
      e.clientY-p.y)<=TEA_INPUT.dragThreshold?{type:'pour-tap'}:{type:'release'};
    if(!validPointer(e)||p.moved||Math.hypot(e.clientX-p.x,
