@@ -10,9 +10,9 @@ export function whereKey(m){
 }
 // The short lines an event says, one slip each: what is missing, then where to look; an elegy, then who is quiet.
 export function mischiefLines(event,t){
- // The third line says what is at stake (2026-12-09: a cost never said reads as no cost).
- if(event.type==='mischief-take')return [t('mischief-missing-'+event.item),t(whereKey(event)),
-  t('mischief-stake-'+event.doll)];
+ // What is at stake (2026-12-09: a cost never said reads as no cost). What is missing and where to look is on the
+ // paper, which opens by itself: said there once, never again on a slip (2026-12-22).
+ if(event.type==='mischief-take')return [t('mischief-stake-'+event.doll)];
  if(event.type==='mischief-dusk')return [t('mischief-dusk-'+event.doll)];
  if(event.type==='mischief-dawn')return [t('mischief-dawn-'+event.doll)];
  if(event.type==='mischief-stir')return [t('mischief-stir')];
@@ -46,7 +46,7 @@ export function installMischief(app){
  function show(entry,now){
   current={...entry,until:now+lineSeconds(entry.text)*1000};if(!node.isConnected)app.host.append(node);
   node.dataset.kind=entry.kind;node.dir=app.state.settings.locale==='ar'?'rtl':'ltr';node.textContent=entry.text;
-  node.hidden=false;node.dataset.state='enter';
+  node.hidden=false;node.dataset.state='enter';app.ui.hushPaper?.();
  }
  function hide(){current=null;node.dataset.state='fading';
   setTimeout(()=>{if(!current)node.hidden=true},app.state.settings.reducedMotion?0:450)}
@@ -55,7 +55,8 @@ export function installMischief(app){
   // A sheet or ritual opening mid-line puts it back to wait, unless it has mostly been read.
   if(current&&blocked()&&current.until-now>2000)queue.unshift(current);
   if(current&&(now>=current.until||blocked()))hide();
-  if(!current&&queue.length&&!blocked()&&now>=app.noticeAt&&!(app.dueNotice?.()>=0))show(queue.shift(),now);
+  if(!current&&queue.length&&!blocked()&&now>=app.noticeAt&&!app.ui.paperSpeaking?.()&&
+   !(app.dueNotice?.()>=0))show(queue.shift(),now);
   if(!current)return;
   const point=anchor(current),{x,y}=placeLine(point,node.offsetWidth,node.offsetHeight,window.innerWidth,
    window.innerHeight);

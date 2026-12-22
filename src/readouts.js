@@ -6,3 +6,6 @@ export const daySweepDegrees=s=>Number.isFinite(s.clock)?Math.max(0,Math.min(240
 export const teaPercent=value=>Math.round(Math.max(0,value)*100);
 // Whole-number percent of the cloth for a needle or guide coordinate (-1..1 scale).
 export const stitchCoordinate=value=>Math.round(value*100);
+// A doll's need and a pair of hands, in words: bars and scores out of a hundred made the house read as a chart.
+export const needWord=(t,key,value)=>t(`need-${key}-${value>=75?2:value>=45?1:0}`);
+export const handWord=(t,score)=>t(`hand-${score>=85?2:score>=60?1:0}`);

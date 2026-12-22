@@ -1,3 +1,4 @@
+import {NOTICE_MS} from '../src/app-feedback.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {beginActivity,care,createState,endActivity,step,wishFor} from '../src/simulation.js';
@@ -56,7 +57,7 @@ for(const locale of ['en','ar'])for(const activity of ['tea','stitch','lullaby']
   for(let i=0;i<expected.length;i++){
    const now=deliver();
    assert.deepEqual(shown,expected.slice(0,i+1),'deliver one notice at a time in original order');
-   assert.equal(app.noticeAt,now+2400,'preserve the existing notice interval');
+   assert.equal(app.noticeAt,now+NOTICE_MS,'one notice leaves before the next arrives (4.5 s on screen)');
   }
   assert.deepEqual({buttons:state.buttons,mastery:state.activities.mastery,
    completed:state.activities.completed},rewards,'notice delivery must not change rewards');

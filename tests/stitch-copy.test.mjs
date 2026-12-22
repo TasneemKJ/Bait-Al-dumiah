@@ -58,13 +58,15 @@ test('finished mend copy preserves the carried bear route and never advertises r
  }
 });
 
-test('standard finish displays the actual score and best; failures use translated inline feedback',()=>{
+test('standard finish says the hand in words, and the best only when it was better; failures use translated inline feedback',()=>{
  for(const locale of ['en','ar']){
   const s=createState();s.settings.locale=locale;beginActivity(s,'stitch');
   const stitch=stitchStatus(s);stitch.phase='finished';stitch.best=94;
   stitch.result={score:87,reward:0,bonus:0,practice:true};
   const view=stitchView(s,stitch);
-  assert.ok(view.progress.includes(number(locale,87)));assert.ok(view.progress.includes(number(locale,94)));
+  assert.ok(view.progress.includes(translate(locale,'hand-2')));
+  assert.doesNotMatch(view.progress,/[0-9٠-٩]/);stitch.best=87;
+  assert.equal(stitchView(s,stitch).progress.split(' · ').length,1);
   assert.equal(view.status,translate(locale,'practiceLabel'));
   assert.equal(stitchView(s,stitch,{reason:'stitchHeld'}).status,translate(locale,'stitchHeld'));
  }

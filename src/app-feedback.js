@@ -1,5 +1,22 @@
 // Saving, the notice queue and the fatal error screen.
 import {DOLLS} from './content.js';
+// A notice owns the voice while it is up, and the same line is not said twice within this many milliseconds.
+export const NOTICE_MS=4600,REPEAT_MS=20000;
+
+// The line just said, one already waiting, or the one the object's paper is showing.
+const repeats=(app,message,now)=>(message===app.lastSaid?.message&&now-app.lastSaid.at<REPEAT_MS)||
+ app.notices.includes(message)||
+ message===app.host.querySelector?.('.ribbon-feedback,.scene-response span')?.textContent;
+
+// The game cannot draw: say so plainly, save, and offer one button.
+function showError(app,kind){app.fatal=true;app.syncPause();app.save();app.homeUI?.hide();
+ document.querySelector('#loading')?.remove();if(app.ui?.panel)app.ui.close();
+ const error=document.createElement('section');error.className='error-screen';error.setAttribute('role','alert');
+ const h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');
+ h.textContent=app.ui.t(kind==='context'?'contextTitle':'webglTitle');
+ p.textContent=app.ui.t(kind==='context'?'contextHelp':'webglHelp');
+ b.textContent=app.ui.t('reload');b.addEventListener('click',()=>location.reload());
+ error.append(h,p,b);document.querySelector('#app').append(error)}
 
 export function installFeedback(app){
  const {session,audio,host}=app;
@@ -12,7 +29,7 @@ export function installFeedback(app){
  }
  function saveSettings(){const saved=session.savePreferences(app.state.settings);
  if(session.entered)save();else if(!saved)app.homeUI?.notify(app.ui.t('savingFailed'))}
- function notify(result,success){if(!result.ok){say(app.ui.t(result.reason));
+ function notify(result,success){app.ui.hushPaper?.();if(!result.ok){answer(app.ui.t(result.reason));
  return false}if(success)say(app.ui.t(success));save();app.ui.tick();return true}
  // Notices queue so a reward, a level-up and a milestone never overwrite one another.
  app.notices=[];app.noticeAt=0;
@@ -21,10 +38,16 @@ export function installFeedback(app){
  app.dueNotice=()=>app.storyUI?.selected||app.ui?.placement?
   app.notices.findIndex(m=>!news.has(m)):app.notices.length?0:-1;
  app.tellNews=message=>{news.add(message);say(message)};
- function say(message){if(app.notices.length<8)app.notices.push(message);
+ function say(message){if(repeats(app,message,performance.now()))return;
+  if(app.notices.length<8)app.notices.push(message);
  if(app.notices.length===1&&performance.now()>=app.noticeAt)showNotice(performance.now())}
- function showNotice(now){const i=app.dueNotice();if(i<0||app.physicalActivity())return;
-  const [message]=app.notices.splice(i,1);news.delete(message);app.ui.toast(message);app.noticeAt=now+2400}
+ // The answer to a touch goes before any waiting news.
+ function answer(message){if(repeats(app,message,performance.now()))return;
+  app.notices.unshift(message);app.noticeAt=0;app.ui.hushPaper?.();showNotice(performance.now())}
+ function showNotice(now){const i=app.dueNotice();
+  if(i<0||app.physicalActivity()||app.mischief?.line||app.ui.paperSpeaking?.())return;
+  const [message]=app.notices.splice(i,1);news.delete(message);app.ui.hushPaper?.();app.ui.toast(message);
+  app.lastSaid={message,at:now};app.noticeAt=now+NOTICE_MS}
  function announce(event){
   const t=app.ui.t,n=app.ui.n,say=app.tellNews;
   if(event.type==='milestone')say(`${t('milestoneReached')} ${t('ms-'+event.id+'Title')} `+
@@ -47,13 +70,6 @@ export function installFeedback(app){
    if(!event.stilled.length&&event.danced.length)say(t('musicAllDance'));
    if(event.danced.length)audio.effect('musicbox')}
  }
- function showError(kind){app.fatal=true;app.syncPause();save();app.homeUI?.hide();
- document.querySelector('#loading')?.remove();if(app.ui?.panel)app.ui.close();
- const error=document.createElement('section');error.className='error-screen';error.setAttribute('role','alert');
- const h=document.createElement('h2'),p=document.createElement('p'),b=document.createElement('button');
- h.textContent=app.ui.t(kind==='context'?'contextTitle':'webglTitle');
- p.textContent=app.ui.t(kind==='context'?'contextHelp':'webglHelp');
- b.textContent=app.ui.t('reload');b.addEventListener('click',()=>location.reload());
- error.append(h,p,b);document.querySelector('#app').append(error)}
- Object.assign(app,{save,saveSettings,updateSaveStatus,notify,say,showNotice,announce,showError});
+ Object.assign(app,{save,saveSettings,updateSaveStatus,notify,say,answer,showNotice,announce,
+  showError:kind=>showError(app,kind)});
 }

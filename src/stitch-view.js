@@ -1,5 +1,5 @@
 import {restorationReady,stitchSectionProgress} from './simulation.js';
-import {stitchCoordinate as coordinate} from './readouts.js';
+import {stitchCoordinate as coordinate,handWord} from './readouts.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {setText,setAttribute} from './dom-sync.js';
@@ -31,8 +31,8 @@ export function stitchView(state,stitch,{inputMode='pointer',reason=null}={}){
  if(finished){
   if(mend){progress='';status=t('story-mended-friend-1-done')}
   else{
-   progress=fill(t('stitchScore'),{score:n(stitch.result?.score??0)});
-   if(stitch.best!==null)progress+=' · '+fill(t('stitchBest'),{score:n(stitch.best)});
+   progress=fill(t('stitchScore'),{score:handWord(t,stitch.result?.score??0)});
+   if(stitch.best>(stitch.result?.score??0))progress+=' · '+fill(t('stitchBest'),{score:handWord(t,stitch.best)});
    status=stitch.result?.practice?t('practiceLabel'):t('activityReward')+' +'+n((stitch.result?.reward??
      0)+(stitch.result?.bonus??0))+' '+t('buttons');
    const next=restorationReady(state,'studio');

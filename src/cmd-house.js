@@ -99,8 +99,8 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
 'discover':(app,value,origin)=>{
    const result=sim.discover(app.state);if(result.ok){app.save();app.audio.effect('secret');
    if(!offerFifthRoom(app))app.ui.open('journal');
-   const {t,n}=app.ui;app.say(`${t('newSecret')} · ${n(app.state.journal.length)}/${n(sim.SECRET_COUNT)}`)}
-   else app.say(app.ui.t(result.reason)+(result.needed?
+   const {t,n}=app.ui;app.answer(`${t('newSecret')} · ${n(app.state.journal.length)}/${n(sim.SECRET_COUNT)}`)}
+   else app.answer(app.ui.t(result.reason)+(result.needed?
      ` ${app.ui.t('shyNeed')} ${app.ui.n(result.needed)}%`:''));return;
   },
 };

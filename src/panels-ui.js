@@ -1,13 +1,15 @@
 import {objectMarkup} from './object-ui.js';
 import {activityMarkup} from './activities-ui.js';
 import {storyMemoriesMarkup} from './story-ui.js';
-import {DOLLS,ROOMS,CATALOG,SECRETS,ACTIONS,MILESTONES,DOOR_STEPS,GIFT_COST,VISITOR_GIFTS} from './content.js';
-import {isNight,coziness,wishFor,wishReward,bondLevel,nextBond,isContent,contentThreshold,
+import {DOLLS,ROOMS,CATALOG,SECRETS,ACTIONS,MILESTONES,DOOR_STEPS,GIFT_COST,VISITOR_GIFTS,
+ BOND_LEVELS} from './content.js';
+import {isNight,coziness,wishFor,wishReward,bondLevel,isContent,contentThreshold,
   delighted,inFavoriteRoom,currentStreak,secretCozyNeeded,doorOpen,nextDoorStep,doorReady,
   canAfford,wishGranted,hasBasket,secretsLeft,giftReady,isNewestGift,slotTaken,restingNote,
   keepsakeWish} from './simulation.js';
 import {giftArt} from './gift-art.js';
 import {icon} from './icons.js';
+import {needWord} from './readouts.js';
 import {inNativeApp} from './native-app.js';
 import {appStore} from './app-store.js';
 import {fifthRoomLocked,doorCost,accessOrOpen} from './access.js';
@@ -62,7 +64,7 @@ const unsaidLine=(s,t,id,i)=>{const [o,c]=s.settings.locale==='ar'?['«','»']:[
  return `<p class="unsaid"><em>${t('unsaid-'+id)}</em> ${o}${t(`canaryMemory-${id}-${i}`)}${c}</p>`};
 export function householdMarkup(s,{t,n,button,avatar,selected}){
   const d=s.dolls.find(x=>x.id===selected),def=DOLLS.find(x=>x.id===selected);
-  const level=bondLevel(d.bond),next=nextBond(d.bond),wished=wishFor(s,d.id),
+  const level=bondLevel(d.bond),wished=wishFor(s,d.id),
     threshold=contentThreshold(s,d),fav=CATALOG.find(c=>c.id===def.favItem);
   return `<h2 id="sheet-title">${t('household')}</h2><p class="sheet-intro">${t('noPunishment')}</p><div
     class="basket-row">${icon('button')}<span><strong>${t('basket')}</strong><small
@@ -78,13 +80,10 @@ export function householdMarkup(s,{t,n,button,avatar,selected}){
      >${t(d.id+'Bio')}</p></div>${button('focus-doll',t('lookCloser'),'plus',
      `class="doll-inspect" data-id="${d.id}" aria-label="${t('lookCloser')} · ${t(d.id)}"`)}</div>
    <div class="bond-row"><div><span>${t('closeness')}</span><strong
-     >${t('bond'+level)}</strong></div><meter min="0" max="100" value="${d.bond}"
-     aria-label="${t('closeness')}"></meter><small>${next===null?
-       t('bondMax'):t('nextBondLabel')+' '+n(next)+' / '+n(100)}</small></div>
-   <div class="need-list">${['hunger','energy',
-     'comfort'].map(key=>`<div class="need"><div><span>${t(key)}</span><span
-       data-need-text="${key}">${n(d[key])}</span></div><meter data-need="${key}"
-     min="0" max="100" value="${d[key]}" aria-label="${t(key)}"></meter></div>`).join('')}</div>
+     >${t('bond'+level)}</strong></div><span class="bond-beads" aria-hidden="true">${BOND_LEVELS.slice(1).map((_,i)=>
+     icon('heart').replace('<svg','<svg data-on="'+(level>i)+'"')).join('')}</span></div>
+   <div class="need-words">${['hunger','energy','comfort'].map(key=>`<p><span>${t(key)}</span><strong
+     data-need="${key}">${needWord(t,key,d[key])}</strong></p>`).join('')}</div>
    <div class="wish-note">${icon(wishGranted(s,d.id)?
      'check':'spark')}<span>${t(wishGranted(s,d.id)?'wishDone':wishKey(d.id,
      wished))}</span>${!wishGranted(s,d.id)?`<strong>+${n(wishReward(d))} ${icon('button')}</strong>`:''}</div>

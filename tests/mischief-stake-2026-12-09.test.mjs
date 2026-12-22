@@ -15,8 +15,9 @@ const t=(lang)=>(k)=>strings[lang][k]??k;
 test('the take says what losing the thing costs, in both languages, for every doll',()=>{
  for(const lang of ['en','ar'])for(const d of DOLLS){
   const lines=mischiefLines({type:'mischief-take',item:'teaspoon',doll:d.id,home:'kitchen',scope:'first'},t(lang));
-  assert.equal(lines.length,3,lang+' '+d.id);
-  assert.notEqual(lines[2],'mischief-stake-'+d.id,'missing copy '+lang+' '+d.id);
+  // 2026-12-22: what is missing and where to look are on the paper, which opens by itself; the slip says the cost.
+  assert.equal(lines.length,1,lang+' '+d.id);
+  assert.notEqual(lines[0],'mischief-stake-'+d.id,'missing copy '+lang+' '+d.id);
  }
 });
 test('dusk warns once, only while the thing is still away on a lived day',()=>{

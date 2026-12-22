@@ -1,8 +1,10 @@
 import {nextStep} from './objective-ui.js';
 import {daySweepDegrees} from './readouts.js';
-import {isNight,coziness,storyStatus,visitorWaiting} from './simulation.js';
+import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity} from './simulation.js';
+import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
 import {icon} from './icons.js';
+import {needWord} from './readouts.js';
 
 // HTML serialization expands self-closing SVG tags; compare authored content.
 const authoredMarkup=new WeakMap();
@@ -51,8 +53,8 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  }
 
  for(const el of host.querySelectorAll('[data-need]')){
-   const d=s.dolls.find(v=>v.id===selected);if(d){el.value=d[el.dataset.need];
- host.querySelector(`[data-need-text="${el.dataset.need}"]`).textContent=n(d[el.dataset.need])}}
+  const d=s.dolls.find(v=>v.id===selected),word=d&&needWord(t,el.dataset.need,d[el.dataset.need]);
+  if(word&&el.textContent!==word)el.textContent=word}
 }
 
 // Phone portrait shows the clue as a compact chip; the copy opens on demand and a dot marks an unread clue.
@@ -68,6 +70,19 @@ export function syncClue(host,t,expanded,readClue){
  if(toggle&&toggle.getAttribute('aria-expanded')!==value)toggle.setAttribute('aria-expanded',value);
  toggle?.setAttribute('aria-label',t(expanded?'storyFoldClue':'storyReadClue'));
  return read;
+}
+
+// Applies the quiet house's timing (src/quiet-hud.js) to the page: the paper opens and folds, the counters come and go.
+export function createPaper(host,getState,{setClue,busy}){
+ const quiet=createQuiet(),clock=()=>performance.now()/1000,doc=host.ownerDocument;
+ const touched=e=>{if(e.target?.closest?.('.objective,dialog'))quiet.touch(clock());else quiet.away(clock())};
+ doc?.addEventListener?.('pointerdown',touched,true);
+ return {speaking:()=>quiet.speaking(),hush:()=>quiet.hush(),turn(open){quiet.set(clock(),open);setClue(open)},
+  tick(){const s=getState(),view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
+    first:!s.cares,counters:[s.settings.locale,s.buttons,s.day].join('|'),
+    busy:busy()||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
+   host.dataset.counters=String(view.counters);setClue(view.paper)},
+  dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }
 
 // Transient notices belong to the sheet that caused them; unresolved save warnings are global.
@@ -127,7 +142,7 @@ export function wireSheet(host,close){
 // is gone or hidden, the House key on the ring, or the house itself during a ritual or without a ring.
 export function focusOrigin(){return document.activeElement}
 export function restoreFocus(host,origin,ritualActive){
- const fallback=(!ritualActive&&host.querySelector('.key-ring [data-key="house"]'))||document.querySelector('#world');
+ const fallback=(!ritualActive&&host.querySelector('.key-ring [data-key="ring"]'))||document.querySelector('#world');
  const target=origin?.isConnected&&origin.getClientRects().length?origin:fallback;
  target?.focus({preventScroll:true});
 }

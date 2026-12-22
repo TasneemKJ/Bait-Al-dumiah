@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.3 · 2026-12-22 · changes need the owner
+Locked: v1.4 · 2026-12-22 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -31,6 +31,22 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - During a ritual a small work dock keeps Sound and Pause in reach (`work-dock`, `shell-markup.js`;
   `tests/bottom-bar.test.mjs` "a ritual keeps its touch Sound and Pause pair").
 <!-- check: src/shell-markup.js ::   <nav class="dock work-dock" data-expanded="false" aria-label="${t('sound')} · ${t('pause')}">${button('sound', -->
+
+## 2b. The quiet house (2026-12-22)
+- At rest the screen holds the house, one folded paper, one brass key and the bell when someone calls. Measured on a
+  393 x 852 phone before this rule: panels on 20% of the screen by day and 30% at night, with nothing being done.
+- **The paper** opens by itself when its line is new, long enough to read twice (5 to 11 s), then folds. A touch opens it
+  again; a touch on the house folds it. A player who touches nothing for 25 s is shown it once more. In a new house the
+  first step stays open.
+<!-- check: src/quiet-hud.js :: export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5}); -->
+- **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
+- **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside
+  it, so the way back is one touch.
+- **One voice.** News waits until the paper is read and until the visitor's slip is gone; an answer to a touch is said at
+  once. The same line is never said twice. Paper by day, dark cloth `0x2e273b` by night.
+- **No chart.** Needs, closeness and the hand at tea and sewing are said in words and hearts: no bar, percent, `+38` or
+  score out of a hundred. The visitor is greeted by touching it.
+<!-- check: tests/quiet-house-2026-12-22.test.mjs :: test('care and skill are said in words: no bar, percent or score out of a hundred',()=>{ -->
 
 ## 3. Acting on the world
 - Touch an object once to select it, again to act; a small nonmodal ribbon names the selection while the house keeps
@@ -125,3 +141,5 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
+- v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
+  at rest, one voice, words in place of bars.

@@ -1,0 +1,44 @@
+/* The quiet house (src/quiet-hud.js, UI bible 2b): at rest only the house, a folded paper, one key and the bell. */
+#ui[data-counters=false]:not(:has(.key-ring-holder[data-open=true])):not(:has(.placement:not([hidden]))) :is(.house-status,.time-tools){
+ opacity:0;visibility:hidden;pointer-events:none}
+#ui :is(.house-status,.time-tools){transition:opacity .25s ease,visibility .25s}
+.reduced-motion #ui :is(.house-status,.time-tools){transition:none}
+@media(prefers-reduced-motion:reduce){#ui :is(.house-status,.time-tools){transition:none}}
+/* The folded paper: a small note pinned to the frame; the question is on it when it is opened. */
+#app #ui .objective[data-expanded=false]{width:52px;max-width:52px;height:52px;padding:0;border:1px solid #d9c3a5;border-radius:4px 14px 4px 4px;
+ background:#fbf1e1;box-shadow:0 5px 14px #4a323024}
+#app #ui .objective[data-expanded=false] #objective-action{display:none}
+#app #ui .objective[data-expanded=false] .clue-edge{display:block;border:0;padding:0;margin:0;background:none}
+#app #ui .objective[data-expanded=false] .clue-toggle{width:50px;height:50px;min-width:50px;border:0;background:none;color:#7a4a30}
+#app #ui .objective[data-expanded=false] .clue-toggle .icon{width:27px;height:27px;stroke-width:1.9}
+#app #ui .objective[data-expanded=false][data-unread=true]::after{content:"";position:absolute;top:-4px;inset-inline-end:-4px;
+ width:11px;height:11px;border-radius:50%;background:#b0607d}
+.night #app #ui .objective[data-expanded=false]{background:#322b3f;border-color:#9b8062}
+.night #app #ui .objective[data-expanded=false] .clue-toggle{color:#e6caa3}
+#app #ui .objective[data-expanded=true]{max-width:min(320px,calc(100% - 28px))}
+#app #ui .objective[data-expanded=true] :is(#objective-copy,#objective-action){font-size:max(15px,1em)}
+/* The visitor is greeted by touching it. The button stays for the keyboard and VoiceOver. */
+#ui .visitor-hint:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+/* One key at rest. Inside a room the House key hangs beside it: the way back is never two touches away. */
+#ui .key-ring-holder:not([data-open=true]) .ring-key:not([data-key=ring]){display:none}
+#ui[data-focus-room]:not([data-focus-room=""]) .key-ring-holder:not([data-open=true]) .ring-key[data-key=house]{display:flex}
+#ui .key-ring-holder:not([data-open=true]) :is(.ring-loop,.ring-hook){display:none}
+#ui .key-ring-holder[data-open=true] .ring-key[data-key=ring]{display:none}
+#ui .key-ring .ring-key[data-key=ring] .ring-key-art{width:22px;height:44px}
+#ui .key-ring-holder[data-open=true] .key-ring{max-width:calc(100% - 24px);background:#fbf1e1f0;border-radius:16px;padding-inline:8px}
+.night #ui .key-ring-holder[data-open=true] .key-ring{background:#292536f0}
+#ui:has(.key-ring-holder[data-open=true]) .porter-bell{visibility:hidden}
+#ui .key-ring .ring-tag{font-size:15px;line-height:1.2;max-width:74px;padding:2px 5px}
+#ui .key-ring .ring-key{width:auto;flex:0 1 auto}
+/* One voice, one look: paper by day, dark cloth by night. */
+#toast,.mischief-line[data-kind]{background:#fbf4e9;color:#4f3d4a;border:1px solid #d6bfa9;border-radius:6px 16px 16px 6px;
+ font:15px/1.55 Georgia,"Times New Roman",serif;box-shadow:0 8px 22px #3a253a24}
+[dir=rtl] #toast,.mischief-line[data-kind][dir=rtl]{border-radius:16px 6px 6px 16px;font-family:Tahoma,Arial,sans-serif}
+.night #toast,.night .mischief-line[data-kind]{background:#2e273b;color:#f3e5d2;border-color:#7d6577}
+@media(max-width:680px){#app #toast,#app:has(.visitor-hint:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+ #app #ui[data-papers=true] #toast{bottom:var(--paper-lift)}}
+/* Words in place of bars. */
+.need-words{display:grid;gap:6px;margin:12px 0}
+.need-words p{display:flex;justify-content:space-between;gap:12px;margin:0;border-bottom:1px dashed var(--line);padding:6px 2px}
+.bond-beads{display:inline-flex;gap:6px;color:var(--rose)}
+.bond-beads .icon{width:18px;height:18px;opacity:.25}.bond-beads .icon[data-on=true]{opacity:1;fill:currentColor}

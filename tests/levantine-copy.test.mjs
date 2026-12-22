@@ -21,12 +21,11 @@ test('all six whispers use authored fusha stories and preserve mystery rather th
   assert.match(strings.en['welcome-homeText'], /knock/);
   assert.doesNotMatch(strings.en['welcome-homeText'], /never haunted/);
 });
-test('care copy preserves numeric effects and existing Arabic saves keep their locale', () => {
+test('care copy says the kindness in words, not in points, and existing Arabic saves keep their locale', () => {
   const state=createState();state.settings.locale='ar';
   const saved=restore(JSON.stringify(state));
   assert.equal(saved.settings.locale,'ar');
   assert.equal(translate(saved.settings.locale,'household'),'أهل البيت');
-  assert.match(strings.ar.teaEffect,/٣٨/);
-  assert.match(strings.ar.sootheEffect,/٢٤/);
+  assert.equal(strings.ar.teaEffect,'كوب دافئ');assert.equal(strings.ar.sootheEffect,'هدّئ البيت');
   assert.equal(number('ar',38),'٣٨');
 });

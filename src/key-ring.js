@@ -24,7 +24,9 @@ const keyArt=`<svg class="ring-key-art" viewBox="0 0 24 48" aria-hidden="true"><
  stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 export function keyRingMarkup(keys,t){
  return `<nav class="key-ring" aria-label="${t('keyRing')}"><span class="ring-hook" aria-hidden="true"></span>`+
-  `<span class="ring-loop" aria-hidden="true"></span>`+keys.map((k,i)=>
+  `<span class="ring-loop" aria-hidden="true"></span>`+
+  `<button type="button" class="ring-key${keys.some(k=>k.news)?' has-news':''}" data-key="ring" aria-expanded="false"`+
+  ` aria-label="${t('keyRing')}">${keyArt}</button>`+keys.map((k,i)=>
    `<button type="button" class="ring-key${k.news?' has-news':''}"${k.entering?' data-entering="true"':''}`+
    ` data-key="${k.id}" data-action="${k.action}" style="--i:${i}" aria-label="${t('key-'+k.id)}">${keyArt}`+
    `<span class="ring-tag">${t('key-'+k.id)}</span></button>`).join('')+'</nav>';
@@ -33,6 +35,16 @@ export function keyRingMarkup(keys,t){
 export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
  const holder=host.ownerDocument.createElement('div');holder.className='key-ring-holder';
  let known=null,signature='',toldFirst=false;
+ // At rest the ring is one key. A touch hangs the others out; choosing one, or a touch elsewhere, puts them back.
+ let isOpen=false;
+ const markOpen=()=>{if(holder.dataset)holder.dataset.open=String(isOpen);
+  holder.querySelector?.('[data-key="ring"]')?.setAttribute('aria-expanded',String(isOpen))};
+ function setOpen(open){if(isOpen===open)return;isOpen=open;markOpen();
+  if(open)holder.querySelector?.('[data-key="house"]')?.focus?.({preventScroll:true})}
+ holder.addEventListener?.('click',e=>{const key=e.target.closest?.('.ring-key');
+  if(key)setOpen(key.dataset.key==='ring')});
+ const away=e=>{if(!holder.contains?.(e.target))setOpen(false)};
+ const doc=host.ownerDocument;doc.addEventListener?.('pointerdown',away,true);
  function update(){
   if(!holder.isConnected)host.append(holder);
   // Like the room buttons it replaced, the ring steps aside while a keepsake is being placed.
@@ -47,6 +59,8 @@ export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
    say(t('ringNewKey').replace('{key}',t('key-'+id)))}
   known=ids;if(next===signature)return;signature=next;
   holder.innerHTML=keyRingMarkup(keys.map(k=>({...k,entering:added.has(k.id)})),t);
+  markOpen();
  }
- update();return {update,holder,dispose(){holder.remove?.()}};
+ update();return {update,holder,
+  dispose(){doc.removeEventListener?.('pointerdown',away,true);holder.remove?.()}};
 }

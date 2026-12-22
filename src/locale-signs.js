@@ -1,6 +1,10 @@
 // The questions, signs and helps of the three stories. Original game copy; ar is simple fusha (MSA).
 export default {
  en:{
+  "need-hunger-0":"hungry","need-hunger-1":"a little hungry","need-hunger-2":"full",
+  "need-energy-0":"very tired","need-energy-1":"a little tired","need-energy-2":"rested",
+  "need-comfort-0":"uneasy","need-comfort-1":"calm","need-comfort-2":"at ease",
+  "hand-0":"A hurried hand","hand-1":"A careful hand","hand-2":"A steady hand",
   "object-doorstepMarksStory":"Two paper shapes stand here: a star and a moon.",
   "object-slate-kitchen":"The slate in the kitchen","object-slate-studio":"The slate in the embroidery room",
   "object-slate-bedroom":"The slate in the bedroom",
@@ -81,6 +85,10 @@ export default {
   "object-thread-boardMendedStory":"Every thread is back on its peg.",
  },
  ar:{
+  "need-hunger-0":"جوع","need-hunger-1":"جوع خفيف","need-hunger-2":"شبع",
+  "need-energy-0":"تعب","need-energy-1":"تعب خفيف","need-energy-2":"نشاط",
+  "need-comfort-0":"قلق","need-comfort-1":"هدوء","need-comfort-2":"راحة",
+  "hand-0":"يد مستعجلة","hand-1":"يد متأنّية","hand-2":"يد ثابتة",
   "object-doorstepMarksStory":"هنا شكلان من ورق: نجمة وهلال.",
   "object-slate-kitchen":"لوح المطبخ","object-slate-studio":"لوح غرفة التطريز","object-slate-bedroom":"لوح غرفة النوم",
   "slate-blank":"اللوح ممسوح.","slate-high":"سلّم من طباشير. النجمة على الدرجة العليا.",

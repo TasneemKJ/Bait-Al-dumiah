@@ -1,5 +1,5 @@
 import {restorationReady} from './simulation.js';
-import {teaPercent as percent} from './readouts.js';
+import {teaPercent as percent,handWord} from './readouts.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {setText,setAttribute} from './dom-sync.js';
@@ -23,8 +23,8 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
  if(served){
   if(guest){progress='';status=t('story-guest-tea-2-done')}
   else{
-   progress=fill(t('teaScore'),{score:n(tea.result?.score??0)});
-   if(tea.best!==null)progress+=' · '+fill(t('teaBest'),{score:n(tea.best)});
+   progress=fill(t('teaScore'),{score:handWord(t,tea.result?.score??0)});
+   if(tea.best>(tea.result?.score??0))progress+=' · '+fill(t('teaBest'),{score:handWord(t,tea.best)});
    status=tea.result?.practice?
      t('practiceLabel'):t('activityReward')+' +'+n((tea.result?.reward??0)+(tea.result?.bonus??0))+' '+t('buttons');
    const next=['kitchen','parlor'].map(room=>({room,...restorationReady(state,
