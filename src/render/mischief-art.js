@@ -104,8 +104,20 @@ export function footprints(parent){
  batch(g);g.scale.setScalar(2.5);g.rotation.y=Math.PI/2;return g;
 }
 
+// One small floury handprint, facing the room: a palm and four round fingers, the same flour as the feet.
+export function handprint(parent){
+ const g=new T.Group();g.name='visitor-handprint';parent.add(g);g.visible=false;
+ const m=mat(0xfff4dc,{emissive:0xfff0d0,emissiveIntensity:.35}),disc=new T.CircleGeometry(1,14),edge=mat(0x8f7a72);
+ const dab=(x,y,w,h,turn=0)=>{
+  // A soft darker edge keeps the flour visible on cream cloth and plaster.
+  for(const [material,grow,z] of [[edge,.007,-.004],[m,0,0]]){const o=new T.Mesh(disc,material);
+   o.position.set(x,y,z);o.scale.set(w+grow,h+grow,1);o.rotation.z=turn;g.add(o)}};
+ dab(0,0,.062,.056);for(const [x,y,turn] of [[-.055,.070,.3],[-.019,.092,.1],[.020,.092,-.1],[.056,.068,-.3]])
+  dab(x,y,.0165,.032,turn);
+ dab(-.078,.006,.030,.016,.5);g.rotation.z=-.18;return g;
+}
 // The visitor's slate: a small chalkboard by each keeping place, part of the room by day. At night the visitor leaves
-// its mark on it: three rungs, one of them filled in, for a high, a middle or a low hiding place.
+// its mark on it: a ladder of three rungs with a star on one, for a high, a middle or a low hiding place.
 export const RUNGS=Object.freeze({high:.085,middle:0,low:-.085});
 export function slate(parent,[x,y,z]){
  const g=new T.Group();g.name='visitor-slate';g.position.set(x,y,z);parent.add(g);
@@ -114,10 +126,19 @@ export function slate(parent,[x,y,z]){
   const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(bx,by,bz);g.add(o);return o};
  box(mat(0x3f4a48),0,0,0,.27,.35,.012);
  for(const s of [-1,1]){box(wood,s*.145,0,.004,.026,.40,.026);box(wood,0,s*.187,.004,.316,.026,.026)}
- const marks={};
- for(const [id,at] of Object.entries(RUNGS)){box(chalk,0,at,.009,.17,.012,.004).name='rung';
-  const full=box(chalk,0,at,.010,.19,.055,.006);full.visible=false;marks[id]=full}
- const rungs=g.children.filter(o=>o.name==='rung');
- return {root:g,write(mark){for(const r of rungs)r.visible=Boolean(mark);
+ const ladder=new T.Group(),marks={};g.add(ladder);
+ const stroke=(from,to,r=.0065)=>line(ladder,[from[0],from[1],.010],[to[0],to[1],.010],r,chalk);
+ for(const s of [-1,1])stroke([s*.052-.004*s,.150],[s*.066,-.152]);
+ for(const [id,at] of Object.entries(RUNGS)){stroke([-.058,at-.034],[.060,at-.030]);
+  marks[id]=star(g,0,at+.012,chalk)}
+ return {root:g,write(mark){ladder.visible=Boolean(mark);
   for(const [id,o] of Object.entries(marks))o.visible=id===mark}};
+}
+// A five-pointed star, drawn flat like the paper star by the doorstep.
+function star(parent,x,y,material){
+ const shape=new T.Shape();
+ for(let i=0;i<10;i++){const a=Math.PI/2+i*Math.PI/5,r=i%2?.019:.044;
+  shape[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+ const o=new T.Mesh(new T.ShapeGeometry(shape),material);o.position.set(x,y,.016);
+ o.visible=false;parent.add(o);return o;
 }

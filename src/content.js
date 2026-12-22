@@ -168,19 +168,20 @@ export const MISCHIEF_ITEMS=[
 // Where it can hide: a nook is a touchable place of its own (room-local centre and size); `prop` hides inside
 // an existing story object instead. Nothing hides behind the closed door. `mark`: each room has one high, one
 // middle and one low place, so the footprints (the room) and the slate (the mark) name a place only together.
+// `hand`: where its floury handprint lies when the middle of the place is hidden or as pale as flour.
 export const MISCHIEF_SPOTS=[
  {id:'kettle',mark:'middle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
- {id:'jars',mark:'high',room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
+ {id:'jars',mark:'high',hand:[-.42,2.27,-1.10],room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
  {id:'oven',mark:'low',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
- {id:'hearth',mark:'low',room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
- {id:'floor-lamp',mark:'middle',room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
+ {id:'hearth',mark:'low',hand:[-.92,.92,-.98],room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
+ {id:'floor-lamp',mark:'middle',hand:[-1.60,1.50,-.30],room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
  {id:'portrait',mark:'high',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12]},
  {id:'yarn',mark:'low',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44]},
  {id:'books',mark:'middle',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
  {id:'spools',mark:'high',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16]},
- {id:'curtain',mark:'high',room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
+ {id:'curtain',mark:'high',hand:[1.00,1.52,-1.10],room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
  {id:'hatbox',mark:'low',room:'bedroom',at:[-1.72,.20,.40],size:[.42,.40,.42]},
- {id:'quilt',mark:'middle',room:'bedroom',prop:'moon-bed'},
+ {id:'quilt',mark:'middle',hand:[-1.08,.62,.92],room:'bedroom',prop:'moon-bed'},
 ];
 // One house-wide game day, in seconds of the night/day clock, must pass before a hidden thing is lost.
 export const MISCHIEF_GRACE=150,MISCHIEF_LOG=12;

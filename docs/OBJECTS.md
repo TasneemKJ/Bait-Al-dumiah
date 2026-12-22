@@ -86,8 +86,9 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
 - **The two signs of a night** (from the second night). *The trail:* four pairs of small footprints, flour `0xfff4dc`, across the
   front of the floor of the room it hid in. *The slate:* a small board, `0x3f4a48` in a wooden frame `0x8f6c58`, by each owner's
-  keeping place; at night it shows three chalk rungs `0xf6efe2`, one filled in: high, middle or low. Every room has one hiding place
-  of each height, so only both signs name it. By day and on the first night the slate is wiped clean.
+  keeping place; at night it shows a chalk ladder `0xf6efe2` with a star on one rung: high, middle or low. Every room has one hiding place
+  of each height, so only both signs name it.
+  In the room of the trail each of the three hiding places carries the same small floury handprint, so what can be searched is seen. By day and on the first night the slate is wiped clean.
 <!-- check: src/render/mischief-art.js :: export const RUNGS=Object.freeze({high:.085,middle:0,low:-.085}); -->
 <!-- check: src/sim-mischief.js :: export const STIRS=Object.freeze({first:1,signs:1}); -->
   Recipe: move a slate by its `position` in `INTERACTIVE_PROPS` (`slate:true`), nothing in front of it, then look at the moments

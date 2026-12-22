@@ -61,3 +61,9 @@ test('the words of the night name the signs, never the room or the height',()=>{
  for(const l of ['en','ar'])assert.doesNotMatch(strings[l]['mischief-where-signs'],
   /high|middle|low|kitchen|bedroom|علي|وسط|سفل|مطبخ|نوم|تطريز|جلوس/i);
 });
+test('the room of the trail shows its three hiding places alike, never which one holds the thing',async()=>{
+ const {markedPlaces}=await import('../src/render/mischief.js');
+ for(let n=2;n<8;n++){const m=missing(nightOf(n,n+3)),ids=markedPlaces(m);assert.equal(ids.length,3);
+  assert.ok(ids.includes(m.spot));assert.ok(ids.every(id=>MISCHIEF_SPOTS.find(p=>p.id===id).room===m.room))}
+ assert.deepEqual(markedPlaces(missing(nightOf(1,2))),[],'the taught night has its glint');
+});

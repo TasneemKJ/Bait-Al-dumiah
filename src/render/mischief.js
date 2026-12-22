@@ -2,7 +2,7 @@ import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS} from '../content.js';
 import {missing,goneItem,quietDoll} from '../simulation.js';
 import {softTexture} from './textiles.js';
-import {buildItem,keepingPlaces,hatbox,footprints,slate,bake,STANDS} from './mischief-art.js';
+import {buildItem,keepingPlaces,hatbox,footprints,handprint,slate,bake,STANDS} from './mischief-art.js';
 
 // The midnight visitor in the house (src/sim-mischief.js). Every borrowed thing lives at its keeping place;
 // when one is missing, its place shows the thing's ghost, a soft lavender glow (the visitor's own colour,
@@ -77,6 +77,18 @@ function createSigns(root){
  };
 }
 
+// The visitor's hands are as floury as its feet: in the room of the trail each hiding place carries one small
+// handprint, all three alike. They show what can be searched, never which one holds the thing.
+export const markedPlaces=m=>m&&!m.glint?MISCHIEF_SPOTS.filter(p=>p.room===m.room).map(p=>p.id):[];
+function createHands(root,point){
+ const hands=[0,1,2].map(()=>handprint(root));
+ return m=>{const ids=markedPlaces(m);
+  hands.forEach((h,i)=>{const spot=ids[i]&&MISCHIEF_SPOTS.find(q=>q.id===ids[i]);h.visible=Boolean(spot);
+   if(!spot)return;
+   if(spot.hand)h.position.copy(local(spot.room,spot.hand));
+   else{h.position.copy(point(spot.id));h.position.z+=spot.size[2]/2+.03}})};
+}
+
 export function createMischief(parent){
  const root=new T.Group();root.name='midnight-visitor';root.userData.noBatch=true;parent.add(root);
  const still=new T.Group();still.name='keeping-places';root.add(still);
@@ -84,7 +96,7 @@ export function createMischief(parent){
   const r=roomAt(room);g.position.set(r.x,r.y,0);return g};
  keepingPlaces(add);hatbox(add);bake(still);
  const places=MISCHIEF_ITEMS.map(def=>place(root,def)),targets=createTargets(root),puffs=createPuffs(root);
- const signs=createSigns(root);
+ const signs=createSigns(root),hands=createHands(root,id=>spotPoint(id,propPoint));
  const glint=sprite(root,LAVENDER,.7,true),homeGlow=sprite(root,GOLD,0,true);
  let flight=null,clock=0,propPoint=null;
  function sign(p,state,now,still){
@@ -128,7 +140,7 @@ export function createMischief(parent){
    root.visible=!hidden;const now=clock;
    for(const p of places)sign(p,state,now,still);fly(now,still);puffs.update(now,still);
    const m=missing(state),at=m?.glint?spotPoint(m.spot,propPoint):null;
-   signs(flight?null:m);glint.visible=Boolean(at)&&!hidden;
+   signs(flight?null:m);hands(flight?null:m);glint.visible=Boolean(at)&&!hidden;
    if(at){glint.position.copy(at);glint.position.y+=.32;glint.scale.setScalar(.22);
     glint.material.opacity=still?.65:.45+.25*Math.sin(now*2.2)}
    if(residents)lookFor(residents,state,m,places,now,still,dt);
