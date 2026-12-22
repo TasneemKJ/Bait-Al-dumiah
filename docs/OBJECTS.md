@@ -67,8 +67,8 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
 - **Four flowers** told apart by colour, lightness and petals: mint `0x4f8f6d` 3, rose `0xc4708a` 5, gold `0xe0b04c` 9,
   lavender `0x7c6aa8` 4. They hang by Noor's bed (`flower-string`) and are stitched on the parlor cloth (`flower-cloth`).
 - **The family portrait** (`family-portrait`): three residents as dolls (shoulders, waist, hem, folded hands), in the
-  dolls' own skin `0xb98a72`, hair and dress colours, a marked cup each, a
-  fourth chair with no one. It replaced a blank face with two dots.
+  dolls' own skin `0xf0cdb3` (`DOLL_SKIN`), hair and dress colours, a marked cup each (Sami in his
+  overalls), a fourth chair with no one. It replaced a blank face with two dots.
 - **The pin frame** on Sami's table (only while the tune is asked): walnut frame, brass rods, four red beads `0x9c3f50`,
   the cloth's three stems behind them. **Five marked cups** on the tea table, **two paper marks** on the doorstep, marks
   `0x7a3b52`. **The brass key** between the sofa cushions. **The dancer** stands on top of the cabinet, in rose.

@@ -67,3 +67,8 @@ test('the paper of a thing says its few words and offers its action once',async(
   const html=storyMarkup(s,{t,object,action:sceneObjectAction(s,key)});
   assert.ok(html.includes(t(object.story)),id);assert.doesNotMatch(html,/again|data-scene-action="inspect"/)}
 });
+test('the family portrait is of the dolls themselves: their own skin, and Sami in his overalls',async()=>{
+ const {PORTRAIT_SKIN,buildPortrait}=await import('../src/render/sign-props.js'),{DOLL_SKIN}=await import('../src/render/doll-face.js');
+ assert.equal(PORTRAIT_SKIN,DOLL_SKIN);assert.equal(typeof buildPortrait,'function');
+ assert.match(readFileSync(new URL('../src/render/sign-props.js',import.meta.url),'utf8'),/if\(id==='sami'\)overalls\(/);
+});

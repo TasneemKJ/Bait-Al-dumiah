@@ -1,3 +1,4 @@
+import {DOLL_SKIN} from './doll-face.js';
 import * as T from 'three';
 import {CUP_MARKS,CUP_OWNERS,DOORSTEP_MARKS,FLOWER_STEM,ROOMS,TUNE_ORDER} from '../content.js';
 import {palette as P,ball,box,cylinder,line,ring,mat} from './primitives.js';
@@ -81,10 +82,15 @@ function dressShape(){const s=new T.Shape();s.moveTo(-.030,.085);
  s.quadraticCurveTo(-.062,.080,-.066,.045);s.quadraticCurveTo(-.046,.010,-.048,-.020);
  s.quadraticCurveTo(-.080,-.090,-.084,-.150);s.lineTo(.084,-.150);s.quadraticCurveTo(.080,-.090,.048,-.020);
  s.quadraticCurveTo(.046,.010,.066,.045);s.quadraticCurveTo(.062,.080,.030,.085);s.closePath();return s}
-export const PORTRAIT_SKIN=0xb98a72;
+// The dolls' own skin, from the one place it is written.
+export const PORTRAIT_SKIN=DOLL_SKIN;
+// Sami's overalls: a cream shirt, a bib with two straps and straight sides, as he wears them in the house.
+function overalls(g,x,color){box(g,x,-.012,.002,.108,.19,.014,0xe9dcc8);box(g,x,-.092,.006,.118,.118,.016,color);
+ box(g,x,.004,.010,.070,.080,.012,color);for(const d of [-1,1])box(g,x+d*.027,.060,.010,.013,.046,.012,color)}
 function sitter(g,x,id,hair,dress){
- const body=new T.Mesh(new T.ExtrudeGeometry(dressShape(),{depth:.014,bevelEnabled:false,curveSegments:8}),mat(dress));
- body.position.set(x,0,-.004);g.add(body);
+ if(id==='sami')overalls(g,x,dress);else{
+  const body=new T.Mesh(new T.ExtrudeGeometry(dressShape(),{depth:.014,bevelEnabled:false,curveSegments:8}),mat(dress));
+  body.position.set(x,0,-.004);g.add(body)}
  for(const d of [-1,1]){line(g,[x+d*.060,.050,.014],[x+d*.030,-.062,.024],.011,id==='sami'?0xe9dcc8:dress);
   ball(g,x+d*.026,-.068,.026,.013,.012,.008,PORTRAIT_SKIN);ball(g,x+d*.022,.076,.016,.026,.014,.006,0xf4e8d5)}
  ball(g,x,.172,.002,.074,.080,.012,hair);ball(g,x,.150,.012,.060,.064,.012,PORTRAIT_SKIN);

@@ -7,8 +7,9 @@ import {mat} from './primitives.js';
 // the unsettling tone; residents use round cheeks and quiet, friendly marks.
 const headGeometries = new Map();
 const faceMaps = new Map(), faceMaterials = new Map(), irises = new Map();
+export const DOLL_SKIN = 0xf0cdb3;
 const bisque = new T.MeshPhysicalMaterial({
- color: 0xf0cdb3, roughness: .66, clearcoat: .18,
+ color: DOLL_SKIN, roughness: .66, clearcoat: .18,
  clearcoatRoughness: .52, sheen: .26, sheenRoughness: .72,
  sheenColor: new T.Color(0xffe6d4), metalness: 0,
  bumpMap: surfaceFinish('ceramic'), bumpScale: .00025,
