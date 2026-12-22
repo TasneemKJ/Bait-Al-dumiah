@@ -1,6 +1,6 @@
 # Bait Al-dumiah story bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-22 · changes need the owner
 
 What the house tells, in what order, in what voice, and the rules for the words that sell. Hidden `check:` tags
 hold the exact text in the named file; they were checked against HEAD with a tag checker when this was written
@@ -72,6 +72,14 @@ The last whisper, "Your room is ready. There are only four rooms.", is the hook 
 - **Closeness names:** Shy, Getting acquainted, Friends, Dear friends, Family (`bond0`-`bond4`).
 - **Milestones:** 13 in `MILESTONES`, from first-care (5 buttons) to all-gifts (40), each paid only when collected.
 
+### How a story is asked (first story, 2026-12-22)
+The card asks; the house answers. "A friend with a loose seam" asks which thread and where it went. Two signs in two
+rooms answer together: the red stitches left in Noor's bear (bedroom) and the mint leaf left on Sami's thread board
+(sewing room), the same leaf as on the tin (kitchen). The tin holds three threads; a wrong one is refused at the machine
+with the reason, and goes back. No text, glint, ring or arrow names a place until the player has asked for help three
+times; the answer is then given plainly.
+<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1]}; -->
+
 ## 6. Words that sell (studio rules applied here)
 - Name exact content; never "all", "every", "full" or "onward" about what a purchase gives (studio rule, owner
   2026-11-22). The in-app card does this: "At once: the door opens a crack, its first mending done, a jasmine on the
@@ -97,6 +105,16 @@ The last whisper, "Your room is ready. There are only four rooms.", is the hook 
 4. Address the player without gender (LANGUAGE.md).
 Gate: `npm test` (`tests/store-listing-compliance.test.mjs`, `tests/app-store.test.mjs`), then
 `node ios/store/check-listing.mjs` and the Arabic lint.
+
+### Recipe: Ask a story question
+1. Write what the player must combine: two signs, in two rooms, that answer only together (rule G3). One sign says
+   which, the other says where. Neither may say both.
+2. Put each sign on a thing of the house (`sign:true` in `INTERACTIVE_PROPS`), with its look for VoiceOver
+   (`object-<id>Story`, and `object-<id>MendedStory` for after).
+3. Give the chapter its number of helps per step in `STORY_QUESTIONS`, and the lines `-ask`, `-short`, `-help-n`.
+4. Offer the answer among others that look as likely, with a refusal that says why and returns it.
+Gate: `tests/story-is-worked-out-2026-12-22.test.mjs` (no text, glint or ring names the answer before help) and
+`tests/story-signs-2026-12-22.test.mjs`.
 
 ### Recipe: Add a whisper or a house line
 1. A whisper needs an ID added at the end of `SECRETS` and a matching `SECRET_COZY` entry (`src/content.js`); old
@@ -129,3 +147,4 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the first story is worked out from two signs (§5).

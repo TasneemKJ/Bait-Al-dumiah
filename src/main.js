@@ -58,7 +58,7 @@ function accessPick(data){
 function pickFromScene(data){
   if(!app.session.entered)return;
   if(data&&(data.wind||data.keyTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
-    data.nook||data.object||data.doll||data.ghost||data.slot||data.doorTap)){
+    data.nook||data.object||data.thread||data.doll||data.ghost||data.slot||data.doorTap)){
     app.audio?.wake?.();
     if(storage?.getItem?.('bait-al-dumiah.v1.haptics')!=='off')try{globalThis.navigator?.vibrate?.(8)}catch{}
   }
@@ -86,7 +86,11 @@ function pickFromScene(data){
   const firstTea=data.object==='prop:tea-set'&&app.state.cares===0&&!sim.wishGranted(app.state,'lina');
   // The object the story waits for acts on the first touch too (blind runs 2026-12-08: the tin's «tap again»
   // stalled three players); anything else still selects first. tests/quest-object-one-tap.test.mjs
-  const story=sim.storyStatus(app.state),questNext=!story.held&&data.object==='prop:'+story.next?.object;
+  // In the open tin a spool is taken by touching it.
+  if(data.thread)return dispatch('story-interact',{key:'prop:mint-tin',pick:data.thread});
+  // A chapter that asks a question gives nothing away: no object is quicker than the others.
+  const story=sim.storyStatus(app.state),questNext=sim.storyPointing(app.state)&&data.object!=='prop:mint-tin'&&
+   !story.held&&data.object==='prop:'+story.next?.object;
   if(data.object)dispatch(firstTea||questNext||storyUI?.selected===data.object?'activate-object':'select-object',
    data.object,'scene');
   // A first touch greets (she waves, a soft sound, nothing to read); touching her again opens her sheet.

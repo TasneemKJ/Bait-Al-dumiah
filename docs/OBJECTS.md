@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-22 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -43,7 +43,7 @@ All are built in code from the shared primitives (`src/render/primitives.js`); t
 
 ## 3. Props in the house (always there)
 `INTERACTIVE_PROPS`: tea-set (kitchen, tea), sewing-machine (studio, stitch), moon-bed and moon-mobile (bedroom,
-lullaby), parlor-sofa (parlor, play), and five story props: mint-tin, wash-basin (kitchen), music-cabinet,
+lullaby), parlor-sofa (parlor, play), two story signs (noor-bear, thread-board) and five story props: mint-tin, wash-basin (kitchen), music-cabinet,
 jasmine-window, doorstep (parlor). Each has a room-local position and a pick box size.
 <!-- check: src/content.js ::  {id:'moon-mobile',room:'bedroom',position:[-1.70,2.36,-.60],size:[.90,1.00,.30],icon:'music',activity:'lullaby'}, -->
 - Selection is two touches: the first selects, the second acts (`README.md` Controls; UI.md owns the ribbon).
@@ -56,9 +56,19 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
   `INTERACTIVE_PROPS`.
 <!-- check: src/render/levantine-setting.js ::  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door'; -->
 
+- **Noor's bear** (`noor-bear`): torn on the quilt until the first story mends it, in the
+  hand while carried, then by the pillow. One seam down its front: open below with cream stuffing and two red cross
+  stitches `0xa8383a` holding above, then the same seam closed with six.
+- **Sami's thread board** (`thread-board`): five brass-backed pegs, three empty, one toothed mint leaf `0x3f9669` left
+  behind; the three threads hang there again after the story.
+- **The open tin**: red `0xa8383a`, blue `0x7fa3c8`, ochre `0xe3bd6a`, at least 1.4 to 1 apart in lightness
+  (`tests/story-signs-2026-12-22.test.mjs`).
+<!-- check: src/render/thread-props.js :: export const THREAD_COLORS={red:0xa8383a,blue:0x7fa3c8,ochre:0xe3bd6a}; -->
+
 ## 4. Carried items
-`STORY_ITEMS`: red-thread, mended-bear, brass-key, bent-cylinder, repaired-cylinder, water-ewer, jasmine-sprig,
-guest-cup. Only one is held at a time; "saved progress derives inventory", so the hand is never saved on its own.
+`STORY_ITEMS`: red-thread, blue-thread, ochre-thread, mended-bear, brass-key, bent-cylinder, repaired-cylinder, water-ewer, jasmine-sprig,
+guest-cup. Only one is held at a time; "saved progress derives inventory", so the hand is never saved on its own;
+the one exception is which thread was taken (`story.pick`), kept only while it is in the hand.
 <!-- check: src/content.js :: // Stable story steps define the only carried item; saved progress derives inventory. -->
 
 ## 5. The visitor's things
@@ -123,3 +133,4 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board and the three threads (§3, §4).

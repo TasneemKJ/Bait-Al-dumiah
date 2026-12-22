@@ -17,6 +17,9 @@ export function nearestTarget(targets,camera,rect,x,y,slop=36){
  return best;
 }
 
+// A small thing that lies inside a larger one's touch volume (the bear on the bed, a spool in the tin) answers first.
+export const firstHit=hits=>(hits.find(h=>h.object.userData.inner)??hits[0])?.object??null;
+
 // The room whose open front a ray crosses (the house's facade plane), or null outside the house.
 const facade=new Plane(),crossing=new Vector3(),normal=new Vector3(0,0,1);
 export function roomUnder(ray,house){
@@ -62,7 +65,7 @@ export function bindScenePointers(w,{onPick,onError}){
  const aim=e=>{const rect=canvas.getBoundingClientRect();
   mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   return ray};
- const cast=(e,targets)=>aim(e).intersectObjects(targets,false)[0]?.object??null;cast.ray=aim;
+ const cast=(e,targets)=>firstHit(aim(e).intersectObjects(targets,false));cast.ray=aim;
  const music=musicGestures(w,onPick,cast);
  const pointerup=e=>{
   scenePointers.delete(e.pointerId);
@@ -71,7 +74,7 @@ export function bindScenePointers(w,{onPick,onError}){
   const rect=canvas.getBoundingClientRect();aim(e);
   const targets=st.placement?slots.targets:[...residents.targets,...objects.targets,...mischief.targets,
     ...musicBoxes.targets,...(courtyard?.doorHit?[courtyard.doorHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
-  const exact=ray.intersectObjects(targets,false)[0]?.object;
+  const exact=firstHit(ray.intersectObjects(targets,false));
   const hit=exact??(st.placement?null:nearestTarget(targets,camera,rect,e.clientX,e.clientY));
   // On the whole house a prop is a few pixels wide, so a touch on or near one opens its room first
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.

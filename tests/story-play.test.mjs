@@ -22,7 +22,7 @@ const saved=s=>JSON.stringify(s);
 
 test('fresh house offers an empty-handed first discovery without prerequisites',()=>{
  const s=sim.createState();
- assert.deepEqual(s.story,{chapter:0,step:0,lastAction:null,lastActionAt:-10});
+ assert.deepEqual(s.story,{chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0});
  assert.equal(typeof sim.storyStatus,'function');
  const status=sim.storyStatus(s);
  assert.equal(status.chapter.id,'mended-friend');assert.equal(status.index,0);assert.equal(status.step,0);
@@ -37,7 +37,7 @@ test('eleven deliberate object actions carry one item and pay exactly 48 once-on
   const [id,held,reward,chapterId]=route[i],step=i<3?i:i<7?i-3:i-7;
   s.elapsed=i+1;
   const result=use(s,id);earned+=reward;
-  assert.deepEqual(result,{ok:true,chapterComplete:reward>0,reward,chapterId,step,message:`story-${chapterId}-${step}-done`,effect:id,held});
+  assert.deepEqual(result,{ok:true,chapterComplete:reward>0,reward,chapterId,step,message:i?`story-${chapterId}-${step}-done`:'story-mended-friend-took-red',effect:id,held});
   assert.equal(s.buttons,earned);assert.equal(s.earnedToday,earned);
   assert.equal(s.story.lastAction,'prop:'+id);assert.equal(s.story.lastActionAt,s.elapsed);
   const status=sim.storyStatus(s);assert.equal(status.held,held);assert.equal(status.progress,i+1);
@@ -92,7 +92,7 @@ test('every carried item and completed chapter persists through version-one relo
 
 test('old and malformed story records load safe defaults with no extra reward',()=>{
  const baseline=sim.createState();delete baseline.story;
- const defaults={chapter:0,step:0,lastAction:null,lastActionAt:-10};
+ const defaults={chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0};
  for(const story of [undefined,null,[],true,'chapter',{}]){
   const s=sim.restore(JSON.stringify({...baseline,story}));assert.deepEqual(s.story,defaults);assert.equal(s.buttons,36);
  }
@@ -108,7 +108,7 @@ test('restored story indices and timestamps stay within valid current chapter bo
   [{chapter:2.8,step:2.9,lastAction:'prop:tea-set',lastActionAt:7},{chapter:2,step:2,lastAction:'prop:tea-set',lastActionAt:7}],
   [{chapter:999,step:999,lastAction:'prop:doorstep',lastActionAt:15},{chapter:3,step:0,lastAction:'prop:doorstep',lastActionAt:15}],
  ];
- for(const [story,want] of fixtures)assert.deepEqual(sim.restore(JSON.stringify({...base,story})).story,want);
+ for(const [story,want] of fixtures)assert.deepEqual(sim.restore(JSON.stringify({...base,story})).story,{pick:null,help:0,...want});
  const finished=sim.restore(JSON.stringify({...base,story:{chapter:999,step:999}}));
  assert.equal(sim.storyStatus(finished).held,null);assert.equal(use(finished,'mint-tin').reason,'storyFinished');assert.equal(finished.buttons,36);
 });
@@ -182,6 +182,6 @@ test('paused and invalid story replay are rejected without any mutation',()=>{
 });
 
 test('bear mending starts physical scene work before it can return the carried bear',()=>{
- const s=sim.createState();sim.interactStory(s,'prop:mint-tin');const before=structuredClone(s.story);
+ const s=sim.createState();sim.interactStory(s,'prop:mint-tin','red');const before=structuredClone(s.story);
  const result=sim.interactStory(s,'prop:sewing-machine');assert.equal(result.startedActivity,'stitch');assert.equal(result.mode,'mend');assert.deepEqual(s.story,before);assert.equal(sim.storyStatus(s).held,'red-thread');assert.equal(sim.stitchStatus(s).sections.length,2);assert.equal(sim.finishStitch(s).reason,'stitchNotReady');sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'red-thread');
 });

@@ -114,9 +114,7 @@ function studio(p){
  unifyPaintedColors(studioChair);batch(studioChair);studioChair.userData.noBatch=true;
  box(p,1.50,.35,-.63,.65,.68,.76,0xb99a81,true);box(p,1.50,.7,-.63,.70,.09,.8,P.cream);books(p,1.25,.75,-.62);
  window(p,-1.35,1.30,0xb1a2c3,[]);
- box(p,.50,2.04,-1.40,1.30,.73,.04,0xd2bba0);
- for(let i=0;i<5;i++){line(p,[.02+i*.25,2.33,-1.34],[.02+i*.25,1.90,-1.34],.008,P.wood);
- cylinder(p,.02+i*.25,2.12,-1.3,.071,.19,[P.rose,P.mint,P.cream,P.lavender,P.gold][i]).rotation.x=Math.PI/2}
+ // The thread board on this wall is a story landmark (story-props.js): its pegs change with the save.
  return studioChair;
 }
 function bedroom(p){

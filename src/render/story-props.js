@@ -3,6 +3,8 @@ import {ROOMS} from '../content.js';
 import {storyStatus} from '../simulation.js';
 import {palette as P,box,cylinder,ring,line,mat,glaze,cup,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
+import {mintLeaf,buildBoard,buildTinSpools,buildSeam,
+ buildClosedSeam} from './thread-props.js';
 
 // Authored story landmarks are a view of the save, never an inventory or clock.
 // Small painted parts share vertex colour; walnut, brass, enamel and cloth retain their finish.
@@ -34,14 +36,14 @@ parent.add(petal)}ball(parent,x,y,z+.008,.012,.012,.009,0xd8b26e)}
 function buildTin(root,staticParts){
  const tin=anchor(root,'story-mint-tin','kitchen',[-.30,1.04,-1.04]),enamel=glaze(0x2b7657);
  cylinder(tin,0,.13,0,.20,.26,enamel);ring(tin,0,.262,0,.202,.015,P.gold,true);
- cylinder(tin,0,.266,0,.178,.010,P.ink);box(tin,0,.135,.198,.18,.11,.014,P.cream);
- box(tin,.06,.25,.12,.04,.045,.11,0xc64947);
- const emblem=ball(tin,0,.137,.211,.046,.033,.009,0x3f9669);emblem.rotation.z=.5;
+ cylinder(tin,0,.266,0,.178,.010,P.ink);box(tin,0,.135,.198,.21,.20,.014,P.cream);
+ mintLeaf(tin,0,.142,.207,.15,.18);
  staticParts(tin);
  const tinLid=group(tin,'story-mint-tin-lid');tinLid.position.set(0,.28,-.175);
  cylinder(tinLid,0,0,.175,.21,.038,enamel);ring(tinLid,0,.021,.175,.205,.011,P.gold,true);
  ball(tinLid,0,.042,.175,.026,.022,.026,P.gold);finish(tinLid);
- return {tinLid};
+ const tinSpools=group(tin,'story-tin-spools');buildTinSpools(tinSpools);finish(tinSpools);
+ return {tinLid,tinSpools};
 }
 
 function buildCabinet(root,staticParts){
@@ -91,8 +93,10 @@ function buildBasin(root,staticParts){
  return {water,ripple};
 }
 
+// Torn, it lies on the quilt in plain view; mended, it sleeps before the pillow. Neither is behind a bedpost.
+export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.36,.90,-.62];
 function buildBear(root,staticParts){
- const bear=anchor(root,'story-mended-bear','bedroom',[.09,.875,-1.03]),cloth=craftMaterial(0xc19778,'fabric');
+ const bear=anchor(root,'story-mended-bear','bedroom',BEAR_HOME),cloth=craftMaterial(0xc19778,'fabric');
  bear.rotation.y=-.22;
  ball(bear,0,.16,0,.115,.15,.085,cloth);ball(bear,0,.35,0,.14,.12,.095,cloth);
  for(const x of [-.10,.10]){ball(bear,x,.435,0,.052,.052,.034,cloth);
@@ -100,13 +104,11 @@ function buildBear(root,staticParts){
  ball(bear,0,.31,.085,.062,.041,.025,P.cream);
  for(const x of [-.043,.043])ball(bear,x,.37,.088,.011,.013,.009,P.ink);
  ball(bear,0,.324,.109,.015,.011,.008,P.ink);
- const earnedPatch=box(bear,.038,.17,.086,.080,.085,.012,P.cream);earnedPatch.name='story-earned-bear-patch';
- // Completed mending leaves actual red thread on the saved household bear.
- for(let i=0;i<3;i++){const stitch=box(bear,.011+i*.027,.208,.096,.009,.022,.006,0xb44946);
- stitch.name='story-earned-red-stitch-'+i;stitch.rotation.z=i%2?.45:-.45}
- for(let i=0;i<4;i++){const stitch=box(bear,-.068+i*.044,.257,.096,.009,.027,.006,0xb44946);
- stitch.name='story-earned-red-seam-'+i;stitch.rotation.z=i%2?.45:-.45}finish(bear);
- return {bear};
+ // Before: an open seam with the stuffing out, and four red cross stitches still holding at one end.
+ const torn=group(bear,'story-bear-torn');buildSeam(torn);
+ finish(torn);const earned=group(bear,'story-bear-mended');
+ buildClosedSeam(earned);finish(earned);finish(bear);
+ return {bear,torn,earned};
 }
 
 function buildDoorstep(root,staticParts){
@@ -135,21 +137,24 @@ function buildDoorstep(root,staticParts){
  return {tea,guest,glow,shade};
 }
 
+const BOARD_AT=['story-thread-board','studio',[.62,1.80,-1.39]];
 export function createStoryProps(parent){
  const root=new T.Group();root.name='hidden-house-stories';root.userData.noBatch=true;parent.add(root);
  const staticArt=new T.Group();staticArt.name='story-static-furnishings';root.add(staticArt);
  const staticParts=landmark=>{finish(landmark);root.updateWorldMatrix(true,true);
  for(const mesh of [...landmark.children])staticArt.attach(mesh)};
- const {tinLid}=buildTin(root,staticParts),{door,mechanism,dancer}=buildCabinet(root,
+ const {tinLid,tinSpools}=buildTin(root,staticParts),{leaf,back}=buildBoard(anchor(root,...BOARD_AT),group,finish,
+   staticParts),{door,mechanism,dancer}=buildCabinet(root,
    staticParts),{blooms}=buildJasmine(root,staticParts);
- const {water,ripple}=buildBasin(root,staticParts),{bear}=buildBear(root,staticParts);
+ const {water,ripple}=buildBasin(root,staticParts),{bear,torn,earned}=buildBear(root,staticParts);
  const {tea,guest,glow,shade}=buildDoorstep(root,staticParts);
  finish(staticArt);
- const all=[tinLid,door,mechanism,dancer,blooms,bear,tea,guest];all.forEach(g=>g.userData.noBatch=true);
+ const all=[tinLid,tinSpools,leaf,back,torn,earned,door,mechanism,dancer,blooms,bear,tea,guest];
+ all.forEach(g=>g.userData.noBatch=true);
  let snapshot={tinOpen:false,cabinetOpen:false,bearVisible:false,musicRepaired:false,
    jasmineBloomed:false,guestVisible:false};
- let visualTime=null;
- return {root,update(state,nightMix=0){
+ let visualTime=null;const bearRoom=ROOMS.find(r=>r.id==='bedroom');
+ return {root,update(state,nightMix=0,looking=null){
   const story=storyStatus(state),still=state.settings.reducedMotion,mix=Math.max(0,Math.min(1,nightMix));
   // Initialize from the save even when the first frame is paused. Reduced
   // motion changes poses, never the age of a deliberate story interaction.
@@ -161,7 +166,11 @@ export function createStoryProps(parent){
   // Fold nearly flat beside the case; a shallow swing would enter the owned
   // right-hand keepsake slot even though the cabinet body itself is clear.
   door.rotation.y=snapshot.cabinetOpen?-3.05:0;
-  bear.visible=snapshot.bearVisible;blooms.visible=snapshot.jasmineBloomed;tea.visible=snapshot.guestVisible;
+  // The torn bear waits on the bed; in the hand it is gone from there; mended, it is home.
+  const first=story.index===0,choosing=first&&story.step===0&&looking==='prop:mint-tin';
+  bear.visible=!(first&&story.step===2);torn.visible=first;earned.visible=!first;
+  leaf.visible=first;back.visible=!first;tinSpools.visible=choosing;
+  if(choosing)snapshot.tinOpen=true;blooms.visible=snapshot.jasmineBloomed;tea.visible=snapshot.guestVisible;
   dancer.visible=snapshot.musicRepaired;mechanism.visible=snapshot.musicRepaired;
   const phase=Math.max(0,visualTime-(state.story?.lastActionAt??-10)),active=phase<2.2&&!still;
   const musicPlaying=snapshot.musicRepaired&&state.story?.lastAction==='prop:music-cabinet'&&phase<6&&!still;
@@ -182,7 +191,8 @@ export function createStoryProps(parent){
   tinLid.rotation.x=(snapshot.tinOpen?-2.1:0)-(state.story?.lastAction==='prop:mint-tin'?response:0);
   blooms.rotation.z=state.story?.lastAction==='prop:jasmine-window'?response:0;
   const bearCue=state.story?.lastAction==='prop:moon-bed'?response:0;
-  bear.rotation.z=bearCue;bear.position.y=.875+Math.abs(bearCue)*.18;
+  bear.rotation.z=bearCue;const lies=first?BEAR_TORN:BEAR_HOME;
+  bear.position.set(bearRoom.x+lies[0],bearRoom.y+lies[1]+Math.abs(bearCue)*.18,lies[2]);
   bear.scale.set(1+Math.abs(bearCue)*.22,1-Math.abs(bearCue)*.18,1+Math.abs(bearCue)*.22);
  },status(){return {...snapshot}}};
 }

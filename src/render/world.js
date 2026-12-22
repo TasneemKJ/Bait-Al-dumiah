@@ -1,5 +1,6 @@
 import {buildScene,disposeScene} from './world-scene.js';
-import {bindScenePointers} from './world-pointers.js';
+import {leanFraming} from './lean-camera.js';
+import {bindScenePointers,firstHit} from './world-pointers.js';
 import {applyWorkActivity} from './world-work.js';
 import {cameraApi} from './world-camera.js';
 import {renderFrame} from './world-frame.js';
@@ -17,10 +18,12 @@ import {createCameraMove} from './camera-motion.js';
 import {createRoomPresentation} from './room-presentation.js';
 
 // The camera pose for what the player is looking at: a ritual table, a resident, a room or the whole house.
-function focusPoseFor(st,canvas,residents,house,presentation){
+function focusPoseFor(st,canvas,residents,house,presentation,objects){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h);
  if(st.stitchActive)return stitchFraming(w,h);
+ const near=st.lean&&objects.targets.find(t=>t.userData.object===st.lean);
+ if(near)return leanFraming(w,h,near.getWorldPosition(new T.Vector3()).toArray(),near.scale.toArray());
  const p=st.focusedDoll?residents.position(st.focusedDoll):null;
  if(p){p.add(house.root.position);return portraitFraming(w,h,p.toArray())}
  if(st.homeStage&&!st.focusedRoom)return homeFraming(w,h,st.homeStage);
@@ -34,7 +37,7 @@ function pickObject({canvas,camera,ray,mouse,objects},x,y){
  const rect=canvas.getBoundingClientRect();
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
  mouse.set((x-rect.left)/rect.width*2-1,-(y-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
- const hit=ray.intersectObjects(objects.targets,false)[0]?.object.userData.object;
+ const hit=firstHit(ray.intersectObjects(objects.targets,false))?.userData.object;
  if(hit)return hit;
  let best=null,bestD=PICK_SLOP*PICK_SLOP;
  for(const target of objects.targets){
@@ -81,6 +84,13 @@ const homeStageApi=({st,working,resize,cameraMove,focusPose})=>({setHomeStage(st
 function panStart(cameraMove,controls,st,working){
  return ()=>{cameraMove.cancel();if(!working()&&!st.homeStage)st.panBase={y:controls.target.y,z:controls.target.z}};
 }
+// Looking close (2026-12-22): a chosen thing fills the picture; letting it go glides back to its room.
+const lookApi=({objects,st,working,cameraMove,focusPose})=>{
+ const glide=()=>{st.panBase=null;if(!working())cameraMove.moveTo(focusPose(),st.reducedMotion)};
+ return {selectObject(key,state){if(!objects.select(key))return false;if(state)objects.sync(state);
+  if(!working()){st.lean=key;glide()}return true},
+  clearObjectSelection(){objects.clear();if(st.lean){st.lean=null;glide()}}};
+};
 export function createWorld(canvas,{onPick,onError}){
  const parts=buildScene(canvas);
  const {renderer,scene,camera,controls,house,residents,portraitCache,preview,objects,teaTable,sewingPlay,
@@ -95,9 +105,9 @@ export function createWorld(canvas,{onPick,onError}){
  const presentation=createRoomPresentation(resized=>{if(st.focusedRoom&&
    !st.focusedDoll)cameraMove.moveTo(focusPose(),st.reducedMotion||resized)},
    ()=>Boolean(objects.selected)||!st.requestedEnabled||scenePointers.size>0);
- function focusPose(){return focusPoseFor(st,canvas,residents,house,presentation)}
+ function focusPose(){return focusPoseFor(st,canvas,residents,house,presentation,objects)}
  function applyFraming(){st.panBase=null;cameraMove.moveTo(focusPose(),true)}
- function home(){if(working())return;st.focusedRoom=null;st.focusedDoll=null;applyFraming()}
+ function home(){if(working())return;st.focusedRoom=null;st.focusedDoll=null;st.lean=null;applyFraming()}
  home();
  const ray=new T.Raycaster(),mouse=new T.Vector2();
  const objectAt=(x,y)=>st.lost||working()?null:pickObject({canvas,camera,ray,mouse,objects},x,y);
@@ -125,7 +135,7 @@ export function createWorld(canvas,{onPick,onError}){
   ...picking,renderer,camera,scene,home,syncViewport,setTeaActive,setStitchActive,setChimeActive,
     setChimeSelection(index){st.chimeSelection=Number.isInteger(index)&&index>=0&&index<4?index:-1},
   welcomeBack(times){residents.greetAll(times)},greet(id){residents.greet(id)},
-    selectObject(key){return objects.select(key)},clearObjectSelection(){objects.clear()},objectAt,
+...lookApi(w),objectAt,
     objectPositions(){return objects.project(camera,canvas.clientWidth,canvas.clientHeight)},
   setPresentation(value,viewport){if(!working())presentation.update(value,viewport)},...homeStageApi(w),
   visualStatus(){return visualStatus(w)},getPortraits(){return portraitCache.getAll()},

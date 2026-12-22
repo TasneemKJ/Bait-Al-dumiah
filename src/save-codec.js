@@ -1,5 +1,6 @@
 import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,MILESTONES,SEW_DAILY,BASKET_MAX,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,
-  ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS,STITCH_PATTERNS} from './content.js';
+  ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS,
+  STORY_QUESTIONS,STORY_THREADS,STITCH_PATTERNS} from './content.js';
 import {createState} from './sim-state.js';
 import {clamp,integer,has} from './sim-util.js';
 import {restoreArc} from './sim-arc.js';
@@ -28,6 +29,18 @@ export function readSave(raw){
  return {ok:true,state:restoreValid(current)};
 }
 export function restore(raw){return readSave(raw).state}
+function restoreStory(s,v){
+ if(v.story&&typeof v.story==='object'&&!Array.isArray(v.story)){
+  s.story.chapter=integer(v.story.chapter,0,STORY_CHAPTERS.length);
+  const chapter=STORY_CHAPTERS[s.story.chapter];s.story.step=chapter?integer(v.story.step,0,chapter.steps.length-1):0;
+  s.story.lastAction=INTERACTIVE_PROPS.some(p=>'prop:'+p.id===v.story.lastAction)?v.story.lastAction:null;
+  const turns=chapter&&STORY_QUESTIONS[chapter.id]?.[s.story.step];
+  s.story.help=turns?integer(v.story.help,0,turns):0;
+  const holding=s.story.chapter===0&&s.story.step===1;
+  s.story.pick=holding&&STORY_THREADS.includes(v.story.pick)?v.story.pick:null;
+  s.story.lastActionAt=Number.isFinite(v.story.lastActionAt)?clamp(v.story.lastActionAt,-10,s.elapsed):-10;
+ }
+}
 function restoreValid(v){
  const s=createState();
  s.elapsed=clamp(v.elapsed,0,1e9);s.clock=clamp(v.clock,0,239.999);s.day=integer(v.day,1,99999);
@@ -65,12 +78,7 @@ function restoreValid(v){
  if(Array.isArray(v.activities?.stitchRecords))s.activities.stitchRecords=s.activities.stitchRecords.map((_,
    i)=>Number.isFinite(v.activities.stitchRecords[i])?integer(v.activities.stitchRecords[i],0,100):null);
  for(const r of ROOMS)s.restoration[r.id]=integer(v.restoration?.[r.id],0,3);
- if(v.story&&typeof v.story==='object'&&!Array.isArray(v.story)){
-  s.story.chapter=integer(v.story.chapter,0,STORY_CHAPTERS.length);
-  const chapter=STORY_CHAPTERS[s.story.chapter];s.story.step=chapter?integer(v.story.step,0,chapter.steps.length-1):0;
-  s.story.lastAction=INTERACTIVE_PROPS.some(p=>'prop:'+p.id===v.story.lastAction)?v.story.lastAction:null;
-  s.story.lastActionAt=Number.isFinite(v.story.lastActionAt)?clamp(v.story.lastActionAt,-10,s.elapsed):-10;
- }
+ restoreStory(s,v);
  const ids=list=>Array.isArray(list)?MILESTONES.filter(m=>list.includes(m.id)).map(m=>m.id):[];
  s.milestones=ids(v.milestones);s.achieved=ids([...ids(v.achieved),...s.milestones]);
  // Veterans have already met the night: no first-night hint for a save with history.

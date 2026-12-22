@@ -32,7 +32,9 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  if(heading&&heading.textContent!==headingText)heading.textContent=headingText;
  for(const [key,value] of Object.entries(values)){const el=host.querySelector(`[data-value="${key}"]`);
  if(el&&el.textContent!==value)el.textContent=value}
- const {copy,label,ico,arrived}=nextStep(s,t,n,host.dataset.focusRoom);
+ const {copy,label:full,ico,arrived,folded}=nextStep(s,t,n,host.dataset.focusRoom);
+ // Folded, the card still asks its question; open, its button is the help.
+ const label=folded&&host.querySelector('.objective').dataset.expanded==='false'?folded:full;
  host.querySelector('.objective').dataset.arrived=String(Boolean(arrived));
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');

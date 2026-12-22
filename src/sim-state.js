@@ -19,7 +19,7 @@ export function createState(){
     lastReward:Object.fromEntries(ACTIVITIES.map(a=>[a.id,-ACTIVITY_COOLDOWN])),teaRecords:[null,null,
       null,null],stitchRecords:[null,null,null,null],active:null,hoop:null},
   restoration:Object.fromEntries(ROOMS.map(r=>[r.id,0])),
-  story:{chapter:0,step:0,lastAction:null,lastActionAt:-10},
+  story:{chapter:0,step:0,lastAction:null,lastActionAt:-10,pick:null,help:0},
   introSeen:false,arc:freshArc(),mischief:freshMischief(),music:freshMusic(),
   settings:{locale:'en',muted:true,reducedMotion:false,quality:'auto',largeText:false}};
 }

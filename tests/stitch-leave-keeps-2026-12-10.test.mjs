@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 // 2026-12-10 blind run (studio/play/2026-12-10-03-18-blind-drive.md): both seams of Nour's bear sewn (2/2), a tap below
 // the table missed the cloth, «اترك القماش» left the work, and the machine began again at 0/2 with the goal unmoved.
 function sewnBear(){
- const s=sim.createState();sim.interactStory(s,'prop:mint-tin');sim.interactStory(s,'prop:sewing-machine');
+ const s=sim.createState();sim.interactStory(s,'prop:mint-tin','red');sim.interactStory(s,'prop:sewing-machine');
  fillStitch(s);assert.equal(sim.stitchStatus(s).ready,true);return s;
 }
 test('leaving a ready seam finishes it and the story moves on',()=>{
@@ -14,7 +14,7 @@ test('leaving a ready seam finishes it and the story moves on',()=>{
  sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'mended-bear');
 });
 test('leaving an unfinished seam changes nothing',()=>{
- const s=sim.createState();sim.interactStory(s,'prop:mint-tin');sim.interactStory(s,'prop:sewing-machine');
+ const s=sim.createState();sim.interactStory(s,'prop:mint-tin','red');sim.interactStory(s,'prop:sewing-machine');
  assert.equal(sim.finishReadyStitch(s),null);sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'red-thread');
 });
 test('a finished seam is not finished twice',()=>{

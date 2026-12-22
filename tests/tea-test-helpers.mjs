@@ -23,7 +23,7 @@ export function fillStitch(s,dt=.05,advance=delta=>sim.step(s,delta)){
 }
 export function finishStitch(s,dt=.05,advance){fillStitch(s,dt,advance);return sim.finishStitch(s)}
 export function storyAction(s,id,onStep){
- const result=sim.interactStory(s,'prop:'+id);if(!result.startedActivity)return result;
+ const result=sim.interactStory(s,'prop:'+id,id==='mint-tin'?'red':undefined);if(!result.startedActivity)return result;
  const advance=dt=>{sim.step(s,dt);onStep?.(dt)};
  const completed=result.startedActivity==='tea'?finishTea(s,advance):result.startedActivity==='stitch'?finishStitch(s,.05,advance):null;
  assert.ok(completed,'unknown physical story activity');sim.endActivity(s);return completed.storyResult;

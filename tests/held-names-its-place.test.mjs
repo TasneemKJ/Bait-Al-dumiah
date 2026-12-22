@@ -9,7 +9,9 @@ import {storyMarkup} from '../src/story-ui.js';
 import {STORY_ITEMS} from '../src/content.js';
 
 function holding(locale){
- const s=sim.createState();s.settings.locale=locale;sim.interactStory(s,'prop:mint-tin');
+ const s=sim.createState();s.settings.locale=locale;sim.interactStory(s,'prop:mint-tin','red');
+ // Since 2026-12-22 the place is named only after help is asked for (story-is-worked-out-2026-12-22.test.mjs).
+ assert.equal(sim.askStoryHelp(s).ok,true);
  const status=sim.storyStatus(s);assert.equal(status.held,'red-thread');
  const t=k=>translate(locale,k),held=STORY_ITEMS.find(i=>i.id===status.held);
  return {s,t,held};

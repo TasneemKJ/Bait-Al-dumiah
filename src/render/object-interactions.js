@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,SLOTS} from '../content.js';
-import {storyStatus} from '../simulation.js';
+import {storyStatus,storyPointing} from '../simulation.js';
+import {BEAR_TORN,BEAR_HOME} from './story-props.js';
+import {createThreadTargets} from './thread-props.js';
 import {softTexture} from './textiles.js';
 import {buildDropTargetCue,updateDropTargetCue} from './drop-target-cue.js';
 
@@ -10,6 +12,24 @@ function makeRing(inner,outer,color,opacity,parent,name){
  const m=new T.Mesh(new T.RingGeometry(inner,outer,36),new T.MeshBasicMaterial({color,transparent:true,
    opacity,side:T.DoubleSide,depthWrite:false}));
  m.rotation.x=-Math.PI/2;if(name)m.name=name;parent.add(m);return m;
+}
+// The bear's touch volume follows it: torn on the quilt, in the player's hand (none), or home by the pillow.
+function syncStoryTargets(state,selected,threads,bear){
+ const st=storyStatus(state),first=st.index===0,room=ROOMS.find(r=>r.id==='bedroom'),at=first?BEAR_TORN:BEAR_HOME;
+ threads.update(first&&st.step===0&&selected==='prop:mint-tin');
+ bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+.225,at[2]);
+}
+// The glint and ring on the object the story waits for: only once the player has asked for the answer.
+function pointAtNext(state,{targets,selected,glow,nextRing,hideGuides}){
+ const next=storyPointing(state)?storyStatus(state).next:null,target=next&&targets.get('prop:'+next.object);
+ const showCue=Boolean(target)&&!state.paused&&!hideGuides;
+ glow.visible=showCue;nextRing.visible=showCue&&selected!==('prop:'+next?.object);
+ if(target){const wave=state.settings.reducedMotion?1:.5+.5*Math.sin(state.elapsed*2.4);
+ glow.position.copy(target.position);glow.position.y+=target.scale.y/2+.18+wave*.06;
+ glow.scale.setScalar(.44+.12*wave);glow.material.opacity=.62+.26*wave;
+ nextRing.position.set(target.position.x,target.position.y-target.scale.y/2+.02,target.position.z);
+ nextRing.scale.setScalar(Math.max(.55,target.scale.x+.14+wave*.1));
+ nextRing.material.opacity=.42+.32*wave}
 }
 export function createObjectInteractions(parent){
  const root=new T.Group();root.name='object-interactions';parent.add(root);
@@ -30,13 +50,17 @@ export function createObjectInteractions(parent){
   target.position.set(r.x+position[0],r.y+position[1],position[2]);
   target.scale.set(...size);target.userData.room=room;return target;
  }
- for(const p of INTERACTIVE_PROPS)add('prop:'+p.id,p.room,p.position,p.size);
+ for(const p of INTERACTIVE_PROPS){const t=add('prop:'+p.id,p.room,p.position,p.size);t.userData.inner=Boolean(p.inner)}
+ const threads=createThreadTargets(root,ROOMS.find(r=>r.id==='kitchen'),geometry,material);
+ const syncStory=state=>syncStoryTargets(state,selected,threads,targets.get('prop:noor-bear'));
  function clear(){selected=null;frame.visible=false}
- return {root,frame,get targets(){return [...targets.values()]},get selected(){return selected},clear,
+ const shown=()=>[...targets.values()].filter(t=>t.visible);
+ return {root,frame,sync:syncStory,get targets(){return [...shown(),...threads.list]},get selected(){return selected},
+  clear,
   select(key){if(!targets.has(key))return false;selected=key;burstAt=lastElapsed;
   const t=targets.get(key);burst.position.set(t.position.x,t.position.y-t.scale.y/2+.025,t.position.z);return true},
   update(state,hideGuides=false){
-   lastElapsed=state.elapsed||0;
+   lastElapsed=state.elapsed||0;syncStory(state);
    const live=new Set(INTERACTIVE_PROPS.map(p=>'prop:'+p.id));
    for(const d of state.decor){const slot=SLOTS[d.slot],
      height=d.item==='rug'?.08:d.item==='mobile'?1.2:d.item==='lamp'?1.3:.85;
@@ -54,15 +78,7 @@ export function createObjectInteractions(parent){
    const showBurst=burstAt>0&&age>=0&&age<.55&&!state.settings.reducedMotion&&!hideGuides;
    burst.visible=showBurst;
    if(showBurst){const p=age/.55;burst.scale.setScalar(.8+p*1.6);burst.material.opacity=.72*(1-p)}
-   const next=storyStatus(state).next,target=next&&targets.get('prop:'+next.object);
-   const showCue=Boolean(target)&&!state.paused&&!hideGuides;
-   glow.visible=showCue;nextRing.visible=showCue&&selected!==('prop:'+next?.object);
-   if(target){const wave=state.settings.reducedMotion?1:.5+.5*Math.sin(state.elapsed*2.4);
-   glow.position.copy(target.position);glow.position.y+=target.scale.y/2+.18+wave*.06;
-   glow.scale.setScalar(.44+.12*wave);glow.material.opacity=.62+.26*wave;
-   nextRing.position.set(target.position.x,target.position.y-target.scale.y/2+.02,target.position.z);
-   nextRing.scale.setScalar(Math.max(.55,target.scale.x+.14+wave*.1));
-   nextRing.material.opacity=.42+.32*wave}
+   pointAtNext(state,{targets,selected,glow,nextRing,hideGuides});
    updateDropTargetCue(dropCue,state,targets,hideGuides);
   },
   project(camera,width,height){root.updateWorldMatrix(true,true);

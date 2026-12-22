@@ -2,13 +2,14 @@
 // Two blind critics (2026-12-06) held the item, dragged it to the wrong things and were refused four times,
 // with no sign of where it fits. While an item is held, the object it fits gets a soft cream ring.
 // Quiet by design: no words, no sparkle, the same palette as the grab cue.
-import {storyStatus} from '../simulation.js';
+import {storyStatus,storyPointing} from '../simulation.js';
 import {INTERACTIVE_PROPS} from '../content.js';
 
 // The targets the story accepts a held item on: the next object, when something is held. Every other key
 // gets accepts:null, so it can never be cued.
-export function dropTargetsFor(status, keys) {
-  const next = status.next && status.held ? 'prop:' + status.next.object : null;
+// `pointing` is false while a chapter's question is open: then no ring gives the answer away.
+export function dropTargetsFor(status, keys, pointing = true) {
+  const next = pointing && status.next && status.held ? 'prop:' + status.next.object : null;
   return keys.map(key => ({ key, accepts: key === next ? status.held : null }));
 }
 
@@ -32,7 +33,8 @@ export function buildDropTargetCue(T, parent) {
 /** Each frame: shows the ring on the one target that takes the held item (at most one), or hides it. */
 export function updateDropTargetCue(c, state, targets, hideGuides) {
   const status = storyStatus(state), keys = INTERACTIVE_PROPS.map(p => 'prop:' + p.id);
-  const cues = state.paused || hideGuides ? [] : dropTargetCue(status.held, dropTargetsFor(status, keys),
+  const cues = state.paused || hideGuides ? [] : dropTargetCue(status.held,
+    dropTargetsFor(status, keys, storyPointing(state)),
     state.settings.reducedMotion ? 0 : state.elapsed * 1000);
   const cue = cues[0], target = cue ? targets.get(cue.key) : null;
   if (!cue || !target) { c.ring.visible = false; return; }

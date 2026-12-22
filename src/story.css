@@ -169,11 +169,8 @@
 .night .object-ribbon .ribbon-feedback{display:block;color:#f1ddbb}
 #ui[data-object-selected]:not([data-object-selected=""]) .visitor-hint{display:none}
 
-/* Keep selected scene props where they were touched. Responsive paper uses
-   the clear measured edge instead of asking the camera to flee it. */
-@media(max-width:680px) and (orientation:portrait),(max-height:560px) and (orientation:landscape){
- .story-playfield[data-ribbon-edge="top"] .object-ribbon{top:var(--ribbon-top,calc(136px + env(safe-area-inset-top)));bottom:auto}
-}
+/* A message stands on the highest paper (story-ui.js liftMessages), never over it. */
+#app #ui[data-papers=true] #toast{top:auto;bottom:var(--paper-lift)}
 
 .story-playfield[data-target-dir] .held-item::after{content:'\2192';position:absolute;top:50%;inset-inline-end:-26px;transform:translateY(-50%);font-size:20px;color:#96713e;animation:targetNudge 1.6s ease-in-out infinite}
 .story-playfield[data-target-dir=left] .held-item::after{content:'\2190'}

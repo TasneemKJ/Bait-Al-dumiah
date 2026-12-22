@@ -1,6 +1,6 @@
 import {INTERACTIVE_PROPS,CATALOG} from './content.js';
 import {icon} from './icons.js';
-import {storyStatus} from './simulation.js';
+import {storyStatus,storyPointing} from './simulation.js';
 const usable=new Set(['plant','lamp','musicbox','mobile']);
 function useLabel(o){return o.item==='lamp'?`use-lamp-${o.active?'off':'on'}`:'use-'+o.item}
 function statusLabel(s,o){
@@ -16,7 +16,7 @@ export function objectInfo(s,key){
    prop.id==='jasmine-window'&&(story.index>=3||story.index===2&&
    story.step>=2)||prop.id==='moon-bed'&&story.index>=1||prop.id==='doorstep'&&story.finished;
  return {...prop,prop:true,title:'object-'+prop.id+(earned&&prop.id==='music-cabinet'?'Restored':''),
-   story:'object-'+prop.id+(earned?'RestoredStory':'Story')}};
+   story:'object-'+prop.id+(prop.sign&&story.index>0?'MendedStory':earned?'RestoredStory':'Story')}};
  const decor=s.decor.find(d=>'decor:'+d.id===key);if(decor){const c=CATALOG.find(c=>c.id===decor.item);
  return {...decor,prop:false,title:decor.item,story:decor.item+'Desc',icon:c.icon,price:c.price}}
  return null;
@@ -25,9 +25,12 @@ export function objectInfo(s,key){
 export function sceneObjectAction(s,key){
  const o=objectInfo(s,key);if(!o)return null;
  const story=storyStatus(s);
- if(o.prop&&story.next?.object===o.id)return {action:'story-interact',value:key,
+ const quiet=Boolean(story.chapter)&&!storyPointing(s);
+ if(o.prop&&!quiet&&story.next?.object===o.id)return {action:'story-interact',value:key,
    label:`story-${story.chapter.id}-${story.step}-action`,icon:story.next.icon};
  if(o.prop&&story.held)return {action:'story-interact',value:key,label:'storyUseHeld',item:story.held,icon:'arrow'};
+ // Looking close is the whole act: a sign, or the tin whose spools are touched themselves.
+ if(o.sign||o.id==='mint-tin'&&quiet)return null;
  if(o.prop&&(o.id==='music-cabinet'&&story.index>=2||o.id==='moon-bed'&&story.index>=1||o.id==='doorstep'&&
    story.finished))return {action:'play-story-keepsake',value:key,label:'story-play-'+o.id,icon:o.icon};
  if(o.prop&&o.activity)return {action:'begin-activity',value:o.activity,label:'activity-'+o.activity,icon:'play'};
@@ -39,7 +42,7 @@ export function sceneObjectAction(s,key){
 export function objectMarkup(s,key,t,n,button){
  const o=objectInfo(s,key);if(!o)return `<h2 id="sheet-title">${t('roomObjects')}</h2><p>${t('objectGone')}</p>`;
  const status=!o.prop&&statusLabel(s,o),story=storyStatus(s);
- const storyAction=o.prop&&story.next?.object===o.id?button('story-interact',
+ const storyAction=o.prop&&storyPointing(s)&&story.next?.object===o.id&&o.id!=='mint-tin'?button('story-interact',
    t(`story-${story.chapter.id}-${story.step}-action`),story.next.icon,`data-object="${key}" class="primary"`):'';
  const propActions=`<div class="object-actions">${storyAction}${o.activity?
    button('begin-activity',t('activity-'+o.activity),'play',

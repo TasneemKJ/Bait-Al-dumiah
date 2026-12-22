@@ -2,7 +2,7 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
+  STORY_CHAPTERS,STORY_QUESTIONS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
 // Events are transient notices for the presentation layer; they are never restored from a save.
@@ -66,13 +66,26 @@ export function storyStatus(s){
  const index=s.story.chapter,chapter=STORY_CHAPTERS[index]??null,step=chapter?s.story.step:0;
  const completed=STORY_CHAPTERS.slice(0,index).map(c=>c.id);
  const progress=STORY_CHAPTERS.slice(0,index).reduce((sum,c)=>sum+c.steps.length,0)+step;
- return {chapter,index,step,next:chapter?.steps[step]??null,held:chapter&&step>0?
-   chapter.steps[step-1].gives:null,completed,finished:chapter===null,
+ // The thread in hand is the one taken from the tin; a save from before the choice holds the red one.
+ const gives=chapter&&step>0?chapter.steps[step-1].gives:null;
+ const held=gives==='red-thread'&&s.story.pick?s.story.pick+'-thread':gives;
+ return {chapter,index,step,next:chapter?.steps[step]??null,held,completed,finished:chapter===null,
    progress,totalSteps:STORY_CHAPTERS.reduce((sum,c)=>sum+c.steps.length,0)};
+}
+// A chapter that asks a question keeps quiet: nothing on the screen may point at the next object until the player has
+// asked for help and got the last answer. Chapters without a question still point.
+export function storyPointing(s){
+ const {chapter,step}=storyStatus(s);if(!chapter)return false;
+ const turns=STORY_QUESTIONS[chapter.id]?.[step];return !turns||(s.story.help??0)>=turns;
+}
+export function askStoryHelp(s){
+ if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};
+ s.story.help=(s.story.help??0)+1;return {ok:true,help:s.story.help};
 }
 export function advanceStory(s,status){
  const {chapter,step,next}=status,chapterComplete=step===chapter.steps.length-1,reward=chapterComplete?chapter.reward:0;
  s.story.lastAction='prop:'+next.object;s.story.lastActionAt=s.elapsed;
+ s.story.help=0;s.story.pick=null;
  if(chapterComplete){s.story.chapter++;s.story.step=0;earn(s,reward)}else s.story.step++;
  return {ok:true,chapterComplete,reward,chapterId:chapter.id,step,message:`story-${chapter.id}-${step}-done`,
    effect:next.object,held:storyStatus(s).held};

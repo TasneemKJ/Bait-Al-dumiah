@@ -59,7 +59,7 @@ test('current ribbon placement is owned by measurement before refitting, in eith
   for(const order of ['animation-frame-before-resize-observer','resize-observer-before-animation-frame'])for(const carrying of [false,true]){
    let pending=new Map(),id=0,edge='bottom',size={width:390,height:844},synced={...size};
    const f=fixture();let nodes=[],carryCancellations=0;
-   const gesture=createCarryGesture(),state=createState();interactStory(state,'prop:mint-tin');const saved=structuredClone(state);
+   const gesture=createCarryGesture(),state=createState();interactStory(state,'prop:mint-tin','red');const saved=structuredClone(state);
    const event=(x,y)=>({pointerId:1,clientX:x,clientY:y,button:0});
    const beginCarry=()=>{f.hold();assert.equal(gesture.down(event(50,500)),true);assert.equal(gesture.move(event(150,300)),true)};
    const releaseAfterResize=()=>{const drop=gesture.up(event(150,300));if(drop)interactStory(state,'prop:sewing-machine');assert.equal(drop,null,'resize must never emit a destination');assert.deepEqual(state,saved,'canceled resize preserves inventory, story, rewards and activity state')};

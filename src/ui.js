@@ -43,8 +43,11 @@ export function createUI(host,getState,dispatch){
  // Phone portrait shows the clue as a compact chip; the copy opens on demand and a dot marks an unread clue.
  function setClue(expanded){const read=syncClue(host,t,expanded,readClue);
   if(read===null)return;clueExpanded=expanded;readClue=read}
+ // A folded question opens on touch; its help keeps it open. Every other suggestion folds the card and goes.
+ function unfoldQuestion(){const asks=Boolean(nextStep(getState(),t,n,host.dataset.focusRoom).folded),was=clueExpanded;
+  setClue(asks);tick();return asks&&!was}
  const unbindEvents=createUIEvents(host,{dispatch,open,close,renderPanel,panelOpen:()=>Boolean(panel),
-  toggleTools:()=>setTools(!toolsExpanded),toggleClue:()=>setClue(!clueExpanded),collapseClue:()=>setClue(false),
+  toggleTools:()=>setTools(!toolsExpanded),toggleClue:()=>setClue(!clueExpanded),unfoldQuestion,
   select(id){selected=id;dispatch('select',id);renderPanel();
    host.querySelector(`[data-action="select"][data-id="${id}"]`)?.focus()},
   chooseItem:placer.chooseItem,cancelPlacement:placer.cancel,confirmPlacement:placer.confirm,

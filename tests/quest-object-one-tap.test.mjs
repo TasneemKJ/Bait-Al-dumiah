@@ -6,13 +6,21 @@ import assert from 'node:assert/strict';
 import {bootHome} from './helpers/main-home-harness.mjs';
 import {createState,storyStatus} from '../src/simulation.js';
 
-const house=()=>{const s=createState();s.cares=1;s.clock=130;
+const house=(set=()=>{})=>{const s=createState();s.cares=1;s.clock=130;set(s);
  const game=bootHome({saved:JSON.stringify(s)});game.button('play').click();game.frame(1000);return game};
 
-test('one touch on the object the story waits for acts at once',()=>{
- const game=house();assert.equal(storyStatus(game.state()).next.object,'mint-tin');
- game.pick({object:'prop:mint-tin',room:'kitchen'});
- assert.equal(storyStatus(game.state()).held,'red-thread','the tin gives the red thread on the first touch');
+test('one touch on the object the story waits for acts at once, once a story points',()=>{
+ const game=house(st=>{st.story.chapter=1});assert.equal(storyStatus(game.state()).next.object,'parlor-sofa');
+ game.pick({object:'prop:parlor-sofa',room:'parlor'});
+ assert.equal(storyStatus(game.state()).held,'brass-key');
+});
+
+// The first story asks a question (2026-12-22): the tin opens for a look like any other thing, and one touch on a
+// spool takes it.
+test('the tin gives nothing away by being quicker; a spool in it is taken by one touch',()=>{
+ const game=house();game.pick({object:'prop:mint-tin',room:'kitchen'});
+ assert.equal(storyStatus(game.state()).held,null);
+ game.pick({thread:'blue',room:'kitchen'});assert.equal(storyStatus(game.state()).held,'blue-thread');
 });
 
 test('any other object still selects first',()=>{

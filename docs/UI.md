@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-22 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -36,6 +36,12 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - Touch an object once to select it, again to act; a small nonmodal ribbon names the selection while the house keeps
   running (`README.md` Controls; `src/object-ui.js`, `src/object-controls.js`). A held item follows the finger and
   drops on a target; a wrong target leaves it in the hand.
+- The first touch looks close: the thing fills over half the width of a phone, between the card and the paper; letting
+  it go glides back (`src/render/lean-camera.js`). A sign has no button: looking is the act.
+<!-- check: src/render/lean-camera.js :: export const LEAN_FILL=.58; -->
+- The ribbon keeps one place at the bottom, and a message stands on the highest paper, never over it
+  (`liftMessages`, `src/story-ui.js`).
+<!-- check: src/story.css :: #app #ui[data-papers=true] #toast{top:auto;bottom:var(--paper-lift)} -->
 - Optional keyboard alternatives exist for every 3D pick (`DESIGN_RULES.md` rule 6).
 
 ## 4. Sizes, type and colour use
@@ -94,3 +100,4 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).

@@ -39,6 +39,7 @@ tests at 37e869a).
 
 **Words**
 - [Write store copy or a purchase line](STORY.md) · [Add a whisper or a house line](STORY.md)
+- [Ask a story question](STORY.md)
 - [Add an Arabic line](LANGUAGE.md) · [Fix a gendered command](LANGUAGE.md)
 
 **Building and shipping**

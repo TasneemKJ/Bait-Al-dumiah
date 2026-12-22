@@ -7,5 +7,23 @@
   "max": 60,
   "settle": 4000,
   "act": "if(tap(/تخط|Skip/))window.__passed=1"
+ },
+ "torn-bear": {
+  "is": "Noor's torn bear seen close: open seam, red stitches left (the first sign)",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (دبّ نور|Noor's bear)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
+ },
+ "thread-board": {
+  "is": "Sami's thread board seen close: three empty pegs and a mint leaf (the second sign)",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(tap(/· (لوح خيوط سامي|Sami's thread board)/))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
  }
 }

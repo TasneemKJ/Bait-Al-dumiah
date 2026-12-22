@@ -67,7 +67,7 @@ export function renderFrame(w,state,dt,selected){
  atmosphere.update(state,st.nightMix,st.quality,{mix:st.homeMix,camera,renderer,house:house?.root??house});
  roomEffects.update(state,st.nightMix,{lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
  restoration.update(state,st.nightMix);
- storyProps.update(state,st.nightMix);teaTable.update(state);sewingPlay.update(state);
+ storyProps.update(state,st.nightMix,objects.selected);teaTable.update(state);sewingPlay.update(state);
  moonChimes.update(state,st.chimeSelection);
  roomFrame.show(working()?null:st.focusedRoom);
  roomFrame.tint(st.nightMix,dt,st.reducedMotion);preview.update(st.previewPose,state);

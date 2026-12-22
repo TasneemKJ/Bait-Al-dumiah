@@ -3,13 +3,16 @@ import * as sim from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {appStore,askForReview,quietFor} from './app-store.js';
 
+// What a story mended is shown close, not only told (three of three players, 2026-12-22: results never seen).
+const SHOWS={'mended-friend':'prop:noor-bear'};
 const storySound=r=>['mint-tin','moon-bed'].includes(r.effect)?r.effect:r.chapterComplete?
   'secret':r.effect==='music-cabinet'?'musicbox':'care';
-function interactStory(app,key){
+function interactStory(app,value){
+ const {key,pick}=typeof value==='string'?{key:value}:value??{};
  if(app.fatal||app.manualPause)return;
  // Optional detail sheets are paused; close first so the same command boundary applies.
  if(app.ui.panel)app.ui.close();
- const result=sim.interactStory(app.state,key);
+ const result=sim.interactStory(app.state,key,pick);
  // Holding a story item, a wrong object names where the item goes (story-ui fills {place}).
  const heldMiss=result.reason==='storyNotHere'&&sim.storyStatus(app.state).held;
  if(!result.ok){app.storyUI?.respond(heldMiss?'storyHeldNotHere':result.reason);return}
@@ -19,6 +22,8 @@ function interactStory(app,key){
  // A successful handoff changes the destination. Reveal its clue instead of
  // leaving a now-invalid source action as the largest control on a phone.
  app.storyUI?.clear();app.world?.clearObjectSelection();
+ const shown=result.chapterComplete&&SHOWS[result.chapterId];
+ if(shown&&app.storyUI?.select(shown))app.world?.selectObject(shown,app.state);
  app.storyUI?.respond(result.message,result.chapterComplete,result.reward);app.audio.effect(storySound(result));
  app.save();app.ui.tick();app.roomViews.update();app.objectControls?.update();
  // The house's story has just ended: a won climax.
@@ -32,7 +37,7 @@ export const storyCommands={
    // request a new room view; selection must not relocate its second tap.
    if(origin!=='scene'){app.world?.focusRoom(o.room,true);
    app.host.dataset.focusRoom=o.room;app.host.dataset.focusDoll=''}
-   if(app.storyUI?.select(value)){app.world?.selectObject(value);app.roomViews.update();
+   if(app.storyUI?.select(value)){app.world?.selectObject(value,app.state);app.roomViews.update();
    app.objectControls?.update()}return;
   },
 'activate-object':(app,value,origin)=>{
@@ -46,8 +51,12 @@ export const storyCommands={
    app.host.dataset.focusDoll='';app.roomViews.update();return;
   },
 'deselect-object':(app,value,origin)=>{app.storyUI?.clear(true);app.world?.clearObjectSelection();return;},
+'story-help':app=>{if(app.fatal||app.manualPause)return;
+   if(sim.askStoryHelp(app.state).ok){app.audio?.effect?.('mobile');app.save();app.ui.tick()}return;
+  },
 'story-hint':(app,value,origin)=>{
-   const story=sim.storyStatus(app.state);if(story.finished||app.fatal||app.manualPause||app.physicalActivity())return;
+   const story=sim.storyStatus(app.state);if(story.finished||app.fatal||app.manualPause||app.physicalActivity()||
+     !sim.storyPointing(app.state))return;
    const key='prop:'+story.next.object,o=objectInfo(app.state,key);
    if(o){if(app.ui.panel)app.ui.close();app.dispatch('select-object',key);app.audio?.effect?.('mobile')}return;
   },

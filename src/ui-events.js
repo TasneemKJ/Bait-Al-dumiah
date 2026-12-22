@@ -9,7 +9,7 @@ export function createUIEvents(host,ctx){
  const routes={
   'toggle-tools':()=>ctx.toggleTools(),
   'toggle-clue':()=>ctx.toggleClue(),
-  'objective':()=>{ctx.collapseClue();dispatch('objective')},
+  'objective':()=>{if(ctx.unfoldQuestion())return;dispatch('objective')},
   'story-interact':el=>dispatch('story-interact',el.dataset.object),
   'close':()=>ctx.close(),
   'select':el=>ctx.select(el.dataset.id),

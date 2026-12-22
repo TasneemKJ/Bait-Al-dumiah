@@ -81,6 +81,10 @@ export const INTERACTIVE_PROPS=[
    activity:'tea',resident:'lina',care:'tea'},
  {id:'sewing-machine',room:'studio',position:[-.35,1.08,-.78],size:[.9,.60,.55],
    icon:'button',activity:'stitch',resident:'sami',care:'play'},
+ {id:'noor-bear',room:'bedroom',position:[-.62,1.12,-.22],size:[.42,.56,.30],
+   icon:'bear',story:true,sign:true,inner:true},
+ {id:'thread-board',room:'studio',position:[.62,1.80,-1.36],size:[1.30,.66,.14],icon:'button',
+   story:true,sign:true},
  {id:'moon-bed',room:'bedroom',position:[-.48,.75,-.42],size:[1.8,1.1,2.1],icon:'rest',
    activity:'lullaby',resident:'noor',care:'rest'},
  {id:'moon-mobile',room:'bedroom',position:[-1.70,2.36,-.60],size:[.90,1.00,.30],icon:'music',activity:'lullaby'},
@@ -93,10 +97,16 @@ export const INTERACTIVE_PROPS=[
 ];
 // Stable story steps define the only carried item; saved progress derives inventory.
 export const STORY_ITEMS=[
- {id:'red-thread',icon:'button'},{id:'mended-bear',icon:'bear'},
+ {id:'red-thread',icon:'button'},{id:'blue-thread',icon:'button'},{id:'ochre-thread',icon:'button'},
+ {id:'mended-bear',icon:'bear'},
  {id:'brass-key',icon:'spark'},{id:'bent-cylinder',icon:'music'},{id:'repaired-cylinder',icon:'music'},
  {id:'water-ewer',icon:'tea'},{id:'jasmine-sprig',icon:'leaf'},{id:'guest-cup',icon:'tea'},
 ];
+// The first story is worked out, not read off a card (three blind players and three buyers, 2026-12-22). The bear
+// on the bed shows which thread, the board in the sewing room shows who took it, and the tin holds three.
+export const STORY_THREADS=['red','blue','ochre'];
+// Per step, how many times help can be asked; the last answer names the place, and only then do the guides point.
+export const STORY_QUESTIONS={'mended-friend':[3,1,1]};
 export const STORY_CHAPTERS=[
  {id:'mended-friend',icon:'bear',reward:12,steps:[
   {object:'mint-tin',gives:'red-thread',icon:'leaf'},

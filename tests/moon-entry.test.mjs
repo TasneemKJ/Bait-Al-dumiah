@@ -33,7 +33,7 @@ test('every held story item keeps generic destination priority and cannot be con
 });
 test('the bed keeps its existing first visit, active bear delivery and earned replay routes',()=>{
  const s=sim.createState();assert.deepEqual(sceneObjectAction(s,bed),{action:'begin-activity',value:'lullaby',label:'activity-lullaby',icon:'play'});
- s.story.step=2;assert.equal(sim.storyStatus(s).held,'mended-bear');assert.deepEqual(sceneObjectAction(s,bed),{action:'story-interact',value:bed,label:'story-mended-friend-2-action',icon:'bear'});
+ s.story.step=2;assert.equal(sim.storyStatus(s).held,'mended-bear');assert.deepEqual(sceneObjectAction(s,bed),{action:'story-interact',value:bed,label:'storyUseHeld',item:'mended-bear',icon:'arrow'});
  assert.equal(sim.interactStory(s,bed).chapterComplete,true);assert.equal(s.buttons,48);
  for(let chapter=1;chapter<=STORY_CHAPTERS.length;chapter++){
   s.story.chapter=chapter;s.story.step=0;assert.deepEqual(sceneObjectAction(s,bed),{action:'play-story-keepsake',value:bed,label:'story-play-moon-bed',icon:'rest'});
