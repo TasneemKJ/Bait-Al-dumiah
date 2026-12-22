@@ -1,0 +1,11 @@
+{
+ "first-room": {
+  "is": "The house after the title, a new game",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000,
+  "act": "if(tap(/تخط|Skip/))window.__passed=1"
+ }
+}
