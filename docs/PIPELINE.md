@@ -66,7 +66,7 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 1. Change `src/`; keep the layer rules (`ARCHITECTURE.md`); add copy in both languages.
 2. `npm test`, then `npm run verify`; for anything visible, `npm run build:debug` and the matching `scripts/*.py`
    check, and view the screenshots at 390x844 in both languages.
-3. Commit and push to `main`; the web deploy follows the site's own flow.
+3. Commit and push to `main`; nothing is published to the web.
 4. Only when the owner asks for a build: from the repo at a pushed commit (studio rule: no git worktrees), with
    `tas-engine` beside it, `npm run build`, the iOS tests, then `ios/release/upload.sh` with a new `--build`.
 Gate: `npm run verify` green, iOS tests green, and the TestFlight checklist in `ios/RELEASE.md`.
