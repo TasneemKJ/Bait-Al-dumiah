@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.3 · 2026-12-24 · changes need the owner
+Locked: v1.4 · 2026-12-24 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -86,7 +86,8 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 - **Borrowed:** Lina's teaspoon and tea strainer, Sami's thimble, blue button and spool, Noor's ribbon, hairpin and
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
 - **The first night's trail** walks from the left of the kitchen to the front of the stove, where the thing lies: one
-  sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24).
+  sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24). The oven under
+  the kettle is no wrong guess that night: it answers with the cold breath, the thing is close (`atTheStove`).
 <!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]); -->
 - **A print** is a small shoe in flour `0xfff4dc` with an edge `0x6f5a58`: a sole and, behind it, a heel, leaning 0.38 rad
   toward the eye. Never toes: from the low camera they looked like fish.
@@ -117,7 +118,7 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 
 ## 6. The music boxes and the brass key
 One small box on the floor of each doll's room (kitchen, studio, bedroom) and one brass key that rests by day in
-the parlor on the music cabinet (`KEY_REST`). Two full turns wind a box; a half-wound box slips back
+the parlor on the music cabinet (`KEY_REST`): it lies on the wood, left of the house post, and hangs on nothing. Two full turns wind a box; a half-wound box slips back
 (`WIND_TURNS`, `WIND_SLIP`).
 <!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
 
@@ -171,6 +172,8 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.4 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the key lies on the cabinet, no nail (§6), the oven
+  says «close» on the first night (§5).
 - v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the first trail, the print (§5) and the tea table (§5b).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).

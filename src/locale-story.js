@@ -48,10 +48,10 @@ export default {
   "story-mended-friend-1-clue":"Bring the red thread to Sami’s sewing machine. Guide the needle along the bear’s "+
    "little seam.",
   "story-mended-friend-1-action":"mend the little bear",
-  "story-mended-friend-1-done":"One brave little seam. The bear is ready for a softer place.",
+  "story-mended-friend-1-done":"The bear is whole again. Noor is waiting for it.",
   "story-mended-friend-2-clue":"The mended bear needs a home. Noor left a space beside the moon-bed pillow.",
   "story-mended-friend-2-action":"tuck the bear in",
-  "story-mended-friend-2-done":"Noor says it hasn't slept since the seam came open.",
+  "story-mended-friend-2-done":"Noor says it is asleep already.",
   "story-lost-song-title":"The tune behind the wood",
   "story-lost-song-intro":"The music cabinet is locked and silent, and its key is gone.",
   "story-lost-song-memory":"A key in the cushions, a bent cylinder, and Sami's patient hands. You returned the "+
@@ -69,8 +69,8 @@ export default {
   "story-lost-song-3-action":"return the forgotten song",
   "story-lost-song-3-done":"The little dancer turns again. In the hall, footsteps keep time.",
   "story-guest-tea-title":"Tea for someone shy",
-  "story-guest-tea-intro":"There is a fourth place in this house. Begin with water, then jasmine, then a little "+
-   "courage.",
+  "story-guest-tea-intro":"There is a fourth place in this house. Begin with water, then jasmine, "+
+    "then the guest's cup.",
   "story-guest-tea-memory":"You brought water to the jasmine and its scent to the pot. A cup at the threshold "+
    "became a welcome. Two small footprints appeared beside it. Nobody asked whose.",
   "story-guest-tea-0-clue":"The jasmine is thirsty. Fill the little ewer at the kitchen basin.",
@@ -263,10 +263,10 @@ export default {
   "story-mended-friend-0-done":"خيط أحمر. تقول لينا إنها كانت تحفظه طرياً.",
   "story-mended-friend-1-clue":"خذ الخيط الأحمر إلى ماكينة سامي. حرّك الإبرة على درزة الدبّ الصغيرة.",
   "story-mended-friend-1-action":"أصلح الدبّ الصغير",
-  "story-mended-friend-1-done":"غرزة صغيرة وشجاعة. صار الدبّ جاهزاً لمكان أنعم.",
+  "story-mended-friend-1-done":"عاد الدبّ سليماً. نور تنتظره.",
   "story-mended-friend-2-clue":"الدبّ يحتاج إلى بيت. تركت له نور مكاناً قرب الوسادة في سرير القمر.",
   "story-mended-friend-2-action":"ضع الدبّ في السرير",
-  "story-mended-friend-2-done":"تقول نور إنه لم ينم منذ انفكّت الدرزة.",
+  "story-mended-friend-2-done":"تقول نور إنه نام.",
   "story-lost-song-title":"اللحن الذي خلف الخشب",
   "story-lost-song-intro":"خزانة الموسيقى مقفلة وصامتة، ومفتاحها ضائع.",
   "story-lost-song-memory":"مفتاح بين الوسائد، وأسطوانة معوجّة، ويدا سامي الصبورتان. أعدتَ اللحن إلى غرفة الجلوس. حتى "+
@@ -284,7 +284,7 @@ export default {
   "story-lost-song-3-action":"أعد اللحن المنسي",
   "story-lost-song-3-done":"عادت الراقصة الصغيرة تدور. وفي الممرّ خطوات تمشي مع اللحن.",
   "story-guest-tea-title":"شاي لضيف خجول",
-  "story-guest-tea-intro":"في هذا البيت مكان رابع. الماء أولاً، ثم الياسمين، ثم قليل من الشجاعة.",
+  "story-guest-tea-intro":"في هذا البيت مكان رابع. الماء أولاً، ثم الياسمين، ثم فنجان الضيف.",
   "story-guest-tea-memory":"سقيتَ الياسمين، وحملتَ عطره إلى الإبريق. فنجان عند العتبة صار ترحيباً. ظهر قربه أثر "+
    "قدمين صغيرتين. ولم يسأل أحد لمن.",
   "story-guest-tea-0-clue":"الياسمين عطشان. املأ إبريق الماء الصغير من حوض المطبخ.",

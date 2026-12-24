@@ -52,7 +52,9 @@ function teaPointer(ctx){
  function pointerup(e){
   const tea=active();if(!tea)return;stop(e);if(e.pointerId!==gesture.pointerId)return;
   if(blocked()){cancel();return}
-  const id=gesture.pointerId,result=gesture.up(e,pick(e.clientX,e.clientY));
+  // The lift is read as the press was: nothing under the finger is the tray (three players, 2026-12-24: «anywhere else»
+  // was pressed as the tray and lifted as nothing, so the tap was dropped and only the button left the table).
+  const id=gesture.pointerId,hit=pick(e.clientX,e.clientY),result=gesture.up(e,hit===null?'tray':hit);
   releaseCapture(id);root.classList.remove('tea-holding');
   const poured=holdPour.cup!==null;holdPour.release();
   if(result?.type==='release'){invoke('tea-release');update(0);return}

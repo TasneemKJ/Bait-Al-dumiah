@@ -182,7 +182,8 @@ export function createTeaTable(parent){
  return {root,targets,update(state){
   const tea=teaStatus(state);root.visible=Boolean(tea);if(!tea){actual=retireTeaTable(stream,cupViews,actual);return;}
   const served=tea.phase==='served',tilt=served?0:tea.tilt*.75;pot.rotation.z=-tilt;
-  presentation.position.set(served?.12:0,served?.024:0,served?.05:0);
+  // Offered forward, never past the table's edge (2026-12-24: a third of the tray hung in the air).
+  presentation.position.set(served?.03:0,served?.024:0,served?.05:0);
   const aimPoint=new T.Vector3(tea.aim*TEA_TABLE.aimSpan,.48,TEA_TABLE.cupZ),
     rotated=tipOffset.clone().applyQuaternion(pot.quaternion);pot.position.copy(aimPoint).sub(rotated);
   potRest(state,tea);

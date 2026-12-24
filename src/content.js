@@ -92,7 +92,7 @@ export const INTERACTIVE_PROPS=[
  {id:'mint-tin',room:'kitchen',position:[-.30,1.20,-1.04],size:[.50,.38,.44],icon:'leaf',story:true},
  {id:'music-cabinet',room:'parlor',position:[1.66,.75,.25],size:[.64,1.18,.60],icon:'music',story:true},
  {id:'wash-basin',room:'kitchen',position:[-1.27,1.08,-1.06],size:[.62,.28,.50],icon:'tea',story:true},
- {id:'flower-string',room:'bedroom',position:[-1.84,1.34,-1.42],size:[.34,.92,.14],icon:'leaf',story:true,sign:true},
+ {id:'flower-string',room:'bedroom',position:[-1.84,1.30,-1.40],size:[.52,1.12,.18],icon:'leaf',story:true,sign:true},
  {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.62,.80,.12],icon:'leaf',story:true,sign:true},
  {id:'family-portrait',room:'parlor',position:[.35,2.08,-1.44],size:[.88,1.03,.12],icon:'heart',story:true,sign:true},
  {id:'jasmine-window',room:'parlor',position:[-.90,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
@@ -206,6 +206,7 @@ export const MUSIC_BOXES=[
  {doll:'sami',room:'studio',at:[1.35,.12,.40]},
  {doll:'noor',room:'bedroom',at:[-.75,.12,1.0]},
 ];
-export const KEY_REST={room:'parlor',at:[1.66,1.37,.25]};
+// It lies on the music cabinet, leaning on the back rail (2026-12-24: it hung on a nail in empty air).
+export const KEY_REST={room:'parlor',at:[1.33,1.055,.115],lean:-.6};
 // Night is clock 120; midnight (hour 24) is clock 160. Two full turns wind a box; a half-wound box slips back.
 export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2;

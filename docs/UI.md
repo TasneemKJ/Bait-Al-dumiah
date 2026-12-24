@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.6 · 2026-12-24 · changes need the owner
+Locked: v1.7 · 2026-12-24 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -65,6 +65,8 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   every sign was seen.
 <!-- check: src/sim-core.js :: export function helpShows(s){ -->
 - A folded question keeps its few words on the paper; it is never only an icon.
+- Help the player asked for stays open until they touch the house: it never folds under the finger (`ASKED`).
+- With something in the hand, a tap gives it only where it goes; any other thing is looked at, never refused.
 
 ## 3. Acting on the world
 - Touch an object once to select it, again to act; a small nonmodal ribbon names the selection while the house keeps
@@ -160,6 +162,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
   `src/locale-data.js` (`ARCHITECTURE.md` has it right).
 
 ## Changelog
+- v1.7 · 2026-12-24: studio decision under the owner's word of 2026-12-21; help that was asked for stays open, a full hand still
+  looks (§2b).
 - v1.6 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touch is answered by who was touched, help shows before it tells (§2c), the tea can be read (§4c).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).

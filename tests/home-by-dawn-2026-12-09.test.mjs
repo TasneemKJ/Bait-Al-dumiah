@@ -49,7 +49,8 @@ test('a panel or ritual open at dawn holds the loss until it closes',()=>{
 
 test('careless searching is heard: the last allowed wrong nook warns, one more and the visitor carries it off',()=>{
  const s=fresh();toClock(s,121);const m=sim.missing(s);
- const wrong=MISCHIEF_SPOTS.filter(p=>p.id!==m.spot);
+ // The oven stands under the kettle: on the taught night it is close, not wrong (2026-12-24).
+ const wrong=MISCHIEF_SPOTS.filter(p=>p.id!==m.spot&&p.id!=='oven');
  const first=sim.search(s,wrong[0].id);assert.deepEqual([first.stirred,first.warn,first.lost],[true,true,undefined]);
  s.events.length=0;const second=sim.search(s,wrong[1].id);
  assert.deepEqual([second.lost,second.item],[true,'teaspoon']);

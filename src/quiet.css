@@ -20,6 +20,9 @@
 #app #ui .objective[data-expanded=false][data-question=true] .clue-toggle{display:none}
 #app #ui .objective[data-expanded=false][data-question=true] #objective-action{display:flex;min-height:50px;padding:0 14px;border:0;margin:0;
  background:none;font-size:max(15px,1em);text-align:start}
+/* The paper's whole lower edge is its button. */
+#app #ui .objective[data-expanded=true] #objective-action{position:relative}
+#app #ui .objective[data-expanded=true] #objective-action::after{content:"";position:absolute;inset:-2px 0 -9px}
 #app #ui .objective[data-expanded=true]{max-width:min(320px,calc(100% - 28px))}
 #app #ui .objective[data-expanded=true] :is(#objective-copy,#objective-action){font-size:max(15px,1em)}
 /* The visitor is greeted by touching it. The button stays for the keyboard and VoiceOver. */

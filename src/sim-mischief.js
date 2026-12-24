@@ -6,14 +6,14 @@
 // The first night is taught in the owner's room with a glint. From the second night two signs name the place, and only
 // together: its footprints cross the floor of the room it hid in, and the slate by the empty place says high,
 // middle or low.
-import {emit,growBond,checkMilestones} from './sim-core.js';
+import {emit,growBond,checkMilestones,storyStatus} from './sim-core.js';
 import {isNight} from './sim-queries.js';
 import {clamp,integer,fail} from './sim-util.js';
 import {DOLLS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WISH_REFRESH_SECONDS} from './content.js';
 
 // Elegies per thing (copy keys `elegy-<item>-<n>` in locale-mischief.js); a thing lost again gets the next one.
 export const ELEGIES=Object.freeze({teaspoon:2,strainer:1,thimble:2,'blue-button':2,spool:1,ribbon:2,hairpin:1,bell:1});
-export const FIRST_VISIT_SECONDS=8,DUSK_WARN=100;
+export const FIRST_VISIT_SECONDS=8,DUSK_WARN=100,HANDS_WAIT=40;
 // Home by dawn (2026-12-09, kit PRESSURE: blind players never saw a loss, which came a day later). A night lived
 // for NIGHT_LIVED seconds with the thing still away ends at dawn with its loss; DAWN_WARN says so on the scene
 // first. A hurried dawn keeps the old deadline (the next nightfall), so the light control still loses nothing.
@@ -41,6 +41,10 @@ export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,sti
 // The game's own deterministic scramble (the audio noise LCG), seeded by the night, never a random source.
 function scramble(a,b){let x=(Math.imul(a+1,1664525)+Math.imul(b+7,22695477)+1013904223)>>>0;
  x=(Math.imul(x^(x>>>15),2246822519)+3266489917)>>>0;return (x^(x>>>13))>>>0}
+// The first night is taught: its steps end at the stove, so the oven under the kettle is no wrong guess: it only
+// answers that the thing is close (2026-12-24: a player followed the steps, touched it and lost the spoon for it).
+// It does not find the spoon either: then blind tapping would win too often (tools/pressure-probe.mjs).
+const atTheStove=(m,spot)=>scopeFor(m.nights)==='first'&&m.spot==='kettle'&&spot.id==='oven';
 // The first night is taught; every later one is read from its two signs.
 export const scopeFor=n=>n<=1?'first':'signs';
 function pickItem(s,n){
@@ -99,7 +103,10 @@ export function stepMischief(s){
  if(m.item){if(lived(s)&&s.day>m.takenDay&&s.elapsed-m.takenAt>=MISCHIEF_GRACE)lose(s);return}
  // A visit does not wait for a lived day: a new player presses for night at once (2026-12-08: after a found
  // teaspoon a hurried night 2 took nothing, so night 2 was night 1 again). Losing still waits for one.
- if(m.lastDay!==s.day&&s.dayTime>=FIRST_VISIT_SECONDS)take(s);
+ // It lets full hands finish first, for a while (2026-12-24: the night's paper replaced the puzzle a player was in the
+ // middle of). Not all night: most story steps leave something in the hand, and the visitor would never come.
+ const handsFull=storyStatus(s).held&&s.clock<120+HANDS_WAIT;
+ if(m.lastDay!==s.day&&s.dayTime>=FIRST_VISIT_SECONDS&&!handsFull)take(s);
 }
 // The canary's silence (the app's subscription, drawn only for it): at dusk it knows tonight's visitor
 // from the very choice nightfall will make, and faces the room the visitor comes to first: the borrowed
@@ -125,6 +132,7 @@ export function search(s,spotId){
  const m=s.mischief;if(!m.item)return {ok:true,found:false,empty:true,spot:spot.id,room:spot.room};
  if(m.spot!==spot.id){const near=spotDef(m.spot).room===spot.room;
   const base={ok:true,found:false,near,spot:spot.id,room:spot.room};
+  if(atTheStove(m,spot))return base;
   // A wrong nook is heard. The last allowed one warns; one more and the visitor carries the thing off.
   const allowed=STIRS[scopeFor(m.nights)];m.stirs=Math.min(99,m.stirs+1);
   if(m.stirs>allowed){const item=m.item;lose(s,'stirred');return {...base,stirred:true,lost:true,item}}

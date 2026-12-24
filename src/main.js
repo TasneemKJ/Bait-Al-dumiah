@@ -95,7 +95,9 @@ function pickFromScene(data){
   if(data.pick)return dispatch('story-interact',{key:data.at,pick:data.pick});
   // A thing in the hand is given by a tap, as it is by a drag.
   const story=sim.storyStatus(app.state);
-  if(story.held&&data.object&&sim.storyPicks(app.state)?.key!==data.object&&
+  // Only where it goes: any other thing is looked at, with «use it here» on its paper (2026-12-24: the thing a hint had
+  // just named answered «not its place» to a player who wanted to look).
+  if(story.held&&data.object==='prop:'+story.next?.object&&sim.storyPicks(app.state)?.key!==data.object&&
     sceneObjectAction(app.state,data.object)?.action==='story-interact')return dispatch('give-held',{key:data.object});
   // A chapter that asks a question gives nothing away: no object is quicker than the others.
   const

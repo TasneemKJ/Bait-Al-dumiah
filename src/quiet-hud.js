@@ -2,14 +2,14 @@
 // This keeps the time: when the paper opens by itself, when it folds, and when the counters are worth showing.
 // Pure, clock in seconds; src/ui.js applies it to the page.
 export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5});
-export const COUNTERS=5;
+export const COUNTERS=5,ASKED=1.5;
 export const readSeconds=text=>Math.min(PAPER.max,PAPER.min+(text?.length??0)*.05);
 export function createQuiet(){
  let copy=null,open=true,byHand=false,openedAt=0,touchedAt=0,reminded=null,seen=null;
- let countersUntil=-Infinity,last=0,held=false;
+ let countersUntil=-Infinity,last=0,held=false,askedAt=-Infinity;
  const show=(now,hand)=>{open=true;byHand=hand;openedAt=now};
  return {
-  touch(now){touchedAt=now},
+  touch(now){touchedAt=askedAt=now},
   // The player opens or folds the paper.
   set(now,on){touchedAt=now;if(on)show(now,true);else{open=false;byHand=false}},
   // A touch on the house puts the paper away, once it has been up long enough to be seen.
@@ -19,7 +19,9 @@ export function createQuiet(){
   hush(){if(open&&!byHand)open=false},
   tick(now,{text,counters,first=false,busy=false}){
    if(busy)openedAt+=Math.max(0,now-last);last=now;held=first||busy;
-   if(text!==copy){copy=text;show(now,false);reminded=null}
+   // Words the player asked for stay until they turn to the house: a help folded itself under the finger that was
+   // about to press «show me the place» (two of three players, 2026-12-24).
+   if(text!==copy){copy=text;show(now,now-askedAt<ASKED);reminded=null}
    else if(open&&!byHand&&!first&&!busy&&now-openedAt>readSeconds(copy))open=false;
    if(!open&&!busy&&reminded!==copy&&now-touchedAt>PAPER.idle){reminded=copy;show(now,false)}
    if(counters!==seen){if(seen!==null)countersUntil=now+COUNTERS;seen=counters}

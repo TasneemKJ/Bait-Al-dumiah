@@ -45,7 +45,8 @@ function buildKey(root){
  // Bow, shaft and bit, along +x: the shaft goes into a box's stem and the bow turns outside it.
  const brass=new T.MeshStandardMaterial({color:BRASS,metalness:.48,roughness:.39});
  const bow=new T.Mesh(new T.TorusGeometry(.045,.011,5,16),brass);
- bow.position.x=.17;bow.rotation.y=Math.PI/2;spin.add(bow);
+ bow.position.x=.17;spin.add(bow); // flat with its shaft, as a key is, so a turn is seen
+
  cylinder(spin,.07,0,0,.011,.13,BRASS).rotation.z=Math.PI/2;
  box(spin,.01,-.022,0,.03,.03,.012,BRASS);ball(spin,.125,0,0,.016,.016,.016,BRASS);
  const halo=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:GLINT,transparent:true,opacity:0,
@@ -57,8 +58,6 @@ function buildKey(root){
 
 export function createMusicBoxes(root){
  const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),k=buildKey(root),at=new T.Vector3();let held=false;
- // By day the key hangs on a brass nail on the sitting-room wall.
- const nail=local(KEY_REST.room,KEY_REST.at);ball(root,nail.x,nail.y+.2,nail.z-.04,.018,.018,.03,BRASS);
  return {boxes,targets:[...boxes.map(b=>b.hit),k.hit],
   // A touch on a box that rests: the lid is locked, it only rattles (house-things.js gives the one rock).
   rattle(id){const b=boxes.find(x=>x.def.doll===id);if(b)b.shake=1e-6;return Boolean(b)},
@@ -83,7 +82,8 @@ export function createMusicBoxes(root){
    if(b){b.g.localToWorld(at.copy(b.stem));k.key.position.copy(at);
     k.key.rotation.set(0,b.g.rotation.y+(b.mirror?Math.PI:0),0);
     k.spin.rotation.x=(m.wind[b.def.doll]??0)*WIND_TURNS*Math.PI*2}
-   else{k.key.position.copy(local(KEY_REST.room,KEY_REST.at));k.key.rotation.set(0,.4,Math.PI/2);k.spin.rotation.x=0}
+   else{k.key.position.copy(local(KEY_REST.room,KEY_REST.at));k.key.rotation.set(KEY_REST.lean,0,0);k.spin.rotation.x=0}
+   k.hit.scale.setScalar(b?1:.6); // at rest it leaves the cabinet under it to the finger
    if(held)k.key.position.y+=.14;
    k.halo.material.opacity=held?.9*pulse:m.open?.5*pulse:0;
    for(const v of residents.dolls){const r=m.result[v.id],home=MUSIC_BOXES.find(x=>x.doll===v.id)?.room;
