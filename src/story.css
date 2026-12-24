@@ -118,7 +118,7 @@
  .room-views .room-long{display:none}.room-views .room-short{display:inline}
 }
 @media(max-width:680px) and (orientation:portrait){
- #ui:before{content:"";position:absolute;inset-inline:0;bottom:0;height:calc(122px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--edge-paper) 66%);border-block-end:3px solid #8d654b66;pointer-events:none}
+ #ui:before{content:"";position:absolute;inset-inline:0;bottom:0;height:calc(122px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#24151299 72%);pointer-events:none}
  .brand{top:max(12px,env(safe-area-inset-top));inset-inline-start:14px}.brand>div{padding:2px 4px}.brand h1{font-size:20px}
  .house-status{top:max(12px,env(safe-area-inset-top));padding:7px 10px;border-radius:4px 16px 4px 16px;box-shadow:none}
  .objective,.night .objective{top:calc(64px + env(safe-area-inset-top));inset-inline-start:14px;width:calc(100% - 110px);max-width:none;padding:0}

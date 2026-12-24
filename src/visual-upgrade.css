@@ -82,5 +82,3 @@
 .objective[data-expanded=true]{box-shadow:inset 0 1px 0 #fffdf8b3,0 6px 20px #4a323018}
 .night .objective[data-expanded=true]{box-shadow:inset 0 1px 0 #e8ceb224,0 8px 24px #110d2045}
 .sheet-header{border-bottom:1px solid #dfcdbf88;padding-bottom:8px;box-shadow:0 1px 0 #fffdf980}
-/* The evening that waits: the foot of the page takes the sunset's colour, so no pale strip lies under it. */
-body:not(.night) #ui:has(#light-button[data-waits=true]){--edge-paper:#dcaf99}

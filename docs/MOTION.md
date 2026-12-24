@@ -1,6 +1,6 @@
 # Bait Al-dumiah motion bible
 Status: draft v1.1 · 2026-12-19 · owner-approved unlock over v1 (2026-11-29)
-Locked: v1.2 · 2026-12-22 · changes need the owner
+Locked: v1.3 · 2026-12-24 · changes need the owner
 
 How the camera moves, how a gesture feels under the finger, and how reduced motion is decided and applied. Every
 concrete value names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in
@@ -60,6 +60,14 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
   Taptic tap, unless haptics are off in Settings (`pressFeedback`, `src/app-touch.js`).
 <!-- check: src/app-touch.js ::   try{globalThis.webkit?.messageHandlers?.app?.postMessage?.({type:'haptic',style:'light'})}catch{/* web */} -->
 - Key ring and bell buttons press down with a 0.08 s transform (`src/hud.css`).
+
+## 3b. A touched thing (2026-12-24)
+- A small thing that belongs to no story (yarn basket, thread jars, hoop, flowers, lavender) rocks once about its foot or
+  its nail and comes to rest in 1.1 s; the first swing is the largest. A light one hops a little, so it is seen on a phone.
+  Its sound is its own. A closed music box rattles. Reduced motion: the sound alone.
+<!-- check: src/render/house-things.js :: export const NUDGE=Object.freeze({seconds:1.1,rate:15,decay:4.2,delay:.07}); -->
+- The teapot stands on the table until a hand holds it: up in 0.11 s, down in 0.22 s.
+<!-- check: src/render/tea-table.js :: export const POT_REST=Object.freeze({x:0,y:.13,back:-.17,seconds:.22}); -->
 
 ## 4. Reduced motion: how it is decided
 - One saved setting, `settings.reducedMotion`, default false (`src/sim-state.js`), toggled in Settings as "Reduced
@@ -137,6 +145,7 @@ motion on in Settings.
   one frame per shot (`still:settings.reducedMotion`, `src/film-ui.js`), which agrees.
 
 ## Changelog
+- v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touched thing, and the pot at rest (§3b).
 - v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
 - 2026-12-19 (owner-approved juice pass): tactile stitch/pin snap (`1.08 -> 1.0` back-out, `stitchSnapScale` in `src/render/sewing-play.js`), subtle eerie lamp-dip + `1.5 px` damped tremor on story reveals (`revealLampDip`, `revealTremorPx` in `src/render/world-lighting.js` / `src/render/world-frame.js`), and weighted panel settle easing (`src/sheet-settle.js`), all gated to zero/rest under `reducedMotion`.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

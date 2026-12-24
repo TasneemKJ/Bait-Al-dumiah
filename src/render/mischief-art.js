@@ -94,15 +94,34 @@ export function hatbox(add){
 // Four pairs of small floury footprints crossing the floor of the room the visitor hid in, pale on every rug:
 // flat painted discs (a sole and three toes), opaque so the whole trail bakes into one draw.
 const DISC=new T.CircleGeometry(1,12).rotateX(-Math.PI/2);
-export function footprints(parent){
- const g=new T.Group();g.name='visitor-footprints';parent.add(g);
- const m=mat(0xfff4dc,{emissive:0xfff0d0,emissiveIntensity:.55});
- const disc=(x,z,rx,rz,turn=0)=>{const o=new T.Mesh(DISC,m);o.position.set(x,0,z);o.scale.set(rx,1,rz);
-  o.rotation.y=turn;g.add(o)};
- for(let i=0;i<4;i++)for(const s of [-1,1]){const z=i*.32+(s>0?.16:0);disc(s*.055,z,.032,.05,s*.12);
-  for(let k=0;k<3;k++)disc(s*.055+(k-1)*.017,z+.062,.0095,.0095)}
- batch(g);g.scale.setScalar(2.5);g.rotation.y=Math.PI/2;return g;
+// The first night teaches the trail: it comes in at the left, crosses in front of the table and turns in to the stove,
+// where the thing lies (2026-12-24: two of two buyers followed prints that ended by a box). Room-local x, z.
+export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]);
+export function trailSteps(points,every=.27){
+ const steps=[],legs=points.slice(1).map((p,i)=>[points[i],p,Math.hypot(p[0]-points[i][0],p[1]-points[i][1])]);
+ const total=legs.reduce((s,l)=>s+l[2],0),n=Math.floor(total/every);
+ for(let i=0;i<=n;i++){let at=total*i/n,leg=legs[0];for(const l of legs){leg=l;if(at<=l[2]+1e-9)break;at-=l[2]}
+  const [a,b,d]=leg,k=Math.min(1,at/d);
+  steps.push({x:a[0]+(b[0]-a[0])*k,z:a[1]+(b[1]-a[1])*k,turn:Math.atan2(b[0]-a[0],b[1]-a[1]),side:i%2?1:-1})}
+ return steps;
 }
+const FLOUR={color:0xfff4dc,emissive:0xfff0d0,emissiveIntensity:.55},FLOUR_EDGE=0x6f5a58;
+// A small shoe in flour: a sole and, behind it, a heel, so it reads as a step and says which way it went (toes
+// drawn as dots looked like fish from the house's low camera). Each print leans a little toward the eye.
+const PRINT_LEAN=.38;
+function trail(parent,name,steps){
+ const g=new T.Group();g.name=name;parent.add(g);g.visible=false;
+ const {color,...glow}=FLOUR,flour=mat(color,glow),edge=mat(FLOUR_EDGE);
+ for(const s of steps){const lean=new T.Group(),o=new T.Group();lean.position.set(s.x,.012,s.z);
+  lean.rotation.x=PRINT_LEAN;o.rotation.y=s.turn;lean.add(o);g.add(lean);
+  const disc=(x,z,rx,rz)=>{for(const [m,grow,y] of [[edge,.012,-.004],[flour,0,0]]){const d=new T.Mesh(DISC,m);
+   d.position.set(x,y,z);d.scale.set(rx+grow,1,rz+grow);o.add(d)}};
+  disc(s.side*.075,.03,.050,.078);disc(s.side*.075,-.092,.036,.034)}
+ batch(g);return g;
+}
+export const firstTrail=parent=>trail(parent,'visitor-first-trail',trailSteps(FIRST_TRAIL));
+// Later nights: the same shoes straight across the front of the floor of the hiding room.
+export const footprints=parent=>trail(parent,'visitor-footprints',trailSteps([[0,0],[3.1,0]],.31));
 
 // One small floury handprint, facing the room: a palm and four round fingers, the same flour as the feet.
 export function handprint(parent){

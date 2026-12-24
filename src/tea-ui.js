@@ -27,7 +27,9 @@ const teaAnnouncementKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.
 // The pour by hand: the spout goes over the cup and the tea runs until the finger lifts. A tap is one splash of
 // SPLASH_SECONDS. Nothing stops at the line for the player, and nothing is served for them; the simulation judges.
 // `delay` keeps a grabbed pot still for a moment, so a player who drags it spills nothing.
-export const SPLASH_SECONDS=.45,HOLD_TILT=.61;
+// Near the line the hand slows, as a person's does: about a second to stop, not half of one (2026-12-24).
+export const SPLASH_SECONDS=.45,HOLD_TILT=.61,STEADY_TILT=.36,STEADY_FROM=.2;
+const holdTilt=cup=>cup.fill>cup.target-STEADY_FROM?STEADY_TILT:HOLD_TILT;
 export function createHoldPour(active,dispatch){
  let pouring=null;
  const lift=()=>{pouring=null;dispatch('tea-release')};
@@ -42,7 +44,7 @@ export function createHoldPour(active,dispatch){
    if(!cup||tea.phase!=='pour'){pouring=null;if(tea)dispatch('tea-release');return true}
    pouring.age+=Number.isFinite(dt)?dt:0;if(pouring.age<0)return false;
    if(!pouring.held&&pouring.age>=SPLASH_SECONDS){lift();return true}
-   dispatch('tea-control',{aim:cup.x/TEA_TABLE.aimSpan,tilt:HOLD_TILT,pressed:true});return true}};
+   dispatch('tea-control',{aim:cup.x/TEA_TABLE.aimSpan,tilt:holdTilt(cup),pressed:true});return true}};
 }
 export function createTeaUI(host,canvas,getState,dispatch,{pick,aimAt}){
  const {root,parts}=mountTeaSurface(host);

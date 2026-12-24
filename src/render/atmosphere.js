@@ -16,7 +16,7 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  float sunsetBand=smoothstep(.66,0.,vUv.y),horizon=smoothstep(.42,.08,vUv.y);
  vec3 sunset=mix(vec3(.44,.31,.41),vec3(.80,.41,.24),sunsetBand)+vec3(.10,.05,.0)*horizon;
  c=mix(c,sunset,.62*dusk*(1.-night));
- c=homeRoom(c,night);
+ c=homeRoom(c,night,dusk);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }`;
@@ -80,13 +80,14 @@ export function createAtmosphere(scene){
    blending:T.AdditiveBlending}));m.name='lantern-firefly';m.scale.set(.07,.07,1);scene.add(m);moths.push(m)}
  let footShade=null;
  return {update(state,mix,level='high',home={}){
-  updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value;
+  updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value,
+   paper=room*(1-(home.open??0)); // the paper wall hides the sky on the title only
   if(home.house&&!footShade)footShade=houseFootShade(home.house);
   if(footShade)footShade.material.opacity=FOOT_SHADE.opacity*(1-room); // Home's table draws its own contact
   const dusk=duskGlow(state.clock);
   backdrop.material.uniforms.night.value=mix;backdrop.material.uniforms.dusk.value=dusk;
-  stars.material.opacity=mix*.78*(1-room);moon.visible=mix>.05&&room<1;
-  moon.children[0].material.opacity=1-room;moon.children[1].material.opacity=.18*(1-room);moon.scale.setScalar(.9);
+  stars.material.opacity=mix*.78*(1-paper);moon.visible=mix>.05&&paper<1;
+  moon.children[0].material.opacity=1-paper;moon.children[1].material.opacity=.18*(1-paper);moon.scale.setScalar(.9);
   const still=state.settings.reducedMotion||state.paused,t=state.elapsed;
   dust.visible=!state.settings.reducedMotion;
   dustNear.visible=!state.settings.reducedMotion&&level!=='low';

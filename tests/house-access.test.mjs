@@ -48,7 +48,7 @@ test('activating an entry does what a touch on that thing does',()=>{
  const e=access.accessEntries(game.state());
  press(e.find(x=>x.pick.roomTap==='studio'));assert.equal(game.focuses.at(-1),'studio');
  press(e.find(x=>x.pick.doll==='noor'));assert.ok(game.greeted().includes('noor'));
- press(e.find(x=>x.pick.doll==='noor'));assert.ok(game.opens.includes('household'));
+ press(e.find(x=>x.pick.doll==='noor'));assert.ok(!game.opens.includes('household'));
 });
 
 // The three routes that replaced the bar, as behaviour.
@@ -56,10 +56,11 @@ test('a touch on a room turns the camera to it',()=>{
  const game=bootHome();game.button('play').click();game.pick({roomTap:'bedroom'});assert.equal(game.focuses.at(-1),'bedroom');
  game.pick({roomTap:'parlor'});assert.equal(game.focuses.at(-1),'parlor');
 });
-test('a doll\'s first touch greets her, the second opens the household sheet',()=>{
+// 2026-12-24: the second touch gives what she asked for; her page is in the album (a-touch-is-answered).
+test('a doll\'s first touch greets her, the second never opens a sheet',()=>{
  const game=bootHome();game.button('play').click();game.pick({doll:'sami'});
  assert.deepEqual([game.greeted().includes('sami'),game.opens.includes('household')],[true,false]);
- game.pick({doll:'sami'});assert.ok(game.opens.includes('household'));
+ game.pick({doll:'sami'});assert.ok(!game.opens.includes('household'));
 });
 test('the clue leads to the rituals sheet when a ritual is the next thing to learn',()=>{
  const s=sim.createState();s.buttons=99;for(const d of s.dolls)sim.care(s,d.id,sim.wishFor(s,d.id));

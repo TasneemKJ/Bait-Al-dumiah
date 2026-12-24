@@ -2,7 +2,7 @@
 // entry point. Existing imports, locale IDs and fallback behavior are unchanged.
 import {strings,translate} from './locale-data.js';
 import {INTRO_BEATS} from './content.js';
-export {strings,translate,number} from './locale-data.js';
+export {strings,translate,number,buttonsWord} from './locale-data.js';
 Object.assign(strings.en,{
  introApproach:'A little house, waiting with its lamps lit.',introReveal:'Three little souls live behind these walls.',
    introSettle:'Start in the kitchen. Lina has the kettle on.',
@@ -67,7 +67,7 @@ Object.assign(strings.en,{
  chimeMoon:'Crescent',chimeStar:'Star',chimeJasmine:'Jasmine',chimeHeart:'Heart',
  chimeSelected:'Selected: {name}',chimePullReadout:'Pull: {pull}%. Release after a little tug.',
  chimeProgress:'{done} / {total} notes echoed',chimePractice:'Free practice. Your earned lights stay yours.',
- chimeReward:'Song complete · +{reward} buttons',chimeMistake:'A different note. Listen once more; nothing is lost.',
+ chimeReward:'Song complete',chimeMistake:'A different note. Listen once more; nothing is lost.',
  chimeDemonstration:'Song to echo backwards: {notes}',chimePhysical:'Play the hanging charms directly.',
  chimeNotActive:'Open the moon bed first.',chimeFinished:'This song is already finished.',
    chimeListening:'Listen to the song first.',
@@ -141,7 +141,7 @@ Object.assign(strings.ar,{
  chimeMoon:'الهلال',chimeStar:'النجمة',chimeJasmine:'الياسمينة',chimeHeart:'القلب',
  chimeSelected:'اخترت: {name}',chimePullReadout:'السحبة: {pull}٪. اتركها بعد سحبة صغيرة.',
  chimeProgress:'النغمات المردودة: {done} / {total}',chimePractice:'تدريب مجاني. الضوء الذي كسبتَه يبقى لك.',
- chimeReward:'اكتملت الأغنية · +{reward} زرّ',chimeMistake:'هذه نغمة أخرى. اسمع مرة أخرى، لم تخسر شيئاً.',
+ chimeReward:'اكتملت الأغنية',chimeMistake:'هذه نغمة أخرى. اسمع مرة أخرى، لم تخسر شيئاً.',
  chimeDemonstration:'ردّد هذه الأغنية من آخرها إلى أولها: {notes}',chimePhysical:'اعزف على الزينة المعلّقة بيدك.',
  chimeNotActive:'افتح سرير القمر أولاً.',chimeFinished:'هذه الأغنية اكتملت.',
    chimeListening:'اسمع الأغنية أولاً.',chimeHeld:'اترك القطعة التي في يدك أولاً.',chimeNotHeld:'أمسك قطعة أولاً.',

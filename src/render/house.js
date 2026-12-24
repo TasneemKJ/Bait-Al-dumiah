@@ -5,6 +5,7 @@ import {createLampPool} from './lamp-pool.js';
 import {buildPortrait} from './sign-props.js';
 import {drapedCurtain,valance,doily} from './fabric-shapes.js';
 import {craftMaterial} from './textiles.js';
+import {thing} from './house-things.js';
 import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,arch,mat,glaze,texture,texturedPlane,plant,
   lamp,cup,books,batch} from './primitives.js';
@@ -44,7 +45,6 @@ box(g,0,.88,-.21,.45,.68,.07,color,true);
 for(const a of [-1,1])for(const b of [-1,1])box(g,a*.17,.24,b*.16,.045,.5,.045,P.wood);
 for(let i=0;i<3;i++)box(g,-.12+i*.12,.9,-.162,.025,.4,.03,P.cream);return g}
 function kitchen(p){
- doily(p,-.52,.773,.1,.69);
  for(let i=0;i<3;i++){const x=-1.45+i*.83;box(p,x,.48,-1.1,.81,.92,.71,0x8bac9d,true);
  box(p,x,.5,-.722,.68,.71,.04,0xa7c5b2,true);ball(p,x+.20,.58,-.674,.035,.035,.025,P.gold)}
  box(p,-.60,.98,-1.08,2.66,.10,.82,P.cream,true);
@@ -75,7 +75,7 @@ function kitchen(p){
  const g=o.geometry.clone(),count=g.attributes.position.count,c=o.material.color,data=new Float32Array(count*3);
  for(let i=0;i<count;i++)data.set([c.r,c.g,c.b],i*3);
  g.setAttribute('color',new T.BufferAttribute(data,3));o.geometry=g;o.material=originalTeaPaint});
- batch(teaSet);teaSet.userData.noBatch=true;
+ batch(teaSet);doily(teaSet,-.52,.773,.1,.69);teaSet.userData.noBatch=true; // the cloth leaves with its cups
  chair(p,-1.50,.08,0xc1d1b4,Math.PI/2);chair(p,.4,.15,0xc1d1b4,-Math.PI/2);
  window(p,-1.45,1.15,0x8caf9d,[]);
  return teaSet;
@@ -107,8 +107,8 @@ function studio(p){
  box(p,-.35,.89,-.78,.8,.07,.4,0x5d5664,true);
  box(p,-.15,1.10,-.82,.20,.42,.27,0x5d5664,true);box(p,-.35,1.28,-.82,.55,.16,.26,0x5d5664,true);
  box(p,-.58,1.07,-.82,.05,.30,.05,P.gold);ring(p,.016,1.16,-.82,.13,.025,P.gold).rotation.y=Math.PI/2;
- for(let i=0;i<3;i++){cylinder(p,-1.10+i*.19,.98,-.93,.06,.20,[0xdaa3ad,0x88b5a9,
-   0xe6d1ad][i]);cylinder(p,-1.10+i*.19,1.09,-.93,.075,.024,P.wood)}
+ for(let i=0;i<3;i++){const x=-1.10+i*.19;thing(p,'thread-jars',[x,.88,-.93],q=>{
+  cylinder(q,x,.98,-.93,.06,.20,[0xdaa3ad,0x88b5a9,0xe6d1ad][i]);cylinder(q,x,1.09,-.93,.075,.024,P.wood)})}
  const studioChair=chair(p,-.38,.28,0xad99bd);studioChair.name='studio-work-chair';
  // Batch this complete chair before excluding it from room-wide batching.
  // The work camera can hide and restore it without losing any upholstery.

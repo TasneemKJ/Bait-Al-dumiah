@@ -120,5 +120,23 @@
   "until": "document.querySelector('#light-button')?.dataset.waits==='true'&&document.body.classList.contains('night')",
   "max": 400,
   "settle": 5000
+ },
+ "tea-pour": {
+  "is": "The pouring table: the pot stands behind the cups, the gold line on the pale wall",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);tap(/حضّر الشاي|Make tea/)",
+  "until": "/خطّه الذهبي|الخط الذهبي|gold line/.test(document.body.innerText)",
+  "max": 60,
+  "settle": 4000
+ },
+ "first-trail": {
+  "is": "The first night in the kitchen: floury steps lead to the stove, where the spoon lies",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);const l=document.querySelector('#light-button');if(l?.dataset.waits==='true'&&!window.__lit){window.__lit=1;l.click()}",
+  "until": "document.body.classList.contains('night')",
+  "max": 240,
+  "settle": 9000
  }
 }

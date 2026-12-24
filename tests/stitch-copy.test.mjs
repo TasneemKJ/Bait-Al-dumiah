@@ -5,7 +5,7 @@ import {createState,beginActivity,stitchStatus} from '../src/simulation.js';
 import {activityMarkup} from '../src/activities-ui.js';
 import {stitchView} from '../src/stitch-ui.js';
 
-const keys=["stitchPhysical","stitchNotActive","stitchFinished","stitchHeld","stitchNotReady","stitchNoRepair","stitchCanvasLabel","stitchWorkRegion","stitchWorkExit","stitchMendTitle","stitchPointerInstructions","stitchPointerShort","stitchKeyboardInstructions","stitchKeyboardShort","stitchRepairInstructions","stitchRepairKeyboard","stitchRepairShort","stitchReadyInstructions","stitchReadyKeyboard","stitchReadyShort","stitchFinishedInstructions","stitchFinishedKeyboard","stitchFinishedShort","stitchMendFinishedInstructions","stitchMendFinishedKeyboard","stitchMendFinishedShort","stitchProgress","stitchSectionProgress","stitchLoose","stitchReadyStatus","stitchNeedleReadout","stitchNeedlePosition","stitchGuidePosition","stitchAxisInstructions","stitchScore","stitchBest","stitchRestoreGoal","stitchRestoreReady","stitchHomeRestored"];
+const keys=["stitchPhysical","stitchNotActive","stitchFinished","stitchHeld","stitchNotReady","stitchNoRepair","stitchCanvasLabel","stitchWorkRegion","stitchWorkExit","stitchMendTitle","stitchPointerInstructions","stitchPointerShort","stitchKeyboardInstructions","stitchKeyboardShort","stitchRepairInstructions","stitchRepairKeyboard","stitchRepairShort","stitchReadyInstructions","stitchReadyKeyboard","stitchReadyShort","stitchFinishedInstructions","stitchFinishedKeyboard","stitchFinishedShort","stitchMendFinishedInstructions","stitchMendFinishedKeyboard","stitchMendFinishedShort","stitchProgress","stitchSectionProgress","stitchLoose","stitchReadyStatus","stitchNeedleReadout","stitchNeedlePosition","stitchGuidePosition","stitchAxisInstructions","stitchScore","stitchBest"];
 const length=points=>points.reduce((sum,p,i)=>i?sum+Math.hypot(p[0]-points[i-1][0],p[1]-points[i-1][1]):sum,0);
 
 test('sewing instructions, terminal actions and failures have English and Shami copy',()=>{
@@ -67,7 +67,7 @@ test('standard finish says the hand in words, and the best only when it was bett
   assert.ok(view.progress.includes(translate(locale,'hand-2')));
   assert.doesNotMatch(view.progress,/[0-9٠-٩]/);stitch.best=87;
   assert.equal(stitchView(s,stitch).progress.split(' · ').length,1);
-  assert.equal(view.status,translate(locale,'practiceLabel'));
+  assert.equal(view.status,'','no word about rewards at the machine (2026-12-24)');
   assert.equal(stitchView(s,stitch,{reason:'stitchHeld'}).status,translate(locale,'stitchHeld'));
  }
 });

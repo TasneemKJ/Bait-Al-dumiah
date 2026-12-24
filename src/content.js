@@ -105,6 +105,16 @@ export const INTERACTIVE_PROPS=[
   slate:true},
  {id:'doorstep',room:'parlor',position:[.2,.27,1.95],size:[.78,.40,.46],icon:'ghost',story:true},
 ];
+// Things that belong to no story: a touch rocks them, with a sound of their own (src/render/house-things.js).
+// `swing` is the first rock in radians, about the nail of a hung thing or the foot of a standing one;
+// `hop` lifts a loose one.
+export const HOUSE_THINGS=[
+ {id:'yarn-basket',room:'studio',position:[-1.62,.36,-.37],size:[.56,.58,.46],sound:'moon-bed',swing:.30,hop:.15},
+ {id:'thread-jars',room:'studio',position:[-.91,1.0,-.93],size:[.60,.34,.26],sound:'care:play',swing:.20,hop:.07},
+ {id:'studio-flowers',room:'studio',position:[1.52,.86,-.62],size:[.66,1.1,.7],sound:'paper',swing:.12},
+ {id:'embroidery-hoop',room:'studio',position:[1.48,1.83,-1.40],size:[.52,.60,.16],sound:'stitch',swing:.22},
+ {id:'lavender',room:'parlor',position:[1.94,1.98,-.85],size:[.40,.72,.36],sound:'paper',swing:.12},
+];
 // Stable story steps define the only carried item; saved progress derives inventory.
 export const STORY_ITEMS=[
  {id:'red-thread',icon:'spool-red'},{id:'blue-thread',icon:'spool-blue'},{id:'ochre-thread',icon:'spool-ochre'},
@@ -117,11 +127,11 @@ export const STORY_ITEMS=[
 export const STORY_THREADS=['red','blue','ochre'];
 // Per step, how many times help can be asked; the last answer names the place, and only then do the guides point.
 // 0 is a step with nothing to work out: it points as before.
-export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,0,3,0],'guest-tea':[0,0,2,0]};
+export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,1,3,0],'guest-tea':[0,0,2,0]};
 // The signs a question is worked out from, in the order of its helps: help n speaks of sign n, and the card keeps what
 // was looked at (2026-12-24; before, it went on asking for a thing already done).
 export const STORY_SIGNS={'mended-friend':{0:['noor-bear','thread-board']},
- 'lost-song':{2:['flower-string','flower-cloth']},'guest-tea':{2:['family-portrait','doorstep']}};
+ 'lost-song':{2:['flower-string','flower-cloth']},'guest-tea':{2:['doorstep','family-portrait']}};
 // The lost tune: four notes, each a flower. The string by Noor's bed gives their order from the top down; the cloth on
 // the sitting room wall gives the stem each one grows on (0 left, 1 middle, 2 right). Neither gives the tune alone.
 export const TUNE_ORDER=['lavender','rose','gold','mint'];

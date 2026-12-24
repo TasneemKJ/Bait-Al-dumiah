@@ -1,6 +1,6 @@
 # Bait Al-dumiah story bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-22 · changes need the owner
+Locked: v1.2 · 2026-12-24 · changes need the owner
 
 What the house tells, in what order, in what voice, and the rules for the words that sell. Hidden `check:` tags
 hold the exact text in the named file; they were checked against HEAD with a tag checker when this was written
@@ -87,7 +87,7 @@ Each story asks in its own way, never the same trick twice:
   and an empty chair; the doorstep holds a paper star and a paper moon. So the guest drinks from the moon.
 <!-- check: src/content.js :: export const TUNE_ORDER=['lavender','rose','gold','mint']; -->
 <!-- check: src/content.js :: export const CUP_OWNERS={lina:'heart',sami:'button',noor:'star'},DOORSTEP_MARKS=['star','moon'],GUEST_CUP='moon'; -->
-<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,0,3,0],'guest-tea':[0,0,2,0]}; -->
+<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,1,3,0],'guest-tea':[0,0,2,0]}; -->
 
 ## 6. Words that sell (studio rules applied here)
 - Name exact content; never "all", "every", "full" or "onward" about what a purchase gives (studio rule, owner
@@ -155,5 +155,6 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
   and are corrected in the next store draft.
 
 ## Changelog
+- v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the brass key is a question too (§5): its lock was named one step before.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the three stories are worked out from signs (§5).

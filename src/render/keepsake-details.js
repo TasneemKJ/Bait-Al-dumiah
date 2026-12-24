@@ -3,6 +3,7 @@ import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,glaze,batch} from './primitives.js';
 import {cloth} from './fabric-shapes.js';
 import {reliefTexture} from './textiles.js';
+import {thing} from './house-things.js';
 const pieces=[];
 const group=name=>{const g=new T.Group();g.name=name;return g};
 export function pastryTray(){
@@ -17,7 +18,9 @@ pieces.push({room:'kitchen',at:[.18,1.04,-.95],build:pastryTray});
 export function createKeepsakeDetails(parent){
  const root=group('handmade-room-keepsakes');parent.add(root);
  for(const piece of pieces){const room=ROOMS.find(r=>r.id===piece.room),node=piece.build();
- node.position.set(room.x+piece.at[0],room.y+piece.at[1],piece.at[2]);root.add(node)}
+ const [x,y,z]=[room.x+piece.at[0],room.y+piece.at[1],piece.at[2]];node.position.set(x,y,z);
+ // A thing that answers a touch hangs or stands in its own group (house-things.js).
+ if(piece.thing)thing(root,piece.thing,[x,y+(piece.nail??0),z],p=>p.add(node));else root.add(node)}
  batch(root);return root;
 }
 export function spoonCrock(){
@@ -107,7 +110,7 @@ export function lavenderVase(){
  ball(stem,s*.017,.43+j*.035,0,.02,.027,.018,[0xaaa0bc,0x9687a8][i%2])}}
  return g;
 }
-pieces.push({room:'parlor',at:[1.94,1.65,-.85],build:lavenderVase});
+pieces.push({room:'parlor',at:[1.94,1.65,-.85],build:lavenderVase,thing:'lavender'});
 export function embroideryHoop(){
  const g=group('embroidery-hoop');ring(g,0,0,0,.225,.018,0xb8956e);ring(g,0,0,.012,.203,.007,P.gold);
  const linen=new T.Mesh(new T.CircleGeometry(.207,32),cloth(0xe8d8bc));
@@ -119,7 +122,7 @@ export function embroideryHoop(){
  line(g,[x,y,.012],[x+Math.cos(a)*.034,y+Math.sin(a)*.034,.012],.007,0xb98296)}ball(g,x,y,
    .019,.013,.013,.006,P.gold)}return g;
 }
-pieces.push({room:'studio',at:[1.48,1.83,-1.40],build:embroideryHoop});
+pieces.push({room:'studio',at:[1.48,1.83,-1.40],build:embroideryHoop,thing:'embroidery-hoop',nail:.26});
 let tapeMaterial=null;
 export function sewingTools(){
  const g=group('sewing-tools');

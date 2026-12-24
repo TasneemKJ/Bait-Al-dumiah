@@ -21,6 +21,7 @@ import {createCanary} from './canary.js';
 import {createFirstWeek} from './first-week.js';
 import {createMischief} from './mischief.js';
 import {createMusicBoxes} from './music-boxes.js';
+import {createHouseThings} from './house-things.js';
 
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
@@ -56,7 +57,8 @@ export function buildScene(canvas){
    teaTable=createTeaTable(house.root),sewingPlay=createSewingPlay(house.root),moonChimes=createMoonChimes(house.root);
  const decorSync=createDecorSync(house.root),slots=createSlotMarkers(house.root),canary=createCanary(house.root),
    firstWeek=createFirstWeek(house.root),mischief=createMischief(house.root),musicBoxes=createMusicBoxes(house.root);
- return {renderer,scene,camera,depthFog,controls,hemi,key,fill,house,residents,ghost,
+ const things=createHouseThings(house.root);
+ return {renderer,scene,camera,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
    courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};

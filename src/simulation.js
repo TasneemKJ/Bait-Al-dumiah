@@ -1,6 +1,6 @@
 import {earn,emit,grantWish,checkMilestones,growBond,activityDef,activityLevel,completeActivity,
   storyStatus} from './sim-core.js';
-import {createTea,stepTea,releaseTea} from './sim-tea.js';
+import {createTea,stepTea,releaseTea,drinkServedTea} from './sim-tea.js';
 import {stitchActive,stitchSections,createStitch,releaseStitch,hoopStitch} from './sim-stitch.js';
 import {stepChimes,cancelChime,replayChimes} from './sim-chimes.js';
 import {clamp,has,fail} from './sim-util.js';
@@ -27,7 +27,7 @@ export {controlStitch,finishStitch,finishReadyStitch,releaseStitch,stitchSection
   unpickStitch,strokeStitch} from './sim-stitch.js';
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus,storyPointing,
-  askStoryHelp,storyPicks,storySigns,lookAtSign} from './sim-core.js';
+  askStoryHelp,helpShows,storyPicks,storySigns,lookAtSign} from './sim-core.js';
 export {controlTea,emptyTeaCup,releaseTea,serveTea,teaStatus} from './sim-tea.js';
 export {interactStory,playStoryKeepsake} from './sim-story.js';
 export {SAVE_VERSION,migrate,readSave,restore} from './save-codec.js';
@@ -206,7 +206,7 @@ export function beginActivity(s,id){
 }
 // Ending a run hands back any story beat it completed, so callers never read the finished run.
 export function endActivity(s){
- const storyResult=s.activities.active?.result?.storyResult??null;
+ const storyResult=s.activities.active?.result?.storyResult??null;drinkServedTea(s);
  releaseTea(s);releaseStitch(s);cancelChime(s);hoopStitch(s);s.activities.active=null;return {ok:true,storyResult};
 }
 // Replay a physical ritual from its own surface: a finished run restarts; a lullaby still being played

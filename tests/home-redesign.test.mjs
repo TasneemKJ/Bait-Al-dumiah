@@ -35,9 +35,9 @@ test('a returning player reads their own day and hour on Home; a new player read
  }
 });
 
-test('the backdrop draws the Home room only while Home is showing',()=>{
+test('the Home room is drawn behind the house, and Play only opens it to dusk and night (2026-12-24)',()=>{
  const atmosphere=source('src/render/atmosphere.js'),frame=source('src/render/world-frame.js');
- assert.match(atmosphere,/homeRoom\(c,night\)/);
+ assert.match(atmosphere,/homeRoom\(c,night,dusk\)/);
  assert.match(frame,/st\.homeMix=st\.homeStage\?1:/,'Home mix eases out on Play');
  assert.match(source('src/cmd-home.js'),/setHomeStage\?\.\(null\)/,'Play leaves the Home stage');
 });

@@ -2,7 +2,7 @@ import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS} from '../content.js';
 import {missing,goneItem,quietDoll} from '../simulation.js';
 import {softTexture} from './textiles.js';
-import {buildItem,keepingPlaces,hatbox,footprints,handprint,slate,bake,STANDS} from './mischief-art.js';
+import {buildItem,keepingPlaces,hatbox,footprints,firstTrail,handprint,slate,bake,STANDS} from './mischief-art.js';
 
 // The midnight visitor in the house (src/sim-mischief.js). Every borrowed thing lives at its keeping place;
 // when one is missing, its place shows the thing's ghost, a soft lavender glow (the visitor's own colour,
@@ -68,10 +68,11 @@ const spotPoint=(id,props)=>{const p=MISCHIEF_SPOTS.find(s=>s.id===id);if(!p)ret
 
 // The two signs of the night: the trail lies in the hiding room, the mark on the slate of the owner's room.
 function createSigns(root){
- const trail=footprints(root),slates={};
+ const trail=footprints(root),first=firstTrail(root),slates={};
  for(const p of SLATES)slates[p.room]=slate(root,local(p.room,p.position).toArray());
  return m=>{
-  trail.visible=Boolean(m);
+  trail.visible=Boolean(m)&&m.scope!=='first';first.visible=m?.scope==='first';
+  if(first.visible){const f=roomAt(m.room);first.position.set(f.x,f.y+.135,0)}
   if(m){const floor=roomAt(m.room);trail.position.set(floor.x+TRAIL_AT[0],floor.y+.135,TRAIL_AT[1])}
   for(const [room,s] of Object.entries(slates))s.write(m&&!m.glint&&m.home===room?m.mark:null);
  };

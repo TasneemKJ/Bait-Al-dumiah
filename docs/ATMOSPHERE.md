@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-22 · changes need the owner
+Locked: v1.2 · 2026-12-24 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -16,8 +16,9 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 ## 2. The sky and the backdrop
 - One shader plane behind the house (`createAtmosphere`, `src/render/atmosphere.js`): a warm stage gradient by day,
   a midnight blue gradient with a halo at night, a real sunset at the golden hour (mauve above, apricot below,
-  mixed in at up to 62 percent, never added on top of the cream: added, it only turned white), and the Home
-  room blended in on the Home screen.
+  mixed in at up to 62 percent, never added on top of the cream: added, it only turned white). In front of it stands the
+  room of WORLD.md §5; the sky is seen in play as night comes.
+<!-- check: src/render/home-backdrop.js ::  if(wall)room=mix(mix(room,evening,open*dusk*.78*(1.-night)),play,open*night); -->
 <!-- check: src/render/atmosphere.js ::  c=mix(c,sunset,.62*dusk*(1.-night)); -->
 - 140 star points `0xffe1b2` up to 0.78 opacity at night; a crescent moon `0xf0d5b0` with a soft halo, shown when
   night passes 0.05.
@@ -102,5 +103,6 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the room stays in play, and the night opens it (§2).
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the visitor's footprints lie in the hiding room, floury and pale.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

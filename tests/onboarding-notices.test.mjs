@@ -42,8 +42,8 @@ for(const locale of ['en','ar'])for(const activity of ['tea','stitch','lullaby']
   assert.equal(beginActivity(state,activity).ok,true);
   assert.equal(app.physicalActivity(),activity,'use the production ritual visibility detector');
   announce();advance(125);
-  const expected=[`${tr('milestoneReached')} ${tr('ms-first-careTitle')} · +5 ${tr('buttons')}`,
-   tr('sewnHint'),tr('calmDayOne'),tr('eveningWaits'),tr('firstNightHint')];
+  // The milestone and the sewn hint belong to the album until the first story is over (2026-12-24).
+  const expected=[tr('calmDayOne'),tr('eveningWaits'),tr('firstNightHint')];
   assert.deepEqual(state.hints,{night:true,calm:true,evening:true},'both one-time simulation events have occurred');
   assert.deepEqual(shown,[],'a hidden ritual toast must not consume notices');
   assert.deepEqual(app.notices,expected,'keep earlier rewards ahead of both localized hints');

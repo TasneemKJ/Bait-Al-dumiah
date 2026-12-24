@@ -10,6 +10,7 @@ import {isNight,coziness,wishFor,wishReward,bondLevel,isContent,contentThreshold
 import {giftArt} from './gift-art.js';
 import {icon} from './icons.js';
 import {needWord} from './readouts.js';
+import {buttonsWord} from './i18n.js';
 import {inNativeApp} from './native-app.js';
 import {appStore} from './app-store.js';
 import {fifthRoomLocked,doorCost,accessOrOpen} from './access.js';
@@ -92,7 +93,7 @@ export function householdMarkup(s,{t,n,button,avatar,selected}){
        class="care-button ${key===wished&&!wishGranted(s,d.id)?
      'wish-action':''}">${icon(actionIcon[key])}<span><strong>${t(key)}</strong><small
        >${t(key+'Effect')}</small></span><em>${action.cost?
-     n(action.cost)+' '+t('buttons'):t('free')}</em></button>`).join('')}</div>
+     n(action.cost)+' '+buttonsWord(s.settings.locale,action.cost):t('free')}</em></button>`).join('')}</div>
    <label class="room-select">${t('move')}<select data-field="doll-room"
      data-id="${d.id}">${ROOMS.map(r=>`<option value="${r.id}" ${r.id===d.room?
      'selected':''}>${t(r.id)}${r.id===def.favRoom?' ♡':''}</option>`).join('')}</select></label>
@@ -148,8 +149,8 @@ const mischiefMarkup=(s,t)=>s.mischief?.log?.length?`<h3 class="section-heading"
  .join('')}</div>`:'';
 export function journalMarkup(s,{t,n,button}){
   return `<h2 id="sheet-title">${t('journal')} <small>${n(s.journal.length)}/${n(SECRETS.length)}</small></h2><p
-    class="sheet-intro">${t('whispersIntro')}</p>${button('panel-activities',t('ritualsPage'),'play',
-    'class="album-page"')}<div
+    class="sheet-intro">${t('whispersIntro')}</p>${button('panel-household',t('household'),'heart',
+    'class="album-page"')}${button('panel-activities',t('ritualsPage'),'play','class="album-page"')}<div
       class="journal-illustration">${icon('ghost')}<span>✦</span>${icon('moon')}</div>${!s.journal.length?
     `<p class="empty-note">${t('noSecrets')}</p>`:''}<div class="journal-entries">${s.journal.map((id,
     i)=>`<article><span class="entry-number">${n(i+1).padStart(2,
@@ -226,7 +227,8 @@ export const sheetMarkup=(panel,s,ctx)=>SHEETS[panel](s,ctx);
 export function placementMarkup(s,{t,n,button,placement,moveId,room,slot,hint='placeHint'}){
  const entry=CATALOG.find(c=>c.id===placement);
  return `<div class="placement-head">${icon(entry.icon)}<div><strong>${t(placement)} (${moveId!==null?
-   t('moveObject'):n(entry.price)+' '+t('buttons')})</strong><p role="status">${t(hint)}</p></div
+   t('moveObject'):n(entry.price)+' '+
+     buttonsWord(s.settings.locale,entry.price)})</strong><p role="status">${t(hint)}</p></div
      >${button('placement-cancel',t('cancel'),'close',
    'class="icon-button"')}</div><div class="placement-fields"><label class="sr-only"
      for="place-room">${t('room')}</label><select id="place-room"

@@ -4,6 +4,7 @@ import {musicStatus,isNight} from '../simulation.js';
 import {box,ball,cylinder,palette} from './primitives.js';
 import {softTexture} from './textiles.js';
 import {compactStatic} from './batching.js';
+import {NUDGE,nudgeAt} from './house-things.js';
 
 // The music box key (DESIGN.md #49, src/sim-musicbox.js): a small walnut box in each doll's room, one brass
 // key. The key sits in the box of the room it was carried to (or lies on the music cabinet by day) and turns
@@ -59,6 +60,8 @@ export function createMusicBoxes(root){
  // By day the key hangs on a brass nail on the sitting-room wall.
  const nail=local(KEY_REST.room,KEY_REST.at);ball(root,nail.x,nail.y+.2,nail.z-.04,.018,.018,.03,BRASS);
  return {boxes,targets:[...boxes.map(b=>b.hit),k.hit],
+  // A touch on a box that rests: the lid is locked, it only rattles (house-things.js gives the one rock).
+  rattle(id){const b=boxes.find(x=>x.def.doll===id);if(b)b.shake=1e-6;return Boolean(b)},
   hold(on){held=Boolean(on)},get held(){return held},
   // Where a box (or the key) is on screen, for the winding circle and for checks.
   point(kind,id){const b=boxes.find(x=>x.def.doll===id);
@@ -70,6 +73,8 @@ export function createMusicBoxes(root){
    for(const b of boxes){const r=m.result[b.def.doll],wound=(m.wind[b.def.doll]??0)>=1;
     const want=r==='dance'?1:r==='still'?.45:0;
     b.open=motion?T.MathUtils.damp(b.open,want,3,dt):want;b.lid.rotation.x=-1.25*b.open;
+    if(b.shake){b.shake+=dt;const k=motion?nudgeAt(b.shake):0;b.g.rotation.z=k*.09;b.lid.rotation.x-=Math.abs(k)*.16;
+     if(b.shake>=NUDGE.seconds){b.shake=0;b.g.rotation.z=0}}
     b.dancer.visible=b.open>.2;b.dancer.rotation.y=r==='dance'&&motion?t*2.4:.7;
     // Tonight's unwound box glints where the key is, so the player sees what is waiting.
     b.glint.material.opacity=m.open&&!wound&&m.key===b.def.room?.7*pulse:m.open&&!wound?.35*pulse:0}

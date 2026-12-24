@@ -5,6 +5,7 @@ import {bindAll} from '../event-bindings.js';
 // A finger is wider than a doll's teacup (2026-11-14, owner: "most things are not tappable"):
 // a tap that misses every target takes the nearest one whose centre is within slop CSS px on screen.
 const at=new Vector3();
+export const HAND_SLOP=60;
 export function nearestTarget(targets,camera,rect,x,y,slop=36){
  let best=null,bestD=slop*slop;
  for(const target of targets){
@@ -67,7 +68,7 @@ export function placingPick({focused,room,near}){
 }
 export function bindScenePointers(w,{onPick,onError}){
  const {st,canvas,camera,controls,ray,mouse,residents,objects,ghost,slots,tapGesture,scenePointers,mischief,house,
-   musicBoxes,courtyard,lanterns}=w;
+   musicBoxes,courtyard,lanterns,things}=w;
  const aim=e=>{const rect=canvas.getBoundingClientRect();
   mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   return ray};
@@ -84,13 +85,16 @@ export function bindScenePointers(w,{onPick,onError}){
    if(pick)onPick(pick);return}
   const targets=[...residents.targets,...objects.targets,...mischief.targets,
     ...musicBoxes.targets,...(courtyard?.doorHit?[courtyard.doorHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
-  const exact=firstHit(ray.intersectObjects([...targets,...(lanterns?.targets??[])],false));
-  const hit=exact??nearestTarget(targets,camera,rect,e.clientX,e.clientY);
+  // With a full hand the finger is meant for a doll or a place, so it reaches further and passes over the small things.
+  const small=st.holding?[]:things?.targets??[];
+  const exact=firstHit(ray.intersectObjects([...targets,...(lanterns?.targets??[])],false))??
+   firstHit(ray.intersectObjects(small,false));
+  const hit=exact??nearestTarget([...targets,...small],camera,rect,e.clientX,e.clientY,st.holding?HAND_SLOP:36);
   // On the whole house a prop is a few pixels wide, so a touch on or near one opens its room first
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.
   // Residents and the ghost still answer at once. A touch that hits nothing opens the room under it.
   const whole=!st.focusedRoom&&!st.focusedDoll;
-  if(hit&&!(whole&&hit.userData.object))onPick(hit.userData);
+  if(hit&&!(whole&&(hit.userData.object||hit.userData.thing)))onPick(hit.userData);
   else if(whole){const room=roomUnder(ray,house);
    if(room)onPick({roomTap:room});else if(hit)onPick(hit.userData)}
   // Inside a room a touch on a bare wall or floor still gets an answer: whoever lives there looks up.

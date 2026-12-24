@@ -15,6 +15,11 @@
  width:11px;height:11px;border-radius:50%;background:#b0607d}
 .night #app #ui .objective[data-expanded=false]{background:#322b3f;border-color:#9b8062}
 .night #app #ui .objective[data-expanded=false] .clue-toggle{color:#e6caa3}
+/* An open question stays on its folded paper (three plays, 2026-12-24: help was pressed four times where the paper had been). */
+#app #ui .objective[data-expanded=false][data-question=true]{width:auto;max-width:calc(100% - 28px - var(--time-w) - var(--hud-gutter))}
+#app #ui .objective[data-expanded=false][data-question=true] .clue-toggle{display:none}
+#app #ui .objective[data-expanded=false][data-question=true] #objective-action{display:flex;min-height:50px;padding:0 14px;border:0;margin:0;
+ background:none;font-size:max(15px,1em);text-align:start}
 #app #ui .objective[data-expanded=true]{max-width:min(320px,calc(100% - 28px))}
 #app #ui .objective[data-expanded=true] :is(#objective-copy,#objective-action){font-size:max(15px,1em)}
 /* The visitor is greeted by touching it. The button stays for the keyboard and VoiceOver. */

@@ -17,8 +17,9 @@ export function createTea(s,mode){
 export function stepTea(s,dt){
  const a=teaActive(s);if(!a)return;const volume=teaFlow(s,a)*dt;if(volume<=0)return;
  a.poured+=volume;const cup=teaHit(a);
- if(!cup){a.spills+=volume;return}
- const added=Math.min(volume,Math.max(0,1.2-cup.fill));cup.fill+=added;a.spills+=volume-added;
+ if(!cup){a.spills+=volume;a.spillAt=a.aim*TEA_TABLE.aimSpan;return}
+ const added=Math.min(volume,Math.max(0,1.2-cup.fill));cup.fill+=added;
+ if(volume>added){a.spills+=volume-added;a.spillAt=cup.x}
 }
 export function teaStatus(s){
  const a=teaActive(s);if(!a)return null;
@@ -42,12 +43,18 @@ export function controlTea(s,input){
 export function releaseTea(s){
  const a=teaActive(s);if(!a)return fail('teaNotActive');a.pressed=false;a.tilt=0;return {ok:true};
 }
+// She drinks the tea that was poured for her, once the table is left.
+export function drinkServedTea(s){
+ const a=teaActive(s);if(a?.phase!=='served'||a.mode==='guest')return;
+ const d=s.dolls.find(x=>x.id===activityDef('tea').resident);d.action='tea';d.actionUntil=s.elapsed+4;
+}
 export function emptyTeaCup(s,id){
  const blocked=teaCommand(s);if(blocked)return blocked;
  const a=teaActive(s),cup=Number.isInteger(id)?a.cups.find(c=>c.id===id):null;
  if(!cup)return fail('invalid');if(a.pressed)return fail('teaHeld');
  if(cup.fill<=cup.target+TEA_TOLERANCE+1e-9)return fail('teaNotOverfilled');
- a.spills+=cup.fill;cup.fill=0;return {ok:true};
+ // The cup goes back to the pot and the tray is wiped; what was poured still counts against a careful hand.
+ cup.fill=0;a.spills=0;return {ok:true};
 }
 export function serveTea(s){
  const blocked=teaCommand(s);if(blocked)return blocked;const a=teaActive(s);
@@ -67,6 +74,6 @@ export function serveTea(s){
   if(wish){s.cares=Math.min(1e9,s.cares+1);grantWish(s,lina)}
   result={...completeActivity(s,'tea'),mode:'ritual',score,...(wish?{wish:lina}:{})};
  s.activities.teaRecords[a.level]=Math.max(s.activities.teaRecords[a.level]??0,score)}
- a.pressed=false;a.tilt=0;a.phase='served';a.result=result;return structuredClone(result);
+ a.pressed=false;a.tilt=0;a.spills=0;a.phase='served';a.result=result;return structuredClone(result);
 }
 

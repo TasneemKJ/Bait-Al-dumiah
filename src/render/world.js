@@ -1,7 +1,7 @@
 import {buildScene,disposeScene} from './world-scene.js';
 import {ROOMS} from '../content.js';
 import {leanFraming,floorFraming} from './lean-camera.js';
-import {bindScenePointers,firstHit} from './world-pointers.js';
+import {bindScenePointers,firstHit,nearestTarget} from './world-pointers.js';
 import {applyWorkActivity} from './world-work.js';
 import {cameraApi} from './world-camera.js';
 import {renderFrame} from './world-frame.js';
@@ -37,7 +37,7 @@ function focusPoseFor(st,canvas,residents,house,presentation,objects){
 // The story object under a screen point, or null outside the canvas.
 // A finger is wider than a doll's teacup: a tap that misses every object still takes the nearest one whose
 // centre lies within PICK_SLOP CSS pixels on screen (2026-11-14, owner: "most things are not tappable").
-const PICK_SLOP=36,pickPoint=new T.Vector3();
+const PICK_SLOP=36,GIVE_SLOP=60,pickPoint=new T.Vector3();
 function pickObject({canvas,camera,ray,mouse,objects},x,y){
  const rect=canvas.getBoundingClientRect();
  if(!Number.isFinite(x)||!Number.isFinite(y)||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom)return null;
@@ -58,7 +58,9 @@ function pickObject({canvas,camera,ray,mouse,objects},x,y){
 function pickDoll({canvas,camera,ray,mouse,residents},x,y){
  const r=canvas.getBoundingClientRect();if(!Number.isFinite(x)||!Number.isFinite(y))return null;
  mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
- return firstHit(ray.intersectObjects(residents.targets,false))?.userData.doll??null;
+ // A thing let go beside her is for her: a finger covers what it holds.
+ return (firstHit(ray.intersectObjects(residents.targets,false))??
+  nearestTarget(residents.targets,camera,r,x,y,GIVE_SLOP))?.userData.doll??null;
 }
 // A point in the house's own space, in CSS pixels on the page (null when there is none).
 function screenPoint(canvas,camera,house,p){if(!p)return null;house.root.updateWorldMatrix(true,false);
@@ -145,6 +147,7 @@ export function createWorld(canvas,{onPick,onError}){
  return {
   ...picking,renderer,camera,scene,home,syncViewport,setTeaActive,setStitchActive,setChimeActive,
     setChimeSelection(index){st.chimeSelection=Number.isInteger(index)&&index>=0&&index<4?index:-1},
+  nudgeThing:id=>parts.things?.nudge(id)??false,rattleBox:id=>parts.musicBoxes.rattle(id),
   welcomeBack(times){residents.greetAll(times)},greet(id){residents.greet(id)},
 ...lookApi(w),...pointApi({canvas,camera,ray,mouse,objects,residents},()=>st.lost||working()),
     objectPositions(){return objects.project(camera,canvas.clientWidth,canvas.clientHeight)},

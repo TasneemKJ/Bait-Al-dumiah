@@ -2,10 +2,13 @@ import * as T from 'three';
 // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a
 // papered wall, lit by a warm lamp pool behind the roof. Everything is drawn in the backdrop shader in the
 // house's own palette (cream paper, rose, gold; plum and lamplight at night), in screen pixels so the paper
-// pattern keeps one size on every device. `home` eases to 0 on Play, which leaves the play backdrop untouched.
+// pattern keeps one size on every device. In play the table and the paper stay (2026-12-24, an outside judge: "a
+// prototype floating in a pink void"): `open` eases to 1 on Play, paper and planks then grow and move with the house
+// (`unit`, `origin`: the title's own scale and place), dusk colours the paper, and at night it opens into the sky.
 // Room colours are written as sRGB and linearised (pow 2.2) before the shader's colour-space step.
 export const HOME_GLSL=`
-uniform float home; uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
+uniform float home; uniform float open; uniform float unit; uniform vec2 origin; uniform float deep;
+uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
 uniform vec4 plinth; uniform vec4 porch;
 float boxSd(vec2 p,float s){vec2 d=abs(p)-vec2(s);return length(max(d,0.))+min(max(d.x,d.y),0.);}
 // An eight-point star (khatam): two squares, one turned an eighth of a turn.
@@ -33,7 +36,7 @@ float contact(vec2 uv,vec4 e,float night){
  return side*step(-1.,below)*(mix(.62,.72,night)*exp(-b/2.5)+mix(.30,.38,night)*exp(-b/16.));
 }
 vec3 homeTable(vec2 px,vec2 uv,float night){
- float depth=clamp((horizon-uv.y)/max(horizon,.05),0.,1.);
+ float depth=clamp((horizon-uv.y)*res.y/max(deep*unit,1.),0.,1.);
  vec3 c=mix(mix(vec3(.55,.38,.33),vec3(.25,.17,.17),night),mix(vec3(.36,.24,.22),vec3(.12,.08,.09),night),depth);
  float plank=log(1.+depth*9.)*6.;float seam=1.-smoothstep(0.,.06,abs(fract(plank)-.5)*2.-.9);
  float grain=sin(px.x*.045+sin(plank*7.1)*3.+sin(px.x*.011)*2.)*.5+.5;
@@ -47,14 +50,20 @@ vec3 homeTable(vec2 px,vec2 uv,float night){
  float occl=max(contact(uv,plinth,night),contact(uv,porch,night));
  return c*(1.-min(occl,.8)); // a tight dark contact line, then a soft penumbra on the wood
 }
-vec3 homeRoom(vec3 play,float night){
+vec3 homeRoom(vec3 play,float night,float dusk){
  if(home<=0.)return play;
  vec2 uv=gl_FragCoord.xy/(res*dpr),px=gl_FragCoord.xy/dpr;
- vec3 room=uv.y>horizon?homeWall(px,uv,night):homeTable(px,uv,night);
+ vec2 paper=(px-focus*res)/unit+origin;bool wall=uv.y>horizon;
+ vec3 room=wall?homeWall(paper,uv,night):homeTable(paper,uv,night);
  room=pow(max(room,vec3(0.)),vec3(2.2));
+ // Evening: mauve above, apricot along the table's far edge; night opens into the sky behind.
+ vec3 evening=pow(mix(vec3(.86,.55,.38),vec3(.52,.37,.47),smoothstep(horizon,1.,uv.y)),vec3(2.2));
+ if(wall)room=mix(mix(room,evening,open*dusk*.78*(1.-night)),play,open*night);
+ else room*=mix(vec3(1.),vec3(1.22,.80,.62),open*dusk*(1.-night));
  return mix(play,room,home);
 }`;
-export function homeUniforms(){return {home:{value:0},horizon:{value:.3},focus:{value:new T.Vector2(.5,.55)},
+export function homeUniforms(){return {home:{value:0},open:{value:0},unit:{value:1},deep:{value:280},
+ origin:{value:new T.Vector2(195,460)},horizon:{value:.3},focus:{value:new T.Vector2(.5,.55)},
  res:{value:new T.Vector2(390,844)},dpr:{value:1},
  plinth:{value:new T.Vector4(0,-1,0,-1)},porch:{value:new T.Vector4(0,-1,0,-1)}}}
 const back=new T.Vector3(),middle=new T.Vector3(),size=new T.Vector2(),fl=new T.Vector3(),fr=new T.Vector3();
@@ -64,12 +73,18 @@ export const PLINTH_FRONT={x:6.4,y:-.7,z:2.58};
 // The courtyard slab's front bottom corners (levantine-setting.js: 10.2 wide, bottom -.70, front 2.93+.82).
 export const PORCH_FRONT={x:5.1,y:-.7,z:3.75};
 // The table's far edge sits just behind the house's plinth, and the lamp pool behind the middle of the house.
-export function updateHomeUniforms(u,{mix=0,camera,renderer,house=null}={}){
- u.home.value=mix;if(!(mix>0)||!camera||!renderer)return;
+// The title's scale (screen pixels per unit of the house), kept so that play grows from it.
+const pixelsPerUnit=(camera,h)=>h*camera.zoom/Math.max(1e-3,camera.top-camera.bottom);
+export function updateHomeUniforms(u,{mix=0,open=0,camera,renderer,house=null}={}){
+ u.home.value=mix;u.open.value=open;if(!(mix>0)||!camera||!renderer)return;
  renderer.getSize(size);u.res.value.set(Math.max(1,size.x),Math.max(1,size.y));u.dpr.value=renderer.getPixelRatio();
  back.set(0,-.7,-3.4).project(camera);middle.set(0,6.2,0).project(camera);
- u.horizon.value=T.MathUtils.clamp(back.y*.5+.5,.04,.9);
+ u.horizon.value=open>0?T.MathUtils.clamp(back.y*.5+.5,-3,3):T.MathUtils.clamp(back.y*.5+.5,.04,.9);
  u.focus.value.set(middle.x*.5+.5,middle.y*.5+.5);
+ const scale=pixelsPerUnit(camera,u.res.value.y);
+ if(!(open>0)||!u.unit.base){u.unit.base=scale;u.origin.value.copy(u.focus.value).multiply(u.res.value);
+  u.deep.value=Math.max(60,u.horizon.value*u.res.value.y)}
+ u.unit.value=scale/u.unit.base;
  if(!house){u.plinth.value.set(0,-1,0,-1);u.porch.value.set(0,-1,0,-1);return;}
  house.updateMatrixWorld();const {x,y,z}=PLINTH_FRONT;
  house.localToWorld(fl.set(-x,y,z)).project(camera);house.localToWorld(fr.set(x,y,z)).project(camera);

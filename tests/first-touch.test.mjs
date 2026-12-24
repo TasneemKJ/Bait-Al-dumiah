@@ -6,14 +6,15 @@ import {translate} from '../src/i18n.js';
 import {createState} from '../src/simulation.js';
 import {SECRETS} from '../src/content.js';
 
-// Owner council (2026-11-13): a touched soul reacts at once, with nothing to read; a second touch opens her sheet.
-test('the first touch on a doll greets the player; the second opens her sheet',()=>{
+// Owner council (2026-11-13): a touched soul reacts at once, with nothing to read.
+// 2026-12-24: the second touch gives what she asked for, in the house (tests/a-touch-is-answered-2026-12-24.test.mjs).
+test('the first touch on a doll greets the player; the second gives, and no sheet opens',()=>{
  const game=bootHome();game.button('play').click();game.frame(1000);
  game.pick({doll:'noor'});
  assert.equal(game.ui().panel,null,'the house stays in view so the reaction can be seen');
  assert.ok(game.greeted?.().includes('noor'),'the doll waves');
  assert.ok(game.audioEvents.includes('effect'),'and makes a small sound');
- game.pick({doll:'noor'});assert.equal(game.ui().panel,'household','a second touch opens her sheet');
+ game.pick({doll:'noor'});assert.equal(game.ui().panel,null,'a second touch stays in the house');
  game.ui().close();game.pick({doll:'sami'});assert.equal(game.ui().panel,null,'another doll greets first too');
 });
 

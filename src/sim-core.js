@@ -93,9 +93,18 @@ export function storySigns(s){const {chapter,step}=storyStatus(s);return STORY_S
 export function lookAtSign(s,key){
  const id=String(key).slice(5),seen=s.story.seen??=[];
  if(!storySigns(s).includes(id)||seen.includes(id))return false;seen.push(id);return true}
-// Help speaks of the next thing not looked at yet; the last one names the place.
+// Help speaks of the next thing not looked at yet; asked again, it shows that thing. The answer comes only when every
+// sign has been looked at (2026-12-24: a second hint gave a tune whose second sign the player had never seen).
+export function helpShows(s){
+ const {chapter,step}=storyStatus(s);if(!chapter||storyPointing(s))return null;
+ const signs=storySigns(s),seen=s.story.seen??[],help=s.story.help??0,left=signs.filter(k=>!seen.includes(k));
+ if(!left.length)return null;if(help&&left.includes(signs[help-1]))return signs[help-1];
+ let next=help+1;while(next<=signs.length&&seen.includes(signs[next-1]))next++;
+ return next>=STORY_QUESTIONS[chapter.id][step]?left[0]:null;
+}
 export function askStoryHelp(s){
  if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};
+ const show=helpShows(s);if(show)return {ok:true,help:s.story.help??0,show:'prop:'+show};
  const signs=storySigns(s),seen=s.story.seen??[];
  do s.story.help=(s.story.help??0)+1;while(!storyPointing(s)&&seen.includes(signs[s.story.help-1]));
  return {ok:true,help:s.story.help};

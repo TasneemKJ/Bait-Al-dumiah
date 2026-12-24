@@ -47,7 +47,9 @@ test('a new key is announced once, plainly, in both languages; Arabic says it as
  const said=[],state=sim.createState(),r=ring.createKeyRing(fakeHost(),()=>state,{say:x=>said.push(x),
   t:k=>translate('en',k)});
  r.update();assert.deepEqual(said,[],'the keys a house already has are not news');
- state.journal=['jasmine'];r.update();r.update();
+ state.journal=['jasmine'];r.update();assert.deepEqual(said,[],'the first story is not spoken over (2026-12-24)');
+ state.story.chapter=1;state.journal=[];
+ const later=ring.createKeyRing(fakeHost(),()=>state,{say:x=>said.push(x),t:k=>translate('en',k)});later.update();said.length=0;state.journal=['jasmine'];later.update();later.update();
  assert.deepEqual(said,[translate('en','ringFirst'),translate('en','ringNewKey').replace('{key}',translate('en','key-album'))]);
 });
 

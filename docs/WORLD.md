@@ -1,6 +1,6 @@
 # Bait Al-dumiah world bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2 · 2026-12-24 · changes need the owner
+Locked: v2.1 · 2026-12-24 · changes need the owner
 
 Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
 in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test
@@ -70,8 +70,10 @@ Two counters run side by side:
 
 ## 5. Home: the room around the house
 Before play, Home shows the same dollhouse standing "on a rosewood table against a papered wall, lit by a warm lamp
-pool behind the roof", drawn in one backdrop shader in the house palette (`src/render/home-backdrop.js`). It eases
-away on Play and never steps the simulation (`ARCHITECTURE.md` "Cold-entry boundary").
+pool behind the roof", drawn in one backdrop shader in the house palette (`src/render/home-backdrop.js`). The table
+and the paper stay in play (2026-12-24: an outside judge saw "a pink void" there): paper and planks grow with the house,
+the evening colours the wall mauve above and apricot at the table, and at night the wall opens into the sky with its moon.
+The room never steps the simulation (`ARCHITECTURE.md` "Cold-entry boundary").
 <!-- check: src/render/home-backdrop.js :: // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a -->
 
 ## Recipes
@@ -107,6 +109,7 @@ Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, 
   are true of the code only if the fifth room is read as story, not place.
 
 ## Changelog
+- v2.1 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the table and the paper stay in play (§5).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v2 · 2026-12-24: the day and the night no longer pass by themselves (§3). Cause: day, night, task and view changed on
   their own four times in nine minutes, and Interface stayed at 4 through nine blind plays. Decided by the studio under the

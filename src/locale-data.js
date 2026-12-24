@@ -18,6 +18,11 @@ let appWording=false;
 export function useAppWording(on){appWording=Boolean(on)}
 function lookup(locale,key){return strings[locale]?.[key]??strings.en[key]}
 export function translate(locale,key){return (appWording&&lookup(locale,key+'App'))||lookup(locale,key)||key}
+// Buttons are counted in their right form: 3 أزرار, 45 زرّاً, 100 زرّ.
+export function buttonsWord(locale,value){
+ const v=Math.abs(Math.round(value)),d=v%100;if(locale!=='ar')return v===1?'button':'buttons';
+ return d>=3&&d<=10?'أزرار':d>=11?'زرّاً':'زرّ';
+}
 export function number(locale,value){
  return new Intl.NumberFormat(locale==='ar'?'ar-JO':'en',{maximumFractionDigits:0}).format(value);
 }

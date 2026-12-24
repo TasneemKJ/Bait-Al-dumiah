@@ -25,7 +25,7 @@ test('keepsake placement and door cost labels avoid adjacent middle dot next to 
  const s=sim.createState();s.settings.locale='ar';s.buttons=999;s.journal=[...SECRETS];
  const placing=placementMarkup(s,{t:k=>translate('ar',k),n:v=>number('ar',v),button,placement:'plant',moveId:null,room:'kitchen',slot:0});
  assert.doesNotMatch(placing,/·\s*٨/);
- assert.match(placing,/\(٨ زرّ\)/);
+ assert.match(placing,/\(٨ أزرار\)/);
  const door=doorMarkup(s,{t:k=>translate('ar',k),n:v=>number('ar',v),button,access:{bought:false}});
  assert.doesNotMatch(door,/·\s*٢٥/);
 });

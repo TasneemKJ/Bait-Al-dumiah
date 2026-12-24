@@ -1,6 +1,6 @@
 import {openNear} from './lean-camera.js';
 import * as T from 'three';
-import {isNight,stitchStatus,musicStatus} from '../simulation.js';
+import {isNight,stitchStatus,musicStatus,storyStatus} from '../simulation.js';
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor} from './visual-policy.js';
@@ -51,8 +51,13 @@ function updateAndClampPhonePan(w){
    {maxX:st.focusedRoom||camera.zoom>1.15?ROOM_PAN_MAX_X:HOUSE_PAN_MAX_X,baseY:st.panBase.y,baseZ:st.panBase.z});
 }
 
+// The small things a touch has rocked, and whether the hand is full (world-pointers.js reaches further then).
+function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boolean(storyStatus(state).held)}
+
 // One animation frame: sync every layer with the state, then draw. `w` holds the scene parts and the world's
 // mutable view state.
+// The table and the paper stay in play; `open` lets dusk and night into the room (home-backdrop.js).
+const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,renderer,house:house?.root??house});
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,
    ghost,courtyard,lanterns,details,atmosphere,roomEffects,roomFrame,
@@ -88,7 +93,7 @@ export function renderFrame(w,state,dt,selected){
    nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
  details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
- atmosphere.update(state,st.nightMix,st.quality,{mix:st.homeMix,camera,renderer,house:house?.root??house});
+ atmosphere.update(state,st.nightMix,st.quality,homeRoomOf(w));
  roomEffects.update(state,st.nightMix,{lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
  restoration.update(state,st.nightMix);
  storyProps.update(state,st.nightMix,objects.selected);
@@ -100,7 +105,7 @@ export function renderFrame(w,state,dt,selected){
  residents.update(state,dt,selected,Math.atan2(camera.position.x-controls.target.x,
    camera.position.z-controls.target.z));
  w.mischief.update(state,dt,{residents,hidden:working()});
- st.music=musicStatus(state);w.musicBoxes.update(state,dt,residents);
+ st.music=musicStatus(state);w.musicBoxes.update(state,dt,residents);handAndThings(w,state,dt);
  // Drawn rooms (rain night, idle visit), not saved ones, decide what a scene hides or follows.
  for(const doll of residents.dolls){const room=doll.room;
  doll.root.visible=!(st.teaActive&&room==='kitchen'||st.stitchActive&&room==='studio'||

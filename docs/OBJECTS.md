@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.2 · 2026-12-22 · changes need the owner
+Locked: v1.3 · 2026-12-24 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -85,7 +85,13 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 ## 5. The visitor's things
 - **Borrowed:** Lina's teaspoon and tea strainer, Sami's thimble, blue button and spool, Noor's ribbon, hairpin and
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
-- **The two signs of a night** (from the second night). *The trail:* four pairs of small footprints, flour `0xfff4dc`, across the
+- **The first night's trail** walks from the left of the kitchen to the front of the stove, where the thing lies: one
+  sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24).
+<!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]); -->
+- **A print** is a small shoe in flour `0xfff4dc` with an edge `0x6f5a58`: a sole and, behind it, a heel, leaning 0.38 rad
+  toward the eye. Never toes: from the low camera they looked like fish.
+<!-- check: src/render/mischief-art.js :: const PRINT_LEAN=.38; -->
+- **The two signs of a night** (from the second night). *The trail:* the same prints across the
   front of the floor of the room it hid in. *The slate:* a small board, `0x3f4a48` in a wooden frame `0x8f6c58`, by each owner's
   keeping place; at night it shows a chalk ladder `0xf6efe2` with a star on one rung: high, middle or low. Every room has one hiding place
   of each height, so only both signs name it.
@@ -101,6 +107,13 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 - **Gifts:** pressed-jasmine, brass-thimble, paper-boat, sugar-cube, blue-bead, tiny-key, folded-letter,
   fifth-cup; one a night for `GIFT_COST` 12 buttons once the door is open.
 <!-- check: src/content.js :: export const GIFT_COST=12; -->
+
+## 5b. The tea table (2026-12-24)
+- Porcelain cups, a paler inner wall `0xf6ead2`, dark tea `0x5c2410`, one gold line `0xb8740f` (`0xffd873` when ready), an oval
+  tray with an oval inlay. The stream `0x8a4014` leaves the spout outward and thins as it falls. A spill lies under the
+  cup that spilled; emptying that cup or serving wipes it. The lace leaves the table with the family's own cups.
+<!-- check: src/render/tea-table.js :: const LINE=0xb8740f,LINE_READY=0xffd873; -->
+  Recipe: change a tone, run `node --test tests/the-tea-can-be-read-2026-12-24.test.mjs`, then look at the moment `tea-pour`.
 
 ## 6. The music boxes and the brass key
 One small box on the floor of each doll's room (kitchen, studio, bedroom) and one brass key that rests by day in
@@ -158,6 +171,7 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the first trail, the print (§5) and the tea table (§5b).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).
 - v1.2 · 2026-12-22: the visitor's slates and trail, and one high, middle and low hiding place per room (§5).

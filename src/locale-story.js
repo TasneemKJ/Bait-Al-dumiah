@@ -38,8 +38,8 @@ export default {
   "story-mended-friend-intro":"Noor's bear has lost a seam. The thread that held it isn't on Sami's board.",
   "story-mended-friend-memory":"You found the red thread in Lina's mint tin and guided the needle with Sami. Noor "+
    "made room for the mended bear by the pillow. It has slept better ever since.",
-  "storyHelp":"Help me",
-  "storyMoreHelp":"More help",
+  "storyHelp":"A hint",
+  "storyMoreHelp":"Another hint",
   "storyGoThere":"Show me",
   "storyTryIt":"Try it on something in the house",
   "story-mended-friend-0-clue":"A red thread peeks from Lina's mint tin. Open it with a curious touch.",
@@ -254,8 +254,8 @@ export default {
   "story-mended-friend-intro":"انفكّت درزة دبّ نور. والخيط الذي كان فيها ليس على لوح سامي.",
   "story-mended-friend-memory":"وجدتَ الخيط الأحمر في علبة النعنع عند لينا وخِطتَ مع سامي. أفسحت نور للدبّ المُصلَح "+
    "قرب الوسادة. ومنذ ذلك الحين صار نومها أهنأ.",
-  "storyHelp":"ساعدني",
-  "storyMoreHelp":"مساعدة أخرى",
+  "storyHelp":"تلميح",
+  "storyMoreHelp":"تلميح آخر",
   "storyGoThere":"أرني المكان",
   "storyTryIt":"جرّبه على شيء في البيت",
   "story-mended-friend-0-clue":"خيط أحمر يطلّ من علبة النعنع عند لينا. نقرة فضول تفتحها.",

@@ -9,7 +9,7 @@ const keys=['activityBusy','teaPhysical','teaNotActive','teaServed','teaHeld','t
  'teaCanvasLabel','teaWorkRegion','teaWorkExit','teaPointerInstructions','teaPointerShort','teaKeyboardInstructions','teaKeyboardShort',
  'teaReadyInstructions','teaReadyKeyboard','teaReadyShort','teaServedInstructions','teaServedKeyboard','teaServedShort',
  'teaGuestServedInstructions','teaGuestServedKeyboard','teaGuestServedShort','teaProgress','teaCupState','teaCupReady','teaCupOverfilled',
- 'teaAimBetween','teaEmptyInstructions','teaEmptyKeyboard','teaEmptyShort','teaScore','teaBest','teaRestoreGoal','teaRestoreReady','teaHomeRestored','teaCupList'];
+ 'teaAimBetween','teaEmptyInstructions','teaEmptyKeyboard','teaEmptyShort','teaScore','teaBest','teaCupList'];
 
 test('tea instructions, feedback and input failures have complete English and Shami copy',()=>{
  for(const locale of ['en','ar'])for(const name of keys){

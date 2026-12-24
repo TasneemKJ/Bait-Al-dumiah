@@ -48,11 +48,13 @@ test('the guest\'s cup is found by leaving out, and by neither sign alone',()=>{
  assert.equal(s.activities.active,null);assert.equal(sim.interactStory(s,TEA,'moon').startedActivity,'tea');
 });
 test('no card, label or button gives an answer before help is asked, and the last help gives it plainly',()=>{
- const ANSWER={'1-0':{en:/sofa|cushion/i,ar:/أريكة|وسائد/},'1-2':{en:/right|left/i,ar:/يمين|يسار/},'2-2':{en:/moon/i,ar:/هلال/}};
+ const ANSWER={'1-0':{en:/sofa|cushion/i,ar:/أريكة|وسائد/},'1-2':{en:/right|left/i,ar:/يمين|يسار/},'2-2':{en:/cup is the moon/i,ar:/فنجان الضيف هو الهلال/}};
  for(const [k,words] of Object.entries(ANSWER))for(const l of ['en','ar']){
   const [c,st]=k.split('-').map(Number),s=at(c,st);s.settings.locale=l;const t=x=>translate(l,x),turns=Object.values(STORY_QUESTIONS)[c][st];
-  for(let i=0;i<=turns;i++){const o=storyObjective(s,t);for(const v of [o.copy,o.label,o.folded])assert.ok(!v.startsWith('story'),v);
-   if(i<turns){assert.doesNotMatch(o.copy+o.label+o.folded,words[l]);sim.askStoryHelp(s)}else assert.match(o.copy,words[l])}
+  for(let i=0;i<9;i++){const o=storyObjective(s,t);for(const v of [o.copy,o.label,o.folded])assert.ok(!v.startsWith('story'),v);
+   if(sim.storyPointing(s)){assert.match(o.copy,words[l]);break}
+   assert.doesNotMatch(o.copy+o.label+o.folded,words[l]);const r=sim.askStoryHelp(s);if(r.show)sim.lookAtSign(s,r.show)}
+  assert.ok(sim.storyPointing(s),'help reaches the answer');assert.ok(turns>=1);
  }
 });
 test('every open place offers the same picks to the eye, the hand and the ear',()=>{

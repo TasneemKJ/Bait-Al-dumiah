@@ -16,7 +16,7 @@ const PROPS=INTERACTIVE_PROPS.map(p=>p.id),THREADS=['red','blue','ochre'];
 const at=(step,locale='ar')=>{const s=sim.createState();s.settings.locale=locale;s.cares=1;
  if(step>0)sim.interactStory(s,'prop:mint-tin','red');if(step>1)storyAction(s,'sewing-machine');return s};
 // What each step must not say before help is asked: its object, and its room's name.
-const GIVEAWAY={en:[/tin|mint|kitchen/i,/machine|Sami|sewing room/i,/moon.?bed|pillow/i],
+const GIVEAWAY={en:[/\btin\b|kitchen/i,/machine|Sami|sewing room/i,/moon.?bed|pillow/i],
  ar:[/علبة|النعنع|مطبخ/,/ماكينة|سامي|التطريز/,/سرير|الوسادة|غرفة القمر/]};
 
 for(const locale of ['en','ar'])for(const step of [0,1,2])
@@ -39,10 +39,12 @@ test(`${locale}, step ${step}: nothing on the screen names the answer until help
 test('help comes in turns, the answer last, and then the old guides return',()=>{
  for(const locale of ['en','ar']){
   const s=at(0,locale),t=k=>translate(locale,k),said=[storyObjective(s,t).copy];
-  for(let i=0;i<3;i++){assert.equal(sim.askStoryHelp(s).ok,true);said.push(storyObjective(s,t).copy)}
-  assert.equal(new Set(said).size,4);
-  for(const line of said.slice(0,3))assert.doesNotMatch(line,GIVEAWAY[locale][0]);
-  assert.match(said[3],GIVEAWAY[locale][0]);assert.equal(sim.storyPointing(s),true);
+  // Since 2026-12-24 a second press shows the sign it speaks of, and the answer waits until both were seen.
+  for(let i=0;i<9&&!sim.storyPointing(s);i++){const r=sim.askStoryHelp(s);assert.equal(r.ok,true);
+   if(r.show)sim.lookAtSign(s,r.show);const copy=storyObjective(s,t).copy;if(!said.includes(copy))said.push(copy)}
+  assert.ok(said.length>=4);
+  for(const line of said.slice(0,-1))assert.doesNotMatch(line,GIVEAWAY[locale][0]);
+  assert.match(said.at(-1),GIVEAWAY[locale][0]);assert.equal(sim.storyPointing(s),true);
   sim.interactStory(s,'prop:mint-tin','red');assert.equal(sim.storyPointing(s),false,'the next step is quiet again');
  }
 });

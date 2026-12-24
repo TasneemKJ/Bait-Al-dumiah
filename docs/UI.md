@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.4 · 2026-12-22 · changes need the owner
+Locked: v1.6 · 2026-12-24 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -52,6 +52,20 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   score out of a hundred. The visitor is greeted by touching it.
 <!-- check: tests/quiet-house-2026-12-22.test.mjs :: test('care and skill are said in words: no bar, percent or score out of a hundred',()=>{ -->
 
+## 2c. A touch is answered by who was touched (2026-12-24)
+- A doll never opens a sheet. The first touch asks for her wish, the second gives it: Lina's tea is poured at the table,
+  the others' care happens where they stand. After that she waves.
+- What is in the hand is given by one touch on the doll whose work it is, or on the place. A finger may land 60 px away.
+<!-- check: src/render/world-pointers.js :: export const HAND_SLOP=60; -->
+- From the whole house a touch opens the room it lands in.
+- **The app stops talking.** Until the first story is over nothing is said about milestones, bonds, a full house or keys.
+  After it they are told without sums: the counter shows a gain. A first cup or cloth is not marked.
+<!-- check: src/app-feedback.js ::   if(APP_NEWS.has(event.type)&&storyStatus(app.state).index===0)return; -->
+- **Help** says "a hint". It speaks of the sign not looked at yet, then shows that sign, and gives the answer only when
+  every sign was seen.
+<!-- check: src/sim-core.js :: export function helpShows(s){ -->
+- A folded question keeps its few words on the paper; it is never only an icon.
+
 ## 3. Acting on the world
 - Touch an object once to select it, again to act; a small nonmodal ribbon names the selection while the house keeps
   running (`README.md` Controls; `src/object-ui.js`, `src/object-controls.js`). A held item follows the finger and
@@ -101,9 +115,10 @@ the player just did is told at once.
 - Hold a cup: the pot pours until the finger lifts. A tap is one splash. Nothing stops at the line for the player and
   nothing is served for them; the tray serves. A touch beside the cups means the cup nearest the finger.
 - On a phone the tray fills the width. While a finger pours, the screen writes no percent and no counter: the level
-  and the gold line (`0x9a6420`, `0xe3b95a` when ready) say it. Numbers stay in the screen-reader text and for keys.
-<!-- check: src/tea-ui.js :: export const SPLASH_SECONDS=.45,HOLD_TILT=.61; -->
-<!-- check: src/render/tea-table.js :: v.band.material.color.set(c.ready?0xe3b95a:0x9a6420); -->
+  and the gold line say it (tones: OBJECTS.md §5b; line to tea and line to wall at least 3 to 1, wall to tea at least
+  5 to 1, measured by `tests/the-tea-can-be-read-2026-12-24.test.mjs`). Numbers stay in the screen-reader text and for keys.
+<!-- check: src/tea-ui.js :: export const SPLASH_SECONDS=.45,HOLD_TILT=.61,STEADY_TILT=.36,STEADY_FROM=.2; -->
+<!-- check: src/render/tea-table.js :: v.band.material.color.set(c.ready?LINE_READY:LINE); -->
 
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
@@ -145,6 +160,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
   `src/locale-data.js` (`ARCHITECTURE.md` has it right).
 
 ## Changelog
+- v1.6 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touch is answered by who was touched, help shows before it tells (§2c), the tea can be read (§4c).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.

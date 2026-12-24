@@ -1,5 +1,6 @@
 // Saving, the notice queue and the fatal error screen.
 import {DOLLS} from './content.js';
+import {storyStatus} from './sim-core.js';
 // A notice owns the voice while it is up, and the same line is not said twice within this many milliseconds.
 export const NOTICE_MS=4600,REPEAT_MS=20000;
 
@@ -18,6 +19,7 @@ function showError(app,kind){app.fatal=true;app.syncPause();app.save();app.homeU
  b.textContent=app.ui.t('reload');b.addEventListener('click',()=>location.reload());
  error.append(h,p,b);document.querySelector('#app').append(error)}
 
+const APP_NEWS=new Set(['milestone','bond','full-house','sewn']);
 export function installFeedback(app){
  const {session,audio,host}=app;
  function updateSaveStatus(){if(!app.ui)return;const note=host.querySelector('.saved-note span');
@@ -50,13 +52,14 @@ export function installFeedback(app){
   app.lastSaid={message,at:now};app.noticeAt=now+NOTICE_MS}
  function announce(event){
   const t=app.ui.t,n=app.ui.n,say=app.tellNews;
-  if(event.type==='milestone')say(`${t('milestoneReached')} ${t('ms-'+event.id+'Title')} `+
-   `· +${n(event.reward)} ${t('buttons')}`);
+  // Until the first story is over only the house speaks; the album keeps the rest. Sums are the counter's.
+  if(APP_NEWS.has(event.type)&&storyStatus(app.state).index===0)return;
+  if(event.type==='milestone')say(`${t('milestoneReached')} ${t('ms-'+event.id+'Title')}`);
   if(event.type==='bond'){
-    say(`${t('bondUp')} ${t(event.id)} · ${t('bond'+event.level)} · +${n(event.reward)} ${t('buttons')}`);
+    say(`${t('bondUp')} ${t(event.id)} · ${t('bond'+event.level)}`);
     audio.effect('secret')}
-  if(event.type==='full-house')say(`${t('fullHouse')} +${n(event.reward)} ${t('buttons')} `+
-   `· ${t('streakLabel')}: ${n(event.streak)}`);
+  if(event.type==='full-house')say(event.streak>1?`${t('fullHouse')} ${t('streakLabel')}: ${n(event.streak)}`:
+   t('fullHouse'));
   if(event.type==='dawn'){say(event.fresh?`${t('dawnRecap')} ${n(event.wishes)} / ${n(DOLLS.length)}`:t('dawnTooSoon'));
    app.canaryMorning?.()}
   if(event.type==='sewn')say(t('sewnHint'));

@@ -5,6 +5,7 @@ import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
 import {icon} from './icons.js';
 import {needWord} from './readouts.js';
+import {buttonsWord} from './i18n.js';
 
 // HTML serialization expands self-closing SVG tags; compare authored content.
 const authoredMarkup=new WeakMap();
@@ -25,7 +26,8 @@ export function applyDocumentState(s,t){
 export function syncHud(host,s,{t,n,panel,placement,selected}){
  document.body.classList.toggle('night',isNight(s));
  if(panel==='activities')updateActivityStatus(host,s,t,n);
- const story=storyStatus(s),values={buttons:n(s.buttons),cozy:n(coziness(s))+'%',wishes:story.finished?
+ const story=storyStatus(s),values={buttons:n(s.buttons),unit:buttonsWord(s.settings.locale,s.buttons),
+   cozy:n(coziness(s))+'%',wishes:story.finished?
    `${n(s.wishes.length)} / ${n(3)}`:`${n(story.index+1)} / ${n(3)}`,
      day:t('day')+' '+n(s.day),time:t(isNight(s)?'evening':houseWaits(s)?'duskLight':'morning')};
  const heading=host.querySelector('[data-story-heading]'),headingText=t(story.finished?
@@ -37,6 +39,7 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  // Folded, the card still asks its question; open, its button is the help.
  const label=folded&&host.querySelector('.objective').dataset.expanded==='false'?folded:full;
  host.querySelector('.objective').dataset.arrived=String(Boolean(arrived));
+ host.querySelector('.objective').dataset.question=String(Boolean(folded));
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');
  const content=icon(ico)+`<span>${label}</span>`+icon('arrow');setMarkup(action,content);

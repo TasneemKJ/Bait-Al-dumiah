@@ -27,6 +27,13 @@ function offer(app,doll){
   return app.dispatch(key===sim.storyPicks(app.state)?.key?'select-object':'story-interact',key);
  app.storyUI?.respond(doll==='noor'&&held?.endsWith('-thread')?'storyNeedsSewing':'notHers-'+doll);
 }
+// One way to give, whether the thing was dragged there or the place was tapped.
+function give(app,{key,doll}){
+ if(doll&&key!=='prop:'+sim.storyStatus(app.state).next.object)return offer(app,doll);
+ if(key==='prop:thread-board'){app.storyUI?.respond('boardHeld');return}
+ if(key&&key===sim.storyPicks(app.state)?.key)app.dispatch('select-object',key);
+ else if(key)app.dispatch('story-interact',key);else app.storyUI?.respond('storyDropMiss');
+}
 const storySound=r=>['mint-tin','moon-bed'].includes(r.effect)?r.effect:r.chapterComplete?
   'secret':r.effect==='music-cabinet'?'musicbox':'care';
 function interactStory(app,value){
@@ -75,7 +82,9 @@ export const storyCommands={
   },
 'deselect-object':(app,value,origin)=>{app.storyUI?.clear(true);app.world?.clearObjectSelection();return;},
 'story-help':app=>{if(app.fatal||app.manualPause)return;
-   if(sim.askStoryHelp(app.state).ok){app.audio?.effect?.('mobile');app.save();app.ui.tick()}return;
+   const help=sim.askStoryHelp(app.state);if(!help.ok)return;
+   if(help.show){if(app.ui.panel)app.ui.close();app.dispatch('select-object',help.show)}
+   app.audio?.effect?.('mobile');app.save();app.ui.tick();return;
   },
 'story-hint':(app,value,origin)=>{
    const story=sim.storyStatus(app.state);if(story.finished||app.fatal||app.manualPause||app.physicalActivity()||
@@ -89,11 +98,10 @@ export const storyCommands={
 app.world?.setEnabled(!app.panelOpen&&!app.manualPause&&!app.fatal);return;},
 'drop-story-item':(app,value,origin)=>{
    if(app.fatal||app.manualPause||app.panelOpen||!sim.storyStatus(app.state).held)return;
-   const key=app.world?.objectAt(value.x,value.y),doll=app.world?.dollAt?.(value.x,value.y);
-   if(doll&&key!=='prop:'+sim.storyStatus(app.state).next.object)return offer(app,doll);
-   if(key==='prop:thread-board'){app.storyUI?.respond('boardHeld');return}
-   if(key&&key===sim.storyPicks(app.state)?.key)app.dispatch('select-object',key);
-   else if(key)app.dispatch('story-interact',key);else app.storyUI?.respond('storyDropMiss');return;
+   give(app,{key:app.world?.objectAt(value.x,value.y),doll:app.world?.dollAt?.(value.x,value.y)});return;
+  },
+'give-held':(app,value,origin)=>{
+   if(app.fatal||app.manualPause||app.panelOpen||!sim.storyStatus(app.state).held)return;give(app,value??{});return;
   },
 'play-story-keepsake':(app,value,origin)=>{
    if(app.fatal||app.manualPause)return;if(app.ui.panel)app.ui.close();

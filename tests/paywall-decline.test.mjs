@@ -42,9 +42,9 @@ for(const [outcome,answer] of Object.entries(OUTCOMES))test(`declining both shee
  game.ui().open('store');game.dispatch()('store-buy','canaryMonthly');answer(w);game.ui().close();
  playable(game,'after the canary');
  // Care still works, and two whole days and nights pass without any sheet opening by itself.
- const before=game.state().dolls.find(d=>d.id==='lina').hunger;
- game.dispatch()('care',{id:'lina',action:'tea'});
- assert.ok(game.state().dolls.find(d=>d.id==='lina').hunger>before,'tea is still served');
+ const before=game.state().dolls.find(d=>d.id==='noor').energy;
+ game.dispatch()('care',{id:'noor',action:'rest'});
+ assert.ok(game.state().dolls.find(d=>d.id==='noor').energy>before,'care is still given');
  const day=game.state().day;live(game,500,t);
  assert.ok(game.state().day>=day+2,'the days go on');
  assert.deepEqual(game.opens,['store','store'],'only the player opened the card');

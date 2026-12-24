@@ -3,7 +3,7 @@
 // settings, sound and pause, the hall dresser drawer the keepsakes, the frame on the stair the album, and the locked
 // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when
 // the house first needs it, so a first evening meets two keys, never nine choices.
-import {unclaimed} from './simulation.js';
+import {unclaimed,storyStatus} from './simulation.js';
 export const RING_KEYS=Object.freeze([
  {id:'house',action:'camera',has:()=>true},
  {id:'fuse',action:'panel-settings',has:()=>true},
@@ -55,7 +55,9 @@ export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
   const added=new Set();
   if(known)for(const id of ids)if(!known.includes(id)){
    added.add(id);
-   if(known.length===2&&!toldFirst){toldFirst=true;say(t('ringFirst'))}
+   // During the first story a new key only hangs there, with its dot; nobody announces it.
+   if(storyStatus(s).index===0)continue;
+   if(!toldFirst){toldFirst=true;say(t('ringFirst'))}
    say(t('ringNewKey').replace('{key}',t('key-'+id)))}
   known=ids;if(next===signature)return;signature=next;
   holder.innerHTML=keyRingMarkup(keys.map(k=>({...k,entering:added.has(k.id)})),t);

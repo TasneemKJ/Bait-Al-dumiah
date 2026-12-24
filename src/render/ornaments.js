@@ -4,6 +4,7 @@ import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,arch,plant,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {lanternGlow} from './visual-policy.js';
+import {thing} from './house-things.js';
 
 function rose(p,x,y,z,scale=1){
  const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
@@ -37,7 +38,7 @@ function dressKitchen(g,room,halo){
   rose(g,.60,1.96,-1.38,1.4);line(g,[.60,1.78,-1.38],[.60,1.94,-1.38],.012,0x7a956f);
   for(let i=0;i<5;i++){const x=.02+i*.20;line(g,[x,2.9,-1.41],[x,2.71,-1.40],.007,P.gold);
   for(let j=0;j<4;j++)ball(g,x+Math.sin(j)*.035,2.67-j*.04,-1.38,.055,.045,.025,0x749277)}
-  const runner=craftMaterial(0x9bac99);box(g,-.53,.765,.1,.38,.01,.75,runner);
+  const runner=craftMaterial(0x9bac99);box(g,-.53,.765,.13,.38,.01,.69,runner);
   for(let i=0;i<9;i++)line(g,[-.69+i*.04,.759,.49],[-.69+i*.04,.69,.49],.005,P.cream);
   cylinder(g,2.03,.23,-.05,.23,.37,0xb29570,.85);for(let i=0;i<6;i++){const a=i*1.04;
   ball(g,2.03+Math.cos(a)*.13,.43,-.05+Math.sin(a)*.11,.075,.07,.07,i%2?0xd3a44d:0x99865c)}
@@ -64,8 +65,9 @@ function dressStudio(g,room,halo){
   const flag=box(g,x,2.57-Math.sin(i)*.07,-1.42,.15,.23,.018,[0xc894a6,0x94b0a4,
     0xd6bb8f][i%3]);flag.rotation.z=(i-3)*.03}
   box(g,-1.62,.29,-.37,.50,.40,.40,0xb59a81,true);ring(g,-1.62,.5,-.37,.2,.023,P.cream,true);
-  for(let i=0;i<3;i++)ball(g,-1.74+i*.12,.53,-.37,.094,.084,.09,[0xbd829e,0xa2b7ad,0xe2c392][i]);
-  vase(g,1.54,.75,-.66,0xc391a8);
+  for(let i=0;i<3;i++){const x=-1.74+i*.12;thing(g,'yarn-basket',[x,.49,-.37],p=>
+   ball(p,x,.53,-.37,.094,.084,.09,[0xbd829e,0xa2b7ad,0xe2c392][i]))}
+  thing(g,'studio-flowers',[1.54,.75,-.66],p=>vase(p,1.54,.75,-.66,0xc391a8));
   for(let i=0;i<6;i++)box(g,-.96+i*.06,.855,-.48,.044,.008,.10,[0xc48b9c,0xc49b76,0x859f97][i%3]);
 }
 

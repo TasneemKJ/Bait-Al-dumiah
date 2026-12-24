@@ -1,5 +1,4 @@
-import {restorationReady} from './simulation.js';
-import {teaPercent as percent,handWord} from './readouts.js';
+import {teaPercent as percent,handLine} from './readouts.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {setText,setAttribute} from './dom-sync.js';
@@ -23,14 +22,9 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
  if(served){
   if(guest){progress='';status=t('story-guest-tea-2-done')}
   else{
-   progress=fill(t('teaScore'),{score:handWord(t,tea.result?.score??0)});
-   if(tea.best>(tea.result?.score??0))progress+=' · '+fill(t('teaBest'),{score:handWord(t,tea.best)});
-   status=tea.result?.practice?
-     t('practiceLabel'):t('activityReward')+' +'+n((tea.result?.reward??0)+(tea.result?.bonus??0))+' '+t('buttons');
-   const next=['kitchen','parlor'].map(room=>({room,...restorationReady(state,
-     room)})).filter(r=>!r.complete).sort((a,b)=>a.required-b.required)[0];
-   detail=next?fill(t(next.ready?'teaRestoreReady':'teaRestoreGoal'),{room:t(next.room+'Short'),
-     earned:n(state.activities.mastery.tea),needed:n(next.required),cost:n(next.cost)}):t('teaHomeRestored');
+   // A good hand is named; a hurried one is not (2026-12-24: a first cup was met with a mark). Sums and what the
+   // next restoration costs are in the album, on the evenings' page.
+   progress=handLine(t,'tea',tea.result?.score??0,tea.best);status='';
   }
  }
  if(reason)status=t(reason);

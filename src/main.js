@@ -2,6 +2,7 @@ import {createFilmUI} from './film-ui.js';
 import {createHomeSession} from './home-session.js';
 import {createHomeUI} from './home-ui.js';
 import {createStoryUI} from './story-ui.js';
+import {sceneObjectAction} from './object-ui.js';
 import {createPlayfieldLayout} from './playfield-layout.js';
 import {createTeaUI} from './tea-ui.js';
 import {createStitchUI} from './stitch-ui.js';
@@ -58,7 +59,7 @@ function accessPick(data){
 function pickFromScene(data){
   if(!app.session.entered)return;
   if(data&&(data.wind||data.keyTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
-    data.nook||data.object||data.pick||data.doll||data.ghost||data.slot||data.doorTap||data.lampTap)){
+    data.nook||data.object||data.pick||data.doll||data.thing||data.ghost||data.slot||data.doorTap||data.lampTap)){
     app.audio?.wake?.();
     if(storage?.getItem?.('bait-al-dumiah.v1.haptics')!=='off')try{globalThis.navigator?.vibrate?.(8)}catch{}
   }
@@ -76,7 +77,10 @@ function pickFromScene(data){
   if(app.keyHeld&&(data.roomTap||data.roomTouch))dispatch('move-key',data.roomTap||data.roomTouch);
   if(data.roomTap){dispatch('focus-room',data.roomTap);if(ui.placement)ui.aimRoom(data.roomTap);return}
   // A bare wall or floor: the doll who lives in the room turns and waves (no sheet, nothing to read).
-  if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);if(d)dispatch('greet-doll',d.id);return}
+  // An empty room answers with its window.
+  if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);
+   if(d)dispatch('greet-doll',d.id);else app.world?.stirCurtain?.(app.state.elapsed);return}
+  if(data.thing)return dispatch('touch-thing',data.thing);
   if(data.nook&&focused!==data.room)return dispatch('focus-room',data.room);
   const nook=data.nook&&sim.nookTouch(app.state,data.nook);
   if(nook?.search)return dispatch('search',nook.search);
@@ -89,15 +93,17 @@ function pickFromScene(data){
   // stalled three players); anything else still selects first. tests/quest-object-one-tap.test.mjs
   // Looking in, the thing itself is touched: a spool, a key, a pin, a cup.
   if(data.pick)return dispatch('story-interact',{key:data.at,pick:data.pick});
+  // A thing in the hand is given by a tap, as it is by a drag.
+  const story=sim.storyStatus(app.state);
+  if(story.held&&data.object&&sim.storyPicks(app.state)?.key!==data.object&&
+    sceneObjectAction(app.state,data.object)?.action==='story-interact')return dispatch('give-held',{key:data.object});
   // A chapter that asks a question gives nothing away: no object is quicker than the others.
-  const story=sim.storyStatus(app.state),
+  const
     questNext=sim.storyPointing(app.state)&&data.object!==sim.storyPicks(app.state)?.key&&
    !story.held&&data.object==='prop:'+story.next?.object;
   if(data.object)dispatch(firstTea||questNext||storyUI?.selected===data.object?'activate-object':'select-object',
    data.object,'scene');
-  // A first touch greets (she waves, a soft sound, nothing to read); touching her again opens her sheet.
-  if(data.doll){if(app.touchedDoll===data.doll)ui.open('household',data.doll);
-  else{app.touchedDoll=data.doll;dispatch('greet-doll',data.doll,'doll')}}
+  if(data.doll)dispatch('touch-doll',data.doll);
   if(data.ghost)dispatch('discover');
   if(data.slot&&ui.placement)dispatch(ui.moveId!==null?'relocate-object':'place',
     {id:ui.moveId,item:ui.placement,...data.slot});

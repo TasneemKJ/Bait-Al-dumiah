@@ -3,6 +3,9 @@ import * as sim from './simulation.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,fifthRoomLocked} from './access.js';
 import {wishKey} from './panels-ui.js';
+import {ACTIVITIES,HOUSE_THINGS} from './content.js';
+
+const TEA_FOR=ACTIVITIES.find(a=>a.id==='tea').resident;
 
 // The door and its gifts need The Fifth Room in the app (asked now, never saved); the card says what it opens.
 function doorClosedHere(app){
@@ -20,13 +23,14 @@ function offerFifthRoom(app){
 export const houseCommands={
 'select':(app,value,origin)=>{return;},
 'care':(app,value,origin)=>{
+   // Her tea is poured at the table, by hand; there is no quicker way round it.
+   if(value.action==='tea'&&value.id===TEA_FOR&&!sim.wishGranted(app.state,value.id)&&
+     sim.wishFor(app.state,value.id)==='tea')return app.dispatch('begin-activity','tea');
    const result=sim.care(app.state,value.id,value.action);
    if(result.ok){app.ui.close();
    for(const mate of result.company??[])app.world?.greet?.(mate);
-   // the toast names what the counter gains, the care's cost taken off (2026-12-10 F2: +8 said, +6 counted)
-   const gain=result.reward-(result.cost??0);
-   app.say(app.ui.t(value.action+'Success')+(result.reward&&gain>0?
-     ` +${app.ui.n(gain)} ${app.ui.t('reward')}`:''));app.audio.effect('care:'+value.action);
+   // What she gained is the counter's to show (2026-12-24); the words are about her.
+   app.say(app.ui.t(value.action+'Success'));app.audio.effect('care:'+value.action);
    app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
   },
 'objective':(app,value,origin)=>{
@@ -38,7 +42,7 @@ export const houseCommands={
   },
 'claim':(app,value,origin)=>{
    const result=sim.claim(app.state,value);
-   if(result.ok){app.say(app.ui.t('milestoneCollected')+` +${app.ui.n(result.reward)} ${app.ui.t('buttons')}`);
+   if(result.ok){app.say(app.ui.t('milestoneCollected'));
    app.audio.effect('place');app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
   },
 'mend-door':(app,value,origin)=>{
@@ -92,7 +96,10 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    app.keyHeld=false;app.world?.holdKey?.(false);
    if(r.from!==room)app.audio.effect('care');app.save();return;},
 'turn-key':(app,value)=>{const r=sim.turnKey(app.state,value?.doll,value?.turns);
-   if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));return}if(r.already)return;
+   if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));
+    // By day the box is locked: it rattles.
+    else if(r.reason==='musicResting'&&app.world?.rattleBox?.(value?.doll))app.audio.effect('door-locked');return}
+   if(r.already)return;
    const now=performance.now();
    if(r.wound){app.audio.effect('musicbox');app.say(app.ui.t('musicWound-'+r.doll));app.save()}
    else if(!(now-(app.windSoundAt??-1e9)<350)){app.windSoundAt=now;app.audio.effect('mobile')}return;},
@@ -100,6 +107,18 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
 'answer-bell':(app,call)=>{if(!call?.room)return;if(app.physicalActivity())app.leaveWork();
    if(app.ui.panel)app.ui.close();
    app.dispatch('focus-room',call.room);if(call.doll)app.world?.greet?.(call.doll);return;},
+// A touch on a doll. From the whole house it opens her room; a thing in the hand is offered to her; the first touch
+// asks what she would like, the second gives it. A doll never opens a sheet (three blind players, 2026-12-24).
+'touch-doll':(app,id)=>{
+   const {focusRoom,focusDoll}=app.host.dataset,near=Boolean(focusRoom||focusDoll),room=sim.dollRoom(app.state,id);
+   if(!near&&room)app.dispatch('focus-room',room);
+   if(sim.storyStatus(app.state).held)return app.dispatch(near?'give-held':'greet-doll',near?{doll:id}:id);
+   const again=app.touchedDoll===id,wish=sim.wishFor(app.state,id);app.touchedDoll=id;
+   if(!again||sim.wishGranted(app.state,id))return app.dispatch('greet-doll',id,'doll');
+   return app.dispatch('care',{id,action:wish});
+  },
+'touch-thing':(app,id)=>{const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
+   app.world?.nudgeThing?.(id);app.audio.effect(x.sound);return;},
 'greet-doll':(app,value,origin)=>{app.world?.greet?.(value);app.audio.effect('mobile');
    app.ui.setSelected?.(value);
    // Touched herself, she says what she would like; when she has had it, the wave is enough.

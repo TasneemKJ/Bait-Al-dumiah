@@ -45,12 +45,12 @@ test('equivalent frame durations fill equivalent amounts and aperture boundaries
  sim.controlTea(a,{aim:(-.23+.113)/.45,tilt:1,pressed:true});sim.step(a,.2);assert.ok(a.activities.active.spills>0);
 });
 
-test('overflow caps the cup and local emptying retains cumulative waste without touching other cups',()=>{
+test('overflow caps the cup and local emptying wipes the tray, keeps the waste in what was poured, and touches no other cup',()=>{
  const s=sim.createState();sim.beginActivity(s,'tea');sim.controlTea(s,{aim:-.23/.45,tilt:1,pressed:true});
  for(let i=0;i<3;i++)sim.step(s,1);
  assert.equal(s.activities.active.cups[0].fill,1.2);assert.ok(Math.abs(s.activities.active.spills-.45)<1e-9);
- assert.equal(sim.emptyTeaCup(s,0).reason,'teaHeld');sim.releaseTea(s);const poured=s.activities.active.poured,spills=s.activities.active.spills;
- assert.equal(sim.emptyTeaCup(s,0).ok,true);assert.equal(s.activities.active.cups[0].fill,0);assert.equal(s.activities.active.poured,poured);assert.ok(s.activities.active.spills>=spills+1.2);
+ assert.equal(sim.emptyTeaCup(s,0).reason,'teaHeld');sim.releaseTea(s);const poured=s.activities.active.poured;
+ assert.equal(sim.emptyTeaCup(s,0).ok,true);assert.equal(s.activities.active.cups[0].fill,0);assert.equal(s.activities.active.poured,poured);assert.equal(s.activities.active.spills,0);
  assert.equal(s.activities.active.cups[1].fill,0);const before=raw(s);
  assert.equal(sim.emptyTeaCup(s,1).reason,'teaNotOverfilled');assert.equal(raw(s),before);assert.equal(sim.emptyTeaCup(s,9).reason,'invalid');assert.equal(raw(s),before);
 });
