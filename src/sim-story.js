@@ -28,7 +28,7 @@ export function interactStory(s,key,pick){
   const taken=advanceStory(s,status);s.story.pick=pick;
   return {...taken,held:storyStatus(s).held,message:`story-mended-friend-took-${pick}`}}
  if(status.chapter.id==='mended-friend'&&status.step===1&&status.held!=='red-thread'){
-  Object.assign(s.story,{step:0,pick:null,help:0,lastAction:key,lastActionAt:s.elapsed});
+  Object.assign(s.story,{step:0,pick:null,help:0,seen:[],lastAction:key,lastActionAt:s.elapsed});
   return {ok:true,wrongThread:true,chapterComplete:false,reward:0,message:'story-mended-friend-wrong',
    effect:'sewing-machine',held:null}}
  if(status.chapter.id==='mended-friend'&&status.step===1){s.activities.active=createStitch(s,'mend');

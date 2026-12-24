@@ -27,7 +27,7 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 
 ## 3. Day and night
 - The house clock runs 0 to 240 seconds; night is clock 120 or later (`isNight`, `src/sim-queries.js`), so a day is
-  two minutes of light and two of dark (`README.md`: "A four-minute day/night cycle").
+  two minutes of light and two of dark (`README.md`: "A day and a night that wait for the lamp").
 - `nightMix` eases toward 0 or 1 with `damp(..., 2.2, dt)`; under reduced motion it switches at once
   (`renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-frame.js ::  else st.nightMix=state.settings.reducedMotion?Number(night):T.MathUtils.damp(st.nightMix,Number(night),2.2,dt); -->
@@ -43,7 +43,7 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 ## 4. Golden hour
 - `duskGlow(clock)` rises from clock 96 to 110, holds, and falls away from 118 to 126; 0 the rest of the day.
 <!-- check: src/render/visual-policy.js ::  return ramp((c-96)/14)*(1-ramp((c-118)/8)); -->
-- It warms the key toward `0xffa860` and lifts it up to 12 percent, turns the window glass from `0x8baaca` toward
+- It lowers the ambient light by up to 20 percent, so lamps and the hearth read; warms the key toward `0xffa860` and lifts it up to 12 percent, turns the window glass from `0x8baaca` toward
   `0xffc27d`, adds a peach sunset band to the sky shader (`src/render/atmosphere.js`), warms the floor pools and the
   sunbeams.
 
@@ -64,6 +64,10 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - **Placed keepsake lamps** carry their own light, 0.25 plus 2.15 times night (`decor-sync.js`).
 - **The closed door** lets warm light `0xf0ae5d` under it at night, and by day too once mended (`doorGlow`,
   `src/render/levantine-setting.js`).
+- **The two garden lanterns are the house's lamp** (`lantern`, `src/render/ornaments.js`; glass `0xd9b76b`, light `0xffb55c`,
+  halo `0xffc27d`): dark by day, 1.5 at night, and breathing between 0.5 and 2.2 over 3.6 s only while the house waits at the
+  edge of evening or morning (`lanternGlow`); steady at 1.5 under reduced motion. Touching either one is touching the lamp.
+<!-- check: src/render/visual-policy.js ::  if(waits)return reduced?1.5:1.35+.85*Math.sin(seconds*Math.PI*2/3.6); -->
 - **The visitor hush** (`visitorHush`): from clock 124 to 142, when a whisper still waits today and the house is cozy
   enough, lamps and pools dip by up to 8 percent; sunbeams and patches dim more.
 <!-- check: src/render/visual-policy.js :: // lamps and floor pools dip gently by up to 8% as the shy visitor approaches the doorstep. -->
@@ -115,3 +119,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.1 · 2026-12-24: owner-delegated unlock (2026-12-21); the garden lanterns are the lamp (§5), the golden hour is an evening (§4).

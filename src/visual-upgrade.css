@@ -49,12 +49,20 @@
  [dir=rtl] .room-views button{font-size:11px}
 }
 
-/* The existing day/night icon carries the cycle, without a second time panel. */
+/* The lantern carries the cycle. The ring round it, a gauge, is gone: how late it is shows in the light itself. */
 #light-button{position:relative;padding-inline-start:7px}
-#light-button:before{content:"";position:absolute;inset-inline-start:1px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:conic-gradient(#997853 var(--day-progress,0deg),#cdbba54d 0);mask:radial-gradient(circle,transparent 57%,#000 60%);pointer-events:none}
 #light-button>.icon{margin-inline-end:7px}
-.night #light-button:before{background:conic-gradient(#e6c28f var(--day-progress,0deg),#d5b69233 0)}
-@media(max-width:680px){#light-button:before{width:28px;height:28px}#light-button>.icon{margin-inline-end:6px}}
+/* The lantern: unlit by day, lit at night; while the house waits its flame breathes with the garden lanterns. */
+#light-button .flame{fill:none;stroke-opacity:.45}
+.night #light-button .flame,#light-button[data-waits=true] .flame{fill:#e9a13b;stroke:#c97f22;stroke-opacity:1}
+#light-button[data-waits=true] .icon{color:#7a5a2c;animation:lantern-waits 3.6s ease-in-out infinite}
+.night #light-button[data-waits=true] .icon{color:#f3d6a2}
+@keyframes lantern-waits{0%,100%{filter:drop-shadow(0 0 1px #f0a94a66)}50%{filter:drop-shadow(0 0 7px #f0a94a)}}
+.reduced-motion #light-button .icon{animation:none}
+@media(prefers-reduced-motion:reduce){#ui #light-button .icon{animation:none}}
+#light-button>.icon{width:26px;height:26px}
+@media(max-width:680px){#ui #light-button{display:grid;place-items:center;gap:0;margin-inline:auto;padding:2px}
+ #ui #light-button>.icon{width:36px;height:36px;margin:0}}
 
 /* Vignette and paper grain: one CSS-only layer between the canvas and the HUD.
    No canvas cost (plain alpha, no blend mode, so no extra full-screen GPU blend over the 3D canvas), never catches touches, hidden for people who ask for more contrast or less transparency. */
@@ -74,3 +82,5 @@
 .objective[data-expanded=true]{box-shadow:inset 0 1px 0 #fffdf8b3,0 6px 20px #4a323018}
 .night .objective[data-expanded=true]{box-shadow:inset 0 1px 0 #e8ceb224,0 8px 24px #110d2045}
 .sheet-header{border-bottom:1px solid #dfcdbf88;padding-bottom:8px;box-shadow:0 1px 0 #fffdf980}
+/* The evening that waits: the foot of the page takes the sunset's colour, so no pale strip lies under it. */
+body:not(.night) #ui:has(#light-button[data-waits=true]){--edge-paper:#dcaf99}

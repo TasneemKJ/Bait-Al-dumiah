@@ -9,8 +9,10 @@ import {appStore} from './app-store.js';
 
 export const IDLE=Object.freeze({after:25,stay:16,rest:40,lines:3});
 // The room a heart drifts to: her favourite if she is elsewhere, else the liwan, else the kitchen.
-export function visitRoom(s,id){
+export function visitRoom(s,id,held=''){
  const d=s.dolls.find(x=>x.id===id),fav=DOLLS.find(x=>x.id===id)?.favRoom;if(!d)return null;
+ // A heart being looked at stays: walking out of the picture is the one thing a player never asked for.
+ if(id===held)return null;
  // A heart whose thing the midnight visitor took stays home, looking for it.
  if(sim.missing(s)?.doll===id)return null;
  return [fav,'parlor','kitchen'].find(r=>r&&r!==d.room)??null;
@@ -18,7 +20,7 @@ export function visitRoom(s,id){
 export function installIdleLife(app,store=appStore){
  // The quiet clock starts at the first watched moment, so a continued save never wakes on entry.
  let quietSince=null,visit=null,nextAt=0,turn=0;const sung={};
- const poke=()=>{sim.attend(app.state);quietSince=app.state.elapsed;if(visit)nextAt=app.state.elapsed+IDLE.rest};
+ const poke=()=>{quietSince=app.state.elapsed;if(visit)nextAt=app.state.elapsed+IDLE.rest};
  for(const target of [app.canvas,app.host])for(const type of ['pointerdown','keydown','wheel'])
   target?.addEventListener?.(type,poke,{capture:true,passive:true});
  const allowed=()=>{const s=app.state;return app.session?.entered&&!app.fatal&&!s.paused&&!app.ui?.panel&&
@@ -35,7 +37,7 @@ export function installIdleLife(app,store=appStore){
   const s=app.state;if(!allowed()){end();quietSince=null;return}quietSince??=s.elapsed;
   if(visit&&s.elapsed>=visit.until){end();nextAt=s.elapsed+IDLE.rest;return}
   if(visit||s.elapsed-quietSince<IDLE.after||s.elapsed<nextAt)return;
-  const id=DOLLS[turn++%DOLLS.length].id,room=visitRoom(s,id);
+  const id=DOLLS[turn++%DOLLS.length].id,room=visitRoom(s,id,app.host?.dataset?.focusDoll);
   if(!s.settings.reducedMotion&&room){visit={id,room,until:s.elapsed+IDLE.stay};
    app.world?.setVisit?.({id,room});app.world?.stirCurtain?.(s.elapsed)}
   else nextAt=s.elapsed+IDLE.rest;

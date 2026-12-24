@@ -1,6 +1,23 @@
 // The questions, signs and helps of the three stories. Original game copy; ar is simple fusha (MSA).
 export default {
  en:{
+  "notHers-lina":"Lina: that isn't a kitchen thing.",
+  "notHers-sami":"Sami: that isn't a sewing thing.",
+  "notHers-noor":"Noor: that isn't mine.",
+  "boardHeld":"An open seam is waiting for this thread.",
+  "story-mended-friend-0-seen-noor-bear":"The bear's last stitches are red. Where has the red thread gone?",
+  "story-mended-friend-0-seen-thread-board":"A mint leaf hangs on Sami's board in a thread's place. Which thread "+
+    "was in the bear?",
+  "story-mended-friend-0-seen-both":"The bear's stitches are red, and a mint leaf hangs in the thread's place. "+
+    "Who took it?",
+  "story-lost-song-2-seen-flower-string":"You know which flower comes first. Which stem does each one grow on?",
+  "story-lost-song-2-seen-flower-cloth":"You know the stem of each flower. Which one comes first?",
+  "story-lost-song-2-seen-both":"You know the order and the stems. Set the cylinder at Sami's machine.",
+  "story-guest-tea-2-seen-family-portrait":"The portrait shows a heart, a button and a star. "+
+    "Which mark is the guest's?",
+  "story-guest-tea-2-seen-doorstep":"A star and a moon stand at the doorstep. Which one is the guest's?",
+  "story-guest-tea-2-seen-both":"At the doorstep: a star and a moon. In the portrait: a heart, a button, a star. "+
+    "Which cup is the guest's?",
   "need-hunger-0":"hungry","need-hunger-1":"a little hungry","need-hunger-2":"full",
   "need-energy-0":"very tired","need-energy-1":"a little tired","need-energy-2":"rested",
   "need-comfort-0":"uneasy","need-comfort-1":"calm","need-comfort-2":"at ease",
@@ -85,6 +102,19 @@ export default {
   "object-thread-boardMendedStory":"Every thread is back on its peg.",
  },
  ar:{
+  "notHers-lina":"لينا: ليس هذا من أشياء المطبخ.",
+  "notHers-sami":"سامي: ليس هذا من عدّة الخياطة.",
+  "notHers-noor":"نور: ليس هذا لي.",
+  "boardHeld":"هذا الخيط تنتظره درزة مفتوحة.",
+  "story-mended-friend-0-seen-noor-bear":"غرز الدبّ الباقية حمراء. أين ذهب الخيط الأحمر؟",
+  "story-mended-friend-0-seen-thread-board":"على لوح سامي ورقة نعنع مكان خيط. أيّ خيط كان في الدبّ؟",
+  "story-mended-friend-0-seen-both":"غرز الدبّ حمراء، ومكان الخيط على اللوح ورقة نعنع. من أخذه؟",
+  "story-lost-song-2-seen-flower-string":"عرفت ترتيب الأزهار. على أيّ ساق تنبت كل زهرة؟",
+  "story-lost-song-2-seen-flower-cloth":"عرفت ساق كل زهرة. أيّها أولاً؟",
+  "story-lost-song-2-seen-both":"عرفت الترتيب والسيقان. عدّل الأسطوانة عند ماكينة سامي.",
+  "story-guest-tea-2-seen-family-portrait":"في الصورة قلب وزرّ ونجمة. ما علامة الضيف؟",
+  "story-guest-tea-2-seen-doorstep":"عند العتبة نجمة وهلال. أيّهما علامة الضيف؟",
+  "story-guest-tea-2-seen-both":"عند العتبة نجمة وهلال، وفي الصورة قلب وزرّ ونجمة. أيّ فنجان للضيف؟",
   "need-hunger-0":"جوع","need-hunger-1":"جوع خفيف","need-hunger-2":"شبع",
   "need-energy-0":"تعب","need-energy-1":"تعب خفيف","need-energy-2":"نشاط",
   "need-comfort-0":"قلق","need-comfort-1":"هدوء","need-comfort-2":"راحة",

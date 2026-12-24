@@ -46,7 +46,8 @@ export function buildScene(canvas){
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);
  const courtyard=createLevantineSetting(house.root);
  const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll));
- createKeepsakeDetails(house.root);const details=createCraftDetails(house.root);createGarden(house.root);
+ createKeepsakeDetails(house.root);const details=createCraftDetails(house.root);
+ const lanterns=createGarden(house.root);
  const atmosphere=createAtmosphere(scene),roomEffects=createRoomEffects(house.root),
    roomFrame=createRoomFrame(house.root),
    preview=createPlacementPreview(house.root);
@@ -56,7 +57,7 @@ export function buildScene(canvas){
  const decorSync=createDecorSync(house.root),slots=createSlotMarkers(house.root),canary=createCanary(house.root),
    firstWeek=createFirstWeek(house.root),mischief=createMischief(house.root),musicBoxes=createMusicBoxes(house.root);
  return {renderer,scene,camera,depthFog,controls,hemi,key,fill,house,residents,ghost,
-   courtyard,portraitCache,details,atmosphere,
+   courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};
 }

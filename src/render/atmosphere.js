@@ -14,7 +14,8 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  float halo=exp(-length((vUv-vec2(.48,.46))*vec2(2.7,2.))*3.);
  vec3 c=mix(day,nightColor,night)+halo*mix(vec3(.02),nightGlow,night);
  float sunsetBand=smoothstep(.66,0.,vUv.y),horizon=smoothstep(.42,.08,vUv.y);
- c+=(vec3(.52,.26,.11)*sunsetBand+vec3(.18,.07,.10)*horizon)*dusk*(1.-night);
+ vec3 sunset=mix(vec3(.44,.31,.41),vec3(.80,.41,.24),sunsetBand)+vec3(.10,.05,.0)*horizon;
+ c=mix(c,sunset,.62*dusk*(1.-night));
  c=homeRoom(c,night);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>

@@ -15,9 +15,10 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 
 ## 2. The sky and the backdrop
 - One shader plane behind the house (`createAtmosphere`, `src/render/atmosphere.js`): a warm stage gradient by day,
-  a midnight blue gradient with a halo at night, a peach sunset band and horizon glow at the golden hour, and the Home
+  a midnight blue gradient with a halo at night, a real sunset at the golden hour (mauve above, apricot below,
+  mixed in at up to 62 percent, never added on top of the cream: added, it only turned white), and the Home
   room blended in on the Home screen.
-<!-- check: src/render/atmosphere.js ::  c+=(vec3(.52,.26,.11)*sunsetBand+vec3(.18,.07,.10)*horizon)*dusk*(1.-night); -->
+<!-- check: src/render/atmosphere.js ::  c=mix(c,sunset,.62*dusk*(1.-night)); -->
 - 140 star points `0xffe1b2` up to 0.78 opacity at night; a crescent moon `0xf0d5b0` with a soft halo, shown when
   night passes 0.05.
 

@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
@@ -10,19 +11,19 @@ import {probe,SEEDS} from '../tools/pressure-probe.mjs';
 // 2026-12-09 (studio kit/PRESSURE.md): blind players saw about four minutes and never a loss, because the
 // visitor came at minute two and a missed thing was lost only at the next nightfall, a day later. Now a new house
 // opens at mid-morning, the thing must be home by dawn, the scene warns before dawn, and careless searching is heard.
-const wait=(s,n)=>{for(let i=0;i<n;i++)sim.step(s,1)};
+const wait=(s,n)=>{for(let i=0;i<n;i++)live(s,1)};
 const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;return s};
 const toClock=(s,c)=>wait(s,Math.ceil((c-s.clock+240)%240));
 
 test('the first threat comes inside the first 90 seconds of a new house',()=>{
  const s=fresh();let at=null;
- for(let t=1;t<=90&&at===null;t++){sim.step(s,1);if(s.events.some(e=>e.type==='mischief-take'))at=t}
+ for(let t=1;t<=90&&at===null;t++){live(s,1);if(s.events.some(e=>e.type==='mischief-take'))at=t}
  assert.ok(at!==null&&at<=90,`taken at ${at}`);
 });
 
 test('left alone, the first thing is lost at dawn: warned on the scene first, then named, and it costs',()=>{
  const s=fresh();const seen=[];
- for(let t=1;t<=240;t++){sim.step(s,1);for(const e of s.events.splice(0))seen.push({...e,t})}
+ for(let t=1;t<=240;t++){live(s,1);for(const e of s.events.splice(0))seen.push({...e,t})}
  const take=seen.find(e=>e.type==='mischief-take'),warn=seen.find(e=>e.type==='mischief-dawn'),
   lost=seen.find(e=>e.type==='mischief-lost');
  assert.ok(take&&warn&&lost,'take, dawn warning and loss inside four minutes');

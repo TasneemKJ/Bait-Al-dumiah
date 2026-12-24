@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -10,7 +11,7 @@ import {bootHome} from './helpers/main-home-harness.mjs';
 
 // The canary's silence (the subscription): at dusk before the midnight visitor comes, the canary falls
 // silent and faces the room the visitor comes to first. Free players get the visitor exactly as before.
-const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)sim.step(s,1)};
+const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 const toClock=(s,c)=>wait(s,Math.ceil((c-s.clock+240)%240));
 const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;return s};
 function store(owned={}){

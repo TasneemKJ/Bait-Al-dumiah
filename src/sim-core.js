@@ -2,7 +2,8 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,STORY_QUESTIONS,STORY_THREADS,CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
+  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_THREADS,
+  CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
 // Events are transient notices for the presentation layer; they are never restored from a save.
@@ -87,14 +88,22 @@ export function storyPicks(s){
  if(index===2&&step===2)return {key:'prop:tea-set',picks:CUP_MARKS};
  return null;
 }
+export function storySigns(s){const {chapter,step}=storyStatus(s);return STORY_SIGNS[chapter?.id]?.[step]??[]}
+// A sign looked at close is kept until its question is answered.
+export function lookAtSign(s,key){
+ const id=String(key).slice(5),seen=s.story.seen??=[];
+ if(!storySigns(s).includes(id)||seen.includes(id))return false;seen.push(id);return true}
+// Help speaks of the next thing not looked at yet; the last one names the place.
 export function askStoryHelp(s){
  if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};
- s.story.help=(s.story.help??0)+1;return {ok:true,help:s.story.help};
+ const signs=storySigns(s),seen=s.story.seen??[];
+ do s.story.help=(s.story.help??0)+1;while(!storyPointing(s)&&seen.includes(signs[s.story.help-1]));
+ return {ok:true,help:s.story.help};
 }
 export function advanceStory(s,status){
  const {chapter,step,next}=status,chapterComplete=step===chapter.steps.length-1,reward=chapterComplete?chapter.reward:0;
  s.story.lastAction='prop:'+next.object;s.story.lastActionAt=s.elapsed;
- s.story.help=0;s.story.pick=null;
+ s.story.help=0;s.story.pick=null;s.story.seen=[];
  if(chapterComplete){s.story.chapter++;s.story.step=0;earn(s,reward)}else s.story.step++;
  return {ok:true,chapterComplete,reward,chapterId:chapter.id,step,message:`story-${chapter.id}-${step}-done`,
    effect:next.object,held:storyStatus(s).held};

@@ -1,6 +1,6 @@
 import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,MILESTONES,SEW_DAILY,BASKET_MAX,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,
   ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS,
-  STORY_QUESTIONS,STORY_THREADS,STITCH_PATTERNS} from './content.js';
+  STORY_QUESTIONS,STORY_SIGNS,STORY_THREADS,STITCH_PATTERNS} from './content.js';
 import {createState} from './sim-state.js';
 import {clamp,integer,has} from './sim-util.js';
 import {restoreArc} from './sim-arc.js';
@@ -36,6 +36,8 @@ function restoreStory(s,v){
   s.story.lastAction=INTERACTIVE_PROPS.some(p=>'prop:'+p.id===v.story.lastAction)?v.story.lastAction:null;
   const turns=chapter&&STORY_QUESTIONS[chapter.id]?.[s.story.step];
   s.story.help=turns?integer(v.story.help,0,turns):0;
+  const signs=STORY_SIGNS[chapter?.id]?.[s.story.step]??[];
+  s.story.seen=Array.isArray(v.story.seen)?signs.filter(k=>v.story.seen.includes(k)):[];
   if(Array.isArray(v.story.pins)&&v.story.pins.length===4&&v.story.pins.every(p=>[0,1,2].includes(p)))
    s.story.pins=[...v.story.pins];
   const holding=s.story.chapter===0&&s.story.step===1;
@@ -84,7 +86,8 @@ function restoreValid(v){
  const ids=list=>Array.isArray(list)?MILESTONES.filter(m=>list.includes(m.id)).map(m=>m.id):[];
  s.milestones=ids(v.milestones);s.achieved=ids([...ids(v.achieved),...s.milestones]);
  // Veterans have already met the night: no first-night hint for a save with history.
- s.hints={night:v.hints?.night===true||s.day>1||s.journal.length>0,calm:v.hints?.calm===true||s.day>1||s.clock>=90};
+ s.hints={night:v.hints?.night===true||s.day>1||s.journal.length>0,calm:v.hints?.calm===true||s.day>1||s.clock>=90,
+  evening:v.hints?.evening===true||s.day>1};
  // The Fifth Room was offered after the six whispers (the app only), so it is never offered again.
  if(v.hints?.fifthOffer===true)s.hints.fifthOffer=true;
  // A save from before the intro existed belongs to a player who has already arrived: never replay it.

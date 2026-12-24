@@ -58,12 +58,13 @@ function accessPick(data){
 function pickFromScene(data){
   if(!app.session.entered)return;
   if(data&&(data.wind||data.keyTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
-    data.nook||data.object||data.pick||data.doll||data.ghost||data.slot||data.doorTap)){
+    data.nook||data.object||data.pick||data.doll||data.ghost||data.slot||data.doorTap||data.lampTap)){
     app.audio?.wake?.();
     if(storage?.getItem?.('bait-al-dumiah.v1.haptics')!=='off')try{globalThis.navigator?.vibrate?.(8)}catch{}
   }
-  if(data.doorTap){app.audio?.effect?.('door-locked');app.say(app.ui.t('doorTapNote'));return}
+  if(data.doorTap){app.audio?.effect?.('door-locked');app.answer(app.ui.t('doorTapNote'));return}
   const {storyUI,ui,dispatch}=app,focused=app.host.dataset.focusRoom;
+  if(data.lampTap)return dispatch('light');
   // A room touched on the whole house opens; a hiding place searches only once its room is the subject.
   // The music box key: carried by a drag (keyTo) or by a touch on it and then on a box or a room; wound by a
   // circle round its box (wind) or a touch on the box (a quarter turn).
@@ -96,7 +97,7 @@ function pickFromScene(data){
    data.object,'scene');
   // A first touch greets (she waves, a soft sound, nothing to read); touching her again opens her sheet.
   if(data.doll){if(app.touchedDoll===data.doll)ui.open('household',data.doll);
-  else{app.touchedDoll=data.doll;dispatch('greet-doll',data.doll)}}
+  else{app.touchedDoll=data.doll;dispatch('greet-doll',data.doll,'doll')}}
   if(data.ghost)dispatch('discover');
   if(data.slot&&ui.placement)dispatch(ui.moveId!==null?'relocate-object':'place',
     {id:ui.moveId,item:ui.placement,...data.slot});

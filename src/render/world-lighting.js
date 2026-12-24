@@ -17,6 +17,7 @@ export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rai
  fill.intensity=look.rim;renderer.toneMappingExposure=look.exposure;
  depthFog.density=haze.density;depthFog.color.setHex(haze.color);
  hemi.color.set(0xe9e0d5).lerp(new T.Color(0x849bc9),nightMix);const dusk=duskGlow(state.clock);
+ hemi.intensity*=1-.2*dusk*(1-nightMix);
  key.color.set(0xffe5c2).lerp(new T.Color(0xffa860),dusk*.75).lerp(new T.Color(0xb8caff),
    nightMix);key.intensity*=1+.12*dusk;
  fill.color.set(0xb8cbd5).lerp(new T.Color(0x829bdb),nightMix);

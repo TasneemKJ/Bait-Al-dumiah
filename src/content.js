@@ -107,10 +107,10 @@ export const INTERACTIVE_PROPS=[
 ];
 // Stable story steps define the only carried item; saved progress derives inventory.
 export const STORY_ITEMS=[
- {id:'red-thread',icon:'button'},{id:'blue-thread',icon:'button'},{id:'ochre-thread',icon:'button'},
+ {id:'red-thread',icon:'spool-red'},{id:'blue-thread',icon:'spool-blue'},{id:'ochre-thread',icon:'spool-ochre'},
  {id:'mended-bear',icon:'bear'},
- {id:'brass-key',icon:'spark'},{id:'bent-cylinder',icon:'music'},{id:'repaired-cylinder',icon:'music'},
- {id:'water-ewer',icon:'tea'},{id:'jasmine-sprig',icon:'leaf'},{id:'guest-cup',icon:'tea'},
+ {id:'brass-key',icon:'door-key'},{id:'bent-cylinder',icon:'music'},{id:'repaired-cylinder',icon:'music'},
+ {id:'water-ewer',icon:'ewer'},{id:'jasmine-sprig',icon:'leaf'},{id:'guest-cup',icon:'tea'},
 ];
 // The first story is worked out, not read off a card (three blind players and three buyers, 2026-12-22). The bear
 // on the bed shows which thread, the board in the sewing room shows who took it, and the tin holds three.
@@ -118,6 +118,10 @@ export const STORY_THREADS=['red','blue','ochre'];
 // Per step, how many times help can be asked; the last answer names the place, and only then do the guides point.
 // 0 is a step with nothing to work out: it points as before.
 export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,0,3,0],'guest-tea':[0,0,2,0]};
+// The signs a question is worked out from, in the order of its helps: help n speaks of sign n, and the card keeps what
+// was looked at (2026-12-24; before, it went on asking for a thing already done).
+export const STORY_SIGNS={'mended-friend':{0:['noor-bear','thread-board']},
+ 'lost-song':{2:['flower-string','flower-cloth']},'guest-tea':{2:['family-portrait','doorstep']}};
 // The lost tune: four notes, each a flower. The string by Noor's bed gives their order from the top down; the cloth on
 // the sitting room wall gives the stem each one grows on (0 left, 1 middle, 2 right). Neither gives the tune alone.
 export const TUNE_ORDER=['lavender','rose','gold','mint'];

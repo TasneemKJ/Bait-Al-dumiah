@@ -104,6 +104,13 @@ export function nightSky(){
  return {bottom:linear(0x292940),top:linear(0x10162c),glow:linear(0x1b1830)};
 }
 
+// The garden lanterns are the house's lamp: dark by day, lit at night, and breathing slowly (3.6 s) while the
+// house waits at the edge of evening or morning for a hand to touch them.
+export function lanternGlow(mix,waits,seconds,reduced){
+ if(waits)return reduced?1.5:1.35+.85*Math.sin(seconds*Math.PI*2/3.6);
+ return 1.5*Math.max(0,Math.min(1,mix));
+}
+
 // Golden hour: the last stretch of daylight before the clock turns to night
 // (clock 120) glows warm for about half a minute, then hands over to the night
 // look. Pure and bounded; 0 for the rest of the day.

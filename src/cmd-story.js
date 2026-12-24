@@ -14,6 +14,19 @@ function stayThere(app,result){
    else if(Number.isInteger(result.note))app.audio?.chime?.(STEM_NOTE[result.note]);
  app.storyUI?.respond(result.message??null);app.save();app.ui.tick();app.access?.update?.();
 }
+// The view goes to a room only when it is not there already, and it glides: a cut is never made for the player.
+function showRoom(app,room){
+ if(!room||app.host.dataset.focusRoom===room)return;
+ app.world?.focusRoom(room);app.host.dataset.focusRoom=room;app.host.dataset.focusDoll='';
+}
+// A thing offered to a doll: the one whose work it is takes it to her place, the others answer.
+const WORKPLACE={'sewing-machine':'sami','moon-bed':'noor','tea-set':'lina','wash-basin':'lina'};
+function offer(app,doll){
+ const {next,held}=sim.storyStatus(app.state),key='prop:'+next.object;
+ if(WORKPLACE[next.object]===doll)
+  return app.dispatch(key===sim.storyPicks(app.state)?.key?'select-object':'story-interact',key);
+ app.storyUI?.respond(doll==='noor'&&held?.endsWith('-thread')?'storyNeedsSewing':'notHers-'+doll);
+}
 const storySound=r=>['mint-tin','moon-bed'].includes(r.effect)?r.effect:r.chapterComplete?
   'secret':r.effect==='music-cabinet'?'musicbox':'care';
 function interactStory(app,value){
@@ -30,8 +43,7 @@ function interactStory(app,value){
  if(result.tune&&result.held==='repaired-cylinder'){playTune(app,result.tune);
   setTimeout(()=>interactStory(app,'prop:music-cabinet'),NOTE_GAP*5);app.save();return}
  if(result.startedActivity){app.enterWork(result.startedActivity);return}
- const o=objectInfo(app.state,key);if(o){app.world?.focusRoom(o.room,true);
- app.host.dataset.focusRoom=o.room;app.host.dataset.focusDoll=''}
+ showRoom(app,objectInfo(app.state,key)?.room);
  // A successful handoff changes the destination. Reveal its clue instead of
  // leaving a now-invalid source action as the largest control on a phone.
  app.storyUI?.clear();app.world?.clearObjectSelection();
@@ -48,10 +60,9 @@ export const storyCommands={
    app.ui.collapseTools();
    // A scene touch selects where the player touched. Only discovery controls
    // request a new room view; selection must not relocate its second tap.
-   if(origin!=='scene'){app.world?.focusRoom(o.room,true);
-   app.host.dataset.focusRoom=o.room;app.host.dataset.focusDoll=''}
+   if(origin!=='scene')showRoom(app,o.room);
    if(app.storyUI?.select(value)){app.world?.selectObject(value,app.state);app.roomViews.update();
-   app.objectControls?.update()}return;
+   app.objectControls?.update();if(sim.lookAtSign(app.state,value)){app.save();app.ui.tick()}}return;
   },
 'activate-object':(app,value,origin)=>{
    if(app.fatal||app.manualPause||app.panelOpen||app.ui.placement)return;
@@ -60,8 +71,7 @@ export const storyCommands={
   },
 'inspect-object':(app,value,origin)=>{
    const o=objectInfo(app.state,value);if(!o||app.fatal||app.manualPause)return;
-   app.ui.openObject(value);app.world?.focusRoom(o.room,true);app.host.dataset.focusRoom=o.room;
-   app.host.dataset.focusDoll='';app.roomViews.update();return;
+   app.ui.openObject(value);showRoom(app,o.room);app.roomViews.update();return;
   },
 'deselect-object':(app,value,origin)=>{app.storyUI?.clear(true);app.world?.clearObjectSelection();return;},
 'story-help':app=>{if(app.fatal||app.manualPause)return;
@@ -79,7 +89,9 @@ export const storyCommands={
 app.world?.setEnabled(!app.panelOpen&&!app.manualPause&&!app.fatal);return;},
 'drop-story-item':(app,value,origin)=>{
    if(app.fatal||app.manualPause||app.panelOpen||!sim.storyStatus(app.state).held)return;
-   const key=app.world?.objectAt(value.x,value.y);
+   const key=app.world?.objectAt(value.x,value.y),doll=app.world?.dollAt?.(value.x,value.y);
+   if(doll&&key!=='prop:'+sim.storyStatus(app.state).next.object)return offer(app,doll);
+   if(key==='prop:thread-board'){app.storyUI?.respond('boardHeld');return}
    if(key&&key===sim.storyPicks(app.state)?.key)app.dispatch('select-object',key);
    else if(key)app.dispatch('story-interact',key);else app.storyUI?.respond('storyDropMiss');return;
   },

@@ -1,5 +1,5 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
-import {storyStatus,storyPointing,storyPicks,physicalActivity} from './simulation.js';
+import {storyStatus,storyPointing,storyPicks,storySigns,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
@@ -11,7 +11,9 @@ export function storyObjective(s,t,focusedRoom=null){
  const id=`story-${status.chapter.id}-${status.step}`;
  // A question stays a question: help comes when asked, one turn at a time (story-<chapter>-<step>-help-<n>).
  if(STORY_QUESTIONS[status.chapter.id]&&!(storyPointing(s)&&s.story.help===0)){const n=s.story.help??0;
-  return {copy:t(n?`${id}-help-${n}`:`${id}-ask`),folded:t(`${id}-short`),
+  const signs=storySigns(s),seen=signs.filter(k=>s.story.seen?.includes(k)),told=n&&!seen.includes(signs[n-1]);
+  const known=!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
+  return {copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:t(`${id}-short`),
    label:t(storyPointing(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false}}
  const arrived=focusedRoom===prop.room;

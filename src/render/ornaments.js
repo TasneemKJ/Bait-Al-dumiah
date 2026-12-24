@@ -3,6 +3,7 @@ import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,arch,plant,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
+import {lanternGlow} from './visual-policy.js';
 
 function rose(p,x,y,z,scale=1){
  const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
@@ -141,8 +142,23 @@ export function createCraftDetails(parent){
  for(const h of halos){h.s.material.opacity=h.opacity*(.3+mix*.7)}},root};
 }
 
+// A garden lantern: a brass post, four corner bars round one pane of glass, a small roof. It is the house's
+// lamp, so it is the thing to touch when the evening or the morning is let in.
+function lantern(g,x,z,glass,halos){
+ line(g,[x,-.12,z],[x,1.14,z],.034,P.gold);cylinder(g,x,.0,z,.10,.05,P.gold);
+ box(g,x,1.16,z,.34,.05,.34,P.gold,true);box(g,x,1.36,z,.23,.35,.23,glass,true);
+ for(const dx of [-.14,.14])for(const dz of [-.14,.14])line(g,[x+dx,1.17,z+dz],[x+dx,1.56,z+dz],.014,P.gold);
+ box(g,x,1.57,z,.41,.05,.41,P.dark,true);box(g,x,1.62,z,.25,.06,.25,P.dark,true);ball(g,x,1.69,z,.045,.06,.045,P.gold);
+ const halo=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:0xffc27d,transparent:true,opacity:0,
+  depthWrite:false,blending:T.AdditiveBlending}));halo.position.set(x,1.36,z+.2);halo.scale.set(1.7,1.7,1);
+ halo.visible=false;g.add(halo);halos.push(halo);
+ const hit=new T.Mesh(new T.BoxGeometry(1.1,2.1,.7),new T.MeshBasicMaterial({visible:false}));
+ hit.name='garden-lantern-touch';hit.position.set(x,.95,z);hit.userData={lampTap:true};g.add(hit);return hit;
+}
+
 export function createGarden(parent){
- const g=new T.Group();parent.add(g);
+ const g=new T.Group();parent.add(g);const targets=[],halos=[];
+ const glass=new T.MeshStandardMaterial({color:0xd9b76b,emissive:0xffb55c,emissiveIntensity:0,roughness:.45});
  // A dark walnut plinth with a moss-and-stone garden, instead of a floating slab.
  const wood=craftMaterial(0x745343,'wood');box(g,0,-.49,.08,12.8,.42,5.0,wood,true);
  box(g,0,-.27,.08,12.82,.05,5.03,P.gold,true);box(g,0,-.20,.08,12.75,.11,4.94,0x849081,true);
@@ -153,13 +169,13 @@ export function createGarden(parent){
   for(let i=0;i<9;i++){const x=sign*(5.17+(i%3)*.36),z=-1.55+Math.floor(i/3)*1.13;
   ball(g,x,-.035,z,.34,.13,.28,i%2?0x7b977a:0x9ba782);if(i%2===0)plant(g,x,.02,z,.50)}
   for(let i=0;i<20;i++){const x=sign*(5.10+(i%4)*.27),z=-1.65+Math.floor(i/4)*.68;rose(g,x,.16+(i%3)*.04,z,.7)}
-  const lampX=sign*5.62;line(g,[lampX,-.12,1.22],[lampX,1.3,1.22],.03,P.gold);
-  box(g,lampX,1.34,1.22,.29,.39,.29,0xd9b76b,true);
-  box(g,lampX,1.57,1.22,.39,.06,.39,P.dark,true);ball(g,lampX,1.65,1.22,.05,.07,.05,P.gold);
+  targets.push(lantern(g,sign*5.62,1.22,glass,halos));
  }
  // Front feet and miniature brass corner plates anchor the whole toy in space.
  for(const x of [-5.6,5.6])for(const z of [-1.75,1.9])ball(g,x,-.73,z,.19,.22,.18,wood);
  for(const x of [-5.5,5.5]){box(g,x,-.48,2.60,.58,.20,.025,P.gold,true);
  for(const dx of [-.2,.2])ball(g,x+dx,-.48,2.62,.025,.025,.01,P.dark)}
- batch(g);return g;
+ batch(g);return {root:g,targets,update(mix,waits,reduced){
+  const level=lanternGlow(mix,waits,performance.now()/1000,reduced);glass.emissiveIntensity=level;
+  for(const h of halos){h.visible=level>.02;h.material.opacity=Math.min(.6,level*.26)}}};
 }

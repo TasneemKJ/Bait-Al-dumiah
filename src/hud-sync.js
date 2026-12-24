@@ -1,6 +1,6 @@
 import {nextStep} from './objective-ui.js';
-import {daySweepDegrees} from './readouts.js';
 import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity} from './simulation.js';
+import {houseWaits} from './sim-queries.js';
 import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
 import {icon} from './icons.js';
@@ -25,10 +25,9 @@ export function applyDocumentState(s,t){
 export function syncHud(host,s,{t,n,panel,placement,selected}){
  document.body.classList.toggle('night',isNight(s));
  if(panel==='activities')updateActivityStatus(host,s,t,n);
- host.style.setProperty('--day-progress',daySweepDegrees(s)+'deg');
  const story=storyStatus(s),values={buttons:n(s.buttons),cozy:n(coziness(s))+'%',wishes:story.finished?
    `${n(s.wishes.length)} / ${n(3)}`:`${n(story.index+1)} / ${n(3)}`,
-     day:t('day')+' '+n(s.day),time:t(isNight(s)?'evening':'morning')};
+     day:t('day')+' '+n(s.day),time:t(isNight(s)?'evening':houseWaits(s)?'duskLight':'morning')};
  const heading=host.querySelector('[data-story-heading]'),headingText=t(story.finished?
    'objectiveLabel':'story-'+story.chapter.id+'-title');
  if(heading&&heading.textContent!==headingText)heading.textContent=headingText;
@@ -41,8 +40,9 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');
  const content=icon(ico)+`<span>${label}</span>`+icon('arrow');setMarkup(action,content);
- const light=host.querySelector('#light-button'),lightHtml=icon(isNight(s)?
-   'sun':'moon')+`<span>${t(isNight(s)?'dawn':'night')}</span>`;setMarkup(light,lightHtml);
+ const light=host.querySelector('#light-button'),
+   lightHtml=icon('lantern')+`<span>${t(isNight(s)?'dawn':'night')}</span>`;setMarkup(light,lightHtml);
+ const waits=String(houseWaits(s));if(light.dataset&&light.dataset.waits!==waits)light.dataset.waits=waits;
  host.querySelector('.visitor-hint').hidden=!visitorWaiting(s)||Boolean(placement);
  host.querySelector('.pause-overlay').hidden=!s.paused||Boolean(panel);
  // Pause now lives in the fuse box (the settings sheet); the porter's bell replaced the badge dots.
@@ -81,7 +81,7 @@ export function createPaper(host,getState,{setClue,busy}){
   tick(){const s=getState(),view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
     first:!s.cares,counters:[s.settings.locale,s.buttons,s.day].join('|'),
     busy:busy()||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
-   host.dataset.counters=String(view.counters);setClue(view.paper)},
+   host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)},
   dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }
 

@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
@@ -6,6 +7,7 @@ import {strings} from '../src/i18n.js';
 const fresh=()=>sim.createState();
 const runDay=(s)=>{s.dayTime=60;sim.changeLight(s);sim.changeLight(s)};
 const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)sim.step(s,1)};
+const waitLit=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 
 test('day one keeps the authored wishes and later days rotate through personal wishes',()=>{
  const s=fresh();assert.deepEqual(DOLLS.map(d=>sim.wishFor(s,d.id)),DOLLS.map(d=>d.wish));
@@ -61,8 +63,8 @@ test('granting all three wishes pays a full-house bonus and builds a daily strea
 });
 test('content residents sew into a bounded basket that only pays when collected',()=>{
  const s=fresh();for(const d of s.dolls)d.hunger=d.energy=d.comfort=100;
- const money=s.buttons;wait(s,SEW_SECONDS);assert.equal(s.basket,3);assert.equal(s.buttons,money);
- wait(s,SEW_SECONDS*3);assert.equal(s.basket,SEW_DAILY);assert.equal(s.sewnToday,SEW_DAILY);
+ const money=s.buttons;waitLit(s,SEW_SECONDS);assert.equal(s.basket,3);assert.equal(s.buttons,money);
+ waitLit(s,SEW_SECONDS*3);assert.equal(s.basket,SEW_DAILY);assert.equal(s.sewnToday,SEW_DAILY);
  const r=sim.collectBasket(s);assert.equal(r.reward,SEW_DAILY);assert.equal(s.buttons,money+SEW_DAILY);assert.equal(sim.collectBasket(s).ok,false);
  runDay(s);assert.equal(s.sewnToday,0);
 });

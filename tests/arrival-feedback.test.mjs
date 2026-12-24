@@ -1,8 +1,9 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as sim from '../src/simulation.js';
-import {createState,step} from '../src/simulation.js';
+import {createState} from '../src/simulation.js';
 import {DOLLS} from '../src/content.js';
 import {installFeedback} from '../src/app-feedback.js';
 import {installView} from '../src/app-view.js';
@@ -14,11 +15,11 @@ test('the first calm moment and first night reach the player in both languages',
   const state=createState();state.settings.locale=locale;state.cares=1;
   const shown=[],app={state,session:{},audio:{},host:{},ui:{t:key=>translate(locale,key),n:String,toast:message=>shown.push(message)}};
   installFeedback(app);installView(app);
-  for(let i=0;i<121;i++){step(state,1);for(const event of state.events.splice(0))app.announce(event)}
+  for(let i=0;i<121;i++){live(state,1);for(const event of state.events.splice(0))app.announce(event)}
   const hintMessages=[translate(locale,'calmDayOne'),translate(locale,'firstNightHint')];
   const delivered=()=>[...shown,...app.notices].filter(message=>hintMessages.includes(message));
   assert.deepEqual(delivered(),hintMessages);
-  for(let i=0;i<300;i++){step(state,1);for(const event of state.events.splice(0))if(['calm','first-night'].includes(event.type))app.announce(event)}
+  for(let i=0;i<300;i++){live(state,1);for(const event of state.events.splice(0))if(['calm','first-night'].includes(event.type))app.announce(event)}
   assert.equal(delivered().length,2,'one-time hints must remain one-time at the display boundary');
  }
 });
@@ -70,7 +71,7 @@ test('first-day quiet after actual care reaches its bilingual line once',()=>{
    ui:{t:key=>translate(locale,key),n:String,toast:message=>shown.push(message)}};
   installFeedback(app);installView(app);
   assert.equal(sim.care(state,'lina','tea').ok,true);
-  const advance=seconds=>{for(let i=0;i<seconds;i++){step(state,1);for(const event of state.events.splice(0))app.announce(event)}
+  const advance=seconds=>{for(let i=0;i<seconds;i++){live(state,1);for(const event of state.events.splice(0))app.announce(event)}
    while(app.notices.length)app.showNotice(performance.now()+100000)};
   advance(90);assert.ok(shown.includes(translate(locale,'calmDayOne')));
   advance(20);assert.equal(shown.filter(m=>m===translate(locale,'calmDayOne')).length,1);

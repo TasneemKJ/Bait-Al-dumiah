@@ -102,5 +102,23 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 4000
+ },
+ "evening-waits": {
+  "is": "Day 1 at the edge of evening: the lanterns breathe, the lamp card stays, nothing is lost by waiting",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/)",
+  "until": "document.querySelector('#light-button')?.dataset.waits==='true'&&!document.body.classList.contains('night')",
+  "max": 220,
+  "settle": 5000
+ },
+ "dawn-waits": {
+  "is": "Night 1 at the edge of morning: the lantern waits, what is missing is still missing",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);if(document.querySelector('#light-button')?.dataset.waits==='true'&&!document.body.classList.contains('night'))document.querySelector('#light-button').click()",
+  "until": "document.querySelector('#light-button')?.dataset.waits==='true'&&document.body.classList.contains('night')",
+  "max": 400,
+  "settle": 5000
  }
 }

@@ -1,6 +1,6 @@
 // Pressure probe (studio kit/PRESSURE.md): the first session from a fresh save, 1 s a turn (a blind player in turns
 // mode acts about once a second of game time), under three policies. Prints one JSON line.
-// idle: never searches. attentive: reads only what the scene says (the slip: the owner's room and how wide the
+// idle: lights the lamp and never searches. attentive: reads only what the scene says (the slip: the owner's room and how wide the
 // visitor hides; the cold breath `near` after a touch), one nook a second, 3 s after the take.
 // spam: touches a random nook every second without reading anything.
 // Loss unit: the owner's comfort (a lost thing costs LOST_COMFORT and a quiet day); holding: her comfort at the take.
@@ -18,6 +18,8 @@ export function probe(policy, seed = 1, window = WINDOW) {
   const warn = [];
   for (let t = 1; t <= window; t++) {
     sim.step(s, 1);
+    // The house waits for the lamp (2026-12-24): every policy lights it when the light stops, so a night lasts what it did.
+    if (sim.houseWaits(s)) { sim.changeLight(s); sim.step(s, 1e-3); }
     for (const e of s.events.splice(0)) {
       if (e.type === 'mischief-take') {
         takenAt = t; warnAt = null; tried = new Set(); warm = null; slip = { home: e.home, scope: e.scope, glint: e.glint, spot: e.spot };

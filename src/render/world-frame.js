@@ -1,9 +1,11 @@
 import {openNear} from './lean-camera.js';
 import * as T from 'three';
 import {isNight,stitchStatus,musicStatus} from '../simulation.js';
+import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
+import {panRules} from './look-close.js';
 import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
 
 // Looking close at the back wall opens the front of the house (lean-camera.js openNear).
@@ -39,12 +41,13 @@ function revealLampJuice(st,canvas,state){
 }
 function updateAndClampPhonePan(w){
  const {st,canvas,camera,controls,cameraMove,working}=w;
- const width=canvas.clientWidth,canPan=width>0&&width<PHONE_PAN_WIDTH&&!working()&&!st.homeStage;
- controls.enablePan=canPan;
+ const width=canvas.clientWidth,phone=width>0&&width<PHONE_PAN_WIDTH&&!working()&&!st.homeStage;
+ const {pan:canPan,rotate,clamp}=panRules({phone,lean:working()?null:st.lean});
+ controls.enablePan=canPan;controls.enableRotate=rotate;
  if(controls.touches)controls.touches.ONE=canPan?T.TOUCH.PAN:T.TOUCH.ROTATE;
  if(controls.mouseButtons)controls.mouseButtons.LEFT=canPan?T.MOUSE.PAN:T.MOUSE.ROTATE;
  controls.enableDamping=!working()&&!st.reducedMotion;controls.update();
- if(canPan&&!cameraMove.active&&st.panBase)clampHorizontalPan(controls.target,camera,width,
+ if(clamp&&!cameraMove.active&&st.panBase)clampHorizontalPan(controls.target,camera,width,
    {maxX:st.focusedRoom||camera.zoom>1.15?ROOM_PAN_MAX_X:HOUSE_PAN_MAX_X,baseY:st.panBase.y,baseZ:st.panBase.z});
 }
 
@@ -52,7 +55,7 @@ function updateAndClampPhonePan(w){
 // mutable view state.
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,
-   ghost,courtyard,details,atmosphere,roomEffects,roomFrame,
+   ghost,courtyard,lanterns,details,atmosphere,roomEffects,roomFrame,
    preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,
      cameraMove,working,setWorkActivity,resize,focusPose}=w;
  if(st.disposed||st.lost)return;st.reducedMotion=state.settings.reducedMotion;
@@ -84,7 +87,7 @@ export function renderFrame(w,state,dt,selected){
  applyLighting({renderer,depthFog,hemi,key,fill,house,courtyard},{state,
    nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
- details.update(st.nightMix);
+ details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
  atmosphere.update(state,st.nightMix,st.quality,{mix:st.homeMix,camera,renderer,house:house?.root??house});
  roomEffects.update(state,st.nightMix,{lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
  restoration.update(state,st.nightMix);

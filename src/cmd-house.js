@@ -2,6 +2,7 @@
 import * as sim from './simulation.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,fifthRoomLocked} from './access.js';
+import {wishKey} from './panels-ui.js';
 
 // The door and its gifts need The Fifth Room in the app (asked now, never saved); the card says what it opens.
 function doorClosedHere(app){
@@ -74,7 +75,12 @@ export const houseCommands={
 'move':(app,value,origin)=>{const result=sim.moveDoll(app.state,value.id,value.room);
 if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();return},
 'light':(app,value,origin)=>{
-   if(app.ui.panel)app.ui.close();sim.changeLight(app.state);app.save();app.refreshUI();
+   if(app.ui.panel)app.ui.close();
+   // What is still missing is said before the night is let go, and the lamp is asked twice.
+   const away=sim.isNight(app.state)?sim.missing(app.state):null;
+   if(away&&app.lampAsk!==away.night){app.lampAsk=away.night;
+    app.answer(app.ui.t('lampAsk').replace('{item}',app.ui.t('mischief-item-'+away.item)));return}
+   sim.changeLight(app.state);app.save();app.refreshUI();
    const gone=app.state.mischief?.item;
    const knock=gone?app.ui.t('nightStill')+' '+app.ui.t('mischief-item-'+gone)+'.':
     app.ui.t('nightHint-'+app.state.day%4);
@@ -94,8 +100,12 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
 'answer-bell':(app,call)=>{if(!call?.room)return;if(app.physicalActivity())app.leaveWork();
    if(app.ui.panel)app.ui.close();
    app.dispatch('focus-room',call.room);if(call.doll)app.world?.greet?.(call.doll);return;},
-'greet-doll':(app,value)=>{app.world?.greet?.(value);app.audio.effect('mobile');
-   app.ui.setSelected?.(value);return;},
+'greet-doll':(app,value,origin)=>{app.world?.greet?.(value);app.audio.effect('mobile');
+   app.ui.setSelected?.(value);
+   // Touched herself, she says what she would like; when she has had it, the wave is enough.
+   if(origin==='doll'&&!sim.wishGranted(app.state,value))
+    app.answer(app.ui.t(wishKey(value,sim.wishFor(app.state,value))));
+   return;},
 'discover':(app,value,origin)=>{
    const result=sim.discover(app.state);if(result.ok){app.save();app.audio.effect('secret');
    if(!offerFifthRoom(app))app.ui.open('journal');

@@ -1,3 +1,10 @@
+- [ ] 2026-12-24 Turn 2 of the goal (one turn per game), round 1, "the house waits for you" (studio/design/2026-12-22-redesign.md). Before: Atmosphere 7, Challenge 5, Fairness 4, Interface 4, Fun 6,
+  Ease 4, Reward 6, Look 7; judge Visuals 5; 1 of 3 buyers.
+  - /better: a pro removes the clock's pressure before adding challenge; raw material: the players' logs of slips and lost evenings; method: one cause per fault, a test that fails first; proof: three blind players.
+  - Done: day and night wait for the lamp (the two garden lanterns and the card's lantern); a missing thing is said before the night is let go; the view a player had is given back after every close look;
+    the card remembers what was looked at; a doll answers the first touch, and a watched doll does not walk off; the evening looks like one; the hand shows what it holds.
+  - Gates: tests/the-house-waits, the-view-stays, the-lamp-is-a-lamp (2026-12-24). Moments: evening-waits, dawn-waits. Evidence: studio/play/evidence/2026-12-24-round-1-attack.md.
+  - Kill rule: go on to round 2 (the night as a trace to follow) only if Interface or Ease gains 2 with three blind players.
 - [x] 2026-12-22 Game pass, round 2, the last of this turn (goal: Challenge 6, Fairness 6, Interface 7, Fun 7, 2 of 3 buyers at $2.99). Design: studio/design/2026-12-22-round2.md.
   - Source: players of one shooter enjoyed the version with its screen numbers removed more (Iacovides and others, 2015, https://discovery-pp.ucl.ac.uk/1470398/1/chip0179-iacovidesA.pdf); hints too abstract were felt as worse than none (Illinois thesis, https://ideals.illinois.edu/items/103606). Against: a York study found on-screen numbers less disruptive than in-world ones (https://www.yorku.ca/mack/ieee_gem2015.html). None is about cozy puzzle games, so the blind round decides.
   - /better: a pro would let the player decide where to look at night; raw material: the six blind logs of today; method: signs in the room, one hand-held skill, words off the picture; shown right by: 3 new blind players, 3 buyers and an outside judge.

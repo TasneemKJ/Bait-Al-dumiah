@@ -5,8 +5,7 @@ import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
 import {MISCHIEF_SPOTS,ROOMS} from '../src/content.js';
 import {strings} from '../src/i18n.js';
-import {restore} from '../src/save-codec.js';
-import {STIRS,scopeFor,missing,DUSK_HOLD} from '../src/sim-mischief.js';
+import {STIRS,scopeFor,missing} from '../src/sim-mischief.js';
 
 const MARKS=['high','middle','low'];
 const nightOf=(n,day)=>{const s=sim.createState();s.story.chapter=3;s.story.step=0;s.day=day;s.clock=120;s.dayTime=60;
@@ -33,25 +32,7 @@ test('the signs of the night name one place only together',()=>{
 test('from the second night one wrong search is allowed and the next one loses the thing',()=>{
  for(let n=2;n<9;n++)assert.equal(STIRS[scopeFor(n)],1);
 });
-// A second of play by someone who keeps touching the house.
-const at=s=>{sim.attend(s);sim.step(s,1)};
-test('night waits while a question of the story is open, and comes when it is answered',()=>{
- const s=sim.createState();s.clock=118;s.dayTime=118;for(let i=0;i<60;i++)at(s);
- assert.equal(sim.isNight(s),false,'the first question is still open');
- s.story.step=1;for(let i=0;i<5;i++)sim.step(s,1);assert.equal(sim.isNight(s),true);
-});
-test('a house left alone keeps its clock',()=>{const s=sim.createState();s.clock=118;sim.attend(s);
- for(let i=0;i<50;i++)sim.step(s,1);assert.equal(sim.isNight(s),true)});
-test('the wait has an end, and the lamp always brings the night',()=>{
- const s=sim.createState();s.clock=118;for(let i=0;i<DUSK_HOLD+10;i++)at(s);
- assert.equal(sim.isNight(s),true,'a question left open cannot keep the visitor away');
- const lamp=sim.createState();sim.changeLight(lamp);sim.step(lamp,1);assert.equal(sim.isNight(lamp),true);
-});
-test('the wait survives a reload',()=>{
- const s=sim.createState();s.clock=118;for(let i=0;i<50;i++)at(s);
- const back=restore(JSON.stringify(s));
- assert.equal(back.mischief.held,s.mischief.held);assert.ok(back.mischief.held>40);
-});
+// The wait of dusk for an open question (180 s at most) is gone since 2026-12-24: the house always waits (the-house-waits test).
 test('the slate shows the mark by the empty place only, and is clean on the taught night',()=>{
  const s=nightOf(3,3),m=missing(s);assert.equal(sim.slateMark(s,m.home),m.mark);
  for(const r of ROOMS)if(r.id!==m.home)assert.equal(sim.slateMark(s,r.id),null);

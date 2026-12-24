@@ -6,11 +6,10 @@
 // The first night is taught in the owner's room with a glint. From the second night two signs name the place, and only
 // together: its footprints cross the floor of the room it hid in, and the slate by the empty place says high,
 // middle or low.
-import {emit,growBond,checkMilestones,storyStatus} from './sim-core.js';
+import {emit,growBond,checkMilestones} from './sim-core.js';
 import {isNight} from './sim-queries.js';
 import {clamp,integer,fail} from './sim-util.js';
-import {DOLLS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WISH_REFRESH_SECONDS,
-  STORY_QUESTIONS} from './content.js';
+import {DOLLS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WISH_REFRESH_SECONDS} from './content.js';
 
 // Elegies per thing (copy keys `elegy-<item>-<n>` in locale-mischief.js); a thing lost again gets the next one.
 export const ELEGIES=Object.freeze({teaspoon:2,strainer:1,thimble:2,'blue-button':2,spool:1,ribbon:2,hairpin:1,bell:1});
@@ -20,9 +19,6 @@ export const FIRST_VISIT_SECONDS=8,DUSK_WARN=100;
 // first. A hurried dawn keeps the old deadline (the next nightfall), so the light control still loses nothing.
 // Rummaging is heard: one wrong place is allowed and the next one loses the thing. Worked out over the twelve places: a
 // reader of both signs always finds it, the room alone 67%, the mark alone 50%, blind 17% (2026-12-22, round 2).
-// The night waits for an open question of the story, at most DUSK_HOLD seconds (3 of 3 blind players lost their thread
-// when it fell inside a puzzle). The lamp by the door always brings it.
-export const DUSK_HOLD=180,ATTEND=45;
 export const NIGHT_LIVED=60,DAWN_WARN=215,LOST_COMFORT=25;
 export const STIRS=Object.freeze({first:1,signs:1});
 export const FOUND_BOND=4,FOUND_COMFORT=10,QUIET_NEED=.75,QUIET_BOND=.5;
@@ -37,7 +33,7 @@ export function nookTouch(s,spotId){
  return spot.opens&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
-export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,held:0,
+export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,
  item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,
   quiet:Object.fromEntries(DOLLS.map(d=>[d.id,0])),log:[]});
@@ -88,15 +84,6 @@ const lived=s=>s.dayTime>=WISH_REFRESH_SECONDS;
 // Called at every dawn (natural or hurried): a thing still away after a lived night is due.
 export function dawnMischief(s){const m=s.mischief;
  if(m?.item&&s.elapsed-m.takenAt>=NIGHT_LIVED&&s.day>m.takenDay)m.due=true}
-// Dusk stands still while a question of the story is open and the player is at it (a touch in the last ATTEND seconds;
-// a house left alone keeps its clock). Answering it, or the lamp, lets the night in. `touched` is never saved.
-export function attend(s){if(s.mischief)s.mischief.touched=s.elapsed}
-export function holdDusk(s,dt){
- const m=s.mischief,story=storyStatus(s),open=STORY_QUESTIONS[story.chapter?.id]?.[story.step]>1;
- if(m&&!(s.elapsed-(m.touched??-ATTEND)<ATTEND))return;
- if(!m||!open||s.clock<120||s.clock-dt>=120){if(m&&!open)m.held=0;return}
- if(m.held>=DUSK_HOLD)return;m.held+=dt;s.clock=120-1e-6;
-}
 export function stepMischief(s){
  const m=s.mischief;if(!m||s.activities.active)return;
  // Lost at dawn, after the ritual or sheet that held the moment (a panel never hides the loss).
@@ -155,7 +142,6 @@ export function restoreMischief(v,day,elapsed){
  if(itemDef(v.item)&&spotDef(v.spot)&&m.nights>0){m.item=v.item;m.spot=v.spot;
   m.takenDay=integer(v.takenDay,1,day);m.takenAt=clamp(v.takenAt,0,elapsed);
   m.due=v.due===true&&m.takenDay<day;m.stirs=integer(v.stirs,0,99)}
- m.held=clamp(Number(v.held)||0,0,DUSK_HOLD);
  if(itemDef(v.gone)){m.gone=v.gone;m.goneDay=integer(v.goneDay,0,day)}
  for(const d of DOLLS)m.quiet[d.id]=integer(v.quiet?.[d.id],0,day+1);
  for(const i of MISCHIEF_ITEMS)m.lost[i.id]=integer(v.lost?.[i.id],0,9999);

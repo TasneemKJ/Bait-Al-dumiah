@@ -39,6 +39,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   again; a touch on the house folds it. A player who touches nothing for 25 s is shown it once more. In a new house the
   first step stays open.
 <!-- check: src/quiet-hud.js :: export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5}); -->
+- **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
+  its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
+<!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)}, -->
+- **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).
 - **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
 - **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside
   it, so the way back is one touch.
@@ -145,5 +149,6 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close, signs without a button, one place for the ribbon (§3).
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
+- v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

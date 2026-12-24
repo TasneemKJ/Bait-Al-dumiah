@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -7,7 +8,7 @@ import {strings} from '../src/i18n.js';
 import {mischiefLines,whereKey,placeLine,lineSeconds} from '../src/mischief-ui.js';
 
 // The midnight visitor (src/sim-mischief.js): take, hide, find, miss, elegy and the save.
-const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)sim.step(s,1)};
+const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 const events=(s,type)=>s.events.splice(0).filter(e=>e.type===type);
 // Live the day until nightfall (clock 120), as a player who leaves the house open would.
 const toNight=s=>wait(s,Math.ceil((120-s.clock+240)%240)+1);

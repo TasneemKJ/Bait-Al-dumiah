@@ -6,7 +6,7 @@ import {createAppStore,APP_NAMES} from '../src/app-store.js';
 import {doorMarkup} from '../src/panels-ui.js';
 import {button} from '../src/shell-markup.js';
 import {translate,number} from '../src/i18n.js';
-import {createState} from '../src/simulation.js';
+import {createState,houseWaits} from '../src/simulation.js';
 import {bootHome} from './helpers/main-home-harness.mjs';
 
 // A free player who says no to The Fifth Room and to the canary keeps a whole, usable house:
@@ -17,8 +17,9 @@ function page(){
  vm.runInNewContext(readFileSync(new URL('../public/tas-bridge.js',import.meta.url),'utf8'),{window:w});
  return w;
 }
-// Walks the clock in 0.1 s frames (the loop's own cap) through whole days and nights.
-function live(game,seconds,from){let t=from;for(let i=0;i<seconds*10;i++){t+=100;game.frame(t)}return t}
+// Walks the clock in 0.1 s frames (the loop's own cap) through whole days and nights, the lamp touched when the house waits.
+function live(game,seconds,from){let t=from;for(let i=0;i<seconds*10;i++){t+=100;game.frame(t);
+ if(houseWaits(game.state()))game.dispatch()('light')}return t}
 function playable(game,label){
  const s=game.state();
  assert.equal(s.paused,false,`${label}: the house is not left paused`);

@@ -4,7 +4,7 @@ import {createTea,stepTea,releaseTea} from './sim-tea.js';
 import {stitchActive,stitchSections,createStitch,releaseStitch,hoopStitch} from './sim-stitch.js';
 import {stepChimes,cancelChime,replayChimes} from './sim-chimes.js';
 import {clamp,has,fail} from './sim-util.js';
-import {isNight,wishFor,bondLevel,wishReward,currentStreak,inFavoriteRoom,isContent,
+import {isNight,houseWaits,lightEdge,wishFor,bondLevel,wishReward,currentStreak,inFavoriteRoom,isContent,
   secretCozyNeeded,coziness,sharedRoomMates} from './sim-queries.js';
 import {moveStitch} from './stitch-path.js';
 import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_STEPS,GIFT_COST,
@@ -12,10 +12,10 @@ import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_ST
     SEW_DAILY,BASKET_MAX} from './content.js';
 import {createState} from './sim-state.js';
 import {stepArc} from './sim-arc.js';
-import {stepMischief,holdDusk,dawnMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
+import {stepMischief,dawnMischief,quietDoll,QUIET_NEED,QUIET_BOND} from './sim-mischief.js';
 import {stepMusic} from './sim-musicbox.js';
 export {moveKey,turnKey,musicStatus,boxOf,windingOpen} from './sim-musicbox.js';
-export {attend,slateMark} from './sim-mischief.js';
+export {slateMark} from './sim-mischief.js';
 export {search,nookTouch,missing,goneItem,quietDoll,spotForObject,spotDef,itemDef,scopeFor,ELEGIES,LOST_COMFORT,STIRS,
  forecast,canaryWatch,
  visitorLastNight,CANARY_DUSK,CANARY_SLEEP} from './sim-mischief.js';
@@ -27,7 +27,7 @@ export {controlStitch,finishStitch,finishReadyStitch,releaseStitch,stitchSection
   unpickStitch,strokeStitch} from './sim-stitch.js';
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus,storyPointing,
-  askStoryHelp,storyPicks} from './sim-core.js';
+  askStoryHelp,storyPicks,storySigns,lookAtSign} from './sim-core.js';
 export {controlTea,emptyTeaCup,releaseTea,serveTea,teaStatus} from './sim-tea.js';
 export {interactStory,playStoryKeepsake} from './sim-story.js';
 export {SAVE_VERSION,migrate,readSave,restore} from './save-codec.js';
@@ -78,10 +78,12 @@ function newDay(s){
 export function step(s,dt){
  if(s.paused){if(s.activities.active?.id==='stitch')releaseStitch(s,{land:false});cancelChime(s);
  return}if(!Number.isFinite(dt)||dt<=0)return;
- dt=Math.min(dt,1);s.elapsed+=dt;s.clock+=dt;s.dayTime=Math.min(1e6,s.dayTime+dt);
+ dt=Math.min(dt,1);s.elapsed+=dt;s.dayTime=Math.min(1e6,s.dayTime+dt);
+ // The house waits (2026-12-24): the light runs to the edge of its day or night and stands. Only the lamp goes on.
+ const waited=houseWaits(s),ran=Math.max(0,Math.min(dt,lightEdge(s)-s.clock));s.clock+=ran;
+ if(!waited&&houseWaits(s)&&!isNight(s)&&!s.hints.evening){s.hints.evening=true;emit(s,{type:'evening-waits'})}
  stepTea(s,dt);stepChimes(s,dt);const stitching=stitchActive(s);
  if(stitching)moveStitch(stitching,stitchSections(stitching),dt);
- holdDusk(s,dt);if(s.clock>=240){s.clock-=240;newDay(s)}
  stepArc(s);stepMischief(s);stepMusic(s,dt);
  // One gentle pointer the first time night falls, for a player who has not met the visitor yet.
  if(isNight(s)&&!s.hints.night){s.hints.night=true;emit(s,{type:'first-night'})}
@@ -89,15 +91,15 @@ export function step(s,dt){
  if(!s.hints.calm&&s.day===1&&s.clock>=90){s.hints.calm=true;if(s.clock<120&&s.cares>0)emit(s,{type:'calm'})}
  const comfortProtection=Math.min(.65,s.decor.length*.035);
  for(const d of s.dolls){
-  d.hunger=clamp(d.hunger-dt*.13);d.energy=clamp(d.energy-dt*.095);
-  d.comfort=clamp(d.comfort-dt*.085*(1-comfortProtection)*(inFavoriteRoom(d)?.6:1));
+  d.hunger=clamp(d.hunger-ran*.13);d.energy=clamp(d.energy-ran*.095);
+  d.comfort=clamp(d.comfort-ran*.085*(1-comfortProtection)*(inFavoriteRoom(d)?.6:1));
   if(s.elapsed>d.actionUntil)d.action='idle';
   // Content residents sew a few buttons into the basket each day; nothing is taken from unhappy ones.
-  if(isContent(s,d)&&s.sewnToday<SEW_DAILY&&s.basket<BASKET_MAX){d.sew+=dt;if(d.sew>=SEW_SECONDS){d.sew=0;
+  if(isContent(s,d)&&s.sewnToday<SEW_DAILY&&s.basket<BASKET_MAX){d.sew+=ran;if(d.sew>=SEW_SECONDS){d.sew=0;
   s.sewnToday++;s.basket++;if(s.basket===1)emit(s,{type:'sewn',id:d.id})}}
  }
  const target=isNight(s)?48-coziness(s)*.22:12;
- s.unease=clamp(s.unease+(target-s.unease)*dt*.008);
+ s.unease=clamp(s.unease+(target-s.unease)*ran*.008);
  checkMilestones(s);
 }
 // After the three stories, one doll a day wishes for one keepsake in one room that still has a free corner.

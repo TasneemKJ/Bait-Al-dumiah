@@ -67,7 +67,7 @@ export function placingPick({focused,room,near}){
 }
 export function bindScenePointers(w,{onPick,onError}){
  const {st,canvas,camera,controls,ray,mouse,residents,objects,ghost,slots,tapGesture,scenePointers,mischief,house,
-   musicBoxes,courtyard}=w;
+   musicBoxes,courtyard,lanterns}=w;
  const aim=e=>{const rect=canvas.getBoundingClientRect();
   mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   return ray};
@@ -84,7 +84,7 @@ export function bindScenePointers(w,{onPick,onError}){
    if(pick)onPick(pick);return}
   const targets=[...residents.targets,...objects.targets,...mischief.targets,
     ...musicBoxes.targets,...(courtyard?.doorHit?[courtyard.doorHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
-  const exact=firstHit(ray.intersectObjects(targets,false));
+  const exact=firstHit(ray.intersectObjects([...targets,...(lanterns?.targets??[])],false));
   const hit=exact??nearestTarget(targets,camera,rect,e.clientX,e.clientY);
   // On the whole house a prop is a few pixels wide, so a touch on or near one opens its room first
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.

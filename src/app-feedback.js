@@ -62,6 +62,7 @@ export function installFeedback(app){
   if(event.type==='sewn')say(t('sewnHint'));
   if(event.type==='first-night')say(t('firstNightHint'));
   if(event.type==='calm')say(t('calmDayOne'));
+  if(event.type==='evening-waits')say(t('eveningWaits'));
   if(event.type==='rain')say(t('arcRain'));
   if(event.type.startsWith('mischief-'))app.mischief?.event(event);
   if(event.type==='anniversary'){say(t('arcAnniversary'));audio.effect('secret')}

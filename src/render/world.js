@@ -17,6 +17,7 @@ import {stitchFraming} from './stitch-camera.js';
 import {chimeFraming} from './chime-camera.js';
 import {createCameraMove} from './camera-motion.js';
 import {createRoomPresentation} from './room-presentation.js';
+import {lookApi,letSettle,settling} from './look-close.js';
 
 // The camera pose for what the player is looking at: a ritual table, a resident, a room or the whole house.
 function focusPoseFor(st,canvas,residents,house,presentation,objects){
@@ -53,6 +54,12 @@ function pickObject({canvas,camera,ray,mouse,objects},x,y){
  }
  return best;
 }
+// The doll under a screen point: a thing in the hand can be offered to her.
+function pickDoll({canvas,camera,ray,mouse,residents},x,y){
+ const r=canvas.getBoundingClientRect();if(!Number.isFinite(x)||!Number.isFinite(y))return null;
+ mouse.set((x-r.left)/r.width*2-1,-(y-r.top)/r.height*2+1);ray.setFromCamera(mouse,camera);
+ return firstHit(ray.intersectObjects(residents.targets,false))?.userData.doll??null;
+}
 // A point in the house's own space, in CSS pixels on the page (null when there is none).
 function screenPoint(canvas,camera,house,p){if(!p)return null;house.root.updateWorldMatrix(true,false);
  p.applyMatrix4(house.root.matrixWorld).project(camera);const r=canvas.getBoundingClientRect();
@@ -88,19 +95,14 @@ const homeStageApi=({st,working,resize,cameraMove,focusPose})=>({setHomeStage(st
 function panStart(cameraMove,controls,st,working){
  return ()=>{cameraMove.cancel();if(!working()&&!st.homeStage)st.panBase={y:controls.target.y,z:controls.target.z}};
 }
-// Looking close (2026-12-22): a chosen thing fills the picture; letting it go glides back to its room.
 // A thing in the hand: the floor of the open room comes into view with its free spots lit.
 const placingApi=({st,cameraMove,focusPose},slots,preview)=>({setPlacement(item){
  st.placement=item;slots.setActive(item);
  if(!item){st.previewPose=null;preview.clear();return}
- st.lean=null;st.subject=null;cameraMove.moveTo(focusPose(),st.reducedMotion)}});
-const lookApi=({objects,st,working,cameraMove,focusPose})=>{
- const glide=()=>{st.panBase=null;if(!working())cameraMove.moveTo(focusPose(),st.reducedMotion)};
- return {selectObject(key,state){if(state)objects.sync(state);if(!objects.select(key))return false;
-  if(state)objects.sync(state);
-  if(!working()){st.lean=key;glide()}return true},
-  clearObjectSelection(){objects.clear();if(st.lean){st.lean=null;glide()}}};
-};
+ st.lean=null;st.subject=null;letSettle(st);cameraMove.moveTo(focusPose(),st.reducedMotion)}});
+// What lies under a screen point: a thing of the house, or a doll.
+const pointApi=(parts,off)=>({objectAt:(x,y)=>off()?null:pickObject(parts,x,y),
+ dollAt:(x,y)=>off()?null:pickDoll(parts,x,y)});
 export function createWorld(canvas,{onPick,onError}){
  const parts=buildScene(canvas);
  const {renderer,scene,camera,controls,house,residents,portraitCache,preview,objects,teaTable,sewingPlay,
@@ -114,13 +116,12 @@ export function createWorld(canvas,{onPick,onError}){
  const scenePointers=new Set();
  const presentation=createRoomPresentation(resized=>{if(st.focusedRoom&&
    !st.focusedDoll)cameraMove.moveTo(focusPose(),st.reducedMotion||resized)},
-   ()=>Boolean(objects.selected)||!st.requestedEnabled||scenePointers.size>0);
+   ()=>!settling(st)||Boolean(objects.selected)||!st.requestedEnabled||scenePointers.size>0);
  function focusPose(){return focusPoseFor(st,canvas,residents,house,presentation,objects)}
  function applyFraming(){st.panBase=null;cameraMove.moveTo(focusPose(),true)}
- function home(){if(working())return;st.focusedRoom=null;st.focusedDoll=null;st.lean=null;applyFraming()}
+ function home(){if(working())return;st.focusedRoom=null;st.focusedDoll=null;st.lean=null;letSettle(st);applyFraming()}
  home();
  const ray=new T.Raycaster(),mouse=new T.Vector2();
- const objectAt=(x,y)=>st.lost||working()?null:pickObject({canvas,camera,ray,mouse,objects},x,y);
  const tapGesture=createTapGesture();
  const setWorkActivity=id=>applyWorkActivity(w,id);
  const workSwitch=(id,flag)=>active=>{if(active)setWorkActivity(id);else if(st[flag])setWorkActivity(null)};
@@ -145,7 +146,7 @@ export function createWorld(canvas,{onPick,onError}){
   ...picking,renderer,camera,scene,home,syncViewport,setTeaActive,setStitchActive,setChimeActive,
     setChimeSelection(index){st.chimeSelection=Number.isInteger(index)&&index>=0&&index<4?index:-1},
   welcomeBack(times){residents.greetAll(times)},greet(id){residents.greet(id)},
-...lookApi(w),objectAt,
+...lookApi(w),...pointApi({canvas,camera,ray,mouse,objects,residents},()=>st.lost||working()),
     objectPositions(){return objects.project(camera,canvas.clientWidth,canvas.clientHeight)},
   setPresentation(value,viewport){if(!working())presentation.update(value,viewport)},...homeStageApi(w),
   visualStatus(){return visualStatus(w)},getPortraits(){return portraitCache.getAll()},

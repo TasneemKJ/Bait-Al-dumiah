@@ -1,6 +1,6 @@
 # Bait Al-dumiah world bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v2 · 2026-12-24 · changes need the owner
 
 Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
 in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test
@@ -41,15 +41,18 @@ and water").
   the light line under the closed door, which grows with each mending (`levantine-setting.js`, `update`).
 <!-- check: src/render/levantine-setting.js ::   const ajar=state.door>0?.14+.04*state.door:0,glow=Math.max(f.door,ajar); -->
 
-## 3. The clock: one day is four minutes
-- The house clock runs 0 to 240 seconds, then a new day (`step`, `src/simulation.js`). Night is clock 120 and up
+## 3. The clock: the house waits for the lamp
+- The house clock runs from 0 to 120 by day and from 120 to 240 by night, and stands still at the edge of each
+  (`lightEdge`, `houseWaits`). Only the lamp goes on: nothing in the house moves until the player moves it. While it
+  waits no one grows hungry, tired or uneasy, and nothing is sewn (`step`, `src/simulation.js`). Night is clock 120 and up
   (`isNight`, `src/sim-queries.js`); the shown hour is `8+clock/10`, so a day starts at 08:00 and night falls at
   20:00. Midnight is clock 160 (`MUSIC_MIDNIGHT`).
-<!-- check: src/simulation.js ::  if(s.clock>=240){s.clock-=240;newDay(s)} -->
+<!-- check: src/sim-queries.js :: export const lightEdge=s=>(isNight(s)?240:120)-EDGE; -->
+<!-- check: src/sim-queries.js :: export const houseWaits=s=>s.clock>=lightEdge(s); -->
 <!-- check: src/sim-queries.js :: export const isNight=s=>s.clock>=120; -->
 <!-- check: src/sim-queries.js :: export const hour=s=>(8+s.clock/10)%24; -->
-- The player can jump between evening and morning (`changeLight`: at night it starts a new day; by day it jumps to
-  clock 120). The light control is the `light-button` in the shell.
+- The player ends the evening and the night with the lamp (`changeLight`: at night it starts a new day; by day it
+  jumps to clock 120). With a thing still missing, the lamp says so first and is touched again (`lampAsk`). The light control is the `light-button` in the shell.
 <!-- check: src/simulation.js :: export function changeLight(s){if(isNight(s)){s.clock=0;newDay(s)}else{s.clock=120}return {ok:true}} -->
 - Time stops when the game is paused or hidden, and there is no catch-up from the wall clock (`ARCHITECTURE.md`
   rule 2, "no ... wall-clock catch-up").
@@ -57,7 +60,7 @@ and water").
 
 ## 4. The calendar: the player's own days
 Two counters run side by side:
-- **House days** (`s.day`), one per 240-second turn. Wishes, the sewing cap, one whisper a night, one gift a night
+- **House days** (`s.day`), one each time the lamp lets the morning in. Wishes, the sewing cap, one whisper a night, one gift a night
   and the visitor's mischief count these.
 - **Visit days** (`src/sim-arc.js`): "counted in the player's own visit days (distinct calendar dates the house was
   opened), never in hurried in-game dawns". On the fifth visit it rains at night and the dolls gather in the
@@ -87,7 +90,7 @@ Gate: `npm test` (`tests/room-framing.test.mjs`, `tests/playfield-composition.te
    `hour`); everything else reads these.
 2. Move the dependent marks together: `CANARY_DUSK`, `CANARY_SLEEP`, `MUSIC_MIDNIGHT`, `MISCHIEF_GRACE` and the
    night score (`src/night-score.js`, LIGHTS.md).
-3. Update `README.md` ("A four-minute day/night cycle") and §3 here.
+3. Update `README.md` ("A day and a night that wait for the lamp") and §3 here.
 Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, `tests/music-box.test.mjs`,
 `tests/pacing-contract.test.mjs`).
 
@@ -105,3 +108,6 @@ Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, 
 
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v2 · 2026-12-24: the day and the night no longer pass by themselves (§3). Cause: day, night, task and view changed on
+  their own four times in nine minutes, and Interface stayed at 4 through nine blind plays. Decided by the studio under the
+  owner's word of 2026-12-21 (creative calls and locks).
