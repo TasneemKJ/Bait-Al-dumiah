@@ -103,3 +103,7 @@
 ## Review of the 2026-12-18/19 outside pass (2026-12-20)
 - [ ] Arabic: «دبّ أُصلح لنور» (twice) to «أصلحتَ دبّ نور».
 - [ ] A5, needs the owner: c0c09d8 unlocked the ANIMATION and MOTION bibles.
+
+## Sound, heard for the first time (2026-12-26, a trial of the studio's new film tool)
+- [ ] Twenty seconds of play filmed with their sound: about -45 LUFS, some 27 dB under the studio's aim for a phone (-18). A player hears almost nothing.
+- [ ] Needs the owner (docs/SOUND.md is locked and says all sound is made in code): may the sounds of things in a hand become recordings? Strangers gave five of today's sounds 2.1 of 10, and recordings of the same things 9.0. Nothing was changed.
