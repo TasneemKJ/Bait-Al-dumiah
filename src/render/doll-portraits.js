@@ -12,7 +12,7 @@ export function createPortraitScene(doll){
   if(o.name==='held-tea')o.visible=false;
   if(o.name==='portrait-eye'){o.children[0].scale.y=1;o.children[0].visible=true}
   if(o.name==='closed-bisque-lid')o.visible=false;
-  if(o.name==='painted-iris')o.position.x=0;
+  if(o.name==='bead-eye')o.position.x=0;
   if(o.name==='upper-arm')o.rotation.set(0,0,Math.sign(o.position.x)*.19);
   if(['articulated-forearm','articulated-hand','lina-plait','cloth-bow'].includes(o.name))o.rotation.set(0,0,0);
  });

@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.4 · 2026-12-27 · changes need the owner
+Locked: v1.5 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -105,7 +105,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/translucent.js :: export const LEAF=[.30,.42,.06]; -->
 <!-- check: src/render/translucent.js :: export const PETAL=[.45,.20,.22]; -->
 <!-- check: src/render/primitives.js :: export const living=(color,through='leaf')=>mat(color,{userData:{through}}); -->
-- The doll surfaces (bisque sheen, clearcoat irises, hair grain) are owned by CHARACTERS.md.
+- The doll surfaces (matte bisque, bead eyes, painted blush, hair grain) are owned by CHARACTERS.md.
 
 ## 5. Shape language
 - Rounded boxes (`box(..., rounded=true)` pushes vertices out to a 0.10 radius), ellipsoid balls, lathe and
@@ -162,6 +162,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).
 - v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).
 - v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
 - v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).

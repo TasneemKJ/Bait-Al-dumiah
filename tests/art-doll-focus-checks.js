@@ -16,12 +16,12 @@ test("D02: Painted porcelain complexion",()=>{
 const {doll}=fixture();const m=doll.faceHull.material;assert(m.map?.isCanvasTexture,'complexion has no painted layer');const c=m.map.image.getContext('2d'),sample=(x,y)=>Array.from(c.getImageData(x,y,1,1).data);const a=sample(72,284),b=sample(230,60);assert(a.slice(0,3).some((v,i)=>Math.abs(v-b[i])>8),'painted cheek has no soft color variation');assert(m.map.image.width<=512,'face texture exceeds its budget');
 });
 
-test("D03: Small shallow painted eyes (replaces rejected white sockets)",()=>{
-const {doll}=fixture();for(const eye of doll.eyes){assert(!eye.getObjectByName('almond-white'),'rejected white socket remains');const painted=eye.iris;painted.geometry.computeBoundingBox();const size=painted.geometry.boundingBox.getSize(new T.Vector3());assert(size.x>.04&&size.x<.075&&size.z<.01,'eye is not a small painted mark');assert(eye.userData.noBatch,'eye lost its independent blink transform')}
+test("D03: Small shallow bead eyes (replaces rejected white sockets)",()=>{
+const {doll}=fixture();for(const eye of doll.eyes){assert(!eye.getObjectByName('almond-white'),'rejected white socket remains');const painted=eye.iris;painted.geometry.computeBoundingBox();const size=painted.geometry.boundingBox.getSize(new T.Vector3());assert(size.x>.04&&size.x<.075&&size.z<.016,'eye is not a small bead');assert(eye.userData.noBatch,'eye lost its independent blink transform')}
 });
 
-test("D04: Individually tinted painted eyes",()=>{
-const view=createDolls(new T.Group());const maps=view.dolls.map(d=>d.eyes[0].iris.material.map);assert(maps.every(m=>m?.isCanvasTexture),'painted eye maps are missing');assert(new Set(maps).size===3,'residents do not have individual eye colors');for(const m of maps){const c=m.image.getContext('2d'),p=c.getImageData(64,64,1,1).data,h=c.getImageData(45,38,1,1).data;assert(h[0]>p[0]+80,'eye has no hand-painted catchlight')}const repeat=createDolls(new T.Group());assert(repeat.dolls[0].eyes[0].iris.material.map===maps[0],'iris textures are rebuilt on every resident construction');
+test("D04: One solid dark bead for every eye (owner, 2026-12-27)",()=>{
+const view=createDolls(new T.Group());const beads=view.dolls.flatMap(d=>d.eyes.map(e=>e.iris.material));assert(new Set(beads).size===1&&!beads[0].map,'beads are not one plain material');assert(beads[0].color.r<.02&&beads[0].color.b<.02,'bead is not dark');const repeat=createDolls(new T.Group());assert(repeat.dolls[0].eyes[0].iris.material===beads[0],'bead material is rebuilt on every resident construction');
 });
 
 test("D05: Quiet eye marks and independent brows (replaces socket rims)",()=>{
@@ -45,5 +45,5 @@ const {doll}=fixture();assert(doll.ears?.length===2,'ears have no individually s
 });
 
 test("D10: Bisque finish and neck joint",()=>{
-const {doll}=fixture();const skin=doll.faceHull.material;assert(skin.isMeshPhysicalMaterial&&skin.clearcoat>.10&&skin.clearcoat<.40,'face has no restrained bisque glaze');assert(skin.roughness>=.45,'porcelain looks wet instead of satin');const joint=doll.root.getObjectByName('bisque-neck-joint');assert(joint?.geometry.type==='TorusGeometry','made-doll neck articulation is missing');assert(joint.geometry.parameters.tube<.003,'neck seam is too heavy');
+const {doll}=fixture();const skin=doll.faceHull.material;assert(skin.isMeshPhysicalMaterial&&skin.clearcoat===0&&skin.sheen>0&&skin.sheen<=.25,'bisque is unglazed with a subtle sheen (owner, 2026-12-27)');assert(skin.roughness===.8,'porcelain looks wet instead of satin');const joint=doll.root.getObjectByName('bisque-neck-joint');assert(joint?.geometry.type==='TorusGeometry','made-doll neck articulation is missing');assert(joint.geometry.parameters.tube<.003,'neck seam is too heavy');
 });

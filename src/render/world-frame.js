@@ -70,11 +70,17 @@ function fitDetail({st,canvas,renderer,scene,resize},state,dt){
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
  setShadows(renderer.shadowMap,scene,budget.shadows);
 }
+// A doll seen close who goes to another room takes the camera along, once she stands there.
+export function followPortrait({st,scene,residents,cameraMove,focusPose}){
+ if(!st.focusedDoll){scene.userData.portraitRoom=null;return}
+ const v=residents.dolls.find(d=>d.id===st.focusedDoll);if(v?.carry||v?.room===scene.userData.portraitRoom)return;
+ scene.userData.portraitRoom=v?.room;cameraMove.moveTo(focusPose(),st.reducedMotion);
+}
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,
    ghost,courtyard,lanterns,details,atmosphere,roomEffects,roomFrame,
    preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,
-     cameraMove,working,setWorkActivity,focusPose}=w;
+     cameraMove,working,setWorkActivity}=w;
  if(st.disposed||st.lost)return;st.reducedMotion=state.settings.reducedMotion;
  setWorkActivity(state.activities.active?.id);
  st.stitchSections=st.stitchActive?(stitchStatus(state)?.sections??[]):[];
@@ -110,17 +116,15 @@ export function renderFrame(w,state,dt,selected){
  roomFrame.show(working()?null:st.focusedRoom);roomFrame.tint(st.nightMix,dt,st.reducedMotion);
  preview.update(st.previewPose,state);
  residents.setLookedAt(lookedAt(w));
- residents.update(state,dt,selected,Math.atan2(camera.position.x-controls.target.x,
-   camera.position.z-controls.target.z));
+ viewDir.subVectors(camera.position,controls.target);
+ residents.update(state,dt,selected,Math.atan2(viewDir.x,viewDir.z),Math.asin(viewDir.y/viewDir.length()));
  w.mischief.update(state,dt,{residents,hidden:working()});
  st.music=musicStatus(state);w.musicBoxes.update(state,dt,residents);handAndThings(w,state,dt);
  // Drawn rooms (rain night, idle visit), not saved ones, decide what a scene hides or follows.
  for(const doll of residents.dolls){const room=doll.room;
  doll.root.visible=!(st.teaActive&&room==='kitchen'||st.stitchActive&&room==='studio'||
    st.chimeActive&&room==='bedroom')}
- if(st.focusedDoll){const room=residents.dolls.find(v=>v.id===st.focusedDoll)?.room;
- if(room!==scene.userData.portraitRoom){scene.userData.portraitRoom=room;
- cameraMove.moveTo(focusPose(),st.reducedMotion)}}else scene.userData.portraitRoom=null;
+ followPortrait(w);
  w.canary.update(state,state.settings.reducedMotion||state.paused);
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;

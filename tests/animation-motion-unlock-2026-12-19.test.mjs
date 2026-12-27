@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as T from 'three';
-import {carePose,stopMotionTime} from '../src/render/doll-acting.js';
+import {carePose,stopMotionTime,BREATH} from '../src/render/doll-acting.js';
 import {clampHorizontalPan,PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X} from '../src/render/camera-motion.js';
 
 function makeDollRig(){
@@ -23,14 +23,14 @@ function makeDollRig(){
  };
 }
 
-test('stop-motion idle breathing uses 2.4 percent vertical pulse at 12 fps and holds still when reduced',()=>{
+test('stop-motion idle breathing uses a gentle 1.4 percent vertical pulse at 12 fps and holds still when reduced',()=>{
  const a=makeDollRig(),b=makeDollRig(),s=makeDollRig();
- const peakT=Math.PI/(2*1.8);
+ const peakT=Math.PI/(2*BREATH);
  carePose(a,{action:'idle'},peakT,false);
  carePose(b,{action:'idle'},peakT+1/24,false);
- const expected=1+Math.sin(stopMotionTime(peakT,12)*1.8)*.024;
+ const expected=1+Math.sin(stopMotionTime(peakT,12)*BREATH)*.014;
  assert.ok(Math.abs(a.body.scale.y-expected)<1e-6,`expected ${expected}, got ${a.body.scale.y}`);
- assert.ok(a.body.scale.y>1.022,'idle breath should be clearly legible (~2.4%)');
+ assert.ok(a.body.scale.y>1.012&&a.body.scale.y<1.0151,'idle breath is gentle and still seen (1.4%, owner 2026-12-27)');
  assert.equal(a.body.scale.y,b.body.scale.y,'12 fps quantization holds within one step');
  carePose(s,{action:'idle'},peakT,true);
  assert.equal(s.body.scale.y,1);

@@ -4,14 +4,13 @@ import {gridSurface} from './doll-couture.js';
 import {mat} from './primitives.js';
 import {letThrough} from './translucent.js';
 
-// Painted toy faces, not miniature realistic human faces. The house carries
-// the unsettling tone; residents use round cheeks and quiet, friendly marks.
+// Painted toy faces, not miniature realistic human faces: unglazed bisque, round
+// cheeks, quiet marks and dark bead eyes. Kind when they move, a little eerie when still.
 const headGeometries = new Map();
-const faceMaps = new Map(), faceMaterials = new Map(), irises = new Map();
+const faceMaps = new Map(), faceMaterials = new Map();
 export const DOLL_SKIN = 0xf0cdb3;
 const bisque = new T.MeshPhysicalMaterial({
- color: DOLL_SKIN, roughness: .66, clearcoat: .18,
- clearcoatRoughness: .52, sheen: .26, sheenRoughness: .72,
+ color: DOLL_SKIN, roughness: .8, sheen: .2, sheenRoughness: .72,
  sheenColor: new T.Color(0xffe6d4), metalness: 0,
  bumpMap: surfaceFinish('ceramic'), bumpScale: .00025,
  emissive: 0x8a4930, emissiveIntensity: .035,
@@ -36,11 +35,12 @@ export function paintedFace(id) {
  wash.addColorStop(1,'rgba(212,145,119,.07)');c.fillStyle=wash;c.fillRect(0,0,512,512);
  // Feathered blush remains baked into the ceramic, not separate cheek spheres.
  for (const x of [76, 180]) {
-  const g = c.createRadialGradient(x, 282, 2, x, 282, 42);
-  g.addColorStop(0, 'rgba(211,112,119,.34)');
-  g.addColorStop(.45, 'rgba(222,140,128,.15)');
+  const g = c.createRadialGradient(x, 282, 2, x, 282, 52);
+  g.addColorStop(0, 'rgba(211,112,119,.46)');
+  g.addColorStop(.3, 'rgba(214,122,122,.31)');
+  g.addColorStop(.62, 'rgba(222,140,128,.10)');
   g.addColorStop(1, 'rgba(222,133,118,0)');
-  c.fillStyle = g; c.fillRect(x - 42, 240, 84, 84);
+  c.fillStyle = g; c.fillRect(x - 52, 230, 104, 104);
  }
  c.fillStyle = 'rgba(152,87,63,.35)';
  for (const sign of [-1, 1]) for (let i = 0; i < (id === 'lina' ? 3 : 2); i++) {
@@ -87,40 +87,18 @@ export function createSculptedHead(parent, material, id) {
  mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh); return mesh;
 }
 
-function irisMaterial(id) {
- if (irises.has(id)) return irises.get(id);
- const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
- const c = canvas.getContext('2d');
- const tint = {lina: '#65452f', noor: '#475c49', sami: '#554259'}[id] || '#584134';
- // A nearly-black painted bead with just a little individual eye color.
- // No white sclera, radial iris spokes, or encircling socket outlines.
- c.fillStyle = tint; c.beginPath(); c.arc(64, 64, 62, 0, Math.PI * 2); c.fill();
- const g = c.createRadialGradient(64, 58, 5, 64, 60, 60);
- g.addColorStop(0, '#291f23'); g.addColorStop(.43, '#39292a'); g.addColorStop(.76, tint); g.addColorStop(1, tint);
- c.fillStyle = g; c.beginPath(); c.arc(64, 64, 61, 0, Math.PI * 2); c.fill();
- c.fillStyle = '#fff1d9'; c.beginPath(); c.ellipse(45, 38, 5.2, 6, -.2, 0, Math.PI * 2); c.fill();
- c.fillStyle = 'rgba(255,231,201,.35)'; c.beginPath(); c.arc(82, 85, 3, 0, Math.PI * 2); c.fill();
- const map = new T.CanvasTexture(canvas); map.colorSpace = T.SRGBColorSpace;
- const material = new T.MeshPhysicalMaterial({map, transparent: false, roughness: .62,
-  clearcoat: .32, clearcoatRoughness: .35});
- irises.set(id, material); return material;
-}
-const irisGeometry = new T.CircleGeometry(.030, 32);
-// Follow the cheek surface instead of floating a large flat iris over a socket.
-{
- const p = irisGeometry.attributes.position;
- for (let i = 0; i < p.count; i++) {
-  const x = p.getX(i), y = p.getY(i);
-  p.setXYZ(i, x * 1.03, y * 1.12, .0038 * (1 - (x*x + y*y) / (.030*.030)));
- }
- irisGeometry.computeVertexNormals();
-}
+// One solid dark bead for each eye, set a little into the bisque: no iris, no white, no painted fleck. What lives
+// in it is the room's own light, which slides over the dome as the head turns.
+const bead = new T.MeshPhysicalMaterial({color: 0x140d0e, roughness: .24, ior: 2,
+ clearcoat: 1, clearcoatRoughness: .2});
+const beadGeometry = new T.SphereGeometry(1, 24, 10, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2)
+ .scale(.026, .029, .013);
 export function createPortraitEye(parent, sign, id) {
  const eye = new T.Group(); eye.name = 'portrait-eye'; eye.userData.noBatch = true;
  eye.position.set(sign * .105, .012, faceSurface(id,sign*.105,.012)+.003); eye.rotation.y = sign * .25; parent.add(eye);
  const aperture = new T.Group(); eye.add(aperture); eye.aperture = aperture;
- const iris = new T.Mesh(irisGeometry, irisMaterial(id)); iris.name = 'painted-iris';
- iris.position.set(0, -.003, .002); aperture.add(iris); eye.iris = iris;
+ const iris = new T.Mesh(beadGeometry, bead); iris.name = 'bead-eye';
+ iris.position.set(0, -.003, -.003); aperture.add(iris); eye.iris = iris;
  eye.closedLid = faceStroke(eye, 'closed-bisque-lid', [[-.027,0,.005],[0,-.007,.007],[.027,0,.005]], .0022, 0x795447);
  eye.closedLid.visible = false;
  eye.upperLid=faceStroke(eye,'painted-upper-lid',[[-.030,.012,.005],[-.016,.024,.006],[0,.028,.006],

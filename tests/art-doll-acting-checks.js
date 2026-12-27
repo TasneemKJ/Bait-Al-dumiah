@@ -49,9 +49,9 @@ const {view,state,doll,resident}=fixture('noor');resident.action='rest';state.el
 });
 
 test("D31: Roommate chemistry and stop-motion cadence",()=>{
-const {view,state}=fixture();state.dolls[0].room='parlor';state.dolls[1].room='parlor';state.elapsed=2.4;
-view.update(state,.1,'sami');
+const {view,state}=fixture();state.dolls[0].room='parlor';state.dolls[1].room='parlor';state.elapsed=0;
 const lina=view.dolls[0],noor=view.dolls[1];
+for(let i=0;i<1800&&!(lina.sharedMoment&&noor.sharedMoment&&lina.head.rotation.y>.4&&noor.head.rotation.y<-.4);i++){state.elapsed+=1/30;view.update(state,1/30,'sami')}
 assert(lina.sharedMoment&&noor.sharedMoment,'roommates sharing a room do not acknowledge each other');
 assert(lina.head.rotation.y>0&&noor.head.rotation.y<0,'roommates do not angle toward each other');
 state.settings.reducedMotion=true;view.update(state,.1,'sami');

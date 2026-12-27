@@ -138,5 +138,23 @@
   "until": "document.body.classList.contains('night')",
   "max": 240,
   "settle": 9000
+ },
+ "doll-in-hand": {
+  "is": "Lina lifted by a finger in the whole house, hanging before the kitchen (iPhone; the finger never lets go)",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "tap(/تخط|Skip/);window.__n=(window.__n||0)+1;if(window.__n===20)document.querySelector('[data-key=house]')?.click();const c=document.querySelector('canvas');if(c&&window.__n>40){const q=c.getBoundingClientRect(),i=Math.min(window.__n-41,8),go=t=>c.dispatchEvent(new PointerEvent(t,{pointerId:1,isPrimary:true,bubbles:true,button:0,buttons:1,clientX:q.left+q.width*(.377+i*.008),clientY:q.top+q.height*(.591-i*.008)}));if(!window.__held){window.__held=1;go('pointerdown')}go('pointermove');if(i===8)window.__passed=1}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 700
+ },
+ "after-dusk-look": {
+  "is": "After dusk: the dolls turn very slowly to the door, and sometimes to whoever is watching",
+  "query": "",
+  "start": "tap(/ابد|ادخل|افتح|العب|ادخلي|Begin|Start|Enter|Open|Play/)",
+  "act": "window.__n=(window.__n||0)+1;if(window.__n===20)document.querySelector('[data-key=house]')?.click();tap(/تخط|Skip/);const l=document.querySelector('#light-button');if(l?.dataset.waits==='true'&&!window.__lit){window.__lit=1;l.click()}",
+  "until": "document.body.classList.contains('night')",
+  "max": 240,
+  "settle": 20000
  }
 }

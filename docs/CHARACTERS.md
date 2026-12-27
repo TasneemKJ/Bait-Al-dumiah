@@ -1,6 +1,6 @@
 # Bait Al-dumiah characters bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-27 · changes need the owner
+Locked: v1.2 · 2026-12-27 · changes need the owner
 
 Who lives in the house, how each one is built and what each one is called in both languages. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold the exact text in that file;
@@ -64,7 +64,13 @@ separate models. There are no image files for the cast.
   and shade on a face is soft and warm; a finger, an ear or a nose is softer than a head. Skin colour and face paint are unchanged,
   and as much light leaves the skin as before: never a glow, never wax.
 <!-- check: src/render/translucent.js :: export const SKIN=[.15,.065,.03]; -->
-- **Head:** a sculpted bisque head scaled `(.80,.88,.86)`, portrait eyes, brows in the hair colour, nose, ears and
+- **Bisque** (v1.2): skin is unglazed porcelain, matte with a faint sheen (roughness 0.8, sheen 0.2, no clearcoat).
+<!-- check: src/render/doll-face.js ::  color: DOLL_SKIN, roughness: .8, sheen: .2, sheenRoughness: .72, -->
+- **Eyes** (v1.2): solid dark beads set into the face, one material for all three dolls, no iris, no white and no painted
+  light: the small glint is the house's own light on them. Lashes, lids, blink and brows are unchanged.
+<!-- check: src/render/doll-face.js :: const bead = new T.MeshPhysicalMaterial({color: 0x140d0e, roughness: .24, ior: 2, -->
+- **Cheeks** (v1.2): blush painted into the bisque, soft at the edge, a little wider and warmer than before.
+- **Head:** a sculpted bisque head scaled `(.80,.88,.86)`, bead eyes, brows in the hair colour, nose, ears and
   mouth from `src/render/doll-face.js`; hair from `src/render/doll-hair.js`. Sami alone wears spectacles
   (`createSpectacles`, `src/render/doll-spectacles.js`).
 <!-- check: src/render/dolls.js ::  const spectacles=def.id==='sami'?createSpectacles(head):null; -->
@@ -137,5 +143,6 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 <!-- check: src/locale-store.js ::   canaryNote:'A canary by the sitting room window. It sings by day, and softly into the night. On a night the '+ -->
 
 ## Changelog
+- v1.2 · 2026-12-27: the owner asked for matte bisque, solid dark bead eyes and painted blush (§ body).
 - v1.1 · 2026-12-27: the owner asked for subsurface scattering: light goes into the dolls' skin (§ body).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

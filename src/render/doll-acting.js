@@ -80,14 +80,17 @@ function aimArm(arm,target,weight=1){
 }
 const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x)};
 export const stopMotionTime=(t,fps=12)=>Number.isFinite(t)&&fps>0?Math.floor(t*fps)/fps:0;
+export const BREATH=Math.PI*2/4.8; // one breath in 4.8 seconds
 export function carePose(v,d,t,still){
  for(const arm of v.arms){arm.forearm.rotation.set(0,0,0);arm.hand.rotation.set(0,0,0)}
- v.teaPhase=0;v.body.rotation.x=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*1.8):0;
- v.body.scale.set(1-breath*.008,1+breath*.024,1-breath*.008);
+ // Bisque barely gives: a small slow breath, and each doll at her own moment of it (`breathAt`), never in step.
+ const own=v.breathAt??0;
+ v.teaPhase=0;v.body.rotation.x=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*BREATH+own):0;
+ v.body.scale.set(1-breath*.005,1+breath*.014,1-breath*.005);
  if(d.action==='idle'&&!still){
-  const sway=Math.sin(stopMotionTime(t,12)*.9);
+  const sway=Math.sin(stopMotionTime(t,12)*BREATH/2+own);
   v.body.rotation.z=sway*.018;
-  v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-1:1)*(.19+breath*.042)});
+  v.arms.forEach((arm,j)=>{arm.rotation.z=(j===0?-1:1)*(.19+breath*.03)});
  }
  if(d.action==='play'){
   const age=Math.max(0,t-(Number.isFinite(d.lastCare)?d.lastCare:0)),
@@ -102,7 +105,7 @@ export function carePose(v,d,t,still){
   const wrist=v.arms[1],parent=wrist.quaternion.clone().multiply(wrist.forearm.quaternion);
   wrist.hand.quaternion.copy(parent.invert()).multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,
     0,1),new T.Vector3(0,1,.10).normalize()));
-  v.head.rotation.x=.23;v.head.rotation.z=.16;v.body.position.y=0;v.body.scale.y=still?1:1+Math.sin(t*1.05)*.004;
+  v.head.rotation.x=.23;v.head.rotation.z=.16;v.body.position.y=0;v.body.scale.y=still?1:1+Math.sin(t*1.05+own)*.004;
  }
  if(d.action==='soothe'){
   aimArm(v.arms[0],[-.055,.731,.175]);aimArm(v.arms[1],[.055,.709,.185]);
@@ -132,21 +135,6 @@ export function greeting(v,d,t,still){
  v.body.position.y+=Math.sin(Math.min(1,age/.42)*Math.PI)*.045*weight;
  v.head.rotation.z+=Math.sin(age*8)*.06*weight;
  aimArm(v.arms[1],[.327,.914,.048],weight);v.arms[1].hand.rotation.z=Math.sin(age*12)*.22*weight;
-}
-
-export function nightCuriosity(v,d,state,index,still){
- v.curiosity=0;if(still||state.clock<120||d.action!=='idle'||v.greeting)return;
- const phase=((state.elapsed+index*3.7)%16+16)%16;
- const glance=.145*smooth((phase-9.8)/.6)*(1-smooth((phase-11.4)/.8));
- v.curiosity=glance;v.head.rotation.y+=glance*(index%2?-1:1);
- if(glance>.01&&v.expression==='content'){v.brows[0].position.y+=glance*.04;v.expression='curious'}
-}
-
-export function roommateChemistry(v,d,mates,order,t,selected,still){
- v.sharedMoment=false;if(still||!Array.isArray(mates)||mates.length<2||d.action!=='idle')return;
- const center=(mates.length-1)/2,dir=Math.sign(center-order);if(!dir)return;
- const stepT=stopMotionTime(t,12),turn=dir*(.26+Math.sin(stepT*1.1+order)*.03);
- v.head.rotation.y=turn;v.head.rotation.z+=dir*.035;v.body.rotation.y+=dir*.16;v.sharedMoment=true;
 }
 
 export function hairFollow(v,t,still,dt){

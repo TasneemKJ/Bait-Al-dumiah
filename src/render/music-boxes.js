@@ -87,6 +87,7 @@ export function createMusicBoxes(root){
    if(held)k.key.position.y+=.14;
    k.halo.material.opacity=held?.9*pulse:m.open?.5*pulse:0;
    for(const v of residents.dolls){const r=m.result[v.id],home=MUSIC_BOXES.find(x=>x.doll===v.id)?.room;
+    if(v.carry){v.musicPosed=false;v.root.rotation.y=0;v.stillX=null;continue}
     const floor=ROOMS.find(q=>q.id===v.room);if(!floor)continue;const y=floor.y+.12;
     if(!night||v.room!==home||!r){if(v.musicPosed){v.musicPosed=false;v.root.rotation.y=0;v.root.position.y=y}
      v.stillX=null;continue}

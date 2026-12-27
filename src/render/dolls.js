@@ -3,8 +3,10 @@ import * as T from 'three';
 import {createLaceHem,createCollar} from './doll-trimmings.js';
 import {createSpectacles} from './doll-spectacles.js';
 import {batchDoll} from './doll-rig-batch.js';
-import {createArm,levelCup,balanceWalk,gaze,express,carePose,greeting,nightCuriosity,roommateChemistry,
+import {createArm,levelCup,balanceWalk,gaze,express,carePose,greeting,
   hairFollow,clothFollow,groundWalkingFeet} from './doll-acting.js';
+import {turnHead} from './doll-turning.js';
+import {playerHand,carryStep,dangle,createContact,layContact} from './doll-carry.js';
 import {createApron,createOveralls,createFoot,createSock} from './doll-wardrobe.js';
 import {createHair,fabricBow} from './doll-hair.js';
 import {createSculptedHead,createPortraitEye,createBrow,closePortraitEye,createPortraitMouth,createNose,
@@ -49,7 +51,8 @@ function createLeg(body,def,sign,skin){
 }
 
 function makeDoll(def){
- const root=new T.Group(),body=new T.Group();root.add(body);
+ // `hang` turns about the crown when she is carried (doll-carry.js); standing, it does nothing.
+ const root=new T.Group(),hang=new T.Group(),body=new T.Group();root.add(hang);hang.add(body);
  const skin=bisqueMaterial();
  const legs=[-1,1].map(sign=>createLeg(body,def,sign,skin));
  const clothSkirt=def.id!=='sami'?skirt(body,def.id):null;
@@ -83,9 +86,7 @@ function makeDoll(def){
  const halo=new T.Mesh(new T.RingGeometry(.37,.40,48),
    new T.MeshBasicMaterial({color:0xe5b471,transparent:true,opacity:.8,side:T.DoubleSide,
    depthWrite:false}));halo.rotation.x=-Math.PI/2;halo.position.y=.035;root.add(halo);
- const shadow=new T.Mesh(new T.PlaneGeometry(.90,.66),
-   new T.MeshBasicMaterial({map:softTexture(),color:0x453041,transparent:true,opacity:.35,
-   depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=.012;root.add(shadow);
+ const contact=createContact(root);
  const wishGlow=new T.Mesh(new T.RingGeometry(.43,.66,56),
    new T.MeshBasicMaterial({color:0xe8b25a,transparent:true,opacity:0,side:T.DoubleSide,
    depthWrite:false}));wishGlow.name='wish-glow';wishGlow.rotation.x=-Math.PI/2;wishGlow.scale.y=.78;
@@ -96,9 +97,11 @@ function makeDoll(def){
    emissiveIntensity:.5}));s.position.set((i-1)*.18,Math.sin(i)*.13,0);sparkles.add(s)}
  const staticBody=new T.Group();
  for(const o of [...body.children])if(o.isMesh)staticBody.add(o);body.add(staticBody);batch(staticBody);
- return batchDoll({root,body,torso,head,spectacles,skirt:clothSkirt,garments,hairStyle,
+ const doll=batchDoll({root,hang,body,contact,carry:null,torso,head,spectacles,skirt:clothSkirt,garments,hairStyle,
    faceHull,brows,mouth,nose,ears,arms,legs,eyes,hit,halo,tea,
    steam,wishGlow,comfortHearts,sleepCrescent,sparkles,room:null,id:def.id});
+ // The fringe would shade the beads: they keep the daylight, and with it the one small glint that makes them eyes.
+ for(const eye of eyes)eye.iris.receiveShadow=false;return doll;
 }
 // While the player looks close at a thing, a doll standing before it steps out of the picture, to the nearer free side.
 export const STEP_CLEAR=.76,ROOM_REACH=1.72;
@@ -107,18 +110,25 @@ export function stepAside(x,at){
  const sides=[at.x-need,at.x+need].filter(v=>Math.abs(v)<=ROOM_REACH).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
  return sides[0]??(at.x>0?-ROOM_REACH:ROOM_REACH);
 }
+function stepLegs(v,walks,beat){
+ v.legs.forEach((leg,j)=>{const phase=Math.sin(beat+j*Math.PI),strength=walks?Math.min(1,v.walkSpeed*15):0;
+  leg.rotation.x=phase*.16*strength;leg.shin.rotation.x=Math.max(0,phase)*.22*strength;
+  leg.position.y=.40+Math.max(0,phase)*.022*strength});
+}
+const WALK=.5; // how fast a doll makes room for another, in house units a second
 export function createDolls(parent){
  const dolls=DOLLS.map((def,i)=>{const v=makeDoll(def);parent.add(v.root);
- const r=ROOMS.find(x=>x.id===def.room);v.root.position.set(r.x+.85,r.y+.12,.88);return v});
- let previousSelection=null,visit=null,lookedAt=null;
+ const r=ROOMS.find(x=>x.id===def.room);v.root.position.set(r.x+.85,r.y+.12,.88);v.breathAt=i*2.2;return v});
+ let previousSelection=null,visit=null,lookedAt=null,paused=false;
  // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged.
  const shownRoom=(state,d)=>gatherRoom(state)??(visit?.id===d.id?visit.room:d.room);
  return {dolls,targets:dolls.map(v=>v.hit),
   setLookedAt(value){lookedAt=value},
   setVisit(value){visit=value?{id:value.id,room:value.room}:null},
+  ...playerHand(dolls,id=>{if(paused)return false;if(visit?.id===id)visit=null;return true}),
   greet(id){const v=dolls.find(x=>x.id===id);if(v)v.greetNow=true},greetAll(times){dolls.forEach((v,
-   i)=>{if(Number.isFinite(times[i]))v.greetedAt=times[i]})},update(state,dt,selected,viewerYaw=0){
-  dolls.forEach(v=>{v.halo.visible=selected===v.id});if(state.paused)return;
+   i)=>{if(Number.isFinite(times[i]))v.greetedAt=times[i]})},update(state,dt,selected,viewerYaw=0,viewerPitch=0){
+  dolls.forEach(v=>{v.halo.visible=selected===v.id&&!v.carry});paused=state.paused;if(paused)return;
   const motion=!state.settings.reducedMotion&&!state.paused,t=state.elapsed;
   if(previousSelection!==null&&previousSelection!==selected){const doll=dolls.find(v=>v.id===selected);
   if(doll)doll.greetedAt=motion?t:-Infinity}previousSelection=selected;
@@ -127,21 +137,20 @@ export function createDolls(parent){
    const d=state.dolls.find(x=>x.id===v.id),at=shownRoom(state,d),r=ROOMS.find(x=>x.id===at),
      mates=state.dolls.filter(x=>shownRoom(state,x)===at),order=mates.indexOf(d);
    const base=mates.length>1?(order-(mates.length-1)/2)*1.08:(i===1?1.35:.80);
-   const formation=mates.map(m=>m.id).join(':');
-   if(v.room!==at||v.formation!==formation){v.root.position.set(r.x+base,r.y+.12,.88);
-   v.room=at;v.formation=formation}
+   const others=dolls.filter(o=>o!==v&&!o.carry&&o.room===at);
+   if(v.room!==at&&!v.carry)v.root.position.set(r.x+base,r.y+.12,.88);v.room=at;
    const walk=motion&&d.action==='idle'?(mates.length>1?Math.sin(t*.13)*.10:Math.sin(t*.13+i*2)*.26):0;
-   const previousX=v.root.position.x;
-   const near=lookedAt?.room===at?lookedAt:null,stand=stepAside(base+(near?0:walk),near);
-   v.root.position.x=state.settings.reducedMotion?r.x+stand:T.MathUtils.damp(v.root.position.x,r.x+stand,near?7:3,dt);
-   if(!state.paused){const speed=Math.abs(v.root.position.x-previousX)/Math.max(dt,.001);v.walkSpeed=speed;
-   v.legs.forEach((leg,j)=>{const phase=Math.sin(t*3.2+i+j*Math.PI),strength=motion&&
-     d.action==='idle'?Math.min(1,speed*15):0;
-   leg.rotation.x=phase*.16*strength;leg.shin.rotation.x=Math.max(0,phase)*.22*strength;
-   leg.position.y=.40+Math.max(0,phase)*.022*strength})}
-   {const k=wishGlowStrength(state,d.id),o=wishGlowOpacity(k,t,!motion);
-   v.wishGlow.visible=k>0;v.wishGlow.material.opacity=o}
-   v.halo.visible=selected===d.id;v.tea.visible=d.action==='tea';v.steam.update(t,d.action==='tea',!motion);
+   const previousX=v.root.position.x,near=lookedAt?.room===at?lookedAt:null,stand=stepAside(base+(near?0:walk),near);
+   if(v.carry)carryStep(v,{room:r,x:r.x+base,still:!motion,dt,
+     free:others.every(o=>Math.abs(o.root.position.x-r.x-base)>=.85)});
+   else if(!motion)v.root.position.x=r.x+stand;
+   else{const x=T.MathUtils.damp(previousX,r.x+stand,near?7:3,dt),step=near?Infinity:WALK*dt;
+    v.root.position.x=T.MathUtils.clamp(x,previousX-step,previousX+step)}
+   layContact(v);v.walkSpeed=v.carry?0:Math.abs(v.root.position.x-previousX)/Math.max(dt,.001);
+   stepLegs(v,motion&&d.action==='idle',t*3.2+i);
+   const k=wishGlowStrength(state,d.id);v.wishGlow.visible=k>0&&!v.carry;
+   v.wishGlow.material.opacity=wishGlowOpacity(k,t,!motion);
+   v.halo.visible=selected===d.id&&!v.carry;v.tea.visible=d.action==='tea';v.steam.update(t,d.action==='tea',!motion);
    v.comfortHearts.update(t,d.action==='soothe',!motion,d.lastCare);
    v.sleepCrescent.update(t,d.action==='rest',!motion);v.sparkles.visible=d.action==='play';
    v.sparkles.rotation.y=motion?t*.7:0;
@@ -160,8 +169,10 @@ export function createDolls(parent){
    // The hand carries the cup; wrist pitching must not spill its surface or tilt steam sideways.
    balanceWalk(v,d,t,i,motion);groundWalkingFeet(v,d,motion);
    gaze(v,selected,viewerYaw,motion,dt,d);express(v,d,!motion,dt);carePose(v,d,t,!motion);
-   greeting(v,d,t,!motion);nightCuriosity(v,d,state,i,!motion);hairFollow(v,t,!motion,dt);
-   roommateChemistry(v,d,mates,order,t,selected,!motion);clothFollow(v,d,t,!motion,dt);levelCup(v);
+   greeting(v,d,t,!motion);
+   turnHead(v,d,state,{index:i,mates:mates.map(m=>dolls.find(o=>o.id===m.id)).filter(o=>!o.carry),selected,
+     yaw:viewerYaw,pitch:viewerPitch,still:!motion,dt});
+   dangle(v);hairFollow(v,t,!motion,dt);clothFollow(v,d,t,!motion,dt);levelCup(v);
   });
  },position(id){return dolls.find(v=>v.id===id)?.root.position.clone()}};
 }

@@ -111,7 +111,7 @@ export function groundFilmResident(doll,floorY){
  const minimum=Math.min(...doll.legs.map(leg=>new T.Box3().setFromObject(leg.foot).min.y));
  const floor=doll.root.localToWorld(new T.Vector3(0,floorY,0)).y;
  doll.body.position.y+=(floor-minimum)/doll.root.getWorldScale(new T.Vector3()).y;
- doll.wishGlow.visible=false;doll.halo.visible=false;
+ doll.wishGlow.visible=false;doll.halo.visible=false;if(doll.contact)doll.contact.position.y=floorY+.005;
 }
 function groundTableau(house,residents){
  const map=softTexture();

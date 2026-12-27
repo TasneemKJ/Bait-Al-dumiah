@@ -39,13 +39,13 @@ function musicGestures(w,onPick,cast){
  const {st,canvas,camera,controls,musicBoxes,house}=w;let g=null;
  const release=()=>{if(g?.controls!==undefined)controls.enabled=g.controls;musicBoxes.hold(false);g=null};
  return {
-  down(e){const m=st.music;if(g||!m||st.placement||st.lost||!controls.enabled)return;
-   const hit=cast(e,musicBoxes.targets)?.userData;if(!hit)return;
+  down(e){const m=st.music;if(g||!m||st.placement||st.lost||!controls.enabled)return false;
+   const hit=cast(e,musicBoxes.targets)?.userData;if(!hit)return false;
    if(hit.musicKey)g={kind:'key',x:e.clientX,y:e.clientY,moved:false,controls:controls.enabled};
    else if(hit.musicBox&&m.open&&m.key===hit.room){const c=screenOf(musicBoxes.point('box',hit.musicBox),camera,
     canvas.getBoundingClientRect());g={kind:'wind',doll:hit.musicBox,c,a:Math.atan2(e.clientY-c.y,e.clientX-c.x),
     total:0,best:0,controls:controls.enabled}}
-   if(g)controls.enabled=false},
+   if(g)controls.enabled=false;return Boolean(g)},
   move(e){if(!g)return;
    if(g.kind==='key'){if(!g.moved&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>10){g.moved=true;musicBoxes.hold(true)}
     return}
@@ -58,6 +58,35 @@ function musicGestures(w,onPick,cast){
     const room=box?.room??roomUnder(cast.ray(e),house);if(room)onPick({keyTo:room})}
    release();return used},
   cancel:release,
+ };
+}
+// A finger that goes down on a doll and moves lifts her (doll-carry.js). The camera holds still meanwhile; let go over
+// a room, she goes there; anywhere else, or if the touch is broken off, she goes back. So she does when a second finger
+// makes it a pinch, and when a sheet or a pause locks the camera.
+const PICK_UP=12;
+function dollCarry(w,onPick,cast){
+ const {st,controls,residents,house}=w;let g=null;
+ const local=e=>{const {origin,direction}=cast.ray(e).ray;
+  return {origin:house.root.worldToLocal(origin.clone()),direction:direction.clone()}};
+ const locked=()=>st.requestedEnabled===false||Boolean(w.working?.());
+ const drop=()=>{if(g.lifted&&!g.dropped)residents.release();g.dropped=true};
+ const end=()=>{if(!g)return false;const {lifted}=g;drop();controls.enabled=g.controls&&!locked();
+  g=null;return lifted};
+ return {
+  down(e){if(g||st.placement||st.lost||st.holding||!controls.enabled)return;
+   const id=cast(e,residents.targets)?.userData.doll;if(!id)return;
+   g={id,pointer:e.pointerId,x:e.clientX,y:e.clientY,ray:local(e),lifted:false,controls:controls.enabled};
+   controls.enabled=false},
+  // Before the camera hears of a second finger: not lifted yet, both are the camera's; lifted, she is let go.
+  second(){if(g?.lifted)drop();else end()},
+  move(e){if(!g||e.pointerId!==g.pointer)return;controls.enabled=false;if(locked())drop();if(g.dropped)return;
+   if(!g.lifted&&Math.hypot(e.clientX-g.x,e.clientY-g.y)>PICK_UP){
+    if(residents.grab(g.id,g.ray))g.lifted=true;else return void end()}
+   if(g.lifted)residents.carryTo(local(e))},
+  // True when the touch carried her, so it is not also a tap.
+  up(e){if(!g||e.pointerId!==g.pointer)return false;const {id}=g,kept=g.lifted&&!g.dropped&&!locked();
+   const room=kept&&roomUnder(cast.ray(e),house),carried=end();if(room)onPick({dollTo:{id,room}});return carried},
+  cancel:end,
  };
 }
 // With a thing in the hand: the whole house opens the room under the finger; in a room, a lit spot takes the thing and
@@ -73,10 +102,10 @@ export function bindScenePointers(w,{onPick,onError}){
   mouse.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);ray.setFromCamera(mouse,camera);
   return ray};
  const cast=(e,targets)=>firstHit(aim(e).intersectObjects(targets,false));cast.ray=aim;
- const music=musicGestures(w,onPick,cast);
+ const music=musicGestures(w,onPick,cast),carry=dollCarry(w,onPick,cast);
  const pointerup=e=>{
   scenePointers.delete(e.pointerId);
-  if(music.up(e)){tapGesture.cancel();return}
+  if(music.up(e)||carry.up(e)){tapGesture.cancel();return}
   if(!tapGesture.up(e)||!controls.enabled||st.lost)return;
   const rect=canvas.getBoundingClientRect();aim(e);
   if(st.placement){const shown=slots.targets.filter(o=>o.visible);
@@ -100,11 +129,12 @@ export function bindScenePointers(w,{onPick,onError}){
   // Inside a room a touch on a bare wall or floor still gets an answer: whoever lives there looks up.
   else if(!hit&&st.focusedRoom)onPick({roomTouch:st.focusedRoom})
  };
- const cancel=()=>{scenePointers.clear();tapGesture.cancel();music.cancel()};
+ const cancel=()=>{scenePointers.clear();tapGesture.cancel();music.cancel();carry.cancel()};
  return bindAll([
+  [canvas,'pointerdown',()=>{if(scenePointers.size)carry.second()},true],
   [canvas,'pointerdown',e=>{scenePointers.add(e.pointerId);tapGesture.down(e);
-   if(scenePointers.size===1)music.down(e)},false],
-  [canvas,'pointermove',e=>{tapGesture.move(e);music.move(e)},false],[canvas,'pointerup',pointerup,false],
+   if(scenePointers.size===1&&!music.down(e))carry.down(e)},false],
+  [canvas,'pointermove',e=>{tapGesture.move(e);music.move(e);carry.move(e)},false],[canvas,'pointerup',pointerup,false],
     [canvas,'pointercancel',cancel,false],
   [canvas,'webglcontextlost',e=>{e.preventDefault();st.lost=true;onError('context')},false],
  ]);

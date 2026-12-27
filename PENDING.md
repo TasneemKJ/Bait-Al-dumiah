@@ -189,6 +189,21 @@
   - Audit (A9): colours, lights, shapes, words and saves untouched. One older test now asks what it meant (no hand-made noise on a doll) and not "no change at all".
   - Retro: slow = leaves were first treated as solid balls and lost all three blind pairs; tokens = the judge's long answers; lesson = a test builds the real house, not a stand-in
     of my own shape, and a helper that only reads is told to delete nothing but its own files (one emptied my scratch folder).
+- [x] Handmade bisque dolls, creepy but calm (owner, 2026-12-27: "Upgrade my dolls so they look and feel like handcrafted bisque-porcelain miniature dolls ... /better"). In the game:
+  matte bisque (roughness .8, sheen .2), solid dark bead eyes, painted blush, contact shadow; breath out of step, a swing when dragged, looks between two by day, slow turns to the
+  door or the viewer after dusk. ANIMATION.md v1.2, CHARACTERS.md v1.2, SHADOWS.md v3.1, MOTION.md v1.4, STYLE.md v1.5. Gate: tests/bisque-dolls-2026-12-27.test.mjs, 24 tests;
+  29 planted faults, 29 caught, control clean. Moments: doll-in-hand, after-dusk-look. Evidence: studio/play/evidence/2026-12-27-bisque-dolls-*.
+  - Dragging a doll is new: let go over a room, she lives there (the same as choosing it in her sheet, which stays). A finger that starts on a doll no longer turns the house.
+  - /better: pro = the eye is a bead that catches real light, and stillness between moves; raw = how bisque is fired and painted, the law of a pendulum with a moving hand; methods = one
+    simulated body in fixed steps, eased turns with a speed limit; proof = blind pairs with a control, frame strips, planted faults.
+  - Judge: the new chosen 12 of 12 in two blind runs, control 2 of 2; after dusk "calm and a little eerie", not cheesy. The carry was eased after that and not judged in pairs again.
+  - Devil's advocate: "looking at the player every time is a cliche": now about four turns in ten. "By day it is clockwork": uneven times, three looks in ten unanswered.
+  - Two readers of the code found seven faults my tests had missed, each with a test now: stuck when sent elsewhere, grip, pinch, pause in mid-drag, close view, lost thing, film shoes.
+  - Cost, on this Mac, old and new in turn: 3.73 ms a frame both. A real iPhone, and how the drag feels under a real finger: NOT ASSESSED.
+  - Audit (A9): rooms, clothes, hair, words, sounds and saves untouched. Added because the drag needs it: a neighbour steps aside at walking pace, and the camera waits.
+  - Retro: slow = the drag touched seven other systems (music boxes, lost things, close view, film); tokens = the two readers; lesson = a timing tool that prints 0.00 has a stopped
+    clock: time a page from outside it.
+- [ ] Told to the owner, not built: carrying a doll has no sound; a small turn of the shoulders with each look; the back of the hair is a hard cut seen from the side.
 - [ ] Told to the owner, not built: the lamps cast no shadow, so at night light lies under the table; the sun patches on the floor do not come from the side the sun is on.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

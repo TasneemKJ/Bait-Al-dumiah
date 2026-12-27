@@ -58,7 +58,7 @@ function accessPick(data){
 // A touch on the 3D scene: pick an object, a resident, the ghost or a placement slot.
 function pickFromScene(data){
   if(!app.session.entered)return;
-  if(data&&(data.wind||data.keyTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
+  if(data&&(data.wind||data.keyTo||data.dollTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
     data.nook||data.object||data.pick||data.doll||data.thing||data.ghost||data.slot||data.doorTap||data.lampTap)){
     app.audio?.wake?.();
     if(storage?.getItem?.('bait-al-dumiah.v1.haptics')!=='off')try{globalThis.navigator?.vibrate?.(8)}catch{}
@@ -71,6 +71,9 @@ function pickFromScene(data){
   // circle round its box (wind) or a touch on the box (a quarter turn).
   if(data.wind)return dispatch('turn-key',data.wind);
   if(data.keyTo)return dispatch('move-key',data.keyTo);
+  // A doll carried to another room stays there; on the rain night they all keep together in the liwan.
+  if(data.dollTo){const {id,room}=data.dollTo;
+   if(!sim.gatherRoom(app.state)&&sim.dollRoom(app.state,id)!==room)dispatch('move',data.dollTo);return}
   if(data.musicKey)return dispatch('hold-key');
   if(data.musicBox)return app.keyHeld?dispatch('move-key',data.room):
    dispatch('turn-key',{doll:data.musicBox,turns:.25});

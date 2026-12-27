@@ -152,12 +152,15 @@ export function createMischief(parent){
 // She also walks over and stands beside it, which reads from across the whole house.
 function lookFor(residents,state,m,places,now,still,dt){
  for(const v of residents.dolls){const d=state.dolls.find(x=>x.id===v.id),seeking=m?.doll===v.id&&v.room===m.home;
-  if(!seeking)v.seekX=undefined;if(!d||d.action!=='idle')continue;
+  if(!seeking||v.carry)v.seekX=undefined;if(!seeking||v.carry||d?.action!=='idle')v.seekYaw=undefined;
+  if(!d||d.action!=='idle'||v.carry)continue;
   if(seeking){const home=places.find(p=>p.def.id===m.item).home,centre=roomAt(m.home).x,
     goal=home.x+(home.x>centre?-.42:.42);
    v.seekX=still||v.seekX===undefined&&state.paused?goal:T.MathUtils.damp(v.seekX??v.root.position.x,goal,1.1,dt);
    v.root.position.x=v.seekX;const side=Math.sign(home.x-v.root.position.x)||1;
-   v.head.rotation.y=side*.42+(still?0:Math.sin(now*.8)*.18);v.head.rotation.x=STANDS.has(m.item)?.12:-.10}
+   const look=side*.42+(still?0:Math.sin(now*.8)*.18);
+   v.head.rotation.y=v.seekYaw=still?look:T.MathUtils.damp(v.seekYaw??v.head.rotation.y,look,4,dt);
+   v.head.rotation.x=STANDS.has(m.item)?.12:-.10}
   else if(quietDoll(state,v.id)){v.head.rotation.x=.24;v.head.rotation.z=.07}
  }
 }

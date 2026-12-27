@@ -21,7 +21,7 @@ const {view,state,doll}=fixture();state.elapsed=1;view.update(state,.1,'noor');s
 });
 
 test("D33: Nighttime curiosity",()=>{
-const {view,state,doll}=fixture();state.clock=150;state.elapsed=11;view.update(state,.1,null);assert(doll.curiosity>.05&&doll.curiosity<.17,'night brings no quiet curious glance');assert(Math.abs(doll.head.rotation.y)<.30,'night glance becomes a jump-scare turn');state.clock=20;view.update(state,.1,null);assert(doll.curiosity===0,'curious night glance leaks into daylight');state.clock=150;state.settings.reducedMotion=true;view.update(state,.1,null);assert(doll.curiosity===0,'night curiosity ignores reduced motion');
+const {view,state,doll}=fixture();state.clock=150;state.elapsed=0;let last=0,most=0,far=0;for(let i=0;i<900;i++){state.elapsed+=1/30;view.update(state,1/30,null);far=Math.max(far,doll.curiosity);if(i>60)most=Math.max(most,Math.abs(doll.head.rotation.y-last)*30);last=doll.head.rotation.y}assert(far>.5&&far<=.63,'night brings no slow turn to the door');assert(most<.23,'the night turn is not slow');state.clock=20;view.update(state,.1,null);assert(doll.curiosity===0,'curious night glance leaks into daylight');state.clock=150;state.settings.reducedMotion=true;view.update(state,.1,null);assert(doll.curiosity===0,'night curiosity ignores reduced motion');
 });
 
 test("D34: Hair follow-through",()=>{
