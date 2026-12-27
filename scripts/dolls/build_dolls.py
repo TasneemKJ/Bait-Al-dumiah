@@ -70,20 +70,20 @@ OPENING = [(.226, -.016), (.198, .043), (.152, .086), (.102, .114), (.050, .130)
 # the lower one is short and full. Half of it, from the middle to the corner: distance out, height.
 SEAM = [(0, 0), (.035, .008), (.075, .015), (.115, .011), (.155, .003), (.190, -.002), (.225, .001), (.262, .008)]
 UPPER_LIP = [(0, .078), (.030, .085), (.060, .085), (.100, .073), (.135, .052), (.170, .029), (.203, .010), (.225, 0)]
-LOWER_LIP = [(0, .102), (.055, .104), (.100, .094), (.140, .068), (.175, .034), (.200, .010), (.214, 0)]
+LOWER_LIP = [(0, .120), (.055, .121), (.100, .109), (.140, .080), (.175, .042), (.200, .012), (.214, 0)]
 BROW = [(.305, -.340), (.370, -.349), (.450, -.348), (.550, -.329), (.650, -.291), (.745, -.234)]        # from the nose outwards; down is plus here
 SPAN = .56                                  # the painted face covers this much, wide and high
 LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
-                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='f3cbb5',
+                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
                  wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
-                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='f3cbb5',
+                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
                  wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
-                 mark='bccad4', button='5b4030', brow='7a5440', skin='efc7b1',
+                 mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
                  wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
@@ -634,10 +634,11 @@ def face_paint(d, n=2048):
     over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
     over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
     # nose: two soft warm nostrils and the fold round each wing; the groove; the shade under the lower lip
-    over(.40 * np.exp(-(((a - .088) / .031) ** 2 + ((v - .380 - .10 * (a - .088)) / .017) ** 2) ** 1.3), '6e2a1c')
+    over(.42 * np.exp(-(((a - .080) / .026) ** 2 + ((v - .384 - .10 * (a - .080)) / .013) ** 2) ** 1.3), '8c3a28')
     wing = np.hypot((a - .110) / .086, (v - .325) / .082)
-    over(.17 * np.exp(-((wing - 1) / .14) ** 2) * glide(.09, .16, a) * glide(.25, .34, v), 'a55e44')
-    over(.16 * np.exp(-(a / .10) ** 2 - ((v - .425) / .022) ** 2), 'a55e44')
+    over(.15 * np.exp(-((wing - 1) / .11) ** 2) * glide(.09, .16, a) * glide(.25, .34, v), 'c4705a')
+    over(.10 * np.exp(-(a / .10) ** 2 - ((v - .425) / .022) ** 2), 'c4705a')
+    over(.60 * np.exp(-(a / .15) ** 2 - ((v - .372) / .034) ** 2), 'ffc9ae')                               # light that has gone through the thin bisque: no grey under the ball
     # lips: the upper one darker, for it lies in its own shade; no outline
     ax, lift = a, y / RULER - LIPS / RULER - MOUTH[0](a)
     high, low, inside = MOUTH[1](a) * (a < .225), MOUTH[2](a) * (a < .214), glide(.276, .190, a)
@@ -655,15 +656,15 @@ def face_paint(d, n=2048):
     way = np.array([spine(q) for q in np.linspace(0, 1, 60)])
     small = np.zeros((n // 8, n // 8))
     for i, q in enumerate(way):
-        small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / (.040 - .022 * i / 59)) ** 2) * glide(0, .2, i / 59 + .06))
-    over(.50 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
+        small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / (.050 - .028 * i / 59)) ** 2) * glide(0, .2, i / 59 + .06))
+    over(.62 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
     for side in (-1, 1):
-        for i in range(120):
+        for i in range(170):
             f = r.random() ** .9
             (q, w), (q1, w1) = spine(f)[:2], spine(min(1, f + .05))[:2]
             along = math.atan2(w1 - w, q1 - q) if f < .95 else .62
             lean = along - (1.05 - .95 * f ** .6) + r.normal(0, .10)
-            thick = (.029 - .017 * f) * r.uniform(-1, 1)
+            thick = (.037 - .023 * f) * r.uniform(-1, 1)
             long = r.uniform(.045, .075) * (1 - .25 * f)
             q, w = q - sin(along) * thick - .3 * long * cos(lean), w + cos(along) * thick - .3 * long * sin(lean)
             mid = (q + .55 * long * cos(lean), w + .55 * long * sin(lean))
@@ -937,9 +938,9 @@ LINE = np.array([(-.2235, -.0560), (-.2180, -.0440), (-.2120, -.0345), (-.2050, 
                  (-.1350, -.0222), (-.1000, -.0195), (-.0560, -.0168), (-.0350, -.0118), (-.0150, -.0058), (.0050, -.0018), (.0250, 0),
                  (.0450, -.0012), (.0700, -.0080)])
 LINE[:, 0] = np.where(LINE[:, 0] < -.17, -.17 + (LINE[:, 0] + .17) * .908, LINE[:, 0])            # a shorter chin
-LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0014, ball=.0262, bay=-.1035, baw=.0216, bau=.0255,
-              bad=.0158, brid=.0006, brw=.0150, wing=.0060, wgx=.0220, wgy=-.1075, wgs=.0086, nost=.0020, nox=.0140, muz=.0211,
-              muy=-.1389, muw=.0320, muu=.0200, mud=.0266, phil=.0013, lipw=.0400, uph=.0140, up=.0024, lo=.0032,
+LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0014, ball=.0195, bay=-.1000, baw=.0220, bau=.0240,
+              bad=.0225, brid=.0010, brw=.0140, wing=.0048, wgx=.0205, wgy=-.1085, wgs=.0092, nost=.0014, nox=.0140, muz=.0211,
+              muy=-.1389, muw=.0320, muu=.0200, mud=.0266, phil=.0013, lipw=.0400, uph=.0140, up=.0026, lo=.0042,
               part=.0020, corner=.0006, chin=.0010, chw=.0300, smile=.0008)
 FOREHEAD = .166
 
@@ -1152,8 +1153,8 @@ def eye_picture(side):
         nonlocal c
         c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
     c = np.ones((n, n, 1)) * rgb('2a1a12')
-    over(soft(.45, -.95, y), '4f2f1f')
-    over(.42 * np.exp(-((x - .12) / .50) ** 2 - ((y + .62) / .24) ** 2), '7a4a30')
+    over(soft(.45, -.95, y), '3f281d')
+    over(.42 * np.exp(-((x - .12) / .50) ** 2 - ((y + .62) / .24) ** 2), '5c3b2a')
     c = c * (1 + .22 * grain * soft(.45, .75, far))[..., None]
     over(soft(.68, .44, far), '070606')
     over(soft(.80, .97, far) * .92, '140805')
