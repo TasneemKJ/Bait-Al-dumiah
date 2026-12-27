@@ -52,6 +52,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 28 | hands and wrists | The hand rebuilt from the sheets: a domed back, four short curved fingers, the thumb standing off them, rosy fingertips; fuller wrists that close round the hand; the sleeve ends no longer open into nothing; the wrist turned as on the sheets; the hand under the tea cup lifted to it | .912 / .919 / .919 / .917 |
 | 29 | faces | Lower faces narrowed to the chin row by row (within 1 to 5% of the sheets, Lina's was 32% too wide); Sami's eyes, brows, nose and mouth 4 to 6 pixels higher; mouths without the thin lines at their corners, lips redder; softer brows; irises less orange; a clearer fold over the eyes; the sleeping hand moved in to the slimmer cheek | .912 / .919 / .919 / .917 |
 | 30 | eyes and spectacles | The game's glass eyes were cut short at the outer corner and one saw through the head: whole now, with a test; spectacles with thicker duller wire, hinge blocks, a low round bridge, nose pads and straight arms to the ears | .912 / .919 / .919 / .917 |
+| 31 | ears, and Sami's hair round them | Ears from thin forward shells to full ones that lie along the head, lean back, open towards the face and grow out of the cheek; 5 to 16 pixels further back, as on the sheets; the right ear is now a true mirror; hair is tucked behind them; Sami's side lock runs down to the ear | .910 / .919 / .919 / .916 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

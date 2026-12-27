@@ -81,13 +81,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='6b5a54', tie='ccae99', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a69a7c', brow='a4745a', skin='f0ceb7',
-                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, jaw=1., eye=(.925, .0226), brows=(0, 1.16), mouth=(-.0033, 1.0, 1.18), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, jaw=1., ears=(1.08, .167, -.042), eye=(.925, .0226), brows=(0, 1.16), mouth=(-.0033, 1.0, 1.18), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='907262', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='998d55', brow='aa7a60', skin='f0ceb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, eye=(.945, .0228), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, ears=(1.16, .167, -.056), eye=(.945, .0228), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
                  mark='95a6b4', button='4c3b33', brow='85594a', skin='ecc9b0',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.40), mouth=(-.0050, 1.20, 1.14), sway=(.55, .4), ears=1.18, fore=.190),
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.40), mouth=(-.0050, 1.20, 1.14), sway=(.55, .4), ears=(1.20, .177, -.069), fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.138, 2.45), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -131,18 +131,18 @@ CURLED = {1: [[(.012, .098), (.036, .082), (.058, .062), (.068, .038), (.060, .0
 SAMI_LONG = [[(.085, .200, .070), (.088, .160, .106), (.080, .122, .128), (.058, .086, .140), (.030, .056, .148), (-.004, .034, .152)],
              [(.083, .216, .060), (.058, .206, .086), (.024, .168, .122), (-.012, .118, .142), (-.044, .076, .146), (-.084, .038, .140)],
              [(.078, .240, .042), (.014, .254, .058), (-.054, .218, .092), (-.104, .146, .114), (-.128, .076, .118), (-.142, .008, .108)],
-             [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.158, .150, .058), (-.172, .052, .060), (-.166, -.040, .054)],
-             [(.070, .252, .004), (-.020, .279, .008), (-.106, .238, .018), (-.170, .142, .020), (-.182, .038, .020), (-.176, -.082, .010)],
-             [(.066, .254, -.012), (-.022, .278, -.018), (-.112, .230, -.018), (-.176, .132, -.022), (-.194, .044, -.024), (-.194, -.034, -.024)],
-             [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.074), (-.184, .012, -.072), (-.174, -.088, -.060)],
+             [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.158, .150, .054), (-.172, .052, .044), (-.173, -.038, .016)],
+             [(.070, .252, .004), (-.020, .279, .008), (-.106, .238, .018), (-.170, .142, .016), (-.182, .034, -.006), (-.174, -.098, -.040)],
+             [(.066, .254, -.012), (-.022, .278, -.018), (-.112, .230, -.018), (-.176, .132, -.030), (-.192, .036, -.046), (-.186, -.040, -.066)],
+             [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.084), (-.184, .012, -.108), (-.166, -.088, -.114)],
              [(.060, .250, -.050), (-.016, .258, -.082), (-.102, .196, -.120), (-.164, .080, -.134), (-.178, -.044, -.096), (-.156, -.146, -.066)],
              [(.058, .248, -.060), (-.006, .246, -.106), (-.070, .180, -.162), (-.114, .054, -.184), (-.122, -.082, -.146), (-.108, -.194, -.086)],
              [(.052, .242, -.075), (.024, .222, -.140), (.012, .146, -.194), (.006, .014, -.212), (.006, -.108, -.180), (.010, -.186, -.112)]]
 SAMI_SHORT = [[(.089, .198, .070), (.095, .160, .104), (.102, .118, .120), (.115, .076, .118), (.132, .040, .106), (.150, .008, .080)],
-              [(.088, .214, .056), (.118, .194, .074), (.140, .142, .086), (.156, .084, .082), (.166, .028, .066), (.168, -.026, .048)],
-              [(.084, .230, .040), (.126, .214, .046), (.164, .158, .048), (.178, .086, .044), (.180, .006, .030), (.177, -.080, .010)],
-              [(.080, .242, .022), (.128, .228, .016), (.174, .166, .006), (.190, .092, -.008), (.196, .026, -.020), (.196, -.034, -.024)],
-              [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.040), (.184, .076, -.064), (.186, -.004, -.072), (.172, -.088, -.060)],
+              [(.088, .214, .056), (.118, .194, .074), (.140, .142, .086), (.157, .084, .070), (.169, .028, .038), (.172, -.032, .012)],
+              [(.084, .230, .040), (.126, .214, .046), (.164, .158, .046), (.179, .086, .030), (.181, -.002, -.006), (.174, -.098, -.040)],
+              [(.080, .242, .022), (.128, .228, .016), (.174, .166, .000), (.190, .092, -.024), (.192, .026, -.046), (.186, -.040, -.066)],
+              [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.050), (.184, .076, -.086), (.184, -.004, -.110), (.166, -.088, -.114)],
               [(.066, .250, -.030), (.110, .230, -.066), (.154, .156, -.108), (.174, .050, -.124), (.176, -.054, -.092), (.156, -.146, -.066)],
               [(.060, .248, -.054), (.086, .228, -.104), (.112, .150, -.158), (.122, .026, -.180), (.122, -.090, -.146), (.108, -.194, -.086)],
               [(.052, .242, -.075), (.040, .222, -.138), (.012, .146, -.194), (-.006, .014, -.212), (-.008, -.108, -.180), (-.010, -.186, -.112)]]
@@ -1208,6 +1208,9 @@ def round_the_eyes(p):
     return glide(1.36, 1.50, ring) * glide(2.60, 2.20, ring) * (p[:, 2] > .05)
 
 
+LEANS = .34                                  # an ear lies along the head, its top farther back than its lobe
+
+
 def lids(part, s, surface):
     """Bisque lids with a rolled edge that overlaps the bead: a full upper lid with its crease, a slight lower one."""
     n, faces, around = len(part.v), len(part.m), 96
@@ -1274,22 +1277,25 @@ def build_head(d, bakery, root):
         lids(trim, s, surface)
         n = len(trim.v)
 
+        turned = lambda u: u * TAU if s > 0 else pi - u * TAU                    # the right ear is the left one in a mirror
+
         def ear(u, v):                                                          # a rolled edge, a second fold inside it, a deep hollow, a full lobe
-            a = u * TAU
-            rim = exp(-((v - .88) / .085) ** 2) * (.35 + .65 * ease(-.95, -.35, sin(a))) * (.25 + .75 * ease(-.95, -.45, cos(a)))
-            far = math.hypot(cos(a) * v + .24, .80 * (sin(a) * v - .14))         # from the middle of the hollow: high, and open towards the face
-            inner = .0040 * exp(-((v - .57 - .05 * sin(a)) / .085) ** 2) * ease(-.35, .45, cos(a - .35))
-            hollow = .0135 * clamp(1 - (far / .56) ** 2) ** .8
-            lobe = .0040 * ease(-.55, -1, sin(a)) * exp(-((v - .62) / .26) ** 2)
-            return np.array([cos(a) * v * (.0280 - .0080 * max(0, -sin(a)) ** 1.5), sin(a) * v * .041,
-                             .0070 * rim + inner + lobe - hollow - .018 * power((v - .90) / .10, 1.5)])
+            a = turned(u)
+            rim = exp(-((v - .80) / .115) ** 2) * (.30 + .70 * ease(-.95, -.35, sin(a))) * (.20 + .80 * ease(-.95, -.30, cos(a)))
+            far = math.hypot((cos(a) * v + .24) / .40, (sin(a) * v + .04) / .56)     # from the middle of the hollow: long, and open towards the face
+            inner = .0034 * exp(-((v - .47 - .05 * sin(a)) / .085) ** 2) * ease(-.35, .45, cos(a - .35))
+            hollow = .0085 * clamp(1 - far ** 2) ** .8
+            lobe = .0052 * ease(-.50, -1, sin(a)) * exp(-((v - .60) / .30) ** 2)
+            x, y = cos(a) * v * (.0325 - .0075 * max(0, -sin(a)) ** 1.5), sin(a) * v * .0455
+            x, y = x * cos(LEANS) + y * sin(LEANS), y * cos(LEANS) - x * sin(LEANS)      # its top leans back
+            return np.array([s * x, y, .0058 * rim + inner + lobe - hollow - .017 * power((v - .80) / .20, 2.2) - .013 * ease(-.30, -.95, cos(a)) * v ** 3])
         trim.grid(32, 20, ear, 'ear', np.array([.95, .85, .80]), wrap=True)
         for i in range(32 * 21):                                                # warm shade in the hollow and in the groove under the rolled edge
-            a, v = (i % 32) / 32 * TAU, (i // 32) / 20
-            far = math.hypot(cos(a) * v + .24, .80 * (sin(a) * v - .14))
-            shade = ease(.62, .22, far) + .55 * exp(-((v - .735) / .070) ** 2) * ease(-.7, .1, sin(a))
+            a, v = turned((i % 32) / 32), (i // 32) / 20
+            far = math.hypot((cos(a) * v + .24) / .40, (sin(a) * v + .04) / .56)
+            shade = 1.1 * ease(1.05, .30, far) + .42 * exp(-((v - .63) / .070) ** 2) * ease(-.6, .2, sin(a)) * ease(-.6, .1, cos(a))
             trim.c[n + i] = trim.c[n + i] * (1 - np.array([.40, .55, .57]) * min(1, shade))
-        trim.move(turn(y=s * .84, z=-s * .22, at=(s * (.179 if d.get('ears') else .163), -.088, -.028), scale=d.get('ears', 1.10)), n)
+        trim.move(turn(y=s * 1.06, z=-s * .16, at=(s * d['ears'][1], -.086, d['ears'][2]), scale=d['ears'][0]), n)
     trim.move(HEAD_MATRIX)
     head = join('Head', [to_object(skull, 'Skull', NECK), to_object(trim, 'Trim', NECK)])
     # The painted face lies on the head as seen from the front; Cycles bakes the paint through this map.
@@ -1374,6 +1380,16 @@ def clear(p):
     far = float(np.linalg.norm(d))
     hit = SKIN['tree'].ray_cast(Vector(MIDDLE), Vector(d / far))[3] if far > 1e-6 else None
     return p if hit is None or far > hit + .004 else MIDDLE + d / far * (hit + .004)
+
+
+def tucked(v, ear):
+    """Hair behind an ear, never through it: near the ear nothing stands farther out than its back."""
+    big, x, z = ear
+    u, w = (z - v[:, 2]) / .872, v[:, 1] + .086                                # back and up from its middle, then along its own axes
+    r = np.hypot((u * cos(LEANS) - w * sin(LEANS)) / (.0335 * big), (w * cos(LEANS) + u * sin(LEANS)) / (.0465 * big))
+    back = x - .56 * (v[:, 2] - z) - .034
+    v[:, 0] -= np.sign(v[:, 0]) * np.maximum(np.abs(v[:, 0]) - back, 0) * glide(1.34, 1.14, r)
+    return v
 
 
 def on_skin(p):
@@ -1884,6 +1900,7 @@ def build_hair(name, d, head):
     for i, p in enumerate(hair.v):                                              # sun and hands have worn the top lighter than the nape
         k = ease(.06, .25, p[1])
         hair.c[i] = np.clip(np.asarray(hair.c[i], float) * (1 + (1.15 if name == 'noor' else 1.7) * k) * np.array([1 + .03 * k, 1, 1 - .11 * k]), 0, 1)
+    hair.v = list(tucked(np.array([np.asarray(q, float) for q in hair.v]), d['ears']))
     o = wool_object(hair.move(HEAD_MATRIX), 'Hair', HEAD_AT, head)
     for part, kid, pivot in kids:
         wool_object(part, kid, pivot, o)

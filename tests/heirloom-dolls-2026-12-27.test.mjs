@@ -112,7 +112,8 @@ test("sheets: Sami's straps cross on his back, his trousers are one piece, his e
  assert.ok(back.some(p=>Math.abs(p.x)<.016),'they meet in the middle');for(const s of [1,-1])assert.ok(back.some(p=>p.x*s>.05),'and part again');
  const seat=span(points(v.garments,/Overalls:linen/));for(const leg of v.legs)assert.ok(span(points(leg,/Leg:linen/)).max.y>seat.min.y+.01,'the legs go up into the seat');
  const ears=points(v.head,/:ear$/);for(const s of [1,-1]){const ear=span(ears.filter(p=>p.x*s>0)),c=ear.getCenter(new T.Vector3());
-  const over=points(v.head,/:(wool|strand)$/).filter(p=>p.x*s>Math.min(Math.abs(ear.min.x),Math.abs(ear.max.x))+.01&&Math.abs(p.y-c.y)<.03&&Math.abs(p.z-c.z)<.02);
+  const side=ears.filter(p=>p.x*s>0),over=points(v.head,/:(wool|strand)$/).filter(p=>{if(p.x*s<0||Math.abs(p.y-c.y)>.045||Math.abs(p.z-c.z)>.032)return false;
+   const beside=side.filter(q=>Math.hypot(q.y-p.y,q.z-p.z)<.006);return beside.length>0&&p.x*s>Math.max(...beside.map(q=>q.x*s))});   // farther out than the ear beside it
   assert.equal(over.length,0,`ear ${s}: ${over.length} points of hair over it`)}
 });
 test('sheets: at rest the thumb is to the front; a hand that holds or waves is turned back',t=>{const {view,state,doll}=house(t);
