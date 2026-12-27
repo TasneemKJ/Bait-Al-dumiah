@@ -1,3 +1,4 @@
+import {padded} from './displacement.js';
 import * as T from 'three';
 import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,glaze,batch} from './primitives.js';
@@ -152,8 +153,7 @@ export function patchworkQuilt(){
  p.lineTo(x*64+32,y*64+44);p.lineTo(x*64+20,y*64+32);p.closePath();
  p.stroke()}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  quiltMaterial=new T.MeshStandardMaterial({map,bumpMap:reliefTexture('fabric'),bumpScale:.0045,roughness:1})}
- const geo=new T.PlaneGeometry(1.68,1.04,24,16);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
- for(let i=0;i<p.count;i++)p.setY(i,.012+Math.sin(p.getX(i)*9)*Math.sin(p.getZ(i)*11)*.006);geo.computeVertexNormals();
+ const geo=padded(1.68,1.04);geo.rotateX(-Math.PI/2);
  const quilt=new T.Mesh(geo,quiltMaterial);quilt.name='patchwork-quilt';quilt.receiveShadow=true;g.add(quilt);
  for(const [a,b] of [[[-.84,.012,-.52],[.84,.012,-.52]],[[-.84,.012,.52],[.84,.012,.52]],
    [[-.84,.012,-.52],[-.84,.012,.52]],[[.84,.012,-.52],[.84,

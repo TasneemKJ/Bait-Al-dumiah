@@ -6,7 +6,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [x] "reflection probe": the shiny things of a room reflect that room, by day with a window (LIGHTS §6c; evidence 2026-12-27-reflection-probe.jpg)
 - [x] "contact shadows": a thin dark line where each thing meets the floor (SHADOWS §3a; evidence 2026-12-27-contact-shadows.jpg). Floors only, not cups on tables. Gemini attack owed (quota used up).
 - [x] "penumbra": a doll throws a soft shadow from the lamps at night and from the window by day (SHADOWS §2b; evidence 2026-12-27-penumbra.jpg). Dolls only, not furniture. Gemini attack owed (quota used up).
-- [ ] "displacement mapping"
+- [x] "displacement mapping": paving stones, rugs and quilt have real height (STYLE §4; evidence 2026-12-27-displacement.jpg). Gemini attack owed (quota used up).
 - [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)
 - [x] "alpha mask": felt leaves with a pinked edge on the pots and the vine (STYLE §4; evidence 2026-12-27-alpha-mask.jpg)
 - [x] "instancing and instance foliage": vine, pots, shrubs, roses, tufts (STYLE §4; evidence 2026-12-27-foliage.jpg)

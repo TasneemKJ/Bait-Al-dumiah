@@ -1,3 +1,4 @@
+import {rugRelief} from './displacement.js';
 import {dressWorld} from './world-dressing.js';
 import {layRoof,layRidge} from './architecture.js';
 import * as T from 'three';
@@ -164,8 +165,9 @@ function buildRoom(root,staticRoot,room,lights){
  box(g,0,.13,-1.55,4.70,.13,.12,P.cream);box(g,0,3.08,-1.59,4.78,.15,.19,P.cream);
  texturedPlane(g,0,.101,0,4.71,3.40,texture('tile',room.id==='kitchen'?['#e7dcc5',
    '#90aba0']:['#dfc6b5','#b0938e']),true);
- if(room.id!=='kitchen')texturedPlane(g,0,.111,.15,3.6,2.6,texture('rug',room.id==='parlor'?['#be8297',
+ if(room.id!=='kitchen'){const rug=texturedPlane(g,0,.111,.15,3.6,2.6,texture('rug',room.id==='parlor'?['#be8297',
    '#f0d7b7']:room.id==='studio'?['#a798bb','#e5d1ba']:['#a6afbb','#e9d0bc']),true);
+  rug.geometry.dispose();rug.geometry=rugRelief(3.6,2.6);rug.castShadow=true}
  if(room.id==='kitchen')originalTeaSet=kitchen(g);if(room.id==='parlor')parlor(g);
  if(room.id==='studio')studioChair=studio(g);if(room.id==='bedroom')bedroom(g);
  dressWorld(g,room);

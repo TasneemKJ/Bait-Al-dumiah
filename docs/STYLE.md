@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.1 · 2026-12-27 · changes need the owner
+Locked: v2.2 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -140,6 +140,16 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   No leaf comes near the lanterns' posts. Nothing sways.
 <!-- check: src/render/foliage.js :: export const LEAF_GREENS=[0x78947a,0x95aa83,0x698b72,0x91ad82,0x7b977a,0x9ba782,0x718b62,0x6d8863,0x749277]; -->
 
+### Real height (v2.2, the owner's "displacement mapping")
+- Three broad things that were flat sheets with a picture are grids whose every point stands at its own height, worked out once
+  at load (`src/render/displacement.js`): the courtyard's stones lie 0.022 over their joints, none quite level; a rug has a bound
+  edge 0.034 high and two corners kicked up a little, not alike; the quilt is padded 0.05 between its seams.
+<!-- check: src/render/displacement.js :: export const STONE={across:28,down:6,rise:.022,joint:.055,uneven:.35}; -->
+<!-- check: src/render/displacement.js :: export const RUG={edge:.034,wide:.075,curl:.075,from:.62}; -->
+<!-- check: src/render/displacement.js :: export const QUILT={pads:6,rise:.050,base:.012}; -->
+- The stones follow the same 28 by 6 the picture and its joints are cut in. A rug is flat where the dolls walk. No texture is read
+  while playing and no draw call is added.
+
 ## 5. Shape language
 - Rounded boxes (`box(..., rounded=true)` pushes vertices out to a 0.10 radius), ellipsoid balls, lathe and
   extruded shapes, capsules for fingers; nothing sharp-edged at toy scale (`primitives.js`).
@@ -194,6 +204,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v2.2 · 2026-12-27: the owner asked for displacement mapping: paving, rugs and quilt have real height (§4).
 - v2.1 · 2026-12-27: the owner asked for procedural architecture: roof and posts laid by rules (Roof).
 - v2.0 · 2026-12-27: the owner asked for instanced foliage: a fuller vine, shrubs, pots and tufts (§4).
 - v1.9 · 2026-12-27: the owner asked for an alpha mask: felt leaves with a pinked edge (§4).

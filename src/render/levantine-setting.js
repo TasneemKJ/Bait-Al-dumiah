@@ -1,3 +1,4 @@
+import {paving} from './displacement.js';
 import {pierCourses} from './architecture.js';
 import * as T from 'three';
 import {nightFrame} from '../night-score.js';
@@ -103,7 +104,7 @@ export function createLevantineSetting(parent){
  // its wood reaches down to the plinth's foot line (y -.70): at -.53 the courtyard hung over the table (2026-12-08)
  box(staticRoot,0,-.455,2.93,10.2,.49,1.64,wood,true);
  box(staticRoot,0,-.20,2.93,10.24,.055,1.67,stone,true);
- const tile=new T.Mesh(new T.PlaneGeometry(9.92,1.45),
+ const tile=new T.Mesh(paving(9.92,1.45),
    new T.MeshStandardMaterial({map:floorMap(),roughness:.86}));tile.rotation.x=-Math.PI/2;
  tile.position.set(0,-.167,2.93);tile.receiveShadow=true;staticRoot.add(tile);
  const {water,ripple}=buildFountain(root,staticRoot,{stone,brass});

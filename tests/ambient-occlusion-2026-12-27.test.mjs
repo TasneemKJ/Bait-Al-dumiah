@@ -44,7 +44,8 @@ test('in the house: corners and the floor under things are shaded, an open floor
  assert.ok(corner>open+.15,'where the side wall meets the floor: '+corner);
  const wall=closed(f,at(1.6,1.95,-1.665),[0,0,1]),shelf=closed(f,at(-.3,2.18,-1.60),[0,0,1]);
  assert.ok(wall<.12,'an open wall: '+wall);assert.ok(shelf>wall+.12,'under the shelf: '+shelf);
- const paving=closed(f,[1.5,-.167,3.0],UP),basin=closed(f,[-2.62,-.167,2.92],UP);
+ const paving=closed(f,[1.5,-.147,3.0],UP), // on top of the stones, which stand .02 off their bed (displacement.js)
+  basin=closed(f,[-2.62,-.167,2.92],UP);
  assert.ok(paving<.06&&basin>paving+.1,`beside the courtyard's basin: ${basin}, open paving: ${paving}`);
  assert.ok(SHADE.nzLow.value.distanceTo(new T.Vector3(...f.low).add(house.root.position))<1e-6,'laid where the house stands');
  // the roof and whatever stands outside the measured block: the ridge was once dark, read from the block's last cell
