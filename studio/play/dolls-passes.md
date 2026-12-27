@@ -32,6 +32,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 8 | the noses | the owner: 'Fix the noses make them match the pictures'. Sculpted anew from the three sheets, front and side: a round button that stands out and turns up a little, cut in under the ball, round wings, small warm nostrils, a dip between the eyes, the upper lip set back; Sami's a seventh larger, as drawn | .914 / .916 / .908 / .913 |
 | 9 | The face under the hair, three noses | Lina's and Noor's faces raised to the sheet; the nose rounder, higher, further out, each doll her own; Sami's spectacles seated behind the tip | .914 / .911 / .908 / .911 |
 | 10 | the mouths | measured on the sheets, each doll their own: a taller, softer upper lip, the lower lip coming up out of the dark without a bright rim, the line dark past the lips and level at its ends (it ran 27 px, now 34; sheets 37 to 40), Sami's and Noor's 2 px lower, Sami's a seventh wider | .914 / .911 / .908 / .911 |
+| 11 | the eyes | each doll their own opening and iris, measured on the sheets (Lina's opening 7 in 100 smaller, Noor's 5, Sami's as it was; iris 24 px across, now 22 to 23, sheets 21 to 23), grey-brown glass with the pupil showing in it, light whites on both sides, a soft window for the highlight, a pale lid fold and a finer line in place of a black one | .914 / .911 / .908 / .911 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

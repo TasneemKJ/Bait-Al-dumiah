@@ -59,7 +59,7 @@ ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.05     # how far a resting arm 
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
 HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
 EYE, BEAD, LIPS = (.0755, -.0570), (.0390, .0335, .0116), -.1570
-RULER, IRIS = .1566, .0250                  # the tables' unit for the eyes; the iris fills about nine tenths of the opening, its top under the lid
+RULER = .1566                               # the tables' unit for the eyes. A doll's `eye` = the size of the opening, and the radius of the iris in it
 PLEATS, GATHERS = 16, 22
 # The lids' edge as both turnaround sheets draw it, from the outer corner over the top; 1 = RULER, outwards and up. The inner corner is round and
 # sits lower than the outer one: that slant, not the size of the eye, is what makes the look open and sweet.
@@ -79,13 +79,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
-                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -626,10 +626,10 @@ def face_paint(d, n=2048):
     out = np.hypot(u, w) - lid_edge(u, w) / RULER
     up = glide(-.30, .30, np.sin(ways + .12))
     outer = glide(-.9, .7, np.cos(ways))
-    over(.14 * up * np.exp(-((out - .022) / .012) ** 2), 'edbda8')
-    over(.30 * up * np.exp(-((out - .043) / .0130) ** 2), '8a4b34')
+    over(.34 * up * np.exp(-((out - .019) / .010) ** 2), 'f2d6c6')
+    over(.40 * up * np.exp(-((out - .038) / .0095) ** 2), '9a563e')
     over(.24 * up * np.exp(-(np.clip(out - .043, 0, 1) / .085) ** 2) * glide(.020, .050, out), 'b0694f')
-    over(.92 * up * np.exp(-(np.clip(out, 0, 1) / .0125) ** 2), '24110a')
+    over(.80 * up * np.exp(-(np.clip(out, 0, 1) / .0085) ** 2), '3a2015')
     over(.30 * (1 - up) * np.exp(-((out - .014) / .010) ** 2), 'f6d6c6')
     over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
     over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
@@ -1084,8 +1084,8 @@ def build_skull(d):
     return part, surface
 
 
-def lid_table():
-    p = np.array(OPENING)
+def lid_table(size=1.):
+    p = np.array(OPENING) * size
     way, far = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360, np.hypot(*p.T)
     order = np.argsort(way)
     line = np.interp(np.arange(-60, 420), np.concatenate([way[order] - 360, way[order], way[order] + 360]), np.tile(far[order], 3))
@@ -1150,12 +1150,12 @@ def lids(part, s, surface):
     return n
 
 
-def eye_picture(side):
+def eye_picture(side, iris):
     """The glass bead: a soft black heart, a warm brown that grows lighter downwards as light gathers in glass, a dark rim, the lid's shade
     over the top, and one soft window up on the left in both eyes."""
     n = 512
     x, y = np.meshgrid(*[((np.arange(n) + .5) / n * 2 - 1) / .98] * 2)
-    x, y = x * BEAD[0] / IRIS, y * BEAD[1] / IRIS + .045                        # 1 = the rim of the iris, which stands on the lower lid
+    x, y = x * BEAD[0] / iris, y * BEAD[1] / iris + .02                         # 1 = the rim of the iris, which stands on the lower lid
     far, r = np.hypot(x, y), np.random.default_rng(3)
     turn_ = np.arctan2(y, x)
     grain = sum(np.sin(turn_ * k + r.uniform(0, 6)) for k in (23, 37, 58, 91)) / 4
@@ -1167,21 +1167,22 @@ def eye_picture(side):
     def over(k, colour):
         nonlocal c
         c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
-    c = np.ones((n, n, 1)) * rgb('2a1a12')
-    over(soft(.45, -.95, y), '3f281d')
-    over(.42 * np.exp(-((x - .12) / .50) ** 2 - ((y + .62) / .24) ** 2), '5c3b2a')
-    c = c * (1 + .22 * grain * soft(.45, .75, far))[..., None]
-    over(soft(.68, .44, far), '070606')
-    over(soft(.80, .97, far) * .92, '140805')
-    over(soft(.975, 1.035, far), 'b8a398')
-    over(soft(1.02, 1.40, far) * .62, '7d5c4e')
-    c = c * (1 - .82 * soft(.12, .80, y + .16 * x * x))[..., None]              # the upper lid's shade falls on glass and white alike
-    for (cx, cy), (w, h), lean, k, colour in (((-.27 if side < 0 else -.36, .36), (.235, .190), .45, .95, 'e6ecec'),
-                                              ((-.42 if side < 0 else -.50, .10), (.16, .15), .45, .22, 'c8d0cf'),
-                                              ((.60, .02), (.10, .26), .20, .13, 'cdbfae')):
+    c = np.ones((n, n, 1)) * rgb('382e2a')
+    over(soft(.35, -.80, y), '51413a')
+    over(.36 * np.exp(-((x - .10) / .52) ** 2 - ((y + .66) / .22) ** 2), '7a5c4c')
+    c = c * (1 + .26 * grain * soft(.45, .75, far))[..., None]
+    over(soft(.74, .42, far), '0c0b0b')
+    over(soft(.76, .97, far) * .78, '1c1310')
+    over(soft(.965, 1.05, far), 'd6cac2')
+    over(soft(1.10, 1.55, far) * .34, 'a07a6a')
+    c = c * (1 - .66 * soft(.34, .96, y + .16 * x * x))[..., None]              # the upper lid's shade falls on glass and white alike
+    for (cx, cy), (w, h), lean, k, colour in (((-.24 if side < 0 else -.32, .38), (.23, .20), .55, .86, 'c9d5da'),
+                                              ((-.42 if side < 0 else -.50, .08), (.15, .15), .35, .16, 'a9b4b6'),
+                                              ((.58, -.02), (.10, .26), .20, .12, 'cdbfae')):
         a, b = x - cx, y - cy
         a, b = a * cos(lean) + b * sin(lean), -a * sin(lean) + b * cos(lean)
-        over(k * soft(1.25, .50, (np.abs(a / w) ** 2.3 + np.abs(b / h) ** 2.3) ** (1 / 2.3)), colour)
+        pane = 1 - .55 * np.exp(-(a / .022) ** 2) if k > .5 else 1.               # a window of two lights, its bar between them
+        over(k * pane * soft(1.25, .50, (np.abs(a / w) ** 2.6 + np.abs(b / h) ** 2.6) ** (1 / 2.6)), colour)
     px = np.ones((n, n, 4), np.float32)
     px[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055)
     return px
@@ -2369,7 +2370,7 @@ def stuffs(bakery, d):
         wisp=finished('wisp', .85, i['wisp'], alpha='soft'), down=finished('down', .95, i['down'], alpha='soft'), halo=finished('halo', 1, i['halo'], alpha='soft'),
         flyaway=finished('flyaway', 1, bakery.picture('flyaway', fade), alpha='soft'),
         lace=finished('lace', .95, i['lace'], alpha='cut'), thread=finished('thread', .72),
-        leather=finished('leather', .58, i['leather'], i['leather-relief'], .8), brass=finished('brass', .30, metal=1), **{n: finished(n, .34, bakery.picture(n, eye_picture(s))) for s, n in ((1, 'EyeL'), (-1, 'EyeR'))})
+        leather=finished('leather', .58, i['leather'], i['leather-relief'], .8), brass=finished('brass', .30, metal=1), **{n: finished(n, .34, bakery.picture(n, eye_picture(s, d['eye'][1]))) for s, n in ((1, 'EyeL'), (-1, 'EyeR'))})
     for n in ('wool', 'strand', 'wisp', 'down', 'halo'):                         # wool has no gloss of its own
         next(q for q in MATERIALS[n].node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .16
     t = MATERIALS['face'].node_tree
@@ -2408,6 +2409,7 @@ def build(name, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     del_keys.clear()
     folder, d = tempfile.mkdtemp(prefix='dolls-'), DOLLS[name]
+    LIDS[:] = lid_table(d['eye'][0])                                            # her own opening, for form, paint and glass alike
     try:
         bakery = Bakery(folder)
         stuffs(bakery, d)
