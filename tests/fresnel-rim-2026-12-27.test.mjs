@@ -71,9 +71,9 @@ test('the small portraits stay as they are: both their lamps stand in front',t=>
 test('the hairs on a head take the round of the head, so no hair glitters by itself',t=>{textureCanvas(t);
  for(const doll of createDolls(new T.Group()).dolls){let crown=0,own=0;doll.body.traverse(o=>{if(!o.isMesh||!o.name.endsWith(':strand'))return;
   if(o.name==='HairStrands:strand'){crown++;assert.equal(o.material,dollStuff('crown',doll.id));
-   // Seen from in front, a hair at the middle of the head has no edge, though its own sides turn away.
+   // Seen from in front, a hair over the forehead has no edge, though its own sides turn away.
    const p=o.geometry.attributes.position,n=o.geometry.attributes.normal,e=edgeOf(o.material),L=V(.7,.4,-.6);let mid=0,wild=0;
-   for(let i=0;i<p.count;i++){const at=new T.Vector3().fromBufferAttribute(p,i).normalize();if(at.z<.75)continue;mid++;
+   for(let i=0;i<p.count;i++){const at=new T.Vector3().fromBufferAttribute(p,i).normalize();if(at.z<.65)continue;mid++;
     assert.ok(e(at,L)<.03);if(e(new T.Vector3().fromBufferAttribute(n,i),L)>.1)wild++}
    assert.ok(mid>100&&wild>20,`${doll.id}: ${mid} hairs in front, ${wild} would have glittered`)}
   else{own++;assert.equal(o.material,dollStuff('strand',doll.id))}});assert.equal(crown,1);assert.ok(own>=1)}
