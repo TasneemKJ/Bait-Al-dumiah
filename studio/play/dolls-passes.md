@@ -27,6 +27,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 3 | Sami's hair | recut on new guides: a full round back that closes behind the ears, sides that stop over them, a fringe to the brow, thicker pointed locks with lighter ones among them; ears larger and turned outwards | .901 / .911 / .908 / .907 |
 | 4 | arms and hands | arms hang nearer the body, Sami's forearm longer and rounder, sleeves without gaps at the elbow; new hands under one soft skin: a wrist crease, round back, four tapered fingers curling in, a thumb that stands off | .913 / .912 / .906 / .910 |
 | 5 | shoes and socks | round high toes, a vamp and a heel piece sewn on the leather, a wide strap with its buckle and end, laces, a heel step, worn leather without streaks, finer darker socks (in one commit with pass 4); first attack by Gemini, 3 dolls, 4 to 4.5 of 10 | .914 / .915 / .909 / .913 |
+| 6 | hair laid in strands | the fur edge is gone: fewer and shorter tufts, strands with light and dark bands (contrast .047 to .061, sheet .070), Sami's fringe off his glasses and his bare notch narrower, Lina's stray hooks removed, larger ears turned outwards | .914 / .916 / .907 / .913 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

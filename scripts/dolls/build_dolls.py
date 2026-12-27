@@ -79,10 +79,10 @@ DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='f3cbb5',
                  wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
-    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='946f60', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
+    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='f3cbb5',
                  wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096, lean=.006),
-    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='645149', shoe='664a3e', seam='d6d1c4',
+    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='efc7b1',
                  wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18, fore=.190),
 }
@@ -124,16 +124,16 @@ CURLED = {1: [[(.012, .098), (.036, .082), (.058, .062), (.068, .038), (.060, .0
                [(.110, .054), (.130, .036), (.132, .008), (.146, -.012), (.162, -.004)],
                [(.134, .024), (.150, .004), (.148, -.022), (.160, -.042), (.172, -.034)]]}
 # Sami's hair falls from a parting above his left eye: the long side is swept over the brow, the short one down before the ear.
-SAMI_LONG = [[(.085, .200, .070), (.074, .180, .100), (.056, .144, .126), (.042, .096, .142), (.022, .050, .150), (.000, .010, .152)],
-             [(.082, .222, .056), (.044, .220, .082), (-.002, .182, .120), (-.038, .114, .140), (-.070, .058, .140), (-.098, .006, .132)],
-             [(.078, .242, .040), (.010, .256, .054), (-.062, .222, .086), (-.116, .148, .104), (-.146, .062, .102), (-.158, -.016, .086)],
+SAMI_LONG = [[(.085, .200, .070), (.076, .184, .096), (.062, .158, .120), (.044, .124, .138), (.022, .090, .146), (-.004, .062, .150)],
+             [(.082, .222, .056), (.044, .220, .082), (-.002, .182, .120), (-.038, .114, .140), (-.070, .084, .138), (-.100, .046, .132)],
+             [(.078, .242, .040), (.010, .256, .054), (-.062, .222, .086), (-.116, .148, .104), (-.146, .072, .104), (-.158, .010, .088)],
              [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.162, .152, .050), (-.178, .060, .056), (-.174, .000, .056)],
              [(.068, .254, -.005), (-.022, .280, -.004), (-.110, .234, .002), (-.174, .138, .004), (-.188, .058, .006), (-.182, .016, .016)],
              [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.074), (-.184, .012, -.078), (-.168, -.074, -.080)],
              [(.060, .250, -.050), (-.016, .258, -.082), (-.102, .196, -.120), (-.164, .080, -.134), (-.174, -.044, -.118), (-.146, -.134, -.090)],
              [(.058, .248, -.060), (-.006, .246, -.106), (-.070, .180, -.162), (-.114, .054, -.184), (-.114, -.082, -.158), (-.090, -.192, -.100)],
              [(.052, .242, -.075), (.024, .222, -.140), (.012, .146, -.194), (.006, .014, -.212), (.006, -.108, -.180), (.010, -.200, -.116)]]
-SAMI_SHORT = [[(.090, .196, .070), (.112, .172, .088), (.132, .132, .098), (.150, .092, .100), (.160, .056, .096), (.166, .020, .086)],
+SAMI_SHORT = [[(.089, .198, .070), (.099, .168, .104), (.108, .128, .122), (.120, .088, .126), (.136, .050, .118), (.154, .012, .100)],
               [(.088, .218, .054), (.122, .204, .066), (.152, .156, .074), (.168, .100, .076), (.175, .056, .068), (.173, .010, .058)],
               [(.082, .238, .034), (.128, .224, .036), (.170, .166, .034), (.186, .102, .026), (.189, .064, .013), (.181, .020, .016)],
               [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.040), (.184, .076, -.064), (.186, -.004, -.078), (.166, -.070, -.082)],
@@ -1187,7 +1187,7 @@ def build_head(d, bakery, root):
         trim.grid(32, 20, ear, 'ear', np.array([1, .93, .90]), wrap=True)
         for i in range(32 * 21):
             trim.c[n + i] = trim.c[n + i] * (1 - .55 * np.array([.10, .42, .50]) * ease(.75, .20, (i // 32) / 20))
-        trim.move(turn(y=s * .84, z=-s * .22, at=(s * (.179 if d.get('ears') else .166), -.088, -.028), scale=d.get('ears', 1.05)), n)
+        trim.move(turn(y=s * .84, z=-s * .22, at=(s * (.179 if d.get('ears') else .166), -.088, -.028), scale=d.get('ears', 1.14)), n)
     trim.move(HEAD_MATRIX)
     head = join('Head', [to_object(skull, 'Skull', NECK), to_object(trim, 'Trim', NECK)])
     # The painted face lies on the head as seen from the front; Cycles bakes the paint through this map.
@@ -1285,7 +1285,7 @@ def rows(a):
     return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
 
 
-def strands(part, spine, outs, wide, deep, count, dye, rng, span=(0, 1), long=(.6, 1), steps=11, thick=.00068, frizz=.0019, stray=.10, tones=(.80, 1.24), shade=None):
+def strands(part, spine, outs, wide, deep, count, dye, rng, span=(0, 1), long=(.6, 1), steps=11, thick=.00068, frizz=.0019, stray=.10, tones=(.64, 1.44), shade=None):
     """A lock made of single hairs, each a real thread with its own way, tone and length.
 
     `spine`, `outs`, `wide`, `deep`: the middle of the lock, which way is up and its half width and height, row by row.
@@ -1392,7 +1392,7 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         k = r.random() ** .9 * .96 + .02 if top else (i + .5) / locks
         a, b = (.01 + .55 * r.random(), 0) if top else (0, 1 if not tips else .93 + .20 * r.random())
         b = b or min(1, a + .30 + .35 * r.random())
-        veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), r.uniform(.76, 1.30), r.uniform(.0050, .0088)
+        veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), .64 + .86 * r.random() ** 1.3, r.uniform(.0050, .0088)
         ts = np.linspace(a, b, 15)
         bend, turn_ = r.uniform(.006, .015), r.random() * 6
         way = [clamp(k + veer * (t - a) + (.010 * sin(t * 6 + k * 40 + seed) + bend * sin(t * 13 + turn_)) * (.4 if tips else 1) * min(1, t * 4, (1.04 - t) * 5) * min(1, k * 9)) for t in ts]
@@ -1413,7 +1413,7 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         ts = np.linspace(0, 1, 12)
         spine = np.array([outward(on_skin(at(.012, min(1, a + long * t)) - np.array([0, drop * sin(min(1, t * 1.15) * pi * .62), 0])), .0012 + .004 * (1 - t)) for t in ts])
         strands(part, spine, spine - MIDDLE, np.full(12, .0030), np.full(12, .0015), 4, dye * r.uniform(.9, 1.2), rng, steps=10, thick=.0007)
-    for i in range(tufts):                                                        # down: tufts of short hairs that stand off all over
+    for i in range(round(tufts * .4)):                                            # down: tufts of short hairs that stand off all over
         k, t = r.random(), .04 + .92 * r.random()
         p, along = lie(k, t), unit(lie(k, min(1, t + .04)) - lie(k, max(0, t - .04)))
         tuft(part, outward(p, .0055), along, unit(p - MIDDLE), dye, r, *((1.1, r.uniform(.25, .5)) if i % 3 else (1.3, 1.)))
@@ -1494,7 +1494,7 @@ def wisps(part, p, out, along, wide, high, dye, r):
             part.m.append('halo')
 
 
-def halo(part, dye, seed, step=.12):
+def halo(part, dye, seed, step=.17):
     """Wisps all over the outside of the hair, two crossed cards at a place, and short ones over the skin along the hairline."""
     r, v = random.Random(seed), np.array(part.v)
     d = v - MIDDLE
@@ -1514,7 +1514,7 @@ def halo(part, dye, seed, step=.12):
         a = unit(np.cross(out, (0, 0, 1)) + np.array([1e-4, 0, 0]))
         turn_ = r.uniform(-.4, .4)
         for k in (turn_, turn_ + pi / 2):
-            wisps(part, v[i] - out * .010, out + np.array([r.uniform(-.2, .2) for _ in range(3)]), a * cos(k) + np.cross(out, a) * sin(k), r.uniform(.045, .075), r.uniform(.022, .044), dye, r)
+            wisps(part, v[i] - out * .010, out + np.array([r.uniform(-.2, .2) for _ in range(3)]), a * cos(k) + np.cross(out, a) * sin(k), r.uniform(.045, .075), r.uniform(.014, .028), dye, r)
     for x in np.arange(-.144, .1441, .012):
         some = front[np.abs(front[:, 0] - x) < .006]
         if len(some) > 20:
@@ -1660,10 +1660,6 @@ def build_hair(name, d, head):
             loose.append(((x * s + (r.random() - .5) * .03, y + .010 + .02 * r.random(), z + .014),
                           (s * (.3 + .7 * r.random()), -.9 + .5 * r.random(), .35), (s * .3, .3, 1), True))
         if name == 'lina':
-            for way in (((.052, .088), (.072, .068), (.088, .050), (.090, .036), (.080, .034)), ((.108, .050), (.124, .028), (.134, .006), (.128, -.008))):
-                flat = spline([(s * x + s * .004 * (s > 0), y - .003 * (s > 0), .2) for x, y in way])
-                yarn(hair, lambda t, flat=flat: outward(np.array(SKIN['tree'].ray_cast(Vector((*flat(t)[:2], 1)), Vector((0, 0, -1)))[0]), .005 + .003 * t),
-                     .0040, dye * r.uniform(.95, 1.2), r, loose, 18)
             tail, start = Part(), np.array([s * .184, -.086, -.088])
 
             way = spline([start, (s * .190, -.150, -.070), (s * .200, -.225, -.022), (s * .212, -.292, .036), (s * .220, -.352, .070)])
