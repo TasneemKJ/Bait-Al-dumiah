@@ -29,6 +29,8 @@ import {createMirrors,handMarks} from './mirror.js';
 import {createCaustics} from './caustics.js';
 import {createLens} from './miniature-lens.js';
 import {warmStudio} from './warm-studio.js';
+import {createReflectionProbes} from './reflection-probe.js';
+import {reflectRooms,withoutRooms} from './reflection-room.js';
 
 // The studio lamp (owner, 2026-12-27): where it aims, and from where; wide, its shadow map holding the house alone.
 export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
@@ -60,7 +62,8 @@ export function buildScene(canvas){
  const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.copy(BACK_FROM);scene.add(fill);
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);
  const courtyard=createLevantineSetting(house.root);
- const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll,scene.environment));
+ const portraitCache=createPortraitCache(residents,
+   doll=>withoutRooms(()=>renderPortrait(renderer,doll,scene.environment)));
  createKeepsakeDetails(house.root);const details=createCraftDetails(house.root);
  const lanterns=createGarden(house.root);
  const atmosphere=createAtmosphere(scene),lens=createLens(renderer,scene,camera,atmosphere.table);
@@ -79,7 +82,17 @@ export function buildScene(canvas){
  const mirrors=createMirrors({scene,house:house.root,water:courtyard.water,
   hidden:[courtyard.ripple,roomFrame.root,preview.root,...handMarks(house.root)]});
  const caustics=createCaustics({water:courtyard.water,ripple:courtyard.ripple,key});
- return {mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
+ // Every shiny surface of the house reads the picture of its own room (reflection-probe.js); the dolls are not in it.
+ // Every material of the house, the ones made later included: each is given the room pictures once (reflectRooms).
+ const reflectHouse=()=>house.root.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())reflectRooms(m)});
+ const probes=createReflectionProbes({renderer,scene,house:house.root,windows:house.windows,
+    prepare:reflectHouse,
+   hidden:()=>[...residents.dolls.map(d=>d.root),ghost.root,roomFrame.root,preview.root,courtyard.ripple,
+   house.root.getObjectByName('slot-marks'),...handMarks(house.root)]});
+reflectHouse();
+ scene.userData.probes=probes;
+ return {probes,mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,
+   ghost,
    courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};
@@ -87,6 +100,7 @@ export function buildScene(canvas){
 
 // Frees every geometry, material and map in the scene (the renderer itself is disposed by the caller).
 export function disposeScene(scene){
+ scene.userData.probes?.dispose(); // the room pictures (reflection-probe.js)
  const geos=new Set(),mats=new Set();
  scene.traverse(o=>{
   if(o.geometry)geos.add(o.geometry);

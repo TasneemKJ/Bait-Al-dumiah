@@ -117,6 +117,7 @@ export function renderFrame(w,state,dt,selected){
  const lampDip=revealLampJuice(st,canvas,state);
  applyLighting({renderer,scene,depthFog,hemi,key,fill,house,courtyard},{state,
    nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
+ w.probes.update({nightMix:st.nightMix,dt});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
  details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
  atmosphere.update(state,st.nightMix,st.quality,homeRoomOf(w));

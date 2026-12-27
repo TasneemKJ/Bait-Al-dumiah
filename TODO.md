@@ -3,7 +3,7 @@
 ## Eleven effects, one agent each — 2026-12-27
 The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
 In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
-- [ ] "reflection probe"
+- [x] "reflection probe": the shiny things of a room reflect that room, by day with a window (LIGHTS §6c; evidence 2026-12-27-reflection-probe.jpg)
 - [ ] "contact shadows"
 - [ ] "penumbra"
 - [ ] "displacement mapping"

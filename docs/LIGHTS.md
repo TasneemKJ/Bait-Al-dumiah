@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.2 · 2026-12-27 · changes need the owner
+Locked: v4 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -129,6 +129,37 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - Measured on one day picture (iPad, left half of the water, 27 December): water #88785e to #8a836d, lines #ada58a, brightest #e3d4c0.
 - Low has none and keeps the water as it was. Reduced motion holds one still net. Nothing is drawn while the basin is out of view.
 
+## 6c. Reflections in the rooms
+The owner asked for a reflection probe (2026-12-27): the shiny things of a room should reflect that room, not one warm studio.
+- **Room pictures** (`src/render/reflection-probe.js`, `src/render/reflection-room.js`): each room has one picture of what is
+  around it, a cube render of the real house from the room's own point, with the dolls, the dust, the labels and the moving marks left
+  out. The open front shows the warm studio (§2) and, by day, the tall window of the room the house stands in (`tableWindow`, two
+  panes by three, just outside the front): it is in the scene only while a picture is taken. One picture by day and one by night; a light is taken when it first settles, and
+  again when the house changes, at most every 3 seconds, one face per frame.
+<!-- check: src/render/reflection-room.js :: export const TILE=128,COLS=ROOMS.length,ROWS=2; -->
+<!-- check: src/render/reflection-room.js :: export const BAKE_COOL=3; -->
+- **Which surface takes its room**: brass, glaze, glass eyes and window glass (roughness 0.42 or less, or the polished kinds in
+  `tuneFor`) read their room with a sharper look (roughness 0.27); waxed wood gets a soft hint (0.28); matt surfaces keep the studio.
+<!-- check: src/render/reflection-room.js :: export const shineWeight=r=>1-smooth(.42,.60,r); -->
+- **The shape, not the level**: the picture's difference from its room's own mean (its last mip) is added to the studio light with
+  a gain of 3 (3.2 polished, 1.2 wood), and the result stays between 40 and 250 percent of the studio light
+  (`liftClamp`). The mean of a surface is kept as it is.
+- **Light in the picture**: the window glass, the bulbs and the moon are drawn with their real strength (`BRIGHT`); the part above
+  the picture's range is kept beside the colour and added as a glint over the limits, so a cup or a brass lid shows the window.
+<!-- check: src/render/reflection-probe.js :: export const BRIGHT={sky:9,moon:3,bulb:7,table:8}; -->
+- **Packing**: a room's place in the atlas is set on the atlas itself (`tileView`), never with the renderer's setViewport, which is
+  multiplied by the screen's pixel ratio.
+<!-- check: src/render/reflection-room.js :: export const CONTRAST=3,POLISH={look:.27,k:3.2},WOOD={look:.28,k:1.2,shine:.5},LIFT_MIN=.4,LIFT_MAX=2.5; -->
+- **Place**: the reflected ray is projected onto the room's own walls (box projection). The room is picked by the surface's place in the
+  house: a doll walking from one room to the next blends over 0.35 units (`BAND`), so her eyes never jump. Dolls are not in any picture.
+<!-- check: src/render/reflection-room.js :: export const BAND=.35; -->
+- **Measured (bench, 393 wide at 2x, 27 December)**: kitchen counter and table by day, points at least 20 levels brighter than without it:
+  1,259 (61 darker), on the kettle's brass, the tap, the tin, the sink, the cups and the table's edge. By night 195 (134 darker): the
+  room lamp gives little to reflect, so the night stays quiet. NOT ASSESSED on a phone.
+- **Cost**: no extra draw call in a steady frame; a shiny pixel reads up to four atlas tiles (picture and mean, day and night) in
+  addition to the studio map. Texture units on the busiest surface: 9 of 16, counted from source.
+- Planar reflection (`mirror.js`, §4 of STYLE.md) is not changed.
+
 ## 7. Not decided in code
 - A rule for how many glows may share one view, and a measured brightness ceiling for HUD over the scene.
 - The film (`src/render/film-scene.js`) has its own fixed rig (hemisphere, key `0xffdec0` 3.2, rim `0x9ebbd8` 2.8)
@@ -186,3 +217,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v3 · 2026-12-27: the owner asked for a 45 degree studio light, a warm room, a lens and ACES at 1.05 (§2, §3).
 - v3.1 · 2026-12-27: the owner asked for water caustics: a net of light in the basin (§6b).
 - v3.2 · 2026-12-27: the owner asked for sheer curtains (§5) and a fresnel rim light on the dolls (§6a).
+- v4 · 2026-12-27: the owner asked for a reflection probe: the shiny things of each room reflect that room, by day with the window of the room outside (§6c).
