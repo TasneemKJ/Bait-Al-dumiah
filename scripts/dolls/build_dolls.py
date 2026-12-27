@@ -33,6 +33,7 @@ here, Cycles bakes them into small pictures, and the shade in folds is baked int
 import argparse
 import base64
 import json
+import functools
 import math
 import os
 import random
@@ -1836,20 +1837,34 @@ def crumple(a, y, seed, deep=.0028):
     return deep * (.6 * sin(y * 62 + 2.2 * sin(a * 2 + seed) + seed) + .4 * sin(y * 104 - 1.7 * sin(a * 3 + seed * 2) + 2) + .35 * sin(a * 7 + y * 40 + seed))
 
 
+@functools.lru_cache(None)
+def creases(at):
+    """Where the skirt falls in: a place on the round, how far down it runs, how deep, and which way it drifts."""
+    r, out, a = random.Random(int(at * 1000)), [], -pi
+    while a < pi - .12:
+        out.append((a, r.choice((.35, .50, .70, .90, 1.15, 1.40)) * r.uniform(.9, 1.1), r.uniform(.55, 1), r.uniform(-.10, .10), r.choice((-1, 1))))
+        a += r.uniform(.13, .30)
+    return out
+
+
 def fold(d, a, v):
-    """Gathered cloth: many small pleats at the seam that open into fewer broad ones, no two alike."""
+    """Gathered cloth: short crisp pleats at the seam, and out of them a few deep creases, each of its own length."""
     sway, at = d['sway']
-    b = a * GATHERS + sway * sin(3 * a + at)
-    fine = .70 * sin(b) + .20 * sin(b * 2 + 1)
-    broad = .75 * sin(a * 11 + 1.1 * sin(2 * a + at)) + .25 * sin(a * 19 + at)
-    open_ = ease(.10, .75, v)
-    deep = (fine * (1 - .75 * open_) + broad * open_) * (.76 + .26 * sin(2 * a + 1.3 * at) + .12 * sin(5 * a))
-    return deep, deep * (.0075 + .0165 * power(v, .55))
+    fine = sin(a * 37 + sway * 2 * sin(3 * a + at)) * (.7 + .3 * sin(a * 9 + at)) * ease(.30, .02, v)
+    broad = (.75 * sin(a * 11 + 1.1 * sin(2 * a + at)) + .25 * sin(a * 19 + at)) * ease(.20, .85, v)
+    wide, fall = .030 + .046 * power(v, .8), 0
+    for c, long, deep, drift, turned in creases(at):                            # steep on one side, where the cloth folds over, and slow on the other
+        far = ((a - c - drift * v + pi) % TAU - pi) / wide * turned
+        if -1.6 < far < 4 and v < long + .2:
+            fall += deep * exp(-abs(far * (1.9 if far < 0 else .85)) ** 1.15) * ease(long + .18, long - .22, v)
+    fall = min(1.2, fall) * (.55 + .45 * ease(0, .22, v))
+    deep = .34 + .62 * fine + .42 * broad - 1.45 * fall + .24 * crumple(a, d['sway'][0] + .4 * v, at, 1.) * min(1, v * 4)
+    return deep, .0062 * fine + broad * (.0040 + .0100 * power(v, .55)) - .0175 * fall
 
 
 def valley(deep, v):
     """Between two pleats the cloth is dark, most where they are drawn together."""
-    return 1 - (.42 - .16 * v) * power(.55 - .75 * deep, 1.4)
+    return 1 - (.42 - .10 * v) * power(.55 - .75 * deep, 1.4) * np.array([.91, .99, 1.12])
 
 
 def flare(v):
@@ -1893,7 +1908,7 @@ def build_dress(d, torso):
     """A skirt gathered to the bodice, an apron panel of the same cloth on its folds, a sewn garland, lace under the hem."""
     C = {k: rgb(v) for k, v in d.items() if isinstance(v, str) and k != 'face'}
     noor = d is DOLLS['noor']
-    cage = Part().grid(GATHERS * 6, 14, lambda u, v: skirt(d, u * TAU, SEAM_AT - v * (SEAM_AT - HEM)), 'linen', C['dress'],
+    cage = Part().grid(160, 13, lambda u, v: skirt(d, u * TAU, SEAM_AT - v * (SEAM_AT - HEM)), 'linen', C['dress'],
                        (1.8 / LINEN_TILE, .40 / LINEN_TILE), True, lambda u, v: valley(fold(d, u * TAU, v)[0], v))
 
     def reach(y):
