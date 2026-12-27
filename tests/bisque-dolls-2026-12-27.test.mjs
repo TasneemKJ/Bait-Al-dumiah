@@ -34,7 +34,9 @@ test('each eye is a dark glass bead, domed and sunk in its socket; the fringe ne
  const beads=view.dolls.flatMap(v=>v.eyes.map(e=>e.iris));assert.equal(beads.length,6);
  for(const b of beads){assert.ok(b.material.roughness<=.35,'glass');assert.equal(b.material.transparent,false);assert.equal(b.receiveShadow,false);
   const s=b.geometry.boundingBox.getSize(new T.Vector3());assert.ok(s.x<=.085&&s.y<=.075,'never staring: '+s.x+' x '+s.y);
-  assert.ok(s.z>.1*s.x&&s.z<.5*s.x,'a dome, not a disc or a ball: '+s.z)}
+  // The bulge, down the middle of the glass: its box is deeper, for it wraps round the face to the outer corner.
+  const q=b.geometry.attributes.position,mid=[];for(let i=0;i<q.count;i++)if(Math.abs(q.getX(i))<.004)mid.push(q.getZ(i));
+  const bulge=Math.max(...mid)-Math.min(...mid);assert.ok(bulge>.1*s.x&&bulge<.5*s.x,'a dome, not a disc or a ball: '+bulge)}
 });
 test('the lids are bisque: they close over the whole bead and open again as they were',t=>{const {view}=house(t),a=new T.Vector3();
  for(const v of view.dolls){const skin=v.face.find(m=>m.name==='Head:face');

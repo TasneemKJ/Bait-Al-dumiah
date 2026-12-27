@@ -91,7 +91,7 @@ DOLLS = {
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.138, 2.45), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
-SOCK, BRASS, DARK = 'c4a68f', '8f7c5c', '070606'
+SOCK, BRASS, DARK = 'c4a68f', 'a08c74', '070606'
 
 # The skull from crown to chin: height, half width, depth before, depth behind.
 SKULL = [(.206, 0, 0, 0), (.197, .060, .058, .072), (.172, .106, .100, .120), (.130, .139, .133, .156),
@@ -1344,6 +1344,12 @@ def build_head(d, bakery, root):
         o.data.transform(Matrix.Diagonal((*(BEAD[i] * HEAD * SIZE for i in (0, 2, 1)), 1)))
         bpy.ops.object.shade_smooth()
         me = o.data
+        if GAME:                                                                # the back of a bead is never seen; cut it before the glass is bent, or a corner goes too
+            bm = bmesh.new()
+            bm.from_mesh(me)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > .003 * SIZE], context='VERTS')
+            bm.to_mesh(me)
+            bm.free()
         for v in me.vertices:
             v.co.y -= float(bend(v.co.x / (HEAD * SIZE), v.co.z / (HEAD * SIZE)) @ fit - fit[0]) * HEAD * SIZE
         seen = [(.5 + .49 * v.co.x / (BEAD[0] * HEAD * SIZE), .5 + .49 * v.co.z / (BEAD[1] * HEAD * SIZE)) for v in me.vertices]
@@ -1884,24 +1890,27 @@ def build_hair(name, d, head):
 
 
 def build_glasses(surface, head):
-    """Thin round brass: a torus for each eye, a bridge, two arms over the ears."""
+    """Round brass wire: a ring for each eye, a low arched bridge, pads on the nose, a hinge block at each temple and straight arms to the ears."""
     z, objects, rest = surface(0, EYE[1] + .016) + .0045, [], Part()
+    wire = lambda way, thick, steps, sides=6: rest.lock(way, lambda t: thick, lambda t: thick, rgb(BRASS), (0, 0, 0), steps, sides, mat='brass')
+    middle = EYE[1] - .008
     for s in (-1, 1):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.0572 * HEAD * SIZE, minor_radius=.0023 * HEAD * SIZE, major_segments=48, minor_segments=8,
+        bpy.ops.mesh.primitive_torus_add(major_radius=.0572 * HEAD * SIZE, minor_radius=.0028 * HEAD * SIZE, major_segments=48, minor_segments=8,
                                          rotation=(pi / 2, 0, s * .20))
         o = bpy.context.object
         bpy.ops.object.transform_apply(location=False, rotation=True)
-        o.data.transform(Matrix.Translation(blender(in_head((s * (EYE[0] + .005), EYE[1] - .008, z - .007)) - np.array(HEAD_AT))))
+        o.data.transform(Matrix.Translation(blender(in_head((s * (EYE[0] + .005), middle, z - .007)) - np.array(HEAD_AT))))
         o.data.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set(
             'color', np.tile(np.append(rgb(BRASS), 1), len(o.data.vertices)).astype(np.float32))
         o.data.materials.append(MATERIALS['brass'])
         bpy.ops.object.shade_smooth()
         objects.append(o)
-        arm = spline([(s * (EYE[0] + .060), EYE[1] + .006, z - .026), (s * .164, EYE[1] + .010, .108), (s * .184, EYE[1] + .013, .052),
-                      (s * .190, EYE[1] + .004, -.008)])
-        rest.lock(arm, lambda t: .0022, lambda t: .0022, rgb(BRASS), (0, 0, 0), 20, 6, mat='brass')
-    bridge = spline([(-.0250, EYE[1] + .006, z), (0, EYE[1] + .013, z + .004), (.0250, EYE[1] + .006, z)])
-    rest.lock(bridge, lambda t: .0021, lambda t: .0021, rgb(BRASS), (0, 0, 0), 10, 6, mat='brass')
+        wire(spline([(s * .146, middle + .007, z - .030), (s * .166, middle + .011, .100), (s * .184, middle + .018, .052), (s * .190, middle + .012, -.008)]), .0025, 20)
+        square = lambda t: .0052 * (1 - abs(2 * t - 1) ** 9) ** .5                # the hinge
+        rest.lock(lambda t: np.array([s * (.1340 + .0150 * t), middle + .006 + .001 * t, z - .0180 - .0140 * t]), square, square, rgb(BRASS), (0, 0, 0), 8, 6, mat='brass')
+        pad = lambda t: .0030 * math.sqrt(max(0, 1 - (2 * t - 1) ** 2)) + .0004
+        rest.lock(lambda t: np.array([s * (.0268 + .0030 * t), middle - .004 - .015 * t, z - .0050 - .0020 * t]), pad, lambda t: pad(t) * .6, rgb(BRASS), (0, 0, 0), 6, 6, mat='brass')
+    wire(lambda t: np.array([.0250 * (2 * t - 1), middle + .0085 + .0085 * math.sqrt(max(0, 1 - (2 * t - 1) ** 2)), z + .004 - .006 * (2 * t - 1) ** 2]), .0026, 16)
     objects.insert(0, to_object(rest.move(HEAD_MATRIX), 'Glasses', HEAD_AT))
     o = join('Glasses', objects)
     o['pivot'] = list(HEAD_AT)
@@ -2677,7 +2686,7 @@ def stuffs(bakery, d):
         wisp=finished('wisp', .85, i['wisp'], alpha='soft'), down=finished('down', .95, i['down'], alpha='soft'), halo=finished('halo', 1, i['halo'], alpha='soft'),
         flyaway=finished('flyaway', 1, bakery.picture('flyaway', fade), alpha='soft'),
         lace=finished('lace', .95, i['lace'], alpha='cut'), thread=finished('thread', .72),
-        leather=finished('leather', .58, i['leather'], i['leather-relief'], .8), brass=finished('brass', .30, metal=1), **{n: finished(n, .34, bakery.picture(n, eye_picture(s, d['eye'][1]))) for s, n in ((1, 'EyeL'), (-1, 'EyeR'))})
+        leather=finished('leather', .58, i['leather'], i['leather-relief'], .8), brass=finished('brass', .36, metal=1), **{n: finished(n, .34, bakery.picture(n, eye_picture(s, d['eye'][1]))) for s, n in ((1, 'EyeL'), (-1, 'EyeR'))})
     for n in ('wool', 'strand', 'wisp', 'down', 'halo'):                         # wool has no gloss of its own
         next(q for q in MATERIALS[n].node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .16
     t = MATERIALS['face'].node_tree
@@ -2842,12 +2851,6 @@ def write_game(name, d, out, bakery):
         nodes[o.name] = dict(at=[round(float(q), 5) for q in o['pivot']], parent=o.parent.name if o.parent else None)
     for o in [o for o in bpy.context.scene.objects if o.type == 'MESH' and 'pivot' in o]:
         kind, soft = o.name.replace('Left', '').replace('Right', ''), o.name.endswith(('Soft', 'Strands'))
-        if o.name.startswith('Eye'):                                            # the back of a bead is never seen
-            bm = bmesh.new()
-            bm.from_mesh(o.data)
-            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > .003 * SIZE], context='VERTS')
-            bm.to_mesh(o.data)
-            bm.free()
         apply(o, 'TRIANGULATE')
         me = o.data
         if soft or kind not in THIN:

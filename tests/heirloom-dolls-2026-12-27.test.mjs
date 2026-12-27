@@ -37,6 +37,11 @@ test('every number in the shipped dolls can be drawn: finite, in range, no broke
    const m=g.attributes.normal;let flat=0;for(let i=0;i<n;i++)if(Math.hypot(m.getX(i),m.getY(i),m.getZ(i))<.9)flat++;
    assert.equal(flat,0,what+': a normal without a direction draws as a black hole')}}
 });
+test('each glass eye fills its socket to both corners, so nobody sees through the head from the side',()=>{
+ for(const id of WHO)for(const part of dollFile(id).parts.filter(p=>/^Eye[LR]$/.test(p.node))){
+  const g=partGeometry(part);g.computeBoundingBox();const {min,max}=g.boundingBox,left=-min.x,right=max.x;
+  assert.ok(Math.min(left,right)/Math.max(left,right)>.9,`${id} ${part.node} reaches ${left.toFixed(4)} left and ${right.toFixed(4)} right`)}
+});
 test('three dolls stay light enough for a phone, and nothing in their folder is unused',t=>{const {view}=house(t);let tri=0,draws=0,kilobytes=0;
  for(const v of view.dolls){let own=0;v.root.traverseVisible(o=>{if(!o.isMesh||o.material.visible===false)return;draws++;
    own+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});tri+=own;assert.ok(own<62000,v.id+' triangles '+own)}
