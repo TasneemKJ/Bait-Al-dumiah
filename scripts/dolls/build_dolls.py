@@ -740,8 +740,8 @@ def face_paint(d, n=2048):
     top, under = (glide(-.030, .034, high - lift) * (lift > 0) * (high > 0)), glide(-.036, .040, low + lift) * (lift <= 0) * (low > 0)
     over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.19, .09, m), 'fbe3d6')
     over(.76 * top * glide(0, .034, high), 'c24a38')
-    over(.84 * under * glide(0, .050, low) * glide(.225, .13, m), 'ec6652')
-    over(.36 * under * np.exp(-((lift + .012) / .018) ** 2), 'a03c30')                                      # it comes up out of the dark
+    over(.79 * under * glide(0, .052, low) * glide(.221, .12, m), 'e76a56')
+    over(.42 * under * np.exp(-((lift + .012) / .019) ** 2), '9c4034')                                      # it comes up out of the dark
     over(.50 * under * np.exp(-((m - .03) / .11) ** 2 - ((lift + .064) / .030) ** 2), 'f6b8a6')
     over(.55 * under * np.exp(-((x / RULER + .055) / .030) ** 2 - ((lift + .042) / .014) ** 2), 'ffe2d4')      # a small light on it, to the lamp's side
     over(.32 * np.exp(-((lift + low + .026) / .026) ** 2) * glide(.19, .06, m), 'a0644c')

@@ -17,7 +17,10 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [x] "global illumination": a lit thing gives some of its colour to what stands beside it, in its own room only (LIGHTS §6e; evidence 2026-12-27-global-illumination.jpg). The dolls take none. Frame time on a phone NOT ASSESSED. Gemini attack: with the next batch.
 
 ## The dolls match the owner's sheets — 2026-12-27
-- [ ] "Match these dolls /better", then "Iterate 40 times" (owner). Log, measure and themes: `studio/play/dolls-passes.md`.
+- [x] "Match these dolls /better", then "Iterate 40 times" (owner). All 40 done, 28 December. Log, measure and themes: `studio/play/dolls-passes.md`.
+  Retro. Wrong or slow: a colour was called matched from one small spot; blind choices asked once each were worthless. Cost most: pictures looked at whole, and faces
+  changed by eye three times before being measured. Where the lesson lives: `studio/play/dolls-passes.md` (measure the whole part; a choice counts only if it stays with
+  the picture when A and B change places).
 
 ## 1.1 — first week and idle life (2026-11-13)
 - [x] Paywall decline test (four bridge outcomes + ended plan): passes unchanged.

@@ -61,7 +61,15 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 37 | the dolls in the game's own light | Looked at in their rooms at an iPhone's density, day and night. Raised hands: the cuff and wrist no longer carry the dark of the skirt they rest against, the forearm closes in a round end inside the hand (no torn rim); Sami's wire is dull brass, it was black in every room; a gate for both | .911 / .921 / .919 / .917 |
 | 38 | speed, the look kept | What can never show is left out (scalp under the wool, the inside of buns and plaits: every way out blocked by things that never move against each other): 173,281 to 161,356 triangles, doll files 4.76 to 4.48 MB; stitches no longer drawn again for the shadow (10,000 more a frame). 574 of 3 million pixels differ in the acted poses, none that an eye finds at six times size | .911 / .921 / .919 / .917 |
 | 39 | a whole run watched by an outside judge | Filmed: three dolls called by day, nightfall, Lina by lamplight. Found and mended: by day the shoes left hardly any shadow (floor at the toe 158/153/149, now 132/129/139 for Lina, Noor, Sami). The judge's other true charges, bows, Noor's eyes and Lina's lips, go to pass 40 | .911 / .921 / .919 / .917 |
-| 40 | the last faults | What the outside judge named in pass 39 and the sheets confirmed: Lina's bows are slim and flat with splayed ends (loops were twice as tall); Noor's eyes 7% wider (107 to about 119 px, sheet 120); lips part in deep red, the lower one coral, paler at the sides, with a small light (redness 1.62 to 1.82, sheet 1.82); the shade under the noses paler | .911 / .922 / .919 / .917 |
+| 40 | the last faults | What the outside judge named in pass 39 and the sheets confirmed: Lina's bows are slim and flat with splayed ends (loops were twice as tall); Noor's eyes 7% wider (107 to about 119 px, sheet 120); lips part in deep red, the lower one softer, paler at the sides, with a small light. The first commit had them too coral and called them matched from one small spot; the judge saw it. Measured over the whole lower lip, red against green and blue: Lina 1.94, Noor 1.89, Sami 1.95 (sheets 1.98, 1.96, 1.90; first commit 2.08, 2.04, 2.10); the shade under the noses paler | .911 / .922 / .919 / .917 |
+
+## The end, 28 December 2026
+- Overlap .839 to .917. Triangles 173,281 to about 161,300 with the same picture.
+- Blind choice, dolls before pass 1 against pass 40, asked twice with A and B changed over: pass 40 all 6 times (95 to 98%), and the answer went with the
+  picture. This is the only blind choice of the run that counts; pass against pass is NOT ASSESSED.
+- Still not like the sheets: loose hair thinner and fewer strays; Noor's curls thicker than hers; Lina's plaits hang before the shoulder (the sheet's side view
+  shows them behind, its three other views before); Sami's flick at the temple is missing.
+- Frame time on a phone: NOT ASSESSED.
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
