@@ -79,7 +79,9 @@ export function footShade(x,z){
  const wide=.35*soft(1-Math.hypot(x/.45,z/.33)),foot=.9*soft((1-Math.hypot((Math.abs(x)-LEG_X)/.13,(z-.05)/.21))/.6);
  return 1-(1-wide)*(1-foot);
 }
-export const SHADE=.7;
+// As much as a chair leg takes away (CONTACT.dark): a sunlit floor is far brighter than white, and with less it
+// stays white.
+export const SHADE=.94;
 let shade=null;
 export function createContact(root){
  if(!shade){const image=document.createElement('canvas'),w=image.width=128,h=image.height=96,c=image.getContext('2d');

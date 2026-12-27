@@ -10,6 +10,7 @@ import './helpers/dolls.mjs';
 import {createDolls} from '../src/render/dolls.js';
 import {SMALL} from '../src/render/doll-measures.js';
 import {closeEyes} from '../src/render/doll-expression.js';
+import {CONTACT} from '../src/render/ground-contact.js';
 const carry=await import('../src/render/doll-carry.js').catch(()=>({}));
 const {bindScenePointers}=await import('../src/render/world-pointers.js');
 const {createTapGesture}=await import('../src/pointer-gesture.js');
@@ -58,7 +59,7 @@ test('a soft contact shadow lies under each foot, on the floor, and leaves the f
  for(const at of [-1,1]){assert.ok(carry.footShade(at*.12,.05)>.5,'dark under a shoe');}
  assert.ok(carry.footShade(0,.05)<carry.footShade(.12,.05)*.75,'two feet, not one patch');
  assert.ok(carry.footShade(.45,0)<.01&&carry.footShade(0,.33)<.01,'gone at its rim');
- const dark=s.material.opacity,wide=s.scale.x;assert.ok(dark>.4);
+ const dark=s.material.opacity,wide=s.scale.x;assert.ok(dark>CONTACT.dark-.05,'as dark as a chair leg, or a sunlit floor stays white: '+dark);
  view.grab('lina',finger(v.root.position.x,crown(v)));run(1);
  assert.ok(s.material.opacity<dark*.35&&s.scale.x>wide,'faint and wide from up here');
  assert.ok(Math.abs(v.root.position.y+s.position.y-.132)<1e-6,'it stays on the floor');

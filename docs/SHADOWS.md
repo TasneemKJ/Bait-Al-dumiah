@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.4 · 2026-12-27 · changes need the owner
+Locked: v3.5 · 2026-12-28 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -49,9 +49,9 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 
 ## 3. Blob and contact shadows (every tier)
 - Under each doll (v3.1): a 0.90 x 0.66 quad, plum `0x453041`, dark and close under each shoe inside a wide faint one
-  (`footShade`), strength 0.7. When she is lifted it stays on the floor, wider and fainter, and is gone once she hangs
+  (`footShade`), strength 0.94, as the furniture's own line (at 0.7 a sunlit floor stayed white round the shoes). When she is lifted it stays on the floor, wider and fainter, and is gone once she hangs
   before the house (`layContact`, `src/render/doll-carry.js`).
-<!-- check: src/render/doll-carry.js :: export const SHADE=.7; -->
+<!-- check: src/render/doll-carry.js :: export const SHADE=.94; -->
 - Under each room's furniture group: a 3.7 x 2.75 glow-mask quad `0x422535` at 0.17, with the comment "Contact shadows
   remain available even in battery-friendly shadowless mode" (`src/render/ornaments.js`).
 <!-- check: src/render/ornaments.js ::   // Contact shadows remain available even in battery-friendly shadowless mode. -->
@@ -119,7 +119,7 @@ triangles, 388 draw calls) and `python scripts/art_check.py` on Low and High.
 ### Recipe: Change shadow strength for the whole house
 1. Shadow-map shade: `key.shadow.intensity` (0.78 under the one warm lamp of v3.2; under the old sun three blind readers chose 0.6) and the key light
    intensity in `lighting()` (LIGHTS.md). Softness: `SUN` in `src/render/soft-shadow.js`.
-2. Blob shade: the dolls' `SHADE` (0.7, `doll-carry.js`) and the plinths' 0.17 together, so dolls stay darker than furniture.
+2. Blob shade: the dolls' `SHADE` (0.94, `doll-carry.js`) and the plinths' 0.17 together, so dolls stay darker than furniture.
 3. Screen shade: `#app::after` opacity 0.5 by day and 0.64 at night.
 Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then compare screenshots on Low and High.
 
@@ -129,6 +129,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.5 · 2026-12-28: the dolls' own contact shadow is as strong as the furniture's (§3; the owner's dolls, pass 39).
 - v3.4 · 2026-12-27: the dolls' soft shadows from lamps and windows (§2b; owner: "penumbra").
 - v3.3 · 2026-12-27: contact shadows at the feet of all that stands on a floor (§3a; owner: "contact shadows").
 - v3.2 · 2026-12-27: the shadow of the owner's studio light (§2); loose hairs cast none.
