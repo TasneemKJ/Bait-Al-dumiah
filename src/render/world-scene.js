@@ -26,6 +26,7 @@ import {handmade} from './surface-noise.js';
 import {shadeFrom} from './surface-shade.js';
 import {softShadows} from './soft-shadow.js';
 import {createMirrors,handMarks} from './mirror.js';
+import {createCaustics} from './caustics.js';
 import {createLens} from './miniature-lens.js';
 import {warmStudio} from './warm-studio.js';
 
@@ -75,7 +76,8 @@ export function buildScene(canvas){
  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]);
  const mirrors=createMirrors({scene,house:house.root,water:courtyard.water,
   hidden:[courtyard.ripple,roomFrame.root,preview.root,...handMarks(house.root)]});
- return {mirrors,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
+ const caustics=createCaustics({water:courtyard.water,ripple:courtyard.ripple,key});
+ return {mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
    courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};

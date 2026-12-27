@@ -101,7 +101,7 @@ Branches on the setting (held or instant under reduced motion):
   (`src/render/dolls.js`, `src/render/doll-acting.js`); the return wave is skipped (`src/cmd-home.js`).
 - Visitor, canary, music boxes, moon chimes, story props, mischief, placed keepsakes, room veils, kettle steam, tea
   steam, comfort hearts, sleep crescent, curtains, hearth flames, dust (hidden), moths (hidden), rain (shown still),
-  window caustic (off), passing shadow (off), fountain ripple (still), door glow (held), tea ripple, sewing bead.
+  window caustic (off), passing shadow (off), fountain ripple (still), the net of light in the basin (still), door glow (held), tea ripple, sewing bead.
 - Idle life: no visits under reduced motion (`src/idle-life.js`).
 - Intro and film: a still version (captions without lift, held frames) (`src/intro-ui.js`, `src/film-ui.js`); the
   intro score still plays ("Reduced motion does not mute it", `src/intro-sound.js`).

@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3 · 2026-12-27 · changes need the owner
+Locked: v3.1 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -100,6 +100,22 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
   percent) but "the room lamps stay warm" (`rainLook`).
 <!-- check: src/render/visual-policy.js :: // The rain night (src/sim-arc.js): cooler and dimmer daylight-sky, more haze; the room lamps stay warm. -->
 
+## 6b. Light in the water
+- **Water caustics** (`src/render/caustics.js`, v3.1): the lamp's light bends where it enters the courtyard basin and gathers in a
+  slow net on the basin's floor and on the far wall under the water. It is no painted pattern: 14,400 points of light fall through a
+  moving swell, and where many land it is bright. So it never repeats and never slides as one sheet.
+- The light goes in at 45 degrees and on at 32; the eye's own ray bends too. Only what the lamp reaches has a net: the rim on the
+  lamp's side and the brass spout keep their shade, and the water dims there by at most 45 percent.
+<!-- check: src/render/caustics.js :: const SHADE=.45; // what the water loses where no light of the lamp reaches the floor -->
+- Its colour is the lamp's: warm by day, pale silver by night, slate on the rain night. The moon's share is lifted 2.5 times, as an eye
+  used to the dark would; it stays under half of the sun's and is never gold or lavender, so it is no clue.
+<!-- check: src/render/caustics.js :: export const MOON=2.5;                              // the moon is weak, but an eye used to the dark finds its net -->
+- The swell is read about twice as steep as true, or so shallow a floor would show blots and no lines. The drawn water stays flat.
+- No net outside the water. Of the light, some 2 percent bounces off, and about nine tenths of that lands on the kitchen's ceiling,
+  which the player never sees; none on the wooden step behind the basin.
+- Measured on one day picture (iPad, left half of the water, 27 December): water #88785e to #8a836d, lines #ada58a, brightest #e3d4c0.
+- Low has none and keeps the water as it was. Reduced motion holds one still net. Nothing is drawn while the basin is out of view.
+
 ## 7. Not decided in code
 - A rule for how many glows may share one view, and a measured brightness ceiling for HUD over the scene.
 - The film (`src/render/film-scene.js`) has its own fixed rig (hemisphere, key `0xffdec0` 3.2, rim `0x9ebbd8` 2.8)
@@ -117,6 +133,11 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 4. If it should dip for the visitor, multiply by `1 - visitorHush(state)`.
 Gate: `npm test` (`tests/lamp-pool.test.mjs`, `tests/wish-glow.test.mjs` as models), then `python
 scripts/atmosphere_check.py` and view day, dusk and night screenshots.
+
+### Recipe: Retune the net in the water
+1. Strength is `GLOW` (day) and `MOON` (night); softness is `SOFT`; how far the light gathers is `LENS`; cells and pace are `WAVES`.
+2. Film four moments 0.9 s apart by day and by night, enlarged, and at phone size: three or four broad cells, thin lines, no pool.
+Gate: `npm test` (`tests/water-caustics-2026-12-27.test.mjs`).
 
 ### Recipe: Retune a room's lamp
 1. Change only that room's row in `ROOM_LIGHTS` (`visual-policy.js`): colour, night level, reach.
@@ -139,3 +160,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v1.1 · 2026-12-24: owner-delegated unlock (2026-12-21); the garden lanterns are the lamp (§5), the golden hour is an evening (§4).
 - v2 · 2026-12-27: the owner asked for subsurface scattering: light through lampshades and curtains (§5).
 - v3 · 2026-12-27: the owner asked for a 45 degree studio light, a warm room, a lens and ACES at 1.05 (§2, §3).
+- v3.1 · 2026-12-27: the owner asked for water caustics: a net of light in the basin (§6b).

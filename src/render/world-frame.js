@@ -142,5 +142,7 @@ export function renderFrame(w,state,dt,selected){
  if(working())ghost.root.visible=false;
  updateAndClampPhonePan(w);w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
   on:state.settings.quality!=='low',light:st.nightMix+duskGlow(state.clock)});
+ w.caustics.update({renderer,camera,time:st.reducedMotion?0:state.elapsed,
+  on:state.settings.quality!=='low',night:st.nightMix});
  openFront(w,dt);drawThroughLens(w,dt);
 }

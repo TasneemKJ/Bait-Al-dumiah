@@ -495,3 +495,16 @@ Goal: the dolls of the pictures move in the house. Measures: 0 failing tests; wh
 - NOT ASSESSED: a real iPhone (speed, heat, memory), sound (untouched).
 Retro: the source version ran while the built game was dead, so open the build before anything is called done. Most time went into dolls drawn
 in code that could not reach the pictures. Lesson lives in the build gate and CHARACTERS.md §4.
+
+### Water caustics, 2026-12-27 (owner's ask)
+Asked: "Apply \"water caustics\"". Goal: the lamp's light gathers in a moving net in the courtyard basin; nothing else changes.
+- [x] `src/render/caustics.js`, gate `tests/water-caustics-2026-12-27.test.mjs`, LIGHTS.md §6b, moments `first-room` (day) and `table-mirror` (night).
+  - /better: pro = trace where the light can go before drawing it; raw = the lamp's angle and the basin's measures; method = points of light through a moving swell; right = a second trace, blind votes both ways, light total unchanged while it moves
+  - Attack: "a pattern pasted on a disc". So it is no pattern: bent rays for lamp and eye, floor and wall, shade of rim and spout.
+  - No net on the walls outside: 2 percent of the light bounces off, about 90 percent of it to the kitchen's ceiling, out of sight.
+  - Blind, new against old, both orders, first version: 6 and 6 against 4 and 3. Crisp against soft: 6 and 5.5 against 3 and 3.5.
+  - Frame on this Mac (393x852 at 3x, title): 4.87 ms with, 4.78 without, error .25: no difference to measure.
+  - Two readers: shade could turn dark red (subtracting under zero), the ring spread light instead of gathering it, the spout's shade was short, tests passed with the net unplugged. All fixed, each with a test.
+- [ ] Told, not built: the drawn ring reads as a flat decal; the water disc is turned 22.5 degrees against its stone, so thin gaps stay at the corners; the brass stem ends on the water, not on the floor.
+- NOT ASSESSED: a real iPhone (compile, speed).
+Retro: a check that waited on a timer inside a frozen clock hung for two minutes; one reader hung too and was replaced by thirty lines of my own. Most tokens: looks. Lesson lives in the tests: run the shader somewhere, do not only read its numbers.

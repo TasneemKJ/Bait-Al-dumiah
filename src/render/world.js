@@ -161,7 +161,7 @@ export function createWorld(canvas,{onPick,onError}){
   ...musicApi(parts.musicBoxes,canvas,camera),
   render(state,dt,selected){renderFrame(w,state,dt,selected)},
   dispose(){st.disposed=true;portraitCache.dispose();controls.dispose();
-  controls.removeEventListener('start',cancelCameraMove);unbindPointers();
-  parts.mirrors.dispose();parts.lens.dispose();scene.environment?.dispose();disposeScene(scene);renderer.dispose()}
+  controls.removeEventListener('start',cancelCameraMove);unbindPointers();parts.mirrors.dispose();
+  parts.caustics.dispose();parts.lens.dispose();scene.environment?.dispose();disposeScene(scene);renderer.dispose()}
  };
 }
