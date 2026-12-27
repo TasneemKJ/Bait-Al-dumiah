@@ -84,7 +84,7 @@ DOLLS = {
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, jaw=1., ears=(1.08, .167, -.042), eye=(.925, .0226), brows=(0, 1.16), mouth=(-.0033, 1.0, 1.18), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='f9eeda', hair='907262', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='ebb4ab', heart='f3e2bd', leaf='a1956a', brow='aa7a60', skin='f0ceb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, ears=(1.16, .167, -.056), eye=(.945, .0228), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, ears=(1.16, .167, -.056), eye=(1.01, .0238), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='748391', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
                  mark='95a6b4', button='4c3b33', brow='7a5138', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.80), breath=.52, mouth=(.0008, 1.20, .94), sway=(.55, .4), ears=(1.20, .177, -.069), fore=.190),
@@ -728,7 +728,7 @@ def face_paint(d, n=2048):
     # nose: a warm flush, as thin bisque lets light through; the shade under the ball and round the wings is orange, never grey; two small nostrils
     p, w = a / d['nose'], .134 + (still - .134) / d['nose']
     over(.30 * np.exp(-(p / .17) ** 2 - ((w - .315) / .075) ** 2), 'ea9c80')
-    over(.85 * np.exp(-(p / .19) ** 4 - ((w - .366 + 1.6 * p * p) / .056) ** 2), 'ffb58e')
+    over(.85 * np.exp(-(p / .19) ** 4 - ((w - .366 + 1.6 * p * p) / .056) ** 2), 'ffc2a2')
     wing = np.hypot((p - .108 * d['wings']) / .068, (w - .312) / .064)
     over(.30 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
     over(.72 * np.exp(-(((p - .072) / .023) ** 2 + ((w - .362 + .45 * (p - .072)) / .012) ** 2) ** 1.2), '8a3c28')
@@ -739,15 +739,16 @@ def face_paint(d, n=2048):
     high, low, inside = MOUTH[1](m) * tall * (m < .225), MOUTH[2](m) * (m < .214), glide(.254, .205, m)
     top, under = (glide(-.030, .034, high - lift) * (lift > 0) * (high > 0)), glide(-.036, .040, low + lift) * (lift <= 0) * (low > 0)
     over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.19, .09, m), 'fbe3d6')
-    over(.80 * top * glide(0, .034, high), 'b84a38')
-    over(.80 * under * glide(0, .044, low), 'ea7058')
-    over(.50 * under * np.exp(-((lift + .012) / .020) ** 2), '96453a')                                      # it comes up out of the dark
-    over(.46 * under * np.exp(-((m - .03) / .11) ** 2 - ((lift + .064) / .026) ** 2), 'f8b29f')
+    over(.76 * top * glide(0, .034, high), 'c24a38')
+    over(.84 * under * glide(0, .050, low) * glide(.225, .13, m), 'ec6652')
+    over(.36 * under * np.exp(-((lift + .012) / .018) ** 2), 'a03c30')                                      # it comes up out of the dark
+    over(.50 * under * np.exp(-((m - .03) / .11) ** 2 - ((lift + .064) / .030) ** 2), 'f6b8a6')
+    over(.55 * under * np.exp(-((x / RULER + .055) / .030) ** 2 - ((lift + .042) / .014) ** 2), 'ffe2d4')      # a small light on it, to the lamp's side
     over(.32 * np.exp(-((lift + low + .026) / .026) ** 2) * glide(.19, .06, m), 'a0644c')
     over(.26 * np.exp(-((lift - .010) / .018) ** 2) * glide(.20, .12, m), '9c5a4c')
     lines = sum(np.sin(x / RULER * k + q + 3 * lift) for k, q in ((61, .4), (97, 2.1), (143, 4.4))) / 3       # the lips' own fine lines
     c = c * (1 + .10 * lines * np.maximum(top, under))[..., None]
-    over(.86 * inside * np.exp(-(lift / .0112) ** 2), '5e2a22')
+    over(.86 * inside * np.exp(-(lift / .0112) ** 2), '762417')
     over(.24 * np.exp(-((m - .244) / .028) ** 2 - ((lift - .002) / .026) ** 2), '94523d')                  # the small pit at each corner
     # brows: a breath of colour, then hair by hair, upright by the nose and lying down outwards
     spine = spline([(q, w + d['brows'][0]) for q, w in BROW])
@@ -1717,15 +1718,15 @@ def cloth_tie(part, at, dye):
     part.grid(18, 3, lambda u, v: at + np.array([sin(u * TAU) * (.0300 + .003 * sin(v * pi)), .004 - (v - .5) * .015,
               cos(u * TAU) * (.0290 + .003 * sin(v * pi))]), 'linen', dye, (1.4, .15), True)
     knot = at + np.array([0, .005, .036])
-    broad = unit(np.array([0, .90, .44])) * .0185
+    broad = unit(np.array([0, .90, .44])) * .0125
     for s in (-1, 1):
         def loop(u, v):                                                         # the ribbon runs out, turns and comes back: a teardrop
-            return knot + np.array([s * .048 * sin(v * pi) ** .8, .014 * sin(v * TAU) + .013 * sin(v * pi), .002 + .010 * sin(v * pi)]) + broad * (u - .5) * (.55 + .45 * sin(v * pi))
+            return knot + np.array([s * .048 * sin(v * pi) ** .8, .0065 * sin(v * TAU) + .005 * sin(v * pi), .002 + .010 * sin(v * pi)]) + broad * (u - .5) * (.55 + .45 * sin(v * pi))
         part.grid(3, 18, loop, 'linen', dye, (.12, .9))
 
         def end(u, v):
             wide = np.array([.86, .5 * s, 0]) * .0175 * (.55 + .45 * min(1, v * 3))
-            return knot + np.array([s * (.004 + .040 * v + .006 * sin(v * 5)), -.004 - .070 * v - .008 * v * abs(u - .5) * 2, .004 + .006 * sin(v * 4)]) + wide * (u - .5)
+            return knot + np.array([s * (.004 + .052 * v + .004 * sin(v * 5)), -.004 - .070 * v - .008 * v * abs(u - .5) * 2, .004 + .006 * sin(v * 4)]) + wide * (u - .5)
         part.grid(3, 10, end, 'linen', dye * .95, (.12, .5))
     part.lock(lambda t: knot + np.array([0, .0075 - .015 * t, .004]), lambda t: .0075, lambda t: .0055, dye * 1.05, tuple(at), 4, 8, mat='linen', tile=.03)
 
