@@ -86,8 +86,8 @@ DOLLS = {
                  petal='ebb4ab', heart='f3e2bd', leaf='a1956a', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, ears=(1.16, .167, -.056), eye=(.945, .0228), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='748391', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
-                 mark='95a6b4', button='4c3b33', brow='85594a', skin='ecc9b0',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.40), mouth=(-.0050, 1.20, 1.14), sway=(.55, .4), ears=(1.20, .177, -.069), fore=.190),
+                 mark='95a6b4', button='4c3b33', brow='7a5138', skin='ecc9b0',
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.80), breath=.52, mouth=(.0008, 1.20, .94), sway=(.55, .4), ears=(1.20, .177, -.069), fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.138, 2.45), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -659,7 +659,9 @@ def painted_face(d, x, y, z):
     skin = [float(c) for c in rgb(d['skin'])]
     noise = Node.tree.nodes.new('ShaderNodeTexNoise')
     noise.inputs['Scale'].default_value = 14
-    mottle = (Node(noise.outputs[0]) - .5) * .04 + 1
+    fine = Node.tree.nodes.new('ShaderNodeTexNoise')
+    fine.inputs['Scale'].default_value = 62
+    mottle = (Node(noise.outputs[0]) - .5) * .05 + (Node(fine.outputs[0]) - .5) * .045 + 1
     tree, place = Node.tree, Node.tree.nodes.new('ShaderNodeCombineXYZ')
     for i, q in enumerate((x, y)):
         tree.links.new((q / SPAN + .5).socket, place.inputs[i])
@@ -700,11 +702,15 @@ def face_paint(d, n=2048):
             c[j[0]:j[1], i[0]:i[1]] = c[j[0]:j[1], i[0]:i[1]] * (1 - m) + rgb(colour) * m
     # washes: rose on the cheeks in two coats, a breath of it on nose, chin and lids; the edge is never seen
     ends = glide(1.10, .98, a)
-    over(.52 * ends * spot(.70, .53, .32, .26), 'ea876a')
-    over(.24 * ends * spot(.71, .54, .20, .16), 'e2745c')
-    over(.12 * spot(0, .97, .20, .10), 'e08372')
+    over(.75 * glide(-.15, -.50, v) * np.exp(-(a / .36) ** 2), 'd6b8a4')          # the forehead takes the most light: a coat keeps it from going chalky
+    over(.70 * spot(0, .94, .34, .15) + .45 * spot(.44, .88, .20, .16), 'ffd6b8')  # the chin and jaw take the least: paler there
+    over(.40 * ends * spot(.80, .50, .16, .30), 'ffd2b8')
+    over(.60 * ends * spot(.65, .53, .31, .26), 'fa9a7c')
+    over(.10 * ends * spot(.64, .54, .19, .15), 'f0714f')
     over(.15 * ends * spot(.52, -.24, .26, .10), 'd08a68')
-    over(.16 * glide(-.12, -.62, v), 'e0b596')                                   # the forehead takes the most light: a thin coat keeps it from going chalky
+    over(.30 * spot(0, .04, .10, .15), 'c9a596')
+    over(.32 * spot(.23, -.15, .12, .13), 'b5673f')                              # the hollow between the lid and the nose, and the one at the outer corner
+    over(.40 * spot(.65, -.10, .10, .11), 'a45a38')
     # the lids: a pale roll, the crease above it as a soft copper line, a dark line at the lashes, a light wet edge below
     u, w = x / RULER, -(v - 0)
     u = np.abs(u) - EYE[0] / RULER
@@ -712,17 +718,17 @@ def face_paint(d, n=2048):
     out = np.hypot(u, w) - lid_edge(u, w) / RULER
     up = glide(-.30, .30, np.sin(ways + .12))
     outer = glide(-.9, .7, np.cos(ways))
-    over(.34 * up * np.exp(-((out - .019) / .010) ** 2), 'f2d6c6')
+    over(.10 * up * np.exp(-((out - .019) / .010) ** 2), 'f2d6c6')
     over(.56 * up * np.exp(-((out - .038) / .0095) ** 2), '9a563e')
-    over(.24 * up * np.exp(-(np.clip(out - .043, 0, 1) / .085) ** 2) * glide(.020, .050, out), 'b0694f')
-    over(.80 * up * np.exp(-(np.clip(out, 0, 1) / .0085) ** 2), '3a2015')
-    over(.30 * (1 - up) * np.exp(-((out - .014) / .010) ** 2), 'f6d6c6')
+    over(.44 * up * np.exp(-(np.clip(out - .043, 0, 1) / .105) ** 2) * glide(.010, .040, out), 'b0623c')
+    over(.86 * up * np.exp(-(np.clip(out, 0, 1) / .0125) ** 2), '3a2015')
+    over(.10 * (1 - up) * np.exp(-((out - .014) / .010) ** 2), 'f6d6c6')
     over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
     over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
     # nose: a warm flush, as thin bisque lets light through; the shade under the ball and round the wings is orange, never grey; two small nostrils
     p, w = a / d['nose'], .134 + (still - .134) / d['nose']
     over(.30 * np.exp(-(p / .17) ** 2 - ((w - .315) / .075) ** 2), 'ea9c80')
-    over(.88 * np.exp(-(p / .19) ** 4 - ((w - .362 + 1.6 * p * p) / .060) ** 2), 'ffa57e')
+    over(.85 * np.exp(-(p / .19) ** 4 - ((w - .366 + 1.6 * p * p) / .056) ** 2), 'ffb58e')
     wing = np.hypot((p - .108 * d['wings']) / .068, (w - .312) / .064)
     over(.30 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
     over(.72 * np.exp(-(((p - .072) / .023) ** 2 + ((w - .362 + .45 * (p - .072)) / .012) ** 2) ** 1.2), '8a3c28')
@@ -733,12 +739,14 @@ def face_paint(d, n=2048):
     high, low, inside = MOUTH[1](m) * tall * (m < .225), MOUTH[2](m) * (m < .214), glide(.254, .205, m)
     top, under = (glide(-.030, .034, high - lift) * (lift > 0) * (high > 0)), glide(-.036, .040, low + lift) * (lift <= 0) * (low > 0)
     over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.19, .09, m), 'fbe3d6')
-    over(.80 * top * glide(0, .034, high), 'bd5443')
-    over(.80 * under * glide(0, .044, low), 'e97d68')
+    over(.80 * top * glide(0, .034, high), 'b84a38')
+    over(.80 * under * glide(0, .044, low), 'ea7058')
     over(.50 * under * np.exp(-((lift + .012) / .020) ** 2), '96453a')                                      # it comes up out of the dark
-    over(.34 * under * np.exp(-((m - .05) / .09) ** 2 - ((lift + .058) / .022) ** 2), 'f4b3a5')
-    over(.46 * np.exp(-((lift + low + .026) / .026) ** 2) * glide(.19, .06, m), 'a0644c')
+    over(.46 * under * np.exp(-((m - .03) / .11) ** 2 - ((lift + .064) / .026) ** 2), 'f8b29f')
+    over(.32 * np.exp(-((lift + low + .026) / .026) ** 2) * glide(.19, .06, m), 'a0644c')
     over(.26 * np.exp(-((lift - .010) / .018) ** 2) * glide(.20, .12, m), '9c5a4c')
+    lines = sum(np.sin(x / RULER * k + q + 3 * lift) for k, q in ((61, .4), (97, 2.1), (143, 4.4))) / 3       # the lips' own fine lines
+    c = c * (1 + .10 * lines * np.maximum(top, under))[..., None]
     over(.86 * inside * np.exp(-(lift / .0112) ** 2), '5e2a22')
     over(.24 * np.exp(-((m - .244) / .028) ** 2 - ((lift - .002) / .026) ** 2), '94523d')                  # the small pit at each corner
     # brows: a breath of colour, then hair by hair, upright by the nose and lying down outwards
@@ -747,7 +755,7 @@ def face_paint(d, n=2048):
     small = np.zeros((n // 8, n // 8))
     for i, q in enumerate(way):
         small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / ((.046 - .026 * i / 59) * d['brows'][1])) ** 2) * glide(-.02, .30, i / 59))
-    over(.34 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
+    over(d.get('breath', .34) * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
     for side in (-1, 1):
         for i in range(300):
             f = r.random() ** 1.05
@@ -1251,14 +1259,14 @@ def eye_picture(side, iris):
     def over(k, colour):
         nonlocal c
         c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
-    c = np.ones((n, n, 1)) * rgb('39302d')
-    over(soft(.35, -.80, y), '544840')
+    c = np.ones((n, n, 1)) * rgb('423834')
+    over(soft(.35, -.80, y), '62534a')
     over(.36 * np.exp(-((x - .10) / .52) ** 2 - ((y + .66) / .22) ** 2), '7c6253')
     c = c * (1 + .26 * grain * soft(.45, .75, far))[..., None]
-    over(soft(.74, .42, far), '1c1b1b')
+    over(soft(.76, .34, far), '1c1b1b')
     over(soft(.76, .97, far) * .78, '1c1310')
     over(soft(.965, 1.05, far), 'd6cac2')
-    over(soft(1.10, 1.55, far) * .34, 'a07a6a')
+    over(soft(1.10, 1.55, far) * .48, '97705f')
     c = c * (1 - .66 * soft(.34, .96, y + .16 * x * x))[..., None]              # the upper lid's shade falls on glass and white alike
     for (cx, cy), (w, h), lean, k, colour in (((-.24 if side < 0 else -.32, .38), (.23, .20), .55, .86, 'c9d5da'),
                                               ((-.42 if side < 0 else -.50, .08), (.15, .15), .35, .16, 'a9b4b6'),
