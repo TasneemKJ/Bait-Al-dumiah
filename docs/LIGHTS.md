@@ -166,8 +166,8 @@ counter and the floor in front, wide near the glass and fading into the room (`s
 - **Shape.** The analytic diffuse light of the glass rectangle (its four edges, Lambert). No texture, no shadow map and no
   new draw call. Three windows: the kitchen, the studio and the bedroom (the sitting room has none). Each lights only the box
   of the room it is in, so no light comes through a wall.
-- **Colour.** The backdrop's own sky for the hour (`DAY_TOP` and `SUNSET` in the same file, the sky top by day, the sunset
-  band at golden hour). By night the night sky's top, its hue kept and its brightness given by the gain.
+- **Colour.** By day a low sun (`DAY_TOP`), at golden hour the sunset band (`SUNSET`): the backdrop's own sky, added to the pale
+  paint, came out bluer than the room. By night the night sky's top, its hue kept and its brightness given by the gain.
 - **Strength.** `DAY_GAIN` 12 and `NIGHT_GAIN` 4, times each window's share: the kitchen and the studio 1 and 1, the bedroom
   2.3 by day and 5.5 at night (its bed and curtains take more of the sky). Off where the shadows are off (Low): zero.
 - **Held back beside the glass** (`softNear`): there the sheet fills the view and a white sill burnt out; the far floor keeps its light.

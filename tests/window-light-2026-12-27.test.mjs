@@ -81,7 +81,7 @@ test('off is zero, and the day, dusk and night colours are the sky\'s own for th
  W.windowLook(0, 40, true, out);
  const day = out[0].clone();
  assert.ok(day.x > 0 && day.y > 0 && day.z > 0, 'lit by day');
- assert.ok(Math.abs(day.z / day.x - .73 / .94) < .02, 'the sky top colour, warm, from the backdrop');
+ assert.ok(Math.abs(day.z / day.x - W.DAY_TOP[2] / W.DAY_TOP[0]) < .02, 'a low sun, warm');
  W.windowLook(1, 180, true, out);
  const night = out[0].clone(), sky = nightSky().top;
  assert.ok(night.z > 0 && night.z > night.x, 'a cool night sheet');
@@ -149,4 +149,8 @@ test('beside the glass the light is held back, so a sill or a curtain is never b
  assert.ok(W.softNear(.01) > .0094, 'the floor far from the glass keeps 94 percent');
  let last = 0; for (let f = .005; f <= .5; f += .005) { assert.ok(W.softNear(f) > last, 'nearer is brighter'); last = W.softNear(f); }
  assert.match(T.ShaderChunk.lights_pars_begin, /return f1\/\(1\.\+6\.\*f1\);/, 'the same curve in the shader');
+});
+
+test('daylight is warm: a low sun, not the pale sky, which came out blue on pale paint', () => {
+ for (const c of [W.DAY_TOP, W.SUNSET]) assert.ok(c[2] / c[0] < .45 && c[1] / c[0] < .7 && c[1] > c[2], c.join());
 });

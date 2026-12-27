@@ -17,7 +17,8 @@ export const WINDOWS=[{room:'kitchen',x:-1.45,y:1.235,day:1,night:1},{room:'stud
  {room:'bedroom',x:.5,y:1.315,day:2.3,night:5.5}]; // the bedroom's bed and curtains take more of its sky
 // How bright the sky is through the glass, by day and by night (the sum over the sheet, times the sky colour).
 export const DAY_GAIN=12,NIGHT_GAIN=4;
-const DAY_TOP=[.94,.85,.73],SUNSET=[.80,.41,.24]; // the backdrop's sky (atmosphere.js) and its sunset band, linear
+// by day a low sun's colour, warmer than the backdrop: added to pale paint the sky's own colour came out blue
+export const DAY_TOP=[1,.62,.32],SUNSET=[.80,.36,.18];
 // The night sky's top is nearly black: its hue is kept and its brightness left to NIGHT_GAIN.
 const NIGHT_HUE=(()=>{const n=nightSky().top,m=Math.max(...n);return n.map(v=>v/m)})();
 
