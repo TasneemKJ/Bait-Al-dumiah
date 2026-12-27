@@ -6,7 +6,10 @@ import * as T from 'three';
 import {textureCanvas} from './helpers/render-node.mjs';
 import {createState,moveDoll} from '../src/simulation.js';
 import {ROOMS} from '../src/content.js';
-const {createDolls}=await import('../src/render/dolls.js'),face=await import('../src/render/doll-face.js');
+import './helpers/dolls.mjs';
+import {createDolls} from '../src/render/dolls.js';
+import {SMALL} from '../src/render/doll-measures.js';
+import {closeEyes} from '../src/render/doll-expression.js';
 const carry=await import('../src/render/doll-carry.js').catch(()=>({}));
 const {bindScenePointers}=await import('../src/render/world-pointers.js');
 const {createTapGesture}=await import('../src/pointer-gesture.js');
@@ -21,36 +24,31 @@ const house=t=>{textureCanvas(t);const root=new T.Group(),view=createDolls(root)
 const finger=(x,y)=>({origin:new T.Vector3(x,y,20),direction:new T.Vector3(0,0,-1)});
 const crown=v=>v.root.position.y+1.3;
 
-test('skin is matte bisque: rough, no glaze over it, a subtle sheen, on every face and limb',t=>{const {view}=house(t);
- for(const m of [face.bisqueMaterial(),...view.dolls.map(v=>v.faceHull.material)]){
-  assert.equal(m.roughness,.8);assert.equal(m.clearcoat,0,'no glaze');assert.ok(m.sheen>0&&m.sheen<=.25,'subtle: '+m.sheen);
-  assert.equal(m.metalness,0)}
+test('skin is unglazed bisque that lets light in, on every face and limb',t=>{const {view}=house(t);let seen=0;
+ for(const v of view.dolls)v.body.traverse(o=>{if(!o.isMesh||!/:(face|ear|bisque)$/.test(o.name))return;const m=o.material;seen++;
+  assert.ok(m.roughness>=.8,'matte: '+m.roughness);assert.equal(m.clearcoat,0,'no glaze');assert.equal(m.metalness,0);
+  assert.match(m.customProgramCacheKey(),/^(face|limb|ear):/)});
+ assert.ok(seen>=15,'faces, ears, necks and hands: '+seen);
 });
-test('each eye is one solid dark bead: domed, the same for all, no picture of an iris and no white',t=>{const {view}=house(t);
+test('each eye is a dark glass bead, domed and sunk in its socket; the fringe never puts out its light',t=>{const {view}=house(t);
  const beads=view.dolls.flatMap(v=>v.eyes.map(e=>e.iris));assert.equal(beads.length,6);
- for(const b of beads){const m=b.material,p=b.geometry.attributes.position,n=b.geometry.attributes.normal;
-  assert.equal(m,beads[0].material);assert.equal(m.map,null,'solid');assert.equal(m.transparent,false);
-  assert.ok(Math.max(m.color.r,m.color.g,m.color.b)<.02,'dark');assert.ok(m.roughness<=.3,'a bead takes a small light');assert.equal(b.receiveShadow,false,'the fringe never puts it out');
-  b.geometry.computeBoundingBox();const s=b.geometry.boundingBox.getSize(new T.Vector3());
-  assert.ok(s.x<=.056&&s.y<=.062,'small, never staring: '+s.x);assert.ok(s.z>.3*s.x/2&&s.z<.6*s.x/2,'a dome, not a disc or a ball: '+s.z);
-  let side=0;for(let i=0;i<p.count;i++){assert.ok(n.getZ(i)>-1e-6,'faces out');side=Math.max(side,Math.hypot(n.getX(i),n.getY(i)))}
-  assert.ok(side>.6,'round enough for the light to slide over it')}
+ for(const b of beads){assert.ok(b.material.roughness<=.35,'glass');assert.equal(b.material.transparent,false);assert.equal(b.receiveShadow,false);
+  const s=b.geometry.boundingBox.getSize(new T.Vector3());assert.ok(s.x<=.085&&s.y<=.075,'never staring: '+s.x+' x '+s.y);
+  assert.ok(s.z>.1*s.x&&s.z<.5*s.x,'a dome, not a disc or a ball: '+s.z)}
+});
+test('the lids are bisque: they close over the whole bead and open again as they were',t=>{const {view}=house(t),a=new T.Vector3();
+ for(const v of view.dolls){const skin=v.face.find(m=>m.name==='Head:face');
+  const above=()=>{v.root.updateMatrixWorld(true);const ray=new T.Raycaster();return v.eyes.flatMap(e=>[[0,0],[.012,.004],[-.012,.004],[0,.012],[0,-.010]].map(([x,y])=>{
+   a.set(x,y,0).applyMatrix4(e.matrixWorld);ray.set(new T.Vector3(a.x,a.y,a.z+1),new T.Vector3(0,0,-1));
+   const [lid]=ray.intersectObject(skin,false),[bead]=ray.intersectObject(e.iris,false);return bead.distance-(lid?.distance??9)}))};
+  closeEyes(v,1);assert.ok(above().every(d=>d<0),v.id+' open: the bead is seen');
+  closeEyes(v,.1);assert.ok(above().every(d=>d>0),v.id+' shut: '+above().map(d=>d.toFixed(4)));
+  closeEyes(v,1);assert.ok(above().every(d=>d<0),v.id+' open again')}
 });
 test('a bead sits before the face and never reaches the glass of the spectacles',t=>{const {doll}=house(t),v=doll('sami');
  v.root.updateMatrixWorld(true);const front=o=>new T.Box3().setFromObject(o,true).max.z;
  const glasses=new T.Box3().setFromObject(v.spectacles.root,true);
  for(const e of v.eyes)assert.ok(front(e.iris)<glasses.max.z,'behind the front of the frame');
-});
-test('the blush is painted into the face, both cheeks, softly',t=>{
- const marks=[];textureCanvas(t);const c=globalThis.document.createElement().getContext('2d'),old=c.createRadialGradient;
- const make=globalThis.document.createElement;globalThis.document.createElement=()=>({width:0,height:0,getContext:()=>new Proxy({},{get:(o,k)=>
-  k==='createRadialGradient'?(...at)=>{const g={at,stops:[],addColorStop(p,col){g.stops.push([p,col])}};marks.push(g);return g}:
-  k==='createLinearGradient'?()=>({addColorStop(){}}):()=>old?.()})});
- face.paintedFace('blush-probe');globalThis.document.createElement=make;
- assert.equal(marks.length,2);const [a,b]=marks;assert.equal(a.at[0]+b.at[0],256,'the same distance from the nose');
- for(const g of marks){assert.ok(g.at[5]>=48,'wide');assert.match(g.stops.at(-1)[1],/,0\)$/,'fades to nothing');
-  const strong=Number(g.stops[0][1].match(/([\d.]+)\)$/)[1]);assert.ok(strong>=.42&&strong<=.52,'seen, never clownish: '+strong);
-  assert.ok(g.stops.length>=4,'feathered')}
 });
 test('a soft contact shadow lies under each foot, on the floor, and leaves the floor to itself when she is lifted',t=>{
  const {doll,run,view}=house(t),v=doll('lina');run(.5);
@@ -96,7 +94,7 @@ test('lifted she follows the hand and swings about her crown; reduced motion fol
   run(.8,()=>most=Math.max(most,Math.abs(v.hang.rotation.z)));
   assert.ok(Math.abs(v.root.position.x-(x0+1.6))<.12,'under the hand');assert.ok(still?most===0:most>.1,'swing '+most);
   // the crown stays put while the body turns about it
-  v.root.updateMatrixWorld(true);const top=v.hang.localToWorld(new T.Vector3(0,carry.CROWN,0));
+  v.root.updateMatrixWorld(true);const top=v.hang.localToWorld(new T.Vector3(0,carry.CROWN/SMALL,0));
   assert.ok(Math.abs(top.x-v.root.position.x)<1e-6&&Math.abs(top.y-v.root.position.y-carry.CROWN)<1e-6)}
 });
 test('carried over the house she passes no wall, floor or pillar, and never jumps',t=>{const {view,doll,state,run}=house(t);run(.2);

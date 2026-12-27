@@ -1,6 +1,6 @@
 # Bait Al-dumiah pipeline bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-27 · changes need the owner
 
 How source becomes the web game and the iPhone app, what the gates are, and how a purchase is wired. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this
@@ -9,8 +9,10 @@ was written (there is no bibles test in this repo). Neighbours: what is sold and
 shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 
 ## 1. Source to web
-- Plain ES modules in `src/`, Three.js 0.180.0 from `node_modules` (`package.json`). No art pipeline: every mesh,
-  texture and icon is made in code at runtime (STYLE.md); there are no image-generation recipes, no `art/assets.json`
+- Plain ES modules in `src/`, Three.js 0.180.0 from `node_modules` (`package.json`). Every mesh,
+  texture and icon but the three dolls is made in code at runtime (STYLE.md). The dolls are written by
+  `scripts/dolls/build_dolls.py --game` in Blender into `public/dolls` (recipe in CHARACTERS.md); JSON, not `.glb`,
+  because the iPhone shell does not serve that type. There are no image-generation recipes, no `art/assets.json`
   and no palette gate in this repo.
 <!-- check: package.json ::     "three": "0.180.0" -->
 - `npm run build` runs `scripts/build.mjs`: one minified `game.js` and one `game.css` with esbuild, Three.js copied
@@ -86,11 +88,12 @@ Gate: `npm test` (`tests/app-store.test.mjs`, `tests/store-listing-compliance.te
   2026-11-21) is never to use git worktrees.
 <!-- check: ios/RELEASE.md :: `git worktree add --detach <dir>/Bait-Al-dumiah <sha>`, `ln -s …/tas-engine <dir>/tas-engine`, -->
 - `scripts/check-size.mjs` says "Keep this checker identical in all six repos" with a 500 KiB budget; Almo7areboon's
-  copy uses 540 KiB. `ARCHITECTURE.md` rule 5 states the budget as "dist at most 2 MB", a different measure.
+  copy uses 540 KiB. `ARCHITECTURE.md` rule 5 states the budget as "dist at most 7.5 MB", a different measure.
 - `package.json` says version 0.2.0; the app is 1.4. The review notes say Game Center is "new in 1.2" under the 1.4
   listing.
 - `ios/RELEASE.md` says "549/549" tests on 2026-11-13; HEAD has 726. Counts in docs go stale; cite the command.
 - `README.md` says there is no monetization (STORY.md).
 
 ## Changelog
+- v1.1 · 2026-12-27: the dolls are written by a Blender script (§1).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

@@ -3,8 +3,9 @@ import {softTexture} from './textiles.js';
 import {nightSky,duskGlow} from './visual-policy.js';
 import {HOME_GLSL,homeUniforms,updateHomeUniforms} from './home-backdrop.js';
 import {noiseTile} from './surface-noise.js';
+import {UNFILM} from './film-curve.js';
 const vertex=`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`varying vec2 vUv;${HOME_GLSL}
+const fragment=`varying vec2 vUv;${HOME_GLSL}${UNFILM}
  uniform float night; uniform float dusk; uniform float drift;
  uniform vec3 nightBottom; uniform vec3 nightTop; uniform vec3 nightGlow;
  void main(){
@@ -22,7 +23,7 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  float near=nzT2(q*1.7+far*.10-vec2(drift*.006,0.)).r;
  c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060);
  c=homeRoom(c,night,dusk);
- gl_FragColor=vec4(c,1.);
+ gl_FragColor=vec4(film>0.?unfilm(c,film):c,1.);
  #include <colorspace_fragment>
 }`;
 // 2026-12-08 (owner: assets well placed, nothing floating): in the intro and in play the house hung in the pale
@@ -46,7 +47,7 @@ export function houseFootShade(root){
  m.name='house-foot-shade';m.rotation.x=-Math.PI/2;m.position.set(0,FOOT_SHADE.y,FOOT_SHADE.z);m.renderOrder=-1;
  root.add(m);return m;
 }
-const skyUniforms=sky=>({night:{value:0},dusk:{value:0},drift:{value:0},nzMap:{value:noiseTile()},
+const skyUniforms=sky=>({night:{value:0},dusk:{value:0},drift:{value:0},film:{value:0},nzMap:{value:noiseTile()},
  nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
  nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()});
 export function createAtmosphere(scene){

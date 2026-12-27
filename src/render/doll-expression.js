@@ -1,16 +1,18 @@
 import * as T from 'three';
-const contours=new WeakMap();
-// Every resident owns their mutable smile; only a changed contour needs a GPU
-// upload. Snap a converged transition rather than rewriting microscopic deltas.
-export function shapeMouth(mouth,mood,dt,still){
- let record=contours.get(mouth);
- if(!record){record={parts:mouth.children.filter(o=>o.isMesh).map(mesh=>({mesh,
-   base:mesh.geometry.attributes.position.array.slice()})),applied:NaN};contours.set(mouth,record)}
- const target=mood==='delighted'?.010:mood==='worried'?-.004:0;
- let value=still?target:T.MathUtils.damp(mouth.smileValue||0,target,10,Math.max(0,Number.isFinite(dt)?dt:0));
- if(Math.abs(value-target)<1e-6)value=target;
- mouth.smileValue=value;if(record.applied===value)return;record.applied=value;
- for(const {mesh,base} of record.parts){const p=mesh.geometry.attributes.position;
- for(let i=0;i<p.count;i++){const edge=Math.min(1,Math.abs(base[i*3])/.035);
- p.setY(i,base[i*3+1]+value*edge*edge)}p.needsUpdate=true;mesh.geometry.computeBoundingSphere()}
+// A face of bisque barely moves: the corners of the lips and the cheeks, the brows, and the lids that close over the
+// beads. Blender modelled each as a step from rest (blink, smile, brow); a mood is how much of each.
+export const MOODS={content:[0,0],comforted:[.45,.10],delighted:[1,-.35],sleepy:[-.10,-.15],worried:[-.75,1]};
+const pose=(face,name,much)=>{for(const m of face){const i=m.morphTargetDictionary?.[name];
+ if(i!==undefined)m.morphTargetInfluences[i]=much}};
+export function wearMood(v,mood,dt,still){
+ const [smile,brow]=MOODS[mood]??MOODS.content,step=Math.max(0,Number.isFinite(dt)?dt:0);v.mood??={smile:0,brow:0};
+ for(const [name,goal] of [['smile',smile],['brow',brow]]){let x=still?goal:T.MathUtils.damp(v.mood[name],goal,9,step);
+  if(Math.abs(x-goal)<1e-4)x=goal;v.mood[name]=x;pose(v.face,name,x)}
+}
+// Shut, the lid goes a hair past the rim of the bead, so no light stands between them.
+const SHUT=1.13;
+// 1: open as she was made; .12 and below: shut.
+export function closeEyes(v,openness){
+ const open=Number.isFinite(openness)?T.MathUtils.clamp(openness,0,1):1;
+ v.lids=Math.min(1,(1-open)/.88)*SHUT;pose(v.face,'blink',v.lids);
 }

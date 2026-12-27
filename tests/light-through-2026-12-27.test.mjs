@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {textureCanvas} from './helpers/render-node.mjs';
 const lit=await import('../src/render/translucent.js').catch(()=>({}));
-const face=await import('../src/render/doll-face.js'),cloths=await import('../src/render/fabric-shapes.js');
+import './helpers/dolls.mjs';
+const {dollStuff}=await import('../src/render/doll-materials.js'),cloths=await import('../src/render/fabric-shapes.js');
 const {plant,cup,box}=await import('../src/render/primitives.js'),{handmade}=await import('../src/render/surface-noise.js');
 const {createHouse,makeFurniture}=await import('../src/render/house.js'),{createRestoration}=await import('../src/render/restoration.js');
 const {createCraftDetails,createGarden}=await import('../src/render/ornaments.js');
@@ -38,7 +39,7 @@ test('light spreads round a ball as it does when it wanders inside one, and none
  }
 });
 test('skin lets light in, red furthest, and a finger more than a face',t=>{textureCanvas(t);
- const skin=face.bisqueMaterial(),head=face.createSculptedHead(new T.Group(),skin,'lina').material;
+ const skin=dollStuff('bisque','lina'),head=dollStuff('face','lina');
  assert.ok(enters(skin)&&enters(head));
  for(const m of [skin,head]){const d=compiled(m).uniforms.nzDeep.value;assert.ok(d.x>d.y&&d.y>d.z&&d.z>0)}
  assert.ok(compiled(skin).uniforms.nzDeep.value.x>compiled(head).uniforms.nzDeep.value.x*1.5);

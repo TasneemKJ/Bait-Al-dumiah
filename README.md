@@ -42,7 +42,7 @@ Deploy `dist/` to any static web host. Runtime assets and Three.js are local; th
 - Original procedural music-box notes, gesture-gated sound, pause, reduced motion and adjustable rendering detail.
 - Versioned local saves. Hidden tabs pause. English/Arabic copy and direction switch together.
 
-This is a first playable, not a claim of production certification. Assets are original procedural meshes and canvas textures, not final sculpted GLB artwork. Residents wander within their assigned room; changing rooms is a gentle relocation, not stair navigation. Furnishing uses predefined slots rather than freeform physics. There is no online account, cloud save, social system or monetization.
+This is a first playable, not a claim of production certification. Assets are original procedural meshes and canvas textures. The three dolls are modelled in Blender by the project's own script (`scripts/dolls/build_dolls.py`). Residents wander within their assigned room; changing rooms is a gentle relocation, not stair navigation. Furnishing uses predefined slots rather than freeform physics. There is no online account, cloud save, social system or monetization.
 
 ## Controls
 

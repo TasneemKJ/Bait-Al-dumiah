@@ -1,0 +1,2402 @@
+"""Three handcrafted bisque dolls, built from nothing and exported as lina.glb, noor.glb and sami.glb.
+
+    blender -b --factory-startup -P build_dolls.py -- --out ./dolls            all three
+    blender -b --factory-startup -P build_dolls.py -- --out ./dolls --doll noor   one of them
+    blender -b --factory-startup -P build_dolls.py -- --out ./dolls --doll preview   only the picture, preview_dolls.png
+    blender -b --factory-startup -P build_dolls.py -- --out public/dolls --game      the light dolls the game itself loads
+
+Needs Blender 4.2 or later and nothing else: no pictures, no add-ons, no internet. In the Blender window: Scripting,
+open this file, Run Script; the files land beside the .blend, or in your home folder.
+
+What stands in each file (glTF is Y up, the doll looks along +Z, one unit is one metre, soles at 0):
+
+    Lina                      empty, at her soles
+      Torso                   bodice, band, collar, neck; pivot at the waist. Breathing: scale it, lift Head and arms.
+        Dress                 pleated skirt, apron, needlework, lace; pivot at the waist, so it can sway (Sami: Overalls)
+      Head                    pivot at the neck: turn and nod it here
+        Eyes > EyeL, EyeR     glossy beads, each about its own middle: scale.y closes them
+        Hair > PlaitL, PlaitR plaits swing from their roots (Lina)
+        HairStrands           thousands of single hairs, each a thread of its own (PlaitLStrands and so on)
+        HairSoft, PlaitLSoft  the loose hairs over the wool, see-through: set castShadow = false on these in three.js
+        Glasses               two brass tori (Sami)
+      LeftArm > LeftForearm   rotation 0 is the relaxed pose; left is the doll's own left, +X
+      RightArm > RightForearm
+      LeftLeg, RightLeg
+
+`--game` writes the same dolls for src/render/doll-models.js instead: fewer and thicker hairs, meshes thinned with the
+full doll's own normals laid over them, hands and shins as parts of their own, three shapes the face can take (blink,
+smile, brow), and one small JSON a doll beside a handful of shared pictures. It leaves nothing out that is seen.
+
+A .glb cannot carry Blender's node materials. So the weave, the wool, the lace and the painted face are node materials
+here, Cycles bakes them into small pictures, and the shade in folds is baked into the vertex colours.
+"""
+import argparse
+import base64
+import json
+import math
+import os
+import random
+import shutil
+import sys
+import tempfile
+
+import bmesh
+import bpy
+import numpy as np
+from mathutils.kdtree import KDTree
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+
+TAU, sin, cos, pi, exp = math.tau, math.sin, math.cos, math.pi, math.exp
+
+# ------------------------------------------------------------------------------------------------ measures and colours
+# House units, Y up, Z towards the viewer. Shares of the doll's height were read off the reference picture; the head with its hair is
+# a third of her (HEAD = 1.19 gives a 1 : 2.5 toddler). Everything is multiplied by SIZE at the very end.
+SIZE = .90
+WAIST, BAND, HEM, DEEP = .655, .608, .186, .88
+SHOULDER, UPPER, FORE = (.104, .796), .158, .152
+ARM_OUT, ELBOW = .56, (-.34, -.10)          # how far a resting arm hangs out; the elbow's bend, forward and inward
+LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
+HEAD, HEAD_AT = 1.0, (0, 1.119, .008)     # the head's scale and middle; the tables below are in its own units
+EYE, BEAD, LIPS = (.0755, -.0570), (.0390, .0335, .0116), -.1570
+RULER, IRIS = .1566, .0250                  # the tables' unit for the eyes; the iris fills about nine tenths of the opening, its top under the lid
+PLEATS = 16
+# The lids' edge as both turnaround sheets draw it, from the outer corner over the top; 1 = RULER, outwards and up. The inner corner is round and
+# sits lower than the outer one: that slant, not the size of the eye, is what makes the look open and sweet.
+OPENING = [(.226, -.016), (.198, .043), (.152, .086), (.102, .114), (.050, .130), (0, .134), (-.050, .127), (-.100, .106), (-.142, .068),
+           (-.174, .014), (-.197, -.040), (-.209, -.084), (-.192, -.109), (-.150, -.131), (-.100, -.150), (-.050, -.161), (0, -.165),
+           (.050, -.162), (.100, -.149), (.150, -.119), (.195, -.072), (.220, -.040)]
+# The mouth, measured the same way: the line where the lips meet runs on past them and ends a hair higher, a smile not yet begun; the upper lip has two peaks,
+# the lower one is short and full. Half of it, from the middle to the corner: distance out, height.
+SEAM = [(0, 0), (.035, .008), (.070, .015), (.105, .011), (.140, .003), (.170, -.002), (.200, .001), (.225, .007)]
+UPPER_LIP = [(0, .080), (.030, .086), (.058, .086), (.090, .074), (.120, .052), (.150, .029), (.180, .010), (.200, 0)]
+LOWER_LIP = [(0, .102), (.050, .104), (.090, .094), (.125, .068), (.155, .034), (.178, .010), (.190, 0)]
+BROW = [(.305, -.340), (.370, -.349), (.450, -.348), (.550, -.329), (.650, -.291), (.745, -.234)]        # from the nose outwards; down is plus here
+SPAN = .56                                  # the painted face covers this much, wide and high
+LINEN_TILE, WOOL_TILE = .110, .16
+
+DOLLS = {
+    'lina': dict(dress='b57f6e', apron='c99c86', trim='e6d0b0', hair='6b4f41', tie='b39a86', shoe='5c3b26',
+                 thread='f0dcbc', flower='f3e2c6', leaf='8d8a5e', brow='a06f4e', skin='f1c2a7',
+                 wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4)),
+    'noor': dict(dress='d6bd95', apron='e6d1ab', trim='eedfc3', hair='84624b', tie='e3cba6', shoe='8a5631',
+                 thread='b06a60', flower='b06a60', leaf='a37462', brow='a87650', skin='f1c2a7',
+                 wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1)),
+    'sami': dict(dress='51616f', apron='e6d3b2', trim='e9d8b8', hair='4b3a31', tie='52687c', shoe='5a3a27',
+                 thread='e6d3b2', flower='e6d3b2', leaf='9fb0b4', brow='7a5440', skin='edbb9e',
+                 wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4)),
+}
+GAME = None                                 # set by --game: whose light doll is being made
+HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
+SOCK, BRASS, DARK = 'b39a78', 'b98a4a', '070606'
+
+# The skull from crown to chin: height, half width, depth before, depth behind.
+SKULL = [(.206, 0, 0, 0), (.197, .060, .058, .072), (.172, .106, .100, .120), (.130, .139, .133, .156),
+         (.080, .156, .151, .176), (.020, .163, .161, .184), (-.045, .1655, .163, .178), (-.105, .1650, .163, .158),
+         (-.148, .1560, .160, .126), (-.183, .1335, .150, .096), (-.2075, .0960, .126, .066), (-.2205, .0480, .082, .040),
+         (-.2260, 0, 0, 0)]
+# Hair guides, front to nape, each from the parting to where the hair is gathered (the other side is mirrored).
+LINA = [[(-.004, .124, .140), (.046, .100, .136), (.086, .066, .120), (.124, .038, .092), (.154, .000, .050), (.182, -.050, -.018), (.192, -.084, -.066)],
+        [(-.004, .218, .096), (.080, .206, .093), (.158, .162, .074), (.207, .072, .026), (.222, -.004, -.026), (.202, -.082, -.070)],
+        [(-.004, .263, .020), (.090, .253, .008), (.174, .191, -.014), (.220, .094, -.038), (.228, .000, -.060), (.204, -.082, -.076)],
+        [(-.004, .188, -.148), (.085, .172, -.152), (.162, .117, -.142), (.206, .036, -.120), (.216, -.030, -.100), (.203, -.086, -.082)],
+        [(-.004, .060, -.218), (.070, .034, -.216), (.136, -.012, -.188), (.180, -.050, -.146), (.200, -.076, -.108), (.202, -.090, -.086)],
+        [(-.004, -.060, -.196), (.062, -.082, -.186), (.118, -.102, -.160), (.162, -.110, -.124), (.188, -.106, -.100), (.199, -.096, -.086)],
+        [(-.004, -.164, -.122), (.052, -.170, -.118), (.100, -.160, -.110), (.144, -.140, -.106), (.176, -.120, -.092), (.194, -.102, -.084)]]
+NOOR_TOP = [[(-.004, .120, .142), (.050, .102, .138), (.098, .076, .116), (.142, .056, .080), (.178, .060, .020), (.196, .076, -.040)],
+            [(-.004, .220, .096), (.070, .211, .091), (.138, .184, .066), (.182, .138, .022), (.202, .108, -.022), (.206, .090, -.056)],
+            [(-.004, .263, .020), (.078, .254, .006), (.150, .208, -.018), (.192, .150, -.044), (.206, .114, -.062), (.207, .094, -.070)],
+            [(-.004, .196, -.140), (.074, .184, -.142), (.140, .162, -.134), (.182, .124, -.112), (.202, .102, -.092), (.207, .090, -.080)],
+            [(-.004, .110, -.212), (.070, .104, -.210), (.136, .094, -.182), (.180, .086, -.138), (.200, .084, -.104), (.207, .084, -.082)]]
+NOOR_LOW = [[(.140, .046, .084), (.160, .040, .058), (.180, .046, .020), (.194, .058, -.018), (.201, .068, -.046), (.206, .076, -.066)],
+            [(.172, -.012, .012), (.186, .004, -.006), (.198, .024, -.028), (.206, .044, -.048), (.209, .062, -.062), (.208, .074, -.072)],
+            [(.152, -.140, -.046), (.180, -.076, -.064), (.196, -.014, -.076), (.206, .028, -.078), (.209, .056, -.078), (.208, .074, -.078)],
+            [(.112, -.158, -.086), (.146, -.112, -.106), (.170, -.052, -.122), (.194, .006, -.112), (.206, .046, -.094), (.208, .072, -.082)],
+            [(-.004, -.156, -.116), (.056, -.118, -.152), (.114, -.056, -.174), (.166, .008, -.148), (.198, .048, -.108), (.208, .074, -.084)],
+            [(-.004, -.030, -.212), (.062, .002, -.212), (.122, .034, -.190), (.170, .058, -.146), (.198, .070, -.108), (.208, .078, -.084)],
+            [(-.004, .116, -.212), (.070, .106, -.208), (.136, .094, -.180), (.180, .086, -.136), (.200, .082, -.102), (.208, .081, -.084)]]
+# Noor's loose curls on the forehead, drawn off her sheet: where each runs, seen from the front (right side, then left side as seen).
+CURLED = {1: [[(.012, .098), (.036, .082), (.058, .062), (.068, .038), (.060, .018), (.040, .016), (.030, .032), (.038, .046), (.050, .042)],
+              [(.074, .080), (.096, .062), (.106, .038), (.098, .012), (.106, -.010), (.126, -.012), (.132, .004)],
+              [(.118, .050), (.138, .030), (.144, .004), (.136, -.020), (.146, -.040), (.160, -.036)]],
+          -1: [[(.020, .096), (.040, .078), (.044, .054), (.058, .034), (.078, .034), (.088, .052), (.078, .064)],
+               [(.066, .078), (.088, .058), (.090, .032), (.104, .012), (.124, .016), (.128, .032)],
+               [(.110, .054), (.130, .036), (.132, .008), (.146, -.012), (.162, -.004)],
+               [(.134, .024), (.150, .004), (.148, -.022), (.160, -.042), (.172, -.034)]]}
+SAMI = [[(-.012, .264, -.050), (-.014, .274, .030), (-.016, .258, .102), (-.014, .214, .154), (-.012, .140, .172), (-.008, .080, .174)],
+        [(.010, .264, -.050), (.070, .262, .010), (.126, .230, .070), (.152, .160, .116), (.162, .074, .116), (.160, .008, .092)],
+        [(.012, .262, -.055), (.090, .250, -.040), (.166, .196, -.024), (.202, .116, -.012), (.206, .038, -.002), (.194, -.022, .006)],
+        [(.010, .260, -.060), (.074, .242, -.110), (.134, .174, -.160), (.168, .076, -.172), (.164, -.026, -.150), (.146, -.096, -.120)],
+        [(-.004, .258, -.065), (-.008, .236, -.140), (-.008, .162, -.200), (-.008, .052, -.220), (-.008, -.050, -.202), (-.008, -.118, -.164)]]
+CURLS = [(.014, .128, .156, .038), (.042, .122, .154, .044), (.070, .108, .146, .046), (.098, .086, .130, .054), (.122, .060, .108, .070),
+         (.144, .030, .084, .092), (.162, .002, .056, .108), (.176, -.018, .030, .112), (.186, -.030, .004, .100)]
+
+
+# ------------------------------------------------------------------------------------------------------- small helpers
+def clamp(x, a=0., b=1.):
+    return max(a, min(b, x))
+
+
+def ease(a, b, x):
+    t = clamp((x - a) / (b - a))
+    return t * t * (3 - 2 * t)
+
+
+def power(x, p):
+    return max(0., x) ** p
+
+
+def bump(x, y, sx, sy):
+    return exp(-(x / sx) ** 2 - (y / sy) ** 2)
+
+
+def rgb(code):
+    """A colour as people write it (sRGB hex) as light (linear), which is what glTF vertex colours are."""
+    c = np.array([int(code[i:i + 2], 16) / 255 for i in (0, 2, 4)])
+    return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
+
+
+def spline(points):
+    """A smooth curve through every point; t runs from 0 to 1."""
+    p = np.array(points, float)
+    p = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]])
+    n = len(points) - 1
+
+    def at(t):
+        f = clamp(t) * n
+        i = min(n - 1, int(f))
+        u = f - i
+        a, b, c, d = p[i:i + 4]
+        return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+    return at
+
+
+def curve(points, soft=.03):
+    """A line through the given points without a corner, for whole columns of numbers; it ends where the points end."""
+    p = np.array(points, float)
+    g = np.linspace(p[0, 0], p[-1, 0], 401)
+    line, reach = np.interp(g, *p.T), max(1, int(soft * 400))
+    bell = np.exp(-(np.arange(-3 * reach, 3 * reach + 1) / reach) ** 2 / 2)
+    line = np.convolve(np.pad(line, 3 * reach, 'reflect', reflect_type='odd'), bell / bell.sum(), 'valid')
+    return lambda x: np.interp(x, g, line)
+
+
+def comb(guides, side=1):
+    """Hair guides as one sheet: k runs across the head, t from root to tip."""
+    curves = [spline([(x * side * (.97 - .09 * ease(.02, .12, y)), y * (.90 - .11 * ease(.10, .24, y) if y > 0 else 1),
+                       z * (1 - .20 * ease(.12, .22, y)) if z > 0 else z) for x, y, z in g]) for g in guides]
+    n = len(curves)
+
+    def at(k, t):
+        f = clamp(k) * (n - 1)
+        i = min(n - 2, int(f))
+        u = f - i
+        a, b, c, d = (curves[clamp(j, 0, n - 1)](t) for j in (i - 1, i, i + 1, i + 2))
+        return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u ** 3)
+    return at
+
+
+def unit(v):
+    return v / max(1e-9, float(np.linalg.norm(v)))
+
+
+class Part:
+    """Points, quads, their cloth coordinates and dyes, gathered before they become a Blender mesh."""
+
+    def __init__(self):
+        self.v, self.f, self.uv, self.c, self.m, self.n = [], [], [], [], [], {}
+
+    def grid(self, cols, rows, at, mat, dye, uv=(1, 1), wrap=False, shade=None):
+        """A sheet of quads: at(u, v) gives its points, v runs down; `wrap` closes it into a cylinder."""
+        n0, w = len(self.v), cols if wrap else cols + 1
+        for j in range(rows + 1):
+            for i in range(w):
+                u, v = i / cols, j / rows
+                self.v.append(at(u, v))
+                self.c.append(dye * (shade(u, v) if shade else 1))
+        for j in range(rows):
+            for i in range(cols):
+                a, b = n0 + j * w + i, n0 + j * w + (i + 1) % w
+                self.f.append((a, a + w, b + w, b))
+                q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
+                self.uv.append([(s / cols * uv[0], (1 - t / rows) * uv[1]) for s, t in q])
+                self.m.append(mat)
+        return self
+
+    def lock(self, path, wide, deep, dye, lies_on=(0, .02, -.01), segments=16, around=6, shade=None, twist=0., mat='wool',
+             tile=WOOL_TILE, rough=0.):
+        """A flat tapered tube along a path: a lock of hair, a strand, a cord. The fibres of the map run along it."""
+        n0, long, before = len(self.v), 0., None
+        for j in range(segments + 1):
+            t = j / segments
+            p, d = path(t), unit(path(min(1, t + .01)) - path(max(0, t - .01)))
+            o = p - (lies_on(t) if callable(lies_on) else np.array(lies_on))
+            o = unit(o - d * np.dot(o, d))
+            s, w, h, k = np.cross(d, o), wide(t), deep(t), shade(t) if shade else 1
+            long += 0 if before is None else float(np.linalg.norm(p - before))
+            before = p
+            for i in range(around):
+                a = i / around * TAU
+                f = 1 + rough * (.40 * sin(a * 3 + long * 260) + .35 * sin(a * 2 - long * 410 + 2) + .45 * sin(a * 5 + long * 730 + 4)) if rough else 1
+                self.v.append(p + (s * cos(a) * w + o * sin(a) * h) * f)
+                self.c.append(dye * k * (.26 + .74 * ease(-.35, .95, sin(a))))
+            if j:
+                for i in range(around):
+                    a, b = n0 + (j - 1) * around + i, n0 + (j - 1) * around + (i + 1) % around
+                    self.f.append((a, a + around, b + around, b))
+                    x, y = (last / tile * twist, last / tile), (long / tile * twist, long / tile)
+                    self.uv.append([(i / around + x[0], x[1]), (i / around + y[0], y[1]),
+                                    ((i + 1) / around + y[0], y[1]), ((i + 1) / around + x[0], x[1])])
+                    self.m.append(mat)
+            last = long
+        return self
+
+    def strip(self, path, wide, dye, lies_on, which, segments=14, lift=.22, shade=None, mat='lock'):
+        """A slightly arched ribbon that carries a picture of a loose lock: this is what makes the hair soft."""
+        n0 = len(self.v)
+        for j in range(segments + 1):
+            t = j / segments
+            p, d = path(t), unit(path(min(1, t + .02)) - path(max(0, t - .02)))
+            o = p - (lies_on(t) if callable(lies_on) else np.array(lies_on))
+            o = unit(o - d * np.dot(o, d))
+            s, w = np.cross(o, d), wide(t)
+            for k in (-1, 0, 1):
+                self.v.append(p + s * k * w + o * (lift * w * (1 - k * k)))
+                self.c.append(np.clip(dye * (shade(t) if shade else 1), 0, 1))
+            if j:
+                for i in (0, 1):
+                    a = n0 + (j - 1) * 3 + i
+                    self.f.append((a, a + 3, a + 4, a + 1))
+                    q = [(i, j - 1), (i, j), (i + 1, j), (i + 1, j - 1)]
+                    self.uv.append([((which % 4 + .02 + x * .48) / 4, y / segments) for x, y in q])
+                    self.m.append(mat)
+        return self
+
+    def face_out(self, start, middle):
+        """Turns the quads added since `start` so that they look away from `middle`."""
+        q = self.f[start:]
+        a, b, c = (np.array([self.v[f[i]] for f in q]) for i in (0, 1, 2))
+        if np.sum(np.cross(b - a, c - a) * (a - middle)) < 0:
+            self.f[start:], self.uv[start:] = [f[::-1] for f in q], [u[::-1] for u in self.uv[start:]]
+
+    def stitches(self, sewn):
+        """Each stitch is a small raised grain of thread lying on the cloth."""
+        for a, b, out, wide, dye in sewn:
+            along, n0 = b - a, len(self.v)
+            side, mid = unit(np.cross(out, along)), (a + b) / 2
+            if GAME:                                                            # a small ridge, open below
+                for t, r in ((-.5, .35), (0, 1), (.5, .35)):
+                    for k in (-1, 0, 1):
+                        self.v.append(mid + along * t + side * k * wide * r + out * (wide * (1.1 if k == 0 else .1) * r))
+                        self.c.append(dye * (1 if k == 0 else .74))
+                for j in (0, 3):
+                    for k in (0, 1):
+                        self.f.append((n0 + j + k, n0 + j + k + 3, n0 + j + k + 4, n0 + j + k + 1))
+                        self.uv.append([(0, 0)] * 4)
+                        self.m.append('thread')
+                continue
+            for t, r in ((-.5, .2), (-.26, .92), (.26, .92), (.5, .2)):
+                for k in range(4):
+                    q = (k + .5) / 4 * TAU
+                    self.v.append(mid + along * t + side * cos(q) * wide * r +
+                                  out * (sin(q) * wide * r * .75 + wide * .35 * (1 - 4 * t * t)))
+                    self.c.append(dye * (.78 + .22 * max(0, sin(q))))
+            for j in range(3):
+                for k in range(4):
+                    p, q = n0 + j * 4 + k, n0 + j * 4 + (k + 1) % 4
+                    self.f.append((p, q, q + 4, p + 4))
+                    self.uv.append([(0, 0)] * 4)
+                    self.m.append('thread')
+        return self
+
+    def move(self, matrix, start=0):
+        """Turns and shifts everything added since `start`."""
+        m = np.array(matrix)
+        for i in range(start, len(self.v)):
+            self.v[i] = m[:3, :3] @ np.asarray(self.v[i]) + m[:3, 3]
+            if i in self.n:
+                self.n[i] = unit(m[:3, :3] @ self.n[i])
+        return self
+
+
+# --------------------------------------------------------------------------- needlework: at(s, t) is a place on the cloth
+def sew(at, s0, t0, s1, t1, wide, dye):
+    e, s, t = .002, (s0 + s1) / 2, (t0 + t1) / 2
+    out = np.cross(at(s + e, t) - at(s - e, t), at(s, t + e) - at(s, t - e))
+    return at(s0, t0), at(s1, t1), unit(out), wide, dye
+
+
+def flower(at, s, t, r, petals, wide, dye, heart):
+    ring = [(i + .5) / petals * TAU for i in range(petals)]
+    return [sew(at, s + cos(a) * r * .26, t + sin(a) * r * .26, s + cos(a) * r, t + sin(a) * r, wide, dye) for a in ring] + \
+        [sew(at, s - r * .13, t, s + r * .13, t, wide * 1.1, heart)]
+
+
+def leaves(at, s, t, angle, long, wide, dye):
+    return [sew(at, s, t, s + cos(angle + d) * long, t + sin(angle + d) * long, wide, dye) for d in (-.75, .75)]
+
+
+def garland(at, half, petal, leaf, heart):
+    out = flower(at, 0, .002, .0265, 8, .0046, petal, heart)
+    for side in (-1, 1):
+        path = [(side * (.034 + (half - .034) * i / 11), .0055 * sin((.034 + (half - .034) * i / 11) * side / half * TAU))
+                for i in range(12)]
+        out += [sew(at, *path[i], *path[i + 1], .0017, leaf) for i in range(11)]
+        for i, up in ((1, 1), (2, -1), (3, 1), (8, -1), (9, 1), (10, -1)):
+            out += leaves(at, path[i][0], path[i][1] + .001 * up, up * pi / 2 - side * .55 * up, .015, .0034, leaf)
+        out += flower(at, *path[6], .0185, 6, .0040, petal, heart)
+        out += leaves(at, *path[11], 0 if side > 0 else pi, .013, .0032, petal)
+    return out
+
+
+def sprig(at, tall, petal, leaf):
+    y = [-tall / 2 + tall * i / 6 for i in range(7)]
+    out = [sew(at, 0, y[i], 0, y[i + 1], .0017, leaf) for i in range(6)]
+    for i in range(1, 6):
+        long = .0165 - .0012 * i
+        out += [sew(at, s * .0015, y[i] - .002, s * long, y[i] + long * .62, .0034, petal if i % 2 else leaf) for s in (-1, 1)]
+    return out + [sew(at, 0, tall / 2 - .002, 0, tall / 2 + .017, .0040, petal)]
+
+
+def running(at, a, b, count, wide, dye):
+    step = (b - a) / count
+    return [sew(at, a + step * i, 0, a + step * (i + .56), 0, wide, dye) for i in range(count)]
+
+
+def braid(at, a, b, count, high, wide, dye):
+    step = (b - a) / count
+    return [sew(at, a + step * i, 0, a + step * (i + 1.25), h, wide, dye) for i in range(count) for h in (high, -high)]
+
+
+# --------------------------------------------------------------------------------- node materials, written as arithmetic
+class Node:
+    """A number flowing through a node tree. `a * b + sin(c)` builds the Math nodes for it."""
+    tree = None
+
+    def __init__(self, socket):
+        self.socket = socket
+
+    @staticmethod
+    def math(op, *values):
+        n = Node.tree.nodes.new('ShaderNodeMath')
+        n.operation = op
+        for slot, value in zip(n.inputs, values):
+            if isinstance(value, Node):
+                Node.tree.links.new(value.socket, slot)
+            else:
+                slot.default_value = value
+        return Node(n.outputs[0])
+
+    def __add__(self, o): return Node.math('ADD', self, o)
+    def __radd__(self, o): return Node.math('ADD', o, self)
+    def __sub__(self, o): return Node.math('SUBTRACT', self, o)
+    def __rsub__(self, o): return Node.math('SUBTRACT', o, self)
+    def __mul__(self, o): return Node.math('MULTIPLY', self, o)
+    def __rmul__(self, o): return Node.math('MULTIPLY', o, self)
+    def __truediv__(self, o): return Node.math('DIVIDE', self, o)
+    def __pow__(self, o): return Node.math('POWER', self, o)
+    def __gt__(self, o): return Node.math('GREATER_THAN', self, o)
+    def __lt__(self, o): return Node.math('LESS_THAN', self, o)
+
+
+def n_sin(x): return Node.math('SINE', x)
+def n_abs(x): return Node.math('ABSOLUTE', x)
+def n_max(a, b): return Node.math('MAXIMUM', a, b)
+def n_exp(x): return Node.math('EXPONENT', x)
+def n_floor(x): return Node.math('FLOOR', x)
+def n_pick(yes, a, b): return yes * a + (1 - yes) * b
+def n_bump(x, y, sx, sy): return n_exp(0 - (x / sx) ** 2 - (y / sy) ** 2)
+
+
+def n_ease(a, b, x):
+    t = Node.math('MINIMUM', n_max((x - a) / (b - a), 0.), 1.)
+    return t * t * (3 - 2 * t)
+
+
+def n_mix(k, a, b):
+    """Blends two colours (three numbers each) by k."""
+    return [p + (q - p) * k for p, q in zip(a, b)]
+
+
+def n_colour(three):
+    n = Node.tree.nodes.new('ShaderNodeCombineColor')
+    for slot, value in zip(n.inputs, three):
+        if isinstance(value, Node):
+            Node.tree.links.new(value.socket, slot)
+        else:
+            slot.default_value = float(value)
+    return n.outputs[0]
+
+
+def weave(u, v, threads=26):
+    """Coarse linen, over one and under one, threads of uneven thickness. Whole numbers of waves, so the tile repeats."""
+    x, y = u * threads + .10 * n_sin(v * TAU * 3), v * threads + .10 * n_sin(u * TAU * 2 + 1)
+    fx, fy = x - n_floor(x), y - n_floor(y)
+    over = n_abs(Node.math('PINGPONG', n_floor(x) + n_floor(y), 1.))
+    round_x, round_y = n_sin(fx * pi) ** .7, n_sin(fy * pi) ** .7
+    warp = round_x * n_pick(over, .62 + .38 * round_y, .42)
+    weft = round_y * n_pick(over, .42, .62 + .38 * round_x)
+    slub = .03 * n_sin(n_floor(x) * 2.4) + .03 * n_sin(n_floor(y) * 1.7 + 2) + .04 * n_sin(u * TAU * 5 + v * TAU * 3)
+    height = n_max(warp, weft)
+    return height, .70 + .30 * height + slub
+
+
+def fibres(wide, high, strands, seed, loops):
+    """Paints wool fibre by fibre, nearest on top: tone, which way each faces, and where there is nothing."""
+    r, y = np.random.default_rng(seed), np.arange(high)
+    top, tone, face = np.full((high, wide), -9.), np.full((high, wide), .62), np.zeros((high, wide))
+    for x, thick, depth, light, wave, begin, end in strands(r):
+        line = x + sum(a * np.sin(TAU * n * y / high + p) for n, a, p in wave)
+        for k in range(-math.ceil(thick) - 1, math.ceil(thick) + 2):
+            col = np.floor(line).astype(int) + k
+            d = (col + .5 - line) / thick
+            on = (np.abs(d) < 1) & (y >= begin * high) & (y < end * high)
+            if not loops:
+                on &= (col >= 0) & (col < wide)
+            rows, cols = y[on], col[on] % wide
+            round_ = np.sqrt(1 - d[on] ** 2)
+            front = depth + round_ * .15 > top[rows, cols]
+            rows, cols, round_, d = rows[front], cols[front], round_[front], d[on][front]
+            top[rows, cols], face[rows, cols] = depth + round_ * .15, d
+            tone[rows, cols] = light * (.52 + .48 * round_) * (.60 + .48 * depth)
+    return tone, face, (top > -9).astype(float)
+
+
+def halve(a):
+    return (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4
+
+
+def wool_pictures(bakery):
+    """One seamless piece of combed wool for plaits, curls and the cap; four loose locks with frayed edges, side by side."""
+    def combed(r):
+        for _ in range(2300):
+            clump = r.integers(0, 24)
+            wave = [(2, 9 + 3 * sin(clump * 2.1), clump * 1.7), (r.integers(2, 6), r.uniform(6, 24), r.uniform(0, 6)), (r.integers(7, 18), r.uniform(1, 4.5), r.uniform(0, 6))]
+            yield (clump * 1024 / 24 + r.normal(21, 24), r.uniform(1.0, 2.0), r.random(), r.uniform(.66, 1.42), wave, 0, 1)
+    tone, face, _ = fibres(1024, 1024, combed, 5, True)
+    px = np.ones((512, 512, 4))
+    px[..., :3] = np.clip(halve(tone), 0, 1)[..., None]
+    bakery.images['wool'] = bakery.picture('wool', px, 'JPEG')
+    px[..., 0], px[..., 1] = .5 + .36 * halve(face), .5
+    px[..., 2] = .5 + .5 * np.sqrt(np.clip(1 - (px[..., 0] * 2 - 1) ** 2, 0, 1))
+    bakery.images['wool-relief'] = bakery.picture('wool-relief', px, 'JPEG', 'Non-Color')
+    parts = []
+    for i in range(4):
+        def loose(r):
+            for n in range(190):
+                x = r.normal(0, .15 if n < 140 else .25)
+                wave = [(1, r.normal(9, 3), i * 1.3), (2, r.normal(6, 3), i * 2.1 + .4), (r.integers(3, 9), r.uniform(1, 6), r.uniform(0, 6))]
+                yield (128 + np.clip(x, -.42, .42) * 256, r.uniform(1.4, 2.4), r.random(), r.uniform(.62, 1.42), wave,
+                       max(0, r.normal(.0, .03)), min(1, r.normal(.86 - abs(x) * .7, .12)))
+        parts.append([halve(q) for q in fibres(256, 1024, loose, 40 + i, False)])
+    px = np.ones((512, 512, 4))
+    px[..., :3], px[..., 3] = np.clip(np.hstack([p[0] for p in parts]), 0, 1)[..., None], np.hstack([p[2] for p in parts])
+    bakery.images['lock'] = bakery.picture('lock', px)
+    px[..., 0], px[..., 1], px[..., 3] = .5 + .36 * np.hstack([p[1] for p in parts]), .5, 1
+    px[..., 2] = .5 + .5 * np.sqrt(np.clip(1 - (px[..., 0] * 2 - 1) ** 2, 0, 1))
+    bakery.images['lock-relief'] = bakery.picture('lock-relief', px, 'JPEG', 'Non-Color')
+
+
+def loose_pictures(bakery):
+    """Two pictures with clear ground: four soft wisps side by side, and a tuft of down."""
+    parts = []
+    for i in range(4):
+        def wisp(r):
+            for _ in range(96):
+                x = r.normal(0, .17)
+                wave = [(1, r.normal(10, 8), i * 1.3), (2, r.normal(0, 7), r.uniform(0, 6))]
+                yield 128 + np.clip(x, -.40, .40) * 256, r.uniform(1.3, 2.4), r.random(), r.uniform(.72, 1.42), wave, max(0, r.normal(.02, .05)), np.clip(r.normal(.84 - abs(x) * .6, .16), .25, 1)
+        parts.append([halve(q) for q in fibres(256, 1024, wisp, 90 + i, False)])
+    px = np.ones((512, 512, 4))
+    px[..., :3], px[..., 3] = np.clip(np.hstack([p[0] for p in parts]), 0, 1)[..., None], np.hstack([p[2] for p in parts])
+    bakery.images['wisp'] = bakery.picture('wisp', px)
+
+    def down(r):                                                                # a tuft of short hairs, rooted along the lower edge
+        for _ in range(30):
+            lean = r.normal(0, 70)
+            yield r.uniform(60, 964), r.uniform(1.8, 3.2), r.random(), r.uniform(.95, 1.5), [(.25, lean, 0), (r.uniform(.5, 1.6), r.uniform(4, 26), r.uniform(0, 6))], 0, np.clip(r.normal(.55, .22), .2, 1)
+    tone, _, solid = fibres(1024, 512, down, 64, False)
+    px = np.ones((256, 512, 4))
+    px[..., :3], px[..., 3] = np.clip(halve(np.where(solid > 0, tone, 1.)), 0, 1)[..., None], halve(solid) * (1 - .8 * np.linspace(0, 1, 256)[:, None] ** 2)
+    bakery.images['down'] = bakery.picture('down', px)
+
+    def spun(r):                                                                # the halo: many very fine crimped hairs, few of them long
+        for _ in range(44):
+            yield r.uniform(60, 964), r.uniform(1.2, 2.0), r.random(), r.uniform(.95, 1.35), [(.25, r.normal(0, 90), 0), (r.uniform(.8, 2.6), r.uniform(5, 24), r.uniform(0, 6))], 0, np.clip(.25 + r.exponential(.28), .2, 1)
+    tone, _, solid = fibres(1024, 512, spun, 77, False)
+    px, edge = np.ones((256, 512, 4)), np.clip(np.minimum(np.arange(512), np.arange(512)[::-1]) / 50, 0, 1)
+    px[..., :3], px[..., 3] = np.clip(halve(np.where(solid > 0, tone, 1.)), 0, 1)[..., None], .70 * halve(solid) * (np.clip(np.linspace(0, 5, 256), 0, 1) * (1 - np.linspace(0, 1, 256) ** 1.6))[:, None] * edge
+    bakery.images['halo'] = bakery.picture('halo', px)
+
+
+def hide(u, v):
+    """Old leather: a fine pebble, soft worn patches, a few creases."""
+    def cloud(scale, detail):
+        n, c = Node.tree.nodes.new('ShaderNodeTexNoise'), n_colour((u, v, 0.))
+        n.inputs['Scale'].default_value, n.inputs['Detail'].default_value = scale, detail
+        Node.tree.links.new(c, n.inputs['Vector'])
+        return Node(n.outputs[0])
+    pebble, worn = cloud(60, 2), cloud(5, 4)
+    return pebble * .5 + worn, .45 + .85 * n_ease(.34, .68, worn) * (.8 + .4 * pebble)
+
+
+def crochet(u, v):
+    """One scallop of lace: a band of chain stitch, a row of round holes, a fan of spokes. Gives tone and thread or hole."""
+    x, d = u * 2 - 1, 1 - v
+    rope = .84 + .16 * (.5 + .5 * n_sin((u * 8 + d * 3) * TAU))
+    across = Node.math('MINIMUM', n_abs(n_abs(x) - 1), n_abs(x))
+    hole = Node.math('SQRT', (across * 1.05) ** 2 + ((d - .33) * 2.2) ** 2) < .27
+    dy = (d - .42) * 2
+    r, a = Node.math('SQRT', x * x + dy * dy), Node.math('ARCTAN2', x, dy)
+    spoke = n_sin(a * 10 + pi / 2)
+    fan = n_pick((r > .76) + (r < .30) > .5, 1., spoke > -.12) * (r < .97 + .05 * n_sin(a * 11 + pi / 2))
+    return rope, n_pick(d < .15, 1., n_pick(d < .50, 1 - hole, fan))
+
+
+def painted_face(d, x, y, z):
+    """The painter's work on the front, plain bisque behind the ears, a little uneven everywhere."""
+    front = n_ease(-.02, .03, z)
+    skin = [float(c) for c in rgb(d['skin'])]
+    noise = Node.tree.nodes.new('ShaderNodeTexNoise')
+    noise.inputs['Scale'].default_value = 14
+    mottle = (Node(noise.outputs[0]) - .5) * .04 + 1
+    tree, place = Node.tree, Node.tree.nodes.new('ShaderNodeCombineXYZ')
+    for i, q in enumerate((x, y)):
+        tree.links.new((q / SPAN + .5).socket, place.inputs[i])
+    picture, parts = tree.nodes.new('ShaderNodeTexImage'), tree.nodes.new('ShaderNodeSeparateColor')
+    picture.image, picture.interpolation, picture.extension = face_paint(d), 'Cubic', 'EXTEND'
+    tree.links.new(place.outputs[0], picture.inputs[0])
+    tree.links.new(picture.outputs[0], parts.inputs[0])
+    return [mottle * (Node(parts.outputs[i]) * front + skin[i] * (1 - front)) for i in range(3)]
+
+
+def face_paint(d, n=2048):
+    """Painted the way doll makers do it: washes first, then the lids, single hairs for brows and lashes, last the lips.
+
+    Everything is measured from the middle between the eyes in RULERs: a outwards, v down."""
+    g = ((np.arange(n) + .5) / n - .5) * SPAN
+    x, y = np.meshgrid(g, g)
+    a, v, r = np.abs(x) / RULER, (EYE[1] - y) / RULER, np.random.default_rng(len(d['hair']) + int(d['hair'], 16))
+    c = np.ones((n, n, 1)) * rgb(d['skin'])
+
+    def over(k, colour):
+        nonlocal c
+        c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
+
+    def spot(u, w, wide, high):
+        return np.exp(-((a - u) / wide) ** 2 - ((v - w) / high) ** 2)
+
+    def hair(points, thick, k, colour):
+        """One stroke of a fine brush through three points, thin at its end, only where it is."""
+        p = [np.array(q) for q in points]
+        for s, e, w0, w1 in ((p[0], p[1], 1., .85), (p[1], p[2], .85, .25)):
+            box = [np.array([min(s[i], e[i]) - .02, max(s[i], e[i]) + .02]) for i in (0, 1)]
+            i, j = (np.clip((q * RULER / SPAN + .5) * n, 0, n).astype(int) for q in (box[0], EYE[1] / RULER - box[1][::-1]))
+            gx, gv, q = g[i[0]:i[1]] / RULER, (EYE[1] - g[j[0]:j[1]]) / RULER, e - s
+            gx, gv = np.meshgrid(gx, gv)
+            f = np.clip(((gx - s[0]) * q[0] + (gv - s[1]) * q[1]) / (q @ q), 0, 1)
+            far = np.hypot(gx - s[0] - f * q[0], gv - s[1] - f * q[1]) / (thick * (w0 + (w1 - w0) * f))
+            m = (k * np.clip(1.5 - far, 0, 1))[..., None]
+            c[j[0]:j[1], i[0]:i[1]] = c[j[0]:j[1], i[0]:i[1]] * (1 - m) + rgb(colour) * m
+    # washes: rose on the cheeks in two coats, a breath of it on nose, chin and lids; the edge is never seen
+    ends = glide(1.10, .98, a)
+    over(.52 * ends * spot(.70, .53, .30, .25), 'e0735f')
+    over(.26 * ends * spot(.73, .55, .18, .15), 'd95f4e')
+    over(.26 * spot(0, .32, .17, .12), 'e08372')
+    over(.12 * spot(0, .97, .20, .10), 'e08372')
+    over(.22 * ends * spot(.52, -.24, .26, .10), 'c97f66')
+    over(.34 * glide(-.12, -.62, v), 'd3a08a')                                   # the forehead takes the most light: a thin coat keeps it from going chalky
+    # the lids: a pale roll, the crease above it as a soft copper line, a dark line at the lashes, a light wet edge below
+    u, w = x / RULER, -(v - 0)
+    u = np.abs(u) - EYE[0] / RULER
+    ways = np.arctan2(w, u)
+    out = np.hypot(u, w) - lid_edge(u, w) / RULER
+    up = glide(-.30, .30, np.sin(ways + .12))
+    outer = glide(-.9, .7, np.cos(ways))
+    over(.14 * up * np.exp(-((out - .022) / .012) ** 2), 'edbda8')
+    over(.30 * up * np.exp(-((out - .043) / .0130) ** 2), '8a4b34')
+    over(.24 * up * np.exp(-(np.clip(out - .043, 0, 1) / .085) ** 2) * glide(.020, .050, out), 'b0694f')
+    over(.92 * up * np.exp(-(np.clip(out, 0, 1) / .0125) ** 2), '24110a')
+    over(.30 * (1 - up) * np.exp(-((out - .014) / .010) ** 2), 'f6d6c6')
+    over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
+    over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
+    # nose: two soft warm nostrils and the fold round each wing; the groove; the shade under the lower lip
+    over(.74 * np.exp(-(((a - .088) / .031) ** 2 + ((v - .380 - .10 * (a - .088)) / .017) ** 2) ** 1.3), '6e2a1c')
+    wing = np.hypot((a - .110) / .086, (v - .325) / .082)
+    over(.28 * np.exp(-((wing - 1) / .14) ** 2) * glide(.09, .16, a) * glide(.25, .34, v), 'a55e44')
+    over(.16 * np.exp(-(a / .10) ** 2 - ((v - .425) / .022) ** 2), 'a55e44')
+    # lips: the upper one darker, for it lies in its own shade; no outline
+    ax, lift = a, y / RULER - LIPS / RULER - MOUTH[0](a)
+    high, low, inside = MOUTH[1](a) * (a < .200), MOUTH[2](a) * (a < .190), glide(.232, .120, a)
+    top, under = (glide(-.030, .034, high - lift) * (lift > 0) * (high > 0)), glide(-.036, .040, low + lift) * (lift <= 0) * (low > 0)
+    over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.17, .08, a), 'fbe3d6')
+    over(.80 * top * glide(0, .034, high), 'c05340')
+    over(.80 * under * glide(0, .044, low), 'ee8a74')
+    over(.35 * under * np.exp(-(a / .10) ** 2 - ((lift + .040) / .022) ** 2), 'f8b09c')
+    over(.30 * np.exp(-((lift + low + .020) / .018) ** 2) * glide(.15, .06, a), 'a9694f')
+    over(.26 * np.exp(-((lift - .010) / .018) ** 2) * glide(.20, .12, a), '9c5a4c')
+    over(.72 * inside * np.exp(-(lift / .0090) ** 2), '7c4238')
+    over(.08 * np.exp(-((a - .228) / .030) ** 2 - ((lift - .002) / .024) ** 2), '94523d')                  # the small pit at each corner
+    # brows: a breath of colour, then hair by hair, upright by the nose and lying down outwards
+    spine = spline([(q, w) for q, w in BROW])
+    way = np.array([spine(q) for q in np.linspace(0, 1, 60)])
+    small = np.zeros((n // 8, n // 8))
+    for i, q in enumerate(way):
+        small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / (.040 - .022 * i / 59)) ** 2) * glide(0, .2, i / 59 + .06))
+    over(.50 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
+    for side in (-1, 1):
+        for i in range(120):
+            f = r.random() ** .9
+            (q, w), (q1, w1) = spine(f)[:2], spine(min(1, f + .05))[:2]
+            along = math.atan2(w1 - w, q1 - q) if f < .95 else .62
+            lean = along - (1.05 - .95 * f ** .6) + r.normal(0, .10)
+            thick = (.029 - .017 * f) * r.uniform(-1, 1)
+            long = r.uniform(.045, .075) * (1 - .25 * f)
+            q, w = q - sin(along) * thick - .3 * long * cos(lean), w + cos(along) * thick - .3 * long * sin(lean)
+            mid = (q + .55 * long * cos(lean), w + .55 * long * sin(lean))
+            tip = (mid[0] + .50 * long * cos(lean + .28), mid[1] + .50 * long * sin(lean + .28))
+            hair([(side * q, w), (side * mid[0], mid[1]), (side * tip[0], tip[1])], .0038, r.uniform(.22, .55), d['brow'])
+        for i in range(26):                                                     # lashes: a small fan at the outer corner, a few faint ones below
+            top_, f = i < 14, (i % 14) / 13
+            turn_ = (-.10 + 1.05 * f if top_ else -.62 - 1.15 * ((i - 14) / 11)) + r.normal(0, .03)
+            edge = float(lid_edge(math.cos(turn_), math.sin(turn_))) / RULER
+            long, lean = (r.uniform(.050, .072) * (1 - .45 * f), turn_ - .55 + .25 * f) if top_ else (r.uniform(.022, .036), turn_ + .30)
+            root = np.array([EYE[0] / RULER + cos(turn_) * edge, -sin(turn_) * edge])
+            mid = root + .55 * long * np.array([cos(lean), -sin(lean)])
+            tip = mid + .50 * long * np.array([cos(lean + .5), -sin(lean + .5)])
+            hair([(side * q[0], q[1]) for q in (root, mid, tip)], .0040 if top_ else .0026, .70 if top_ else .42, '3a1d12')
+    px = np.ones((n, n, 4), np.float32)
+    px[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055)
+    image = bpy.data.images.new('paint', n, n)
+    image.pixels.foreach_set(px.ravel())
+    image.update()
+    image.pack()
+    return image
+
+
+def face_relief(d, x, y):
+    """What is too fine for the mesh: the bisque's grain."""
+    grain = Node.tree.nodes.new('ShaderNodeTexNoise')
+    grain.inputs['Scale'].default_value = 420
+    return .00010 * Node(grain.outputs[0])
+
+
+class Bakery:
+    """Turns node materials into pictures with Cycles."""
+
+    def __init__(self, folder):
+        self.folder, self.images = folder, {}
+        s = bpy.context.scene
+        s.render.engine = 'CYCLES'
+        s.cycles.device, s.cycles.samples, s.cycles.use_denoising = 'CPU', 4, False
+        s.render.threads_mode, s.render.threads = 'FIXED', 4                    # leaves the rest of the machine alone
+        s.world = s.world or bpy.data.worlds.new('World')
+
+    def bake(self, name, obj, size, colour=None, height=None, deep=.001, kind='JPEG'):
+        """Bakes a colour, or the slope of a height, into a picture through the object's own UV map."""
+        mat = bpy.data.materials.new('bake-' + name)
+        mat.use_nodes = True
+        Node.tree = tree = mat.node_tree
+        tree.nodes.clear()
+        out = tree.nodes.new('ShaderNodeOutputMaterial')
+        if colour:
+            glow = tree.nodes.new('ShaderNodeEmission')
+            tree.links.new(n_colour(colour()), glow.inputs['Color'])
+            tree.links.new(glow.outputs[0], out.inputs['Surface'])
+        else:
+            bsdf, relief = tree.nodes.new('ShaderNodeBsdfPrincipled'), tree.nodes.new('ShaderNodeBump')
+            relief.inputs['Distance'].default_value = deep
+            tree.links.new(height().socket, relief.inputs['Height'])
+            tree.links.new(relief.outputs[0], bsdf.inputs['Normal'])
+            tree.links.new(bsdf.outputs[0], out.inputs['Surface'])
+        image = bpy.data.images.new(name, size, size, alpha=False)
+        image.colorspace_settings.name = 'sRGB' if colour else 'Non-Color'
+        target = tree.nodes.new('ShaderNodeTexImage')
+        target.image = image
+        tree.nodes.active = target
+        kept = [slot.material for slot in obj.material_slots]
+        obj.data.materials.clear()
+        obj.data.materials.append(mat)
+        select([obj])
+        bpy.ops.object.bake(type='EMIT' if colour else 'NORMAL', margin=8, use_clear=True)
+        obj.data.materials.clear()
+        for m in kept:
+            obj.data.materials.append(m)
+        bpy.data.materials.remove(mat)
+        self.images[name] = self.keep(image, kind)
+        return self.images[name]
+
+    def keep(self, image, kind):
+        """Through a file, so the exporter packs a small JPEG where no transparency is needed."""
+        path = os.path.join(self.folder, image.name + ('.jpg' if kind == 'JPEG' else '.png'))
+        image.filepath_raw, image.file_format = path, kind
+        image.save()
+        name, space = image.name, image.colorspace_settings.name
+        bpy.data.images.remove(image)
+        image = bpy.data.images.load(path)
+        image.name, image.colorspace_settings.name = name, space
+        return image
+
+    def tile(self, name, pattern, deep, wide, size=512):
+        """A repeating piece of stuff, baked from a flat square of that size: its colour and its slope."""
+        bpy.ops.mesh.primitive_plane_add(size=wide)
+        plane = bpy.context.object
+
+        def place():
+            n = Node.tree.nodes.new('ShaderNodeTexCoord')
+            s = Node.tree.nodes.new('ShaderNodeSeparateXYZ')
+            Node.tree.links.new(n.outputs['UV'], s.inputs[0])
+            return Node(s.outputs[0]), Node(s.outputs[1])
+
+        def tone():
+            t = pattern(*place())[1]
+            return [t, t * .985, t * .965]
+        self.bake(name, plane, size, colour=tone)
+        self.bake(name + '-relief', plane, size, height=lambda: pattern(*place())[0], deep=deep)
+        bpy.data.objects.remove(plane)
+
+    def lace(self, size=256):
+        bpy.ops.mesh.primitive_plane_add(size=1)
+        plane = bpy.context.object
+
+        def tone():
+            n = Node.tree.nodes.new('ShaderNodeTexCoord')
+            s = Node.tree.nodes.new('ShaderNodeSeparateXYZ')
+            Node.tree.links.new(n.outputs['UV'], s.inputs[0])
+            t, thread = crochet(Node(s.outputs[0]), Node(s.outputs[1]))
+            return [t, thread, 0.]
+        px = pixels(self.bake('lace-parts', plane, size, colour=tone, kind='PNG'))
+        bpy.data.objects.remove(plane)
+        out = np.ones_like(px)
+        out[..., :3], out[..., 3] = px[..., :1], (px[..., 1] > .5)
+        self.images['lace'] = self.picture('lace', out)
+
+    def picture(self, name, px, kind='PNG', space='sRGB'):
+        image = bpy.data.images.new(name, px.shape[1], px.shape[0], alpha=kind == 'PNG')
+        image.colorspace_settings.name = space
+        image.pixels.foreach_set(px.astype(np.float32).ravel())
+        return self.keep(image, kind)
+
+
+def pixels(image):
+    px = np.empty(image.size[0] * image.size[1] * 4, np.float32)
+    image.pixels.foreach_get(px)
+    return px.reshape(image.size[1], image.size[0], 4)
+
+
+def finished(name, rough, image=None, relief=None, slope=1., alpha=None, metal=0., coat=0., sheen=None):
+    """The material that leaves with the doll: pictures only, multiplied by the vertex colours, which glTF understands."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    t = m.node_tree
+    b = next(n for n in t.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Roughness'].default_value, b.inputs['Metallic'].default_value = rough, metal
+    dye = t.nodes.new('ShaderNodeVertexColor')
+    dye.layer_name = 'Color'
+    if image:
+        pic, mix = t.nodes.new('ShaderNodeTexImage'), t.nodes.new('ShaderNodeMix')
+        pic.image, mix.data_type, mix.blend_type = image, 'RGBA', 'MULTIPLY'
+        mix.inputs['Factor'].default_value = 1
+        t.links.new(pic.outputs['Color'], mix.inputs['A'])
+        t.links.new(dye.outputs['Color'], mix.inputs['B'])
+        t.links.new(mix.outputs['Result'], b.inputs['Base Color'])
+        if alpha == 'cut':                                                      # holes: glTF alphaMode MASK
+            step = t.nodes.new('ShaderNodeMath')
+            step.operation, step.inputs[1].default_value = 'GREATER_THAN', .5
+            t.links.new(pic.outputs['Alpha'], step.inputs[0])
+            t.links.new(step.outputs[0], b.inputs['Alpha'])
+        elif alpha == 'soft':                                                   # single hairs: alphaMode BLEND
+            t.links.new(pic.outputs['Alpha'], b.inputs['Alpha'])
+            m.surface_render_method = 'BLENDED'
+    else:
+        t.links.new(dye.outputs['Color'], b.inputs['Base Color'])
+    if relief:
+        pic, slopes = t.nodes.new('ShaderNodeTexImage'), t.nodes.new('ShaderNodeNormalMap')
+        pic.image, slopes.inputs['Strength'].default_value = relief, slope
+        t.links.new(pic.outputs['Color'], slopes.inputs['Color'])
+        t.links.new(slopes.outputs[0], b.inputs['Normal'])
+    if coat:
+        b.inputs['Coat Weight'].default_value, b.inputs['Coat Roughness'].default_value = coat, .06
+    if sheen is not None:                                                       # fine fibres catching light at the rim
+        b.inputs['Sheen Weight'].default_value, b.inputs['Sheen Roughness'].default_value = .5, .5
+        b.inputs['Sheen Tint'].default_value = (*sheen, 1)
+    m.use_backface_culling = name not in ('lace', 'flyaway', 'linen', 'lock')
+    return m
+
+
+# ------------------------------------------------------------------------------------------- from parts to Blender objects
+def select(objects):
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objects:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+
+
+def blender(p):
+    """Y up, Z forward (as in Three.js) to Blender's Z up; the exporter turns it back."""
+    return Vector((p[0], -p[2], p[1])) * SIZE
+
+
+def to_object(part, name, pivot=(0, 0, 0), subsurf=0):
+    """Makes the mesh about its pivot, then applies Subdivision Surface."""
+    me = bpy.data.meshes.new(name)
+    v = np.array(part.v, float) - np.array(pivot)
+    me.from_pydata([tuple(blender(p)) for p in v], [], part.f)
+    me.uv_layers.new(name='UVMap').data.foreach_set('uv', np.array([q for face in part.uv for q in face], np.float32).ravel())
+    dye = np.ones((len(v), 4), np.float32)
+    dye[:, :3] = part.c
+    me.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', dye.ravel())
+    names = sorted(set(part.m))
+    for n in names:
+        me.materials.append(MATERIALS[n])
+    me.polygons.foreach_set('material_index', [names.index(n) for n in part.m])
+    me.polygons.foreach_set('use_smooth', [True] * len(me.polygons))
+    me.update()
+    o = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(o)
+    o['pivot'] = [float(q) for q in pivot]
+    if subsurf:
+        apply(o, 'SUBSURF', levels=subsurf, render_levels=subsurf)
+    return o
+
+
+def apply(o, kind, **settings):
+    m = o.modifiers.new(kind.title(), kind)
+    for key, value in settings.items():
+        setattr(m, key, value)
+    select([o])
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    return o
+
+
+def join(name, objects):
+    select(objects)
+    if len(objects) > 1:
+        bpy.ops.object.join()
+    o = bpy.context.object
+    o.name = o.data.name = name
+    return o
+
+
+def hang(o, parent):
+    """Sets an object at its pivot, as a child of another."""
+    at = np.array(o['pivot'], float)
+    o.parent = parent
+    o.location = blender(at - (np.array(parent['pivot'], float) if parent else 0))
+    del_keys.append(o)
+    return o
+
+
+def empty(name, pivot, parent=None):
+    o = bpy.data.objects.new(name, None)
+    o.empty_display_size = .05
+    bpy.context.collection.objects.link(o)
+    o['pivot'] = [float(q) for q in pivot]
+    return hang(o, parent)
+
+
+MATERIALS, del_keys, GLASS, FRAMES = {}, [], {}, {}
+
+
+def in_head(p):
+    return np.asarray(p) * HEAD + np.array(HEAD_AT)
+
+
+def turn(x=0., y=0., z=0., at=(0, 0, 0), scale=1.):
+    """A placement in doll space: turned about x, then y, then z, scaled, moved."""
+    m = Matrix.Rotation(z, 4, 'Z') @ Matrix.Rotation(y, 4, 'Y') @ Matrix.Rotation(x, 4, 'X') @ Matrix.Scale(scale, 4)
+    m.translation = Vector([float(q) for q in at])
+    return m
+
+
+HEAD_MATRIX = turn(at=HEAD_AT, scale=HEAD)
+
+
+# ---------------------------------------------------------------------------------------------------------------- the head
+FRONT, BACK = spline([(w, y, z) for y, w, z, _ in SKULL]), spline([(b, y, 0) for y, _, _, b in SKULL])
+ROWS = np.array([FRONT(i / 600) for i in range(601)])[::-1]                     # by rising height, to look a row up
+
+
+# The levels of the face. The side view of the owner's turnaround sheet was traced; this is the skull's own line down the middle,
+# without nose and mouth: height above the eyes' line, depth behind the forehead. LEVELS holds the forms laid on it.
+MOUTH = [curve(q) for q in (SEAM, UPPER_LIP, LOWER_LIP)]
+LINE = np.array([(-.2235, -.0560), (-.2180, -.0440), (-.2120, -.0345), (-.2050, -.0300), (-.1950, -.0282), (-.1850, -.0272), (-.1650, -.0250),
+                 (-.1350, -.0222), (-.1000, -.0195), (-.0560, -.0168), (-.0350, -.0118), (-.0150, -.0058), (.0050, -.0018), (.0250, 0),
+                 (.0450, -.0012), (.0700, -.0080)])
+LINE[:, 0] = np.where(LINE[:, 0] < -.17, -.17 + (LINE[:, 0] + .17) * .908, LINE[:, 0])            # a shorter chin
+LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0014, ball=.0262, bay=-.1035, baw=.0216, bau=.0255,
+              bad=.0158, brid=.0006, brw=.0150, wing=.0060, wgx=.0220, wgy=-.1075, wgs=.0086, nost=.0020, nox=.0140, muz=.0211,
+              muy=-.1389, muw=.0320, muu=.0200, mud=.0266, phil=.0013, lipw=.0350, uph=.0140, up=.0024, lo=.0032,
+              part=.0020, corner=.0006, chin=.0010, chw=.0300, smile=.0008)
+FOREHEAD = .166
+
+
+def glide(a, b, x):
+    """ease() for whole columns of numbers."""
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def middle_line(y):
+    """The skull's depth on the centre line at height y, through the points of LINE without a corner."""
+    g = np.linspace(LINE[0, 0], LINE[-1, 0], 400)
+    line = np.interp(g, *LINE.T)
+    for _ in range(2):
+        soft = np.exp(-(np.arange(-24, 25) / 10.) ** 2 / 2)
+        line = np.convolve(np.pad(line, 24, 'reflect', reflect_type='odd'), soft / soft.sum(), 'valid')
+    return np.interp(y, g, line)
+
+
+def sculpt(d, x, y):
+    """Proportional editing, written down: each line pulls or pushes a soft round form along the line of sight."""
+    q, a = LEVELS, np.abs(x)
+
+    def form(u, v, wide, high):
+        return np.exp(-(u / wide) ** 2 - (v / high) ** 2)
+    z = d['cheeks'] * form(a - q['chx'], y - q['chy'], q['chs'], q['chs'] * .95)                         # full low cheeks
+    z = z - .0205 * (1 - np.exp(-(a / .078) ** 2)) * glide(.11, .02, y) * glide(-.235, -.175, y)      # the face wraps back towards the ears
+    z = z - .0022 * form(a - .043, y + .040, .020, .026)                                                 # the hollow beside the bridge
+    z = z - q['socket'] * form(a - EYE[0], y - EYE[1], .036, .031)                                       # sockets the glass sinks into
+    z = z + q['brow'] * form(a - .075, y + .006, .050, .020) + q['pad'] * form(a - EYE[0], y - EYE[1] + .040, .030, .012)
+    v = y - q['muy']                                                                                     # the muzzle under nose and lips
+    z = z + q['muz'] * form(x, v, q['muw'], np.where(v > 0, q['muu'], q['mud'])) + q['chin'] * d['chin'] * form(x, y + .200, q['chw'], .014)
+    v = y - q['bay']                                                                                     # nose: ball, bridge, wings, nostrils
+    z = z + q['ball'] * np.exp(-((x / q['baw']) ** 2 + (v / np.where(v > 0, q['bau'], q['bad'])) ** 2) ** 1.30) + q['brid'] * form(x, y + .075, q['brw'], .022)
+    z = z + q['wing'] * form(a - q['wgx'], y - q['wgy'], q['wgs'], q['wgs']) - q['nost'] * form(a - q['nox'], y - q['wgy'] + .0085, .0042, .0028)
+    v = y - (q['wgy'] - .012 + LIPS + q['uph']) / 2                                                      # the groove above the lip
+    z = z + q['phil'] * (.7 * form(a - .0085, v, .0050, .0090) - form(x, v, .0050, .0090))
+    z = z - q['corner'] * form(a - q['lipw'] - .002, y - LIPS - .0005, .0075, .0075)
+    z = z - q['smile'] * form(a - .031 - .018 * np.clip((-.112 - y) / .05, 0, 1), y + .134, .0090, .024)
+    a = a / RULER                                                                                         # two lips with a cupid's bow
+    v, high, low = (y - LIPS) / RULER - MOUTH[0](a), np.where(a < .200, MOUTH[1](a), 0), np.where(a < .190, MOUTH[2](a), 0)
+    r = np.clip(np.where(v > 0, v / np.maximum(high, 1e-4), -v / np.maximum(low, 1e-4)), 0, 1)
+    full = np.where(v > 0, q['up'] * glide(0, .070, high), q['lo'] * glide(0, .085, low))
+    lip = (1 - r * r) ** 1.5 * np.sqrt(np.clip(r * 1.2 + .10, 0, 1)) * full * 1.35
+    return z + lip - q['part'] * np.exp(-(v / .0135) ** 2) * glide(.225, .165, a)
+
+
+def build_skull(d):
+    """A clean quad-sphere, shaped as a cage, smoothed by Subsurf level 3, then sculpted with soft falloff."""
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges, cuts=5, use_grid_fill=True)
+    tilt = Matrix.Rotation(.50, 3, 'X')                                         # one face of the cube looks at nose and mouth
+    for v in bm.verts:
+        p = Vector([math.copysign(abs(c) ** (1.18 if abs(c) < .999 else 1), c) for c in v.co])
+        n = tilt @ p.normalized()
+        s, phi = math.acos(clamp(n.y, -1, 1)) / pi, math.atan2(n.x, n.z)
+        w, y, z = FRONT(s)
+        w *= d['wide'] * 1.025
+        v.co = (w * sin(phi), y, z * 1.02 * power(cos(phi), .88) if cos(phi) >= 0 else BACK(s)[0] * cos(phi))
+    me = bpy.data.meshes.new('Skull')
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('Skull', me)
+    bpy.context.collection.objects.link(o)
+    apply(o, 'SUBSURF', levels=3, render_levels=3)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    # The bare front as a smooth sheet of depths; then a finer mesh where nose, lips and chin need it, and the forms on top.
+    bare = BVHTree.FromBMesh(bm)
+    step, gx, gy = .004, np.arange(-.192, .1921, .004), np.arange(-.240, .2161, .004)
+    sheet = np.array([[(bare.ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))[0] or Vector((0, 0, 0))).z for x in gx] for y in gy])
+    soft = np.exp(-(np.arange(-4, 5) / 1.3) ** 2 / 2)
+    seen = (sheet > .02).astype(float)
+    for axis in (0, 1):
+        sheet, seen = (np.apply_along_axis(lambda q: np.convolve(q, soft, 'same'), axis, q) for q in (sheet * (seen if axis == 0 else 1), seen))
+    sheet = sheet / np.maximum(seen, 1e-6)
+
+    def depth(x, y):                                                            # cubic between the samples
+        u, v = (x - gx[0]) / step, (y - gy[0]) / step
+        i, j = np.floor(u).astype(int), np.floor(v).astype(int)
+        f, g = u - i, v - j
+
+        def weights(t):
+            return [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6]
+        return sum(b * a * sheet[np.clip(j + n - 1, 0, len(gy) - 1), np.clip(i + m - 1, 0, len(gx) - 1)]
+                   for n, b in enumerate(weights(g)) for m, a in enumerate(weights(f)))
+    for inside in (lambda c: abs(c.x) < .078 and -.236 < c.y < -.044,
+                   lambda c: (abs(c.x) < .034 and -.130 < c.y < -.080) or (abs(c.x) < .046 and -.186 < c.y < -.130)):
+        chosen = [f for f in bm.faces if f.normal.z > .25 and inside(f.calc_center_median())]
+        bmesh.ops.subdivide_edges(bm, edges=list({e for f in chosen for e in f.edges}), cuts=1, use_grid_fill=True)
+    front = [v for v in bm.verts if v.co.z > .012]
+    x, y, z = np.array([v.co for v in front]).T
+    w = np.interp(y, ROWS[:, 1], ROWS[:, 0]) * d['wide']
+    edge = np.minimum(1, 2.2 * np.sqrt(np.clip(1 - (x / np.maximum(w, 1e-4)) ** 2, 0, 1)))
+    k = np.clip((edge - .55) / .35, 0, 1)
+    z = z * (1 - k) + depth(x, y) * k
+    k = glide(-.2235, -.196, y) * glide(.070, .020, y)
+    z = z * (1 + ((FOREHEAD + middle_line(y)) / np.maximum(depth(x * 0, y), .03) - 1) * k) + sculpt(d, x, y) * edge
+    for v, q in zip(front, z):
+        v.co.z = q
+    for low, times in ((-.176, 10), (-.192, 14)):                               # the jaw is one round, without a seam where front and underside meet
+        chosen = [v for v in bm.verts if v.co.y < low + .06 * ease(.13, .05, v.co.z)]
+        for _ in range(times):
+            bmesh.ops.smooth_vert(bm, verts=chosen, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
+    tree = SKIN['tree'] = BVHTree.FromBMesh(bm)
+    # The back of the skull is always under wool: leave it out.
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z < -.060 and f.calc_center_median().y > .02],
+                     context='FACES')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > 0 and opening(
+        abs(f.calc_center_median().x) - EYE[0], f.calc_center_median().y - EYE[1]) < 1.52], context='FACES')
+    part = Part()
+    bm.verts.ensure_lookup_table()
+    part.v = [in_head(v.co) for v in bm.verts]
+    part.f = [tuple(v.index for v in f.verts) for f in bm.faces]
+    bm.verts.index_update()
+    part.uv = [[(0, 0)] * len(f) for f in part.f]
+    part.c = [np.ones(3) for _ in part.v]
+    part.m = ['face'] * len(part.f)
+    bm.free()
+    bpy.data.objects.remove(o)
+
+    def surface(x, y):
+        hit = tree.ray_cast(Vector((x, y, 1)), Vector((0, 0, -1)))[0]
+        return hit.z if hit else 0.
+    return part, surface
+
+
+def lid_table():
+    p = np.array(OPENING)
+    way, far = np.degrees(np.arctan2(p[:, 1], p[:, 0])) % 360, np.hypot(*p.T)
+    order = np.argsort(way)
+    line = np.interp(np.arange(-60, 420), np.concatenate([way[order] - 360, way[order], way[order] + 360]), np.tile(far[order], 3))
+    bell = np.exp(-(np.arange(-15, 16) / 4.5) ** 2 / 2)
+    return np.convolve(line, bell / bell.sum(), 'same')[60:421] * RULER
+
+
+LIDS = lid_table()
+
+
+def lid_edge(x, y):
+    """How far the lids' edge is from the middle of the eye in this direction. x grows outwards."""
+    return np.interp(np.degrees(np.arctan2(y, x)) % 360, np.arange(361), LIDS)
+
+
+def opening(x, y):
+    """0 in the middle of the eye, 1 on the edge of the lids, then on by even steps, so a lid is as wide at the corners as above."""
+    far, edge = math.hypot(x, y), float(lid_edge(x, y))
+    return far / edge if far < edge else 1 + (far - edge) / .0243
+
+
+LID = [(.90, -.0085, -.0085), (.95, -.0040, -.0040), (.985, -.0010, -.0015), (1.01, .0006, -.0001), (1.04, .0014, .0009), (1.08, .0019, .0013),
+       (1.13, .0020, .0014), (1.18, .0017, .0012), (1.22, .0011, .0009), (1.25, .0006, .0006), (1.29, .0007, .0002), (1.36, .0008, .0003),
+       (1.50, .0004, .0003), (1.70, .0002, .0002), (1.90, -.0002, -.0002), (2.05, -.0016, -.0016)]    # from the glass outwards: upper lid with the fold above it, lower lid
+
+
+def in_face(me):
+    """Every corner of the finished head in the units of the tables above."""
+    co = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('co', co)
+    co = co.reshape(-1, 3) / SIZE
+    return np.stack([co[:, 0] - HEAD_AT[0] + NECK[0], co[:, 2] + NECK[1] - HEAD_AT[1], -co[:, 1] - HEAD_AT[2]], 1) / HEAD
+
+
+def round_the_eyes(p):
+    """0 to 1: where the lids' patch lies over the skull's own skin."""
+    u, w = np.abs(p[:, 0]) - EYE[0], p[:, 1] - EYE[1]
+    ring = 1 + (np.hypot(u, w) - lid_edge(u, w)) / .0243
+    return glide(1.36, 1.50, ring) * glide(2.60, 2.20, ring) * (p[:, 2] > .05)
+
+
+def lids(part, s, surface):
+    """Bisque lids with a rolled edge that overlaps the bead: a full upper lid with its crease, a slight lower one."""
+    n, faces, around = len(part.v), len(part.m), 96
+
+    def lid(u, v):
+        ring, high, low = LID[round(v * (len(LID) - 1))]
+        a = u * TAU
+        ring = lid_edge(cos(a) * s, sin(a)) * min(ring, 1) + max(0, ring - 1) * .0243
+        x, y = s * EYE[0] + cos(a) * ring, EYE[1] + sin(a) * ring
+        z = sum(surface(x + i * .0025, y + j * .0025) for i, j in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1))) / 5
+        k = ease(-.25, .60, sin(a))
+        return np.array([x, y, z + (low + (high - low) * k) * (.55 if low > -.001 else 1)])
+    part.grid(around, len(LID) - 1, lid, 'face', np.ones(3), wrap=True)
+    part.m[faces:faces + 2 * around] = ['shade'] * (2 * around)                 # the wall behind the edge: dark, and it never shines
+    for i in range(3 * around):                                                 # lashes darken the upper edge; the lower one stays skin
+        k = ease(-.35, .25, sin((i % around) * TAU / around))
+        part.c[n + i] = rgb('a87a66') * (1 - k) + rgb('1c0d08') * k
+    return n
+
+
+def eye_picture(side):
+    """The glass bead: a soft black heart, a warm brown that grows lighter downwards as light gathers in glass, a dark rim, the lid's shade
+    over the top, and one soft window up on the left in both eyes."""
+    n = 512
+    x, y = np.meshgrid(*[((np.arange(n) + .5) / n * 2 - 1) / .98] * 2)
+    x, y = x * BEAD[0] / IRIS, y * BEAD[1] / IRIS + .045                        # 1 = the rim of the iris, which stands on the lower lid
+    far, r = np.hypot(x, y), np.random.default_rng(3)
+    turn_ = np.arctan2(y, x)
+    grain = sum(np.sin(turn_ * k + r.uniform(0, 6)) for k in (23, 37, 58, 91)) / 4
+
+    def soft(a, b, q):
+        q = np.clip((q - a) / (b - a), 0, 1)
+        return q * q * (3 - 2 * q)
+
+    def over(k, colour):
+        nonlocal c
+        c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
+    c = np.ones((n, n, 1)) * rgb('2a1a12')
+    over(soft(.45, -.95, y), '4f2f1f')
+    over(.42 * np.exp(-((x - .12) / .50) ** 2 - ((y + .62) / .24) ** 2), '7a4a30')
+    c = c * (1 + .22 * grain * soft(.45, .75, far))[..., None]
+    over(soft(.68, .44, far), '070606')
+    over(soft(.80, .97, far) * .92, '140805')
+    over(soft(.975, 1.035, far), 'b8a398')
+    over(soft(1.02, 1.40, far) * .62, '7d5c4e')
+    c = c * (1 - .82 * soft(.12, .80, y + .16 * x * x))[..., None]              # the upper lid's shade falls on glass and white alike
+    for (cx, cy), (w, h), lean, k, colour in (((-.27 if side < 0 else -.36, .36), (.235, .190), .45, .95, 'e6ecec'),
+                                              ((-.42 if side < 0 else -.50, .10), (.16, .15), .45, .22, 'c8d0cf'),
+                                              ((.60, .02), (.10, .26), .20, .13, 'cdbfae')):
+        a, b = x - cx, y - cy
+        a, b = a * cos(lean) + b * sin(lean), -a * sin(lean) + b * cos(lean)
+        over(k * soft(1.25, .50, (np.abs(a / w) ** 2.3 + np.abs(b / h) ** 2.3) ** (1 / 2.3)), colour)
+    px = np.ones((n, n, 4), np.float32)
+    px[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055)
+    return px
+
+
+def build_head(d, bakery, root):
+    skull, surface = build_skull(d)
+    white = np.ones(3)
+    trim = Part()
+    for s in (-1, 1):
+        lids(trim, s, surface)
+        n = len(trim.v)
+
+        def ear(u, v):                                                          # a rolled edge, one soft fold inside it, a hollow, a lobe
+            a, deep = u * TAU, clamp(1 - (v / .60) ** 2)
+            fold_ = .0026 * exp(-((v - .60) / .10) ** 2) * ease(-.5, .5, cos(a - .5))
+            return np.array([cos(a) * v * (.0225 - .0075 * max(0, -sin(a)) ** 1.5), sin(a) * v * .041,
+                             .0058 * exp(-((v - .88) / .10) ** 2) + fold_ - .0075 * deep * (1 + .9 * v * sin(a)) - .018 * power((v - .90) / .10, 1.5)])
+        trim.grid(32, 20, ear, 'ear', np.array([1, .93, .90]), wrap=True)
+        for i in range(32 * 21):
+            trim.c[n + i] = trim.c[n + i] * (1 - .55 * np.array([.10, .42, .50]) * ease(.75, .20, (i // 32) / 20))
+        trim.move(turn(y=s * .62, z=-s * .20, at=(s * .1580, -.088, -.006), scale=1.), n)
+    trim.move(HEAD_MATRIX)
+    head = join('Head', [to_object(skull, 'Skull', NECK), to_object(trim, 'Trim', NECK)])
+    # The painted face lies on the head as seen from the front; Cycles bakes the paint through this map.
+    me = head.data
+    local = in_face(me)
+    corner = np.empty(len(me.loops), np.int32)
+    me.loops.foreach_get('vertex_index', corner)
+    flat = local[corner, :2].copy()                                             # behind the ears the map folds out to plain skin
+    count = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get('loop_total', count)
+    owner = np.repeat(np.arange(len(count)), count)
+    half = np.sign(np.bincount(owner, flat[:, 0]) + 1e-9)[owner]
+    behind = local[corner, 2] < 0
+    flat[behind, 0] = half[behind] * (.180 + np.minimum(.060, -local[corner, 2][behind] * .35))
+    me.uv_layers.active.data.foreach_set('uv', (.5 + flat / SPAN).astype(np.float32).ravel())
+    me.attributes.new('Place', 'FLOAT_VECTOR', 'POINT').data.foreach_set('vector', local.astype(np.float32).ravel())
+    index = np.empty(len(me.polygons), np.int32)
+    me.polygons.foreach_get('material_index', index)
+
+    def place():
+        n, s = Node.tree.nodes.new('ShaderNodeAttribute'), Node.tree.nodes.new('ShaderNodeSeparateXYZ')
+        n.attribute_name = 'Place'
+        Node.tree.links.new(n.outputs['Vector'], s.inputs[0])
+        return [Node(q) for q in s.outputs]
+    nodes, ears = (MATERIALS[n].node_tree.nodes for n in ('face', 'ear'))
+    nodes['Face'].image = ears['Face'].image = bakery.bake('face', head, 2048, colour=lambda: painted_face(d, *place()))
+    nodes['Relief'].image = ears['Relief'].image = bakery.bake('face-relief', head, 1024, height=lambda: face_relief(d, *place()[:2]), deep=HEAD * SIZE)
+    me.polygons.foreach_set('material_index', index)
+    me.attributes.remove(me.attributes['Place'])
+    normals = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('normal', normals)
+    normals, near = normals.reshape(-1, 3), round_the_eyes(local)
+    for i in np.nonzero(near > 0)[0]:
+        (px_, py_, _), e = local[i], .004
+        slope = [(surface(px_ + e * m, py_ + e * k) - surface(px_ - e * m, py_ - e * k)) / (2 * e) for m, k in ((1, 0), (0, 1))]
+        flat_ = np.array([-slope[0], -1, -slope[1]])
+        normals[i] = normals[i] * (1 - near[i]) + flat_ / np.linalg.norm(flat_) * near[i]
+    me.normals_split_custom_set_from_vertices(rows(normals))
+    hang(head, root)
+    eyes = empty('Eyes', in_head((0, EYE[1], .16)), head)
+    for s, name in ((1, 'EyeL'), (-1, 'EyeR')):
+        ways = [k * TAU / 24 for k in range(24)]                                # the glass is ground to fit: it touches the lids' edge all round
+        rim = np.array([(cos(a), sin(a)) for a in ways]) * np.array([[lid_edge(cos(a) * s, sin(a))] for a in ways])
+        bend = lambda x, y: np.stack([np.ones_like(x), x, y, x * x - y * y, x * y], -1)
+        fit = np.linalg.lstsq(bend(*rim.T), np.array([surface(s * EYE[0] + x, EYE[1] + y) for x, y in rim]), rcond=None)[0]
+        dome = BEAD[2] * np.sqrt(1 - ((rim / BEAD[:2]) ** 2).sum(1)).max()
+        at = in_head((s * EYE[0], EYE[1], fit[0] - dome - .0022))
+        GLASS[s] = (fit, fit[0] - dome - .0022)
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=20, radius=1)
+        o = bpy.context.object
+        o.name = o.data.name = name
+        o.data.transform(Matrix.Diagonal((*(BEAD[i] * HEAD * SIZE for i in (0, 2, 1)), 1)))
+        bpy.ops.object.shade_smooth()
+        me = o.data
+        for v in me.vertices:
+            v.co.y -= float(bend(v.co.x / (HEAD * SIZE), v.co.z / (HEAD * SIZE)) @ fit - fit[0]) * HEAD * SIZE
+        seen = [(.5 + .49 * v.co.x / (BEAD[0] * HEAD * SIZE), .5 + .49 * v.co.z / (BEAD[1] * HEAD * SIZE)) for v in me.vertices]
+        me.uv_layers.active.data.foreach_set('uv', np.array([seen[k.vertex_index] for k in me.loops], np.float32).ravel())
+        me.materials.append(MATERIALS[name])
+        o['pivot'] = list(at)
+        hang(o, eyes)
+    return head, surface
+
+
+# ---------------------------------------------------------------------------------------------------------------- the hair
+MIDDLE, SKIN = np.array([0, .02, -.01]), {}
+
+
+def outward(p, k):
+    return p + unit(p - MIDDLE) * k
+
+
+def clear(p):
+    """Keeps hair outside the skull, whatever the guides say."""
+    d = p - MIDDLE
+    far = float(np.linalg.norm(d))
+    hit = SKIN['tree'].ray_cast(Vector(MIDDLE), Vector(d / far))[3] if far > 1e-6 else None
+    return p if hit is None or far > hit + .004 else MIDDLE + d / far * (hit + .004)
+
+
+def on_skin(p):
+    """The point on the skull in this direction, a hair's breadth above it."""
+    d = unit(p - MIDDLE)
+    hit = SKIN['tree'].ray_cast(Vector(MIDDLE), Vector(d))[3]
+    return p if hit is None else MIDDLE + d * (hit + .004)
+
+
+def full(p):
+    """Wool stands up from the crown and out at the temples, unevenly, so the head has no hard outline."""
+    side = .013 * exp(-((p[1] + .035) / .060) ** 2) * ease(.105, .165, abs(p[0]))     # and fullest beside the eyes, over the ears
+    return side + ease(-.06, .10, p[1]) * (.015 + .004 * sin(p[0] * 38 + p[2] * 21) + .003 * sin(p[2] * 47 - p[0] * 17))
+
+
+def rows(a):
+    return a / np.maximum(np.linalg.norm(a, axis=-1, keepdims=True), 1e-9)
+
+
+def strands(part, spine, outs, wide, deep, count, dye, rng, span=(0, 1), long=(.6, 1), steps=11, thick=.00068, frizz=.0019, stray=.10, tones=(.80, 1.24), shade=None):
+    """A lock made of single hairs, each a real thread with its own way, tone and length.
+
+    `spine`, `outs`, `wide`, `deep`: the middle of the lock, which way is up and its half width and height, row by row.
+    `span` is the part of its round that carries hairs, in half turns (0 to 1: the upper side). A thread is one ribbon whose
+    two edges have normals leaning apart, so light rolls over it as over a round thread."""
+    if GAME:
+        count, steps, thick, frizz = max(2, round(count * HAIRS[GAME][0])), min(steps, STEPS) if steps < 20 else steps // 2, thick * HAIRS[GAME][1], frizz * .7
+    spine, outs = np.asarray(spine, float), np.asarray(outs, float)
+    rows_, at = len(spine), np.linspace(0, 1, len(spine))
+    along = rows(np.gradient(spine, axis=0))
+    outs = rows(outs - along * np.sum(outs * along, 1, keepdims=True))
+    sides = np.cross(along, outs)
+    share = rng.uniform(*long, count)
+    begin = rng.uniform(0, 1, count) * (1 - share)
+    begin[rng.random(count) < .35] = 0
+    t = begin[:, None] + share[:, None] * np.linspace(0, 1, steps)[None]        # where each point of each hair lies along the lock
+    pick = lambda table: np.stack([np.interp(t, at, table[:, i]) for i in range(table.shape[1])], -1)
+    p, d, o, s = pick(spine), rows(pick(along)), rows(pick(outs)), rows(pick(sides))
+    w, h = np.interp(t, at, wide), np.interp(t, at, deep)
+    one = lambda lo, hi: rng.uniform(lo, hi, count)[:, None]
+    a = pi * (one(*span) + one(-.10, .10) * t + .05 * np.sin(t * one(5, 14) + one(0, 6)))
+    reach = one(.78, 1.04) + (rng.random(count) < stray)[:, None] * one(.2, .9) * np.sin(pi * np.linspace(0, 1, steps))[None]
+    n = rows(s * (np.cos(a) * h)[..., None] + o * (np.sin(a) * w)[..., None])
+    p = p + (s * (np.cos(a) * w * reach)[..., None] + o * (np.sin(a) * h * reach)[..., None])
+    for f in (1., .5):                                                          # each hair is a little crooked
+        p = p + np.cross(d, n) * (frizz * f * np.sin(t * one(10, 34) / f + one(0, 6)))[..., None] + n * (frizz * .6 * f * (1 + np.sin(t * one(10, 34) / f + one(0, 6))))[..., None]
+    across = rows(np.cross(d, n))
+    end = np.linspace(0, 1, steps)[None]
+    girth = (thick * one(.7, 1.3) * np.minimum(1, np.minimum(end * 7 + .25, (1 - end) * 5 + .10)))[..., None]
+    tone = one(*tones) * (.60 + .40 * np.clip(np.sin(a), 0, 1) if span == (0, 1) else 1.) * (np.interp(t, at, shade) if shade is not None else 1.)
+    tone = np.broadcast_to(tone, a.shape)
+    colour = np.clip(np.asarray(dye) * tone[..., None] * (1 + one(-.05, .05)[..., None] * np.array([1., 0, -1.])), 0, 1)
+    v = np.stack([p - across * girth, p + across * girth], 2).reshape(-1, 3)
+    normal = rows(np.stack([n - across * .32, n + across * .32], 2)).reshape(-1, 3)
+    n0 = len(part.v)
+    part.v.extend(v)
+    part.c.extend(np.repeat(colour.reshape(-1, 3), 2, 0))
+    part.n.update(zip(range(n0, n0 + len(v)), normal))
+    for i in range(count):
+        for j in range(steps - 1):
+            q = n0 + (i * steps + j) * 2
+            part.f.append((q, q + 1, q + 3, q + 2))
+    part.uv.extend([[(0, 0)] * 4] * (count * (steps - 1)))
+    part.m.extend(['strand'] * (count * (steps - 1)))
+
+
+def strand_lock(part, path, girth, deep, lies_on, count, dye, rng, samples=16, **more):
+    """The same, along a path given as a function."""
+    ts = np.linspace(0, 1, samples)
+    spine = np.array([path(t) for t in ts])
+    middle = np.array([lies_on(t) if callable(lies_on) else lies_on for t in ts])
+    strands(part, spine, spine - middle, [girth(t) for t in ts], [deep(t) for t in ts], count, dye, rng, **more)
+
+
+def tuft(part, p, along, out, dye, r, big=1., stand=1.):
+    """One small card of short curved hairs, rooted in the wool and leaning with it."""
+    if GAME and r.random() > .5:
+        return
+    side, n0 = unit(np.cross(along, out) + along * r.uniform(-.9, .9)), len(part.v)
+    wide, high, lean, tone = .034 * big * r.uniform(.7, 1.3), .023 * big * r.uniform(.5, 1.35), r.uniform(.5, 1.5), dye * r.uniform(.85, 1.6) * (1.3 if stand == 1 else 1)
+    for h, push in ((-.12, 0), (.5, .22), (1, .62)):
+        for q in (-1, 1):
+            part.v.append(p + side * q * wide * .5 + out * high * h * .85 * stand + along * high * (push * lean + h * (1 - stand)))
+            part.c.append(tone)
+    x = r.random()
+    for j in (0, 2):
+        q = [n0 + j, n0 + j + 1, n0 + j + 3, n0 + j + 2]
+        p = [(x, j / 4), (x + .5, j / 4), (x + .5, j / 4 + .5), (x, j / 4 + .5)]
+        turned = np.dot(np.cross(part.v[q[1]] - part.v[q[0]], part.v[q[2]] - part.v[q[0]]), out) < 0
+        for back in ((turned,) if stand < 1 else (False, True)):
+            part.f.append(tuple(q[::-1] if back else q))
+            part.uv.append(p[::-1] if back else p)
+            part.m.append('down')
+
+
+def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62):
+    """From the parting to where it is gathered: a dark undercoat, side by side locks of single strands, and looser locks over them."""
+    combed, r, rng = comb(guides, side), random.Random(seed), np.random.default_rng(seed)
+
+    def at(k, t):
+        if t > 1:                                                               # tips run on past the edge
+            return clear(at(k, 1) + (at(k, 1) - at(k, .94)) * (t - 1) / .06)
+        p = combed(clamp(k), t)
+        if k < .16 and not tips:                                                # the edge lies on the forehead, it does not stand off
+            q = on_skin(p)
+            return q if k <= .04 else p + (q - p) * (1 - ease(.04, .16, k))
+        return clear(p)
+
+    def flow(k, t):                                                             # neighbours wave together
+        return k + (wave * sin(t * 9 + k * 7 + seed) + wave * .45 * sin(t * 17 + k * 23)) * min(1, t * 3) * min(1, k * 12)
+
+    def lie(k, t):
+        """The surface the locks lie on."""
+        p = at(flow(k, t), t)
+        edge = power(clamp(min(k * 17, (1 - k) * 30, (1 - t) * 15 if tips else 1)), .5)
+        up = full(p) * (.25 + .75 * ease(0, .13, t))
+        return outward(p, (up + .0045) * edge - .006 * (1 - edge))
+    n = len(part.f)
+    part.grid(*net, lambda u, v: outward(lie(v, u * (.92 if tips else 1)), -.0012), 'wool', dye * .86, (1, 1), shade=lambda u, v: .55 + .45 * ease(0, .07, u))
+    part.uv[n:] = [[(y * 4, x * 2.2) for x, y in q] for q in part.uv[n:]]       # the fibres run from the parting outwards
+    part.face_out(n, MIDDLE)
+    for i in range(locks + over):
+        top = i >= locks                                                        # the first lie side by side, the others wander over them
+        k = r.random() ** .9 * .96 + .02 if top else (i + .5) / locks
+        a, b = (.01 + .55 * r.random(), 0) if top else (0, 1 if not tips else 1.02 + .10 * r.random())
+        b = b or min(1, a + .30 + .35 * r.random())
+        veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), r.uniform(.84, 1.18), r.uniform(.0050, .0088)
+        ts = np.linspace(a, b, 15)
+        bend, turn_ = r.uniform(.006, .015), r.random() * 6
+        way = [clamp(k + veer * (t - a) + (.010 * sin(t * 6 + k * 40 + seed) + bend * sin(t * 13 + turn_)) * min(1, t * 4, (1.04 - t) * 5) * min(1, k * 9)) for t in ts]
+        spine = np.array([lie(q, t) for q, t in zip(way, ts)])
+        gap = np.array([np.linalg.norm(lie(clamp(q + .5 / locks), t) - lie(clamp(q - .5 / locks), t)) for q, t in zip(way, ts)])
+        x = (ts - a) / (b - a)
+        breathe = 1 + .28 * np.sin(x * r.uniform(5, 9) + r.random() * 6)        # it swells and draws in on its way
+        wide = np.clip(gap * .68, .0022, .0165) * breathe * (np.sin(pi * np.clip(.10 + .84 * x, 0, 1)) ** .5 if top else 1)
+        deep = np.minimum(high, wide * .72) * (.55 + .45 * np.clip(ts * 9, 0, 1))
+        if tips:
+            wide, deep = wide * (1 - .7 * x ** 5), deep * (1 - .7 * x ** 5)
+        outs = spine - MIDDLE
+        lift = (.0022 * np.sin(pi * x) if top else 0 * x) + .0006
+        strands(part, spine + rows(outs) * lift[:, None], outs, wide, deep, 27 if top else 32, dye * tone, rng,
+                shade=.50 + .50 * np.clip(ts * 11, 0, 1), long=(.45, 1) if top else (.35, .8), steps=10)
+    for i in range(0 if tips else 34):                                          # single hairs soften the line where the hair begins
+        a, drop, long = .03 + .88 * r.random(), .004 + .014 * r.random(), .12 + .18 * r.random()
+        ts = np.linspace(0, 1, 12)
+        spine = np.array([outward(on_skin(at(.012, min(1, a + long * t)) - np.array([0, drop * sin(min(1, t * 1.15) * pi * .62), 0])), .0012 + .004 * (1 - t)) for t in ts])
+        strands(part, spine, spine - MIDDLE, np.full(12, .0030), np.full(12, .0015), 4, dye * r.uniform(.9, 1.2), rng, steps=10, thick=.0007)
+    for i in range(tufts):                                                        # down: tufts of short hairs that stand off all over
+        k, t = r.random(), .04 + .92 * r.random()
+        p, along = lie(k, t), unit(lie(k, min(1, t + .04)) - lie(k, max(0, t - .04)))
+        tuft(part, outward(p, .0055), along, unit(p - MIDDLE), dye, r, *((1.1, r.uniform(.25, .5)) if i % 3 else (1.3, 1.)))
+    for i in range(fibres):
+        k, t = r.random(), .02 + .93 * r.random()
+        p = outward(lie(k, t), .005)
+        loose.append((p, at(k, min(1, t + .03)) - at(k, t), p - MIDDLE, False))
+    return at, lie
+
+
+def plait(part, centre, frame, radius, dye, turns, taper, seed):
+    """Three strands over and under; they never cut through each other. Loose wool frays along each of them."""
+    r, rng = random.Random(seed), np.random.default_rng(seed)
+    for i in range(3):
+        tone = .92 + .16 * r.random()
+
+        def path(t, i=i):
+            (u, v), a, k = frame(t), t * turns * TAU + i * TAU / 3, radius * (1 - (1 - taper) * t)
+            return centre(t) + u * sin(a) * k * .56 + v * sin(a * 2) * k * .40
+
+        def crossing(t, i=i):
+            return .55 + .45 * (.5 + .5 * sin((t * turns * TAU + i * TAU / 3) * 2))
+        swell = lambda t, i=i: (1 + .09 * sin(t * 23 + i * 2.1 + seed)) * (.12 + .88 * ease(0, .07, t))      # it grows out of the hair
+        wide, deep = lambda t: radius * .62 * (1 - (1 - taper) * t) * swell(t), lambda t: radius * .52 * (1 - (1 - taper) * t) * swell(t)
+        part.lock(path, lambda t: wide(t) * .94, lambda t: deep(t) * .94, dye * tone * .85,
+                  centre, round(turns * 18), 10, crossing, .35, tile=.15, rough=.06)
+        strand_lock(part, path, wide, deep, centre, round(turns * 135), dye * tone, rng, round(turns * 26), span=(0, 2), long=(.18, .30), steps=12, stray=.03, frizz=.0012, tones=(.86, 1.16),
+                    shade=[.10 + .95 * crossing(t) ** 1.6 for t in np.linspace(0, 1, round(turns * 26))])
+        for j in range(round(turns * 34)):                                      # soft hairs off each strand
+            t = r.random()
+            out = unit(path(t) - centre(t) + np.array([r.uniform(-.3, .3) * radius for _ in range(3)]))
+            tuft(part, path(t) + out * radius * .46 * (1 - (1 - taper) * t), unit(path(min(1, t + .02)) - path(max(0, t - .02))), out, dye * tone, r, .75, 1. if j % 4 == 0 else r.uniform(.25, .5))
+
+
+def fuzz(loose, path, thick, middle, r, count):
+    """Short fibres standing off a curl all round, so its edge is soft."""
+    for _ in range(count):
+        t, turn_ = r.random(), unit(np.array([r.random() - .5, r.random() - .5, r.random() * .8]))
+        p = path(t)
+        o = unit(unit(p - middle) * .5 + turn_)
+        loose.append((p + o * thick * .80, path(min(1, t + .03)) - path(max(0, t - .03)), o, None))
+
+
+def yarn(part, path, thick, dye, r, loose, steps=30):
+    """One loose curl: three thin strands twisted softly together, thinning to a point."""
+    rng = np.random.default_rng(r.randrange(10 ** 6))
+
+    def girth(t):
+        return thick * (.30 + .70 * ease(0, .16, t)) * (1 - .55 * t ** 2) + .0004
+    part.lock(path, lambda t: girth(t) * .62 * (1 - .8 * t ** 4), lambda t: girth(t) * .62 * (1 - .8 * t ** 4), dye * .85, MIDDLE, steps, 6, None, .3, tile=.15)
+    strand_lock(part, path, girth, girth, MIDDLE, 34 if thick > .005 else 12, dye, rng, steps, span=(0, 2), long=(.6, 1), steps=steps, frizz=.0012, stray=.16)
+    fuzz(loose, path, thick, MIDDLE, r, 16)
+    for _ in range(round(steps * .5)):
+        t = r.random()
+        d = unit(path(min(1, t + .02)) - path(max(0, t - .02)))
+        out = unit(np.array([r.uniform(-1, 1), r.uniform(-1, 1), r.uniform(0, 1)]) + unit(path(t) - MIDDLE) * .5)
+        tuft(part, path(t) + out * thick * .5 * (1 - .7 * t), d, out, dye, r, .42)
+
+
+def wisps(part, p, out, along, wide, high, dye, r):
+    """One halo card: it stands on the wool, bends a little, and is seen only where the wool ends against the background."""
+    if GAME and r.random() > .62:
+        return
+    out, (a, b), lean = unit(out), r.choice(((0, 1), (1, 0))), r.uniform(-.25, .25)
+    side = unit(along - out * (along @ out))
+    bend, tone = np.cross(side, out) * r.uniform(-.25, .25), dye * r.uniform(.95, 1.35)
+    for back in (False, True):                                                  # two faces with points of their own: both sides take the wool's light
+        n0 = len(part.v)
+        for j in range(3):
+            h = j / 2
+            for q in (-.5, .5):
+                part.v.append(p + side * wide * (q + lean * h * h) + out * high * h + bend * high * h * h)
+                part.c.append(tone)
+        for j in (0, 2):
+            q, uv = (n0 + j, n0 + j + 1, n0 + j + 3, n0 + j + 2), [(a, j / 4), (b, j / 4), (b, j / 4 + .5), (a, j / 4 + .5)]
+            part.f.append(q[::-1] if back else q)
+            part.uv.append(uv[::-1] if back else uv)
+            part.m.append('halo')
+
+
+def halo(part, dye, seed, step=.12):
+    """Wisps all over the outside of the hair, two crossed cards at a place, and short ones over the skin along the hairline."""
+    r, v = random.Random(seed), np.array(part.v)
+    d = v - MIDDLE
+    far = np.linalg.norm(d, axis=1)
+    high = np.floor(np.arcsin(np.clip(d[:, 1] / far, -1, 1)) / step)
+    cell = high * 1000 + np.floor(np.arctan2(d[:, 0], d[:, 2]) * np.cos(high * step) / step)
+    order = np.lexsort((far, cell))
+    first = np.flatnonzero(np.append(True, cell[order][1:] != cell[order][:-1]))
+    size = np.diff(np.append(first, len(order)))
+    last = order[(first + size * .90).astype(int)[size > 30]]                   # where the wool ends in each direction, stray hairs left out
+    front = v[(v[:, 2] > .075) & (np.abs(v[:, 0]) < .15) & (v[:, 1] > -.03)]
+    for i in last:
+        out = d[i] / far[i]
+        below = front[np.abs(front[:, 0] - v[i, 0]) < .012]
+        if v[i, 2] > .03 and abs(v[i, 0]) < .20 and (len(below) < 20 or v[i, 1] < np.percentile(below[:, 1], 5) + .050):
+            continue                                                            # none stands over the forehead: there it reads as dirt
+        a = unit(np.cross(out, (0, 0, 1)) + np.array([1e-4, 0, 0]))
+        turn_ = r.uniform(-.4, .4)
+        for k in (turn_, turn_ + pi / 2):
+            wisps(part, v[i] - out * .010, out + np.array([r.uniform(-.2, .2) for _ in range(3)]), a * cos(k) + np.cross(out, a) * sin(k), r.uniform(.045, .075), r.uniform(.022, .044), dye, r)
+    for x in np.arange(-.144, .1441, .012):
+        some = front[np.abs(front[:, 0] - x) < .006]
+        if len(some) > 20:
+            p = some[np.argsort(some[:, 1])[len(some) // 22]]
+            wisps(part, outward(clear(p), .0030) + np.array([0, .010, 0]), np.array([r.uniform(-.5, .5) + .5 * np.sign(x), -1, .18]), np.array([1., r.uniform(-.3, .3), 0]), r.uniform(.026, .044), r.uniform(.016, .024), dye * (3.2, 2.0, 1.4), r)          # warm: thin dark hair over skin turns grey
+
+
+def flyaways(part, roots, dye, seed):
+    """Single hairs and long wisps, thinner than a pixel, that fade out at the tip: one soft picture for all of them."""
+    r = random.Random(seed)
+    for at, along, off, wisp in roots[::3] if GAME else roots:
+        a, b = unit(np.array(along, float)), unit(np.array(off, float))
+        side = np.cross(a, b)
+        long = .006 + .010 * r.random() if wisp is None else .045 + .040 * r.random() if wisp else .012 + .034 * r.random() ** 2
+        bend, rise, sway = 1.2 + 2 * r.random(), .35 + .75 * r.random(), (r.random() - .5) * 1.8
+        n0, tone, steps = len(part.v), dye * (.85 + .55 * r.random()), 9 if wisp else 3 if wisp is None else 7
+        for j in range(steps + 1):
+            t = j / steps
+            q = t * bend * (2.1 if wisp else 1)
+            p = np.asarray(at) + a * long * (.62 * t + .20 * sin(q) if wisp else sin(q)) + \
+                b * long * (1 - cos(q)) * rise * (.22 if wisp else 1) + side * long * sway * t * t
+            w = (.00055 if wisp else .00038) * (1 - .5 * t)
+            across = unit(np.cross(a * cos(q) + b * sin(q), (0, 0, 1)) + np.array([1e-6, 0, 0]))
+            part.v += [p - across * w, p + across * w]
+            part.c += [tone, tone]
+            if j:
+                k = n0 + j * 2
+                part.f.append((k - 2, k - 1, k + 1, k))
+                part.uv.append([(0, (j - 1) / steps), (1, (j - 1) / steps), (1, t), (0, t)])
+                part.m.append('flyaway')
+
+
+def cloth_tie(part, at, dye):
+    """A narrow ribbon wound round the end of a plait and tied in a bow: two open loops, a knot, two hanging ends."""
+    part.grid(18, 3, lambda u, v: at + np.array([sin(u * TAU) * (.0300 + .003 * sin(v * pi)), .004 - (v - .5) * .015,
+              cos(u * TAU) * (.0290 + .003 * sin(v * pi))]), 'linen', dye, (1.4, .15), True)
+    knot = at + np.array([0, .005, .036])
+    broad = unit(np.array([0, .90, .44])) * .0165
+    for s in (-1, 1):
+        def loop(u, v):                                                         # the ribbon runs out, turns and comes back: a teardrop
+            return knot + np.array([s * .044 * sin(v * pi) ** .8, .013 * sin(v * TAU) + .010 * sin(v * pi), .002 + .010 * sin(v * pi)]) + broad * (u - .5) * (.55 + .45 * sin(v * pi))
+        part.grid(3, 18, loop, 'linen', dye, (.12, .9))
+
+        def end(u, v):
+            wide = np.array([.86, .5 * s, 0]) * .0135 * (.55 + .45 * min(1, v * 3))
+            return knot + np.array([s * (.004 + .034 * v + .005 * sin(v * 5)), -.004 - .058 * v - .008 * v * abs(u - .5) * 2, .004 + .006 * sin(v * 4)]) + wide * (u - .5)
+        part.grid(3, 10, end, 'linen', dye * .95, (.12, .5))
+    part.lock(lambda t: knot + np.array([0, .0075 - .015 * t, .004]), lambda t: .0075, lambda t: .0055, dye * 1.05, tuple(at), 4, 8, mat='linen', tile=.03)
+
+
+NORMALS = {}
+
+
+def wool_object(part, name, pivot, parent):
+    """The wool itself, and the loose hairs over it as a part of their own ('HairSoft'): those must not cast shadows in the game."""
+    kind = ['Soft' if m in ('down', 'wisp', 'flyaway', 'halo') else 'Strands' if m == 'strand' else '' for m in part.m]
+    made = []
+    for sort in ('', 'Strands', 'Soft'):
+        some, new = Part(), {}
+        for f, uv, m in (q for q, k in zip(zip(part.f, part.uv, part.m), kind) if k == sort):
+            for i in f:
+                if i not in new:
+                    new[i] = len(some.v)
+                    some.v.append(part.v[i])
+                    some.c.append(part.c[i])
+            some.f.append(tuple(new[i] for i in f))
+            some.uv.append(uv)
+            some.m.append(m)
+        made.append(to_object(some, name + sort, pivot))
+        if sort == 'Strands':
+            NORMALS[name + sort] = np.array([blender(part.n[i]) for i in new])
+    hang(made[0], parent)
+    hang(made[1], made[0])
+    hang(made[2], made[0])
+    return made[0]
+
+
+def build_hair(name, d, head):
+    dye, hair, loose, kids = np.clip(rgb(d['hair']) * 1.02, 0, 1), Part(), [], []
+    line = [(x, y, z) for x, y, z, _ in CURLS[:5]] if name == 'noor' else [(max(.01, x), y * .9, z) for x, y, z in LINA[0][:5]]
+    r = random.Random(71 + len(name))
+    for s in (-1, 1):
+        if name == 'lina':
+            dress_hair(hair, LINA, s, dye, 1 + (s > 0), loose=loose, fibres=170)
+        elif name == 'noor':
+            dress_hair(hair, NOOR_TOP, s, dye, 3 + (s > 0), loose=loose, fibres=130, tufts=620, net=(24, 70), locks=36, over=40)
+            dress_hair(hair, NOOR_LOW, s, dye, 5 + (s > 0), loose=loose, fibres=70, tufts=450, net=(22, 70), locks=34, over=30)
+            n, bun = len(hair.v), (s * .226, .078, -.074)
+            hair.grid(16, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi) * .066, cos(v * pi) * .070,
+                                                    cos(u * TAU) * sin(v * pi) * .030]), 'wool', dye * .5, (3, 1), True)
+
+            def coil(t):                                                        # one plait wound flat, its end tucked into the middle
+                a, k = (t * 1.72 + .12) * TAU * s, .0660 * (1 - ease(.40, 1, t) * .97)
+                return np.array([cos(a) * k, sin(a) * k * 1.06, .004 + .022 * ease(.45, .95, t) - .034 * (1 - ease(0, .07, t))])
+
+            def lay(t):
+                a = (t * 1.72 + .12) * TAU * s
+                return unit(np.array([cos(a), sin(a), .10])), np.array([0, 0, 1.])
+            plait(hair, coil, lay, .0450, dye, 3.5, .76, 17 + (s > 0))
+            hair.move(turn(y=s * 1.12, z=-s * .10, at=bun), n)
+            for way in CURLED[s]:                                               # single curls lying on the forehead, skin between them
+                flat = spline([(s * x, y, .2) for x, y in way])
+
+                def path(t, flat=flat):
+                    p = flat(t)
+                    front = SKIN['tree'].ray_cast(Vector((clamp(p[0], -.146, .146), p[1], 1)), Vector((0, 0, -1)))[0]
+                    return outward(np.array(front), .001 + .0055 * ease(0, .15, t) + .006 * ease(.1, .8, t)) + np.array([p[0] - clamp(p[0], -.146, .146), 0, -2.2 * max(0, abs(p[0]) - .146)])
+                yarn(hair, path, .0082, dye * r.uniform(.95, 1.2), r, loose)
+            for x, y, z, long, wide, turns, lean in ((.176, -.022, .034, .205, .0150, 3.1, .10), (.170, .004, .048, .100, .0125, 1.9, .22), (.186, .010, .016, .120, .0130, 2.1, .16)):
+                d_, hand, start = unit(np.array([s * lean, -1, .06])), r.choice((-1, 1)), r.random() * 6
+
+                def path(t, x=x, y=y, z=z, long=long, wide=wide, turns=turns, d_=d_, hand=hand, start=start):
+                    a, k = start + hand * t * turns * TAU, wide * min(1, t * 4) * (1 - .30 * t)
+                    return np.array([s * (x + .010), y, z]) + d_ * long * t + np.array([cos(a) * k, 0, sin(a) * k])
+                yarn(hair, path, .0074, dye * r.uniform(.9, 1.15), r, loose, 44)
+            for i in range(16):
+                a = r.random() * TAU
+                loose.append(((bun[0] + s * .03, bun[1] + sin(a) * .100, bun[2] + cos(a) * .092),
+                              (s * .2, sin(a) - cos(a) * .8, cos(a) + sin(a) * .8), (s * .3, sin(a), cos(a)), False))
+        else:
+            at, lie = dress_hair(hair, SAMI, s, dye, 8 + (s > 0), .10, .030, loose, 200, 90, locks=40, over=0)
+            tousle = np.random.default_rng(90 + (s > 0))
+            for i in range(74):                                                 # tousled locks: they lift, wave and end in a point
+                k, a = (r.random() * .42, .34 + .44 * r.random()) if i < 40 else (r.random(), .20 + .55 * r.random())
+                b, lean, high, tone = min(1.10, a + .30 + .22 * r.random()), (r.random() - .5) * .11, .006 + .012 * r.random(), .86 + .30 * r.random()
+                turn_ = r.choice((-1, 1)) * (.006 + .013 * r.random())
+
+                def path(t, k=k, a=a, b=b, lean=lean, high=high, turn_=turn_):
+                    q = a + (b - a) * t
+                    return outward(at(clamp(k + lean * t + turn_ * sin(t * 5)), q), full(at(k, min(1, q))) + .004 + high * sin(pi * min(1, .15 + t * .95)) ** 2 + .008 * t * t)
+                girth = .0200 + .010 * r.random()
+                strand_lock(hair, path, lambda t, g=girth: g * .62 * power(sin(pi * min(1, .14 + .80 * t)), .8), lambda t, g=girth: g * .42 * power(sin(pi * min(1, .14 + .80 * t)), .8),
+                            MIDDLE, 34, dye * tone, tousle, 14, long=(.6, 1), steps=10)
+                for _ in range(1):
+                    t_ = r.random() * .9
+                    p = path(t_)
+                    tuft(hair, p, unit(path(t_ + .05) - p), unit(p - MIDDLE), dye, r)
+        for i in range(8):
+            x, y, z = line[int(r.random() * len(line))]
+            loose.append(((x * s + (r.random() - .5) * .03, y + .010 + .02 * r.random(), z + .014),
+                          (s * (.3 + .7 * r.random()), -.9 + .5 * r.random(), .35), (s * .3, .3, 1), True))
+        if name == 'lina':
+            for way in (((.052, .088), (.072, .068), (.088, .050), (.090, .036), (.080, .034)), ((.108, .050), (.124, .028), (.134, .006), (.128, -.008))):
+                flat = spline([(s * x + s * .004 * (s > 0), y - .003 * (s > 0), .2) for x, y in way])
+                yarn(hair, lambda t, flat=flat: outward(np.array(SKIN['tree'].ray_cast(Vector((*flat(t)[:2], 1)), Vector((0, 0, -1)))[0]), .005 + .003 * t),
+                     .0040, dye * r.uniform(.95, 1.2), r, loose, 18)
+            tail, start = Part(), np.array([s * .186, -.082, -.074])
+
+            way = spline([start, (s * .197, -.150, -.066), (s * .212, -.225, -.022), (s * .226, -.292, .034), (s * .236, -.352, .066)])
+
+            def centre(t):
+                return way(t)
+            u, v = unit(np.array([1, s * .18, -s * .30])), unit(np.array([s * .30, .10, 1]))
+            plait(tail, centre, lambda t: (u, v), .0460, dye, 2.35, .82, 7 if s > 0 else 13)
+            end = centre(1)
+            for i in range(34):                                                 # the loose end below the tie
+                a, k, long, tone = r.random() * TAU, math.sqrt(r.random()), .140 * (.75 + .4 * r.random()), .8 + .4 * r.random()
+                x, z, bend = cos(a) * k, sin(a) * k, (r.random() - .5) * .02
+                hang_ = (lambda t, x=x, z=z, long=long, bend=bend: end + np.array([
+                    x * .010 + s * .10 * long * t + x * .052 * sin(t * 2.2) + bend * sin(t * 4), .012 - long * t,
+                    z * .010 + .06 * long * t + z * .048 * sin(t * 2.2) + bend * cos(t * 3)]))
+                tail.lock(hang_, lambda t: .0050 * (1 - .8 * t ** 3), lambda t: .0050 * (1 - .8 * t ** 3), dye * tone * .5, end - np.array([0, .05, .012]), 6, 5)
+                strand_lock(tail, hang_, lambda t: .0075 * (.6 + .5 * t), lambda t: .0065 * (.6 + .5 * t), tuple(end - np.array([0, .05, .012])), 16, dye * tone,
+                            np.random.default_rng(i + 50 * (s > 0)), 9, span=(0, 2), long=(.7, 1), steps=8, shade=np.linspace(.55, 1, 9))
+            cloth_tie(tail, end + np.array([0, .004, 0]), rgb(d['tie']))
+            wild = []
+            for i in range(110):
+                a, q = r.random() * TAU, r.random()
+                wild.append((centre(q) + np.array([cos(a) * .030, 0, sin(a) * .026]), (cos(a) * .5, -1 + 1.4 * r.random(), sin(a) * .5), (cos(a), .2, sin(a)), None if i % 3 else False))
+            flyaways(tail, wild, dye, 31 + (s > 0))
+            for i in range(90):                                                 # the same halo round the plait
+                a, q = r.random() * TAU, .04 + .94 * r.random()
+                k = .0460 * (1 - .18 * q)
+                out = u * cos(a) + v * sin(a)
+                wisps(tail, centre(q) + u * cos(a) * k * .62 + v * sin(a) * k * .48, out + np.array([0, r.uniform(-.3, .3), 0]),
+                      np.array([0, 1., 0]) if i % 2 else np.cross(out, (0, 1, 0)), r.uniform(.035, .055), r.uniform(.016, .028), dye, r)
+            kids.append((tail.move(HEAD_MATRIX), 'PlaitL' if s > 0 else 'PlaitR', in_head(start)))
+    halo(hair, dye, 40 + len(name))
+    flyaways(hair, loose, dye, 5)
+    o = wool_object(hair.move(HEAD_MATRIX), 'Hair', HEAD_AT, head)
+    for part, kid, pivot in kids:
+        wool_object(part, kid, pivot, o)
+
+
+def build_glasses(surface, head):
+    """Thin round brass: a torus for each eye, a bridge, two arms over the ears."""
+    z, objects, rest = surface(0, EYE[1] - .012) + .013, [], Part()
+    for s in (-1, 1):
+        bpy.ops.mesh.primitive_torus_add(major_radius=.0480 * HEAD * SIZE, minor_radius=.0026 * HEAD * SIZE, major_segments=48, minor_segments=8,
+                                         rotation=(pi / 2, 0, s * .20))
+        o = bpy.context.object
+        bpy.ops.object.transform_apply(location=False, rotation=True)
+        o.data.transform(Matrix.Translation(blender(in_head((s * EYE[0], EYE[1], z - .007)) - np.array(HEAD_AT))))
+        o.data.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set(
+            'color', np.tile(np.append(rgb(BRASS), 1), len(o.data.vertices)).astype(np.float32))
+        o.data.materials.append(MATERIALS['brass'])
+        bpy.ops.object.shade_smooth()
+        objects.append(o)
+        arm = spline([(s * (EYE[0] + .046), EYE[1] + .006, z - .017), (s * .164, EYE[1] + .010, .108), (s * .190, EYE[1] + .012, .052),
+                      (s * .192, EYE[1] - .004, .004)])
+        rest.lock(arm, lambda t: .0022, lambda t: .0022, rgb(BRASS), (0, 0, 0), 20, 6, mat='brass')
+    bridge = spline([(-.040, EYE[1] + .006, z - .002), (0, EYE[1] + .011, z + .002), (.040, EYE[1] + .006, z - .002)])
+    rest.lock(bridge, lambda t: .0026, lambda t: .0026, rgb(BRASS), (0, 0, 0), 10, 6, mat='brass')
+    objects.insert(0, to_object(rest.move(HEAD_MATRIX), 'Glasses', HEAD_AT))
+    o = join('Glasses', objects)
+    o['pivot'] = list(HEAD_AT)
+    hang(o, head)
+
+
+# ------------------------------------------------------------------------------------------------- the clothes and the body
+CHEST = spline([(.143, .628, .108), (.140, .690, .112), (.139, .750, .113), (.122, .788, .104), (.104, .826, .093), (.092, .853, .083),
+                (.071, .873, .067)])
+CHEST_ROWS = np.array([CHEST(i / 400) for i in range(401)])
+SEWN = BAND + .012
+
+
+def bodice(a, y, lift=0.):
+    x, z = (np.interp(y, CHEST_ROWS[:, 1], CHEST_ROWS[:, i]) for i in (0, 2))
+    return np.array([sin(a) * (x + lift), y, cos(a) * (z + lift)])
+
+
+def on_chest(x, y, lift=0.):
+    return bodice(math.asin(clamp(x / bodice(pi / 2, y)[0], -1, 1)), y, lift)
+
+
+def fold(d, a, v):
+    """Gathered cloth: sixteen pleats, sin(16a), broken by a slow wave and a fine one; tight at the band, deep at the hem."""
+    sway, at = d['sway']
+    b = a * PLEATS + sway * sin(3 * a + at)
+    deep = .70 * sin(b) + .20 * sin(b / 2 + at) + .10 * sin(b * 2 + 1)
+    deep *= .72 + .28 * sin(2 * a + 1.3 * at) + .12 * sin(5 * a)                # no two pleats are gathered alike
+    return deep, deep * (.0060 + .0165 * power(v, .85)) + sin(48 * a + 2 * sin(5 * a + at)) * .0050 * power(1 - v * 2.6, 1.5)
+
+
+def skirt(d, a, y, lift=0., share=1.):
+    v = clamp((SEWN - y) / (SEWN - HEM), 0, 1.1)
+    deep, off = fold(d, a, v)
+    r = .161 + .150 * power(v, .72) - .012 * v ** 8 + share * off + lift
+    return np.array([sin(a) * r, y + .006 * deep * v ** 3, cos(a) * r * DEEP])
+
+
+def band(part, dye, ink):
+    part.grid(48, 5, lambda u, v: waist_point(u * TAU, WAIST - (WAIST - BAND) * v), 'linen', dye, (1 / LINEN_TILE, .05 / LINEN_TILE), True)
+    for y in (WAIST - .0075, BAND + .0080):
+        part.stitches(running(lambda s, t, y=y: waist_point(s, y + t, .0006), -1.5, 1.5, 30, .0011, ink))
+
+
+def waist_point(a, y, lift=0.):
+    v = (WAIST - y) / (WAIST - BAND)
+    r = .1600 + .0190 * v + .0040 * sin(clamp(v) * pi) + lift
+    return np.array([sin(a) * r, y, cos(a) * r * (.80 + .06 * v) + .001])
+
+
+def lace(part, cols, at, scallops, dye):
+    part.grid(cols, 3, at, 'lace', dye, (scallops, 1))
+
+
+def build_dress(d, torso):
+    """A cylinder displaced into pleats and smoothed by Subsurf; the apron, the needlework and the lace lie on the same folds."""
+    C, FOOT = {k: rgb(v) for k, v in d.items() if isinstance(v, str) and k != 'face'}, .325
+    noor = d is DOLLS['noor']
+    cage = Part().grid(PLEATS * 6, 12, lambda u, v: skirt(d, u * TAU, SEWN - v * (SEWN - HEM)), 'linen', C['dress'],
+                       (1.9 / LINEN_TILE, .46 / LINEN_TILE), True, lambda u, v: .84 + .16 * fold(d, u * TAU, v)[0])
+
+    def reach(y):
+        return 1.20 - .24 * (BAND - y) / (BAND - FOOT)
+
+    def apron(s, y, lift=0.):
+        v, a = max(0, (BAND - y) / (BAND - FOOT)), s * reach(y)
+        p = skirt(d, a, y, .0010 + .0155 * min(1, v * 9) + lift + .0060 * sin(a * 17 + 1.5 * sin(4 * a)) * power(v, .4) +
+                  .0050 * sin(a * 46) * max(0, 1 - v * 2.4), .80)
+        p[1] -= .010 * v * cos(s * 1.3)
+        return p
+    front = Part().grid(72, 12, lambda u, v: apron(u * 2 - 1, BAND + .004 - v * (BAND + .004 - FOOT)), 'linen', C['apron'],
+                        (.68 / LINEN_TILE, .28 / LINEN_TILE), shade=lambda u, v: .85 + .15 * fold(d, (u * 2 - 1) * 1.1, v)[0])
+    work = Part()
+
+    def edge_roll(at, cols, fat, dye):                                          # cloth has thickness: a turned hem
+        work.grid(cols, 5, lambda u, v: at(u) + np.array([0, -sin(v * TAU) * fat * 1.5, 0]) + unit(at(u) * np.array([1, 0, 1])) * cos(v * TAU) * fat,
+                  'linen', dye, (cols / 9, .2))
+    edge_roll(lambda u: skirt(d, u * TAU, HEM + .004), 150, .0046, C['dress'])
+    edge_roll(lambda u: apron(u * 2 - 1, FOOT + .003, .0010), 80, .0036, C['apron'])
+
+    def frill(u, v):
+        p = apron(u * 2 - 1, FOOT + .004, .0012 + .010 * v)
+        p[1] -= .040 * v
+        return p
+    lace(work, 96, frill, 16, C['trim'])
+
+    def line(y, lift):
+        return lambda s, t: apron(s / .262, y + t, lift)
+    edge = C['trim'] if noor else C['thread']
+    work.stitches(garland(line(.402, .0010), .150, C['flower'], C['thread'], C['trim']))
+    work.stitches(braid(line(FOOT - .002, .0060), -.258, .258, 60, .0050, .0024, C['trim']))
+    work.stitches(running(line(FOOT + .016, .0008), -.238, .238, 36, .0012, edge))
+    for s in (-.955, .955):
+        work.stitches(running(lambda t, o, s=s: apron(s + o / .26, BAND - t, .0008), .012, BAND - FOOT - .004, 20, .0012, edge))
+
+    def ring(y, lift):
+        return lambda s, t: skirt(d, s, y + t, lift)
+    if noor:
+        lace(work, 132, lambda u, v: skirt(d, u * TAU, HEM + .010 - .040 * v, .0045 + .004 * v), 38, C['trim'])
+        work.stitches(running(ring(HEM + .026, .0010), -pi, pi, 84, .0012, C['trim']))
+        work.stitches(braid(ring(HEM + .006, .0075), -pi, pi, 130, .0050, .0024, C['trim']))
+    else:
+        work.stitches(braid(ring(HEM + .052, .0012), -pi, pi, 104, .0062, .0019, C['trim']))
+        work.stitches(running(ring(HEM + .018, .0010), -pi, pi, 84, .0012, C['trim']))
+    at = (0, WAIST, 0)
+    hang(join('Dress', [to_object(cage, 'Skirt', at, 1), to_object(front, 'Apron', at, 1), to_object(work, 'Work', at)]), torso)
+
+
+def build_overalls(d, torso):
+    """Sami: breeches with a bib and embroidered braces."""
+    C, at = {k: rgb(v) for k, v in d.items() if isinstance(v, str) and k != 'face'}, (0, WAIST, 0)
+    shape = spline([(.148, .655, .112), (.160, .590, .119), (.172, .510, .120), (.170, .445, .114), (.142, .400, .096), (.060, .384, .050)])
+
+    def seat(u, v):
+        x, y, z = shape(v)
+        f = 1 + .030 * sin(u * TAU * PLEATS) * max(0, 1 - v * 1.6)
+        return np.array([sin(u * TAU) * x * f, y, cos(u * TAU) * z * f])
+    soft = Part().grid(64, 10, seat, 'linen', C['dress'], (1.02 / LINEN_TILE, .30 / LINEN_TILE), True)
+    work = Part()
+
+    def bib(u, v):
+        y = .800 - .160 * v
+        return on_chest((u * 2 - 1) * (.076 + .024 * v - .010 * exp(-v / .05)), y, .0075)
+    work.grid(20, 12, bib, 'linen', C['dress'], (.20 / LINEN_TILE, .16 / LINEN_TILE))
+    band(work, C['dress'], C['trim'])
+    for s in (-1, 1):
+        def brace(v, off):
+            x = s * (.060 - .010 * sin(v * pi)) + off
+            if v < .30:
+                return on_chest(x, .772 + .072 * v / .30, .0105)
+            if v < .52:
+                a, base = (v - .30) / .22 * pi, on_chest(x, .844, .0105)[2]
+                return np.array([x, .844 + .020 * sin(a), base * cos(a)])
+            p = on_chest(x, .844 - .192 * (v - .52) / .48, .0105)
+            return p * np.array([1, 1, -1])
+        work.grid(4, 36, lambda u, v: brace(v, (u - .5) * .027), 'linen', C['dress'], (.03 / LINEN_TILE, .40 / LINEN_TILE))
+        work.stitches(braid(lambda t, o: brace(t, o) + np.array([0, 0, .0010]), .03, .29, 11, .0065, .0016, C['trim']))
+        work.stitches([(brace(.02, -.007), brace(.02, .007), np.array([0, 0, 1.]), .0085, rgb('7b5236'))])
+    work.stitches(sprig(lambda s, t: on_chest(s, .720 + t, .0085), .066, C['trim'], C['leaf']))
+    work.stitches(running(lambda s, t: on_chest(s, .792 + t, .0085), -.060, .060, 10, .0011, C['trim']))
+    hang(join('Overalls', [to_object(soft, 'Seat', at, 1), to_object(work, 'Work', at)]), torso)
+
+
+def build_torso(name, d, root):
+    C, at = {k: rgb(v) for k, v in d.items() if isinstance(v, str) and k != 'face'}, (0, WAIST, 0)
+    cloth = C['apron'] if name == 'sami' else C['dress']
+    top = Part().grid(32, 10, lambda u, v: CHEST(1 - v) * np.array([sin(u * TAU), 1, cos(u * TAU)]) *
+                      (1 + .010 * sin(u * TAU * PLEATS * 2) * max(0, v - .55)), 'linen', cloth, (.82 / LINEN_TILE, .26 / LINEN_TILE), True)
+    work = Part()
+    work.grid(24, 4, lambda u, v: np.array([sin(u * TAU) * (.056 + .008 * v), .945 - .070 * v, cos(u * TAU) * (.054 + .008 * v)]),
+              'bisque', C['skin'], wrap=True)
+    work.grid(36, 4, lambda u, v: np.array([sin(u * TAU) * (.0665 + .006 * v + .0050 * sin(v * pi)), .877 - .011 * v,
+                                            cos(u * TAU) * (.0635 + .007 * v + .0050 * sin(v * pi))]), 'linen', cloth, (3.4, .17), True)
+    if name != 'sami':
+        band(work, C['apron'], C['trim'])
+        for s in (-1, 1):
+            for half in (-1, 1):
+                def strip(u, v):
+                    y = .652 + .190 * u
+                    return on_chest(s * (.060 - .012 * u * u) + half * (.001 + .0155 * v), y, .0045)
+                n = len(work.f)
+                lace(work, 14, strip, 7, rgb('cf8f86') if name == 'noor' else C['trim'])
+                if half < 0:
+                    work.f[n:] = [f[::-1] for f in work.f[n:]]
+                    work.uv[n:] = [q[::-1] for q in work.uv[n:]]
+        lina = name == 'lina'
+        work.stitches(sprig(lambda s, t: on_chest(s, .748 + t, .0010), .094, C['trim'] if lina else C['flower'],
+                            C['leaf'] if lina else C['flower']))
+    return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
+
+
+def build_hand(d, s, wrist, matrix):
+    """Palm, four fingers and a thumb melted into one soft mitten: Remesh, Smooth, Decimate."""
+    lumps = Part()
+
+    def grain(a, b, r, ry=None):
+        a, b = np.array(a, float), np.array(b, float)
+        lumps.lock(lambda t: a + (b - a) * t, lambda t: r * power(1 - (2 * t - 1) ** 6, .5) + 1e-4,
+                   lambda t: (ry or r) * power(1 - (2 * t - 1) ** 6, .5) + 1e-4, np.ones(3), (0, 0, -5), 12, 10, mat='bisque')
+    grain((0, .040, 0), (0, -.030, 0), .0225, .0200)                            # wrist
+    grain((s * .002, -.002, 0), (s * .004, -.064, 0), .0310, .0200)             # a chubby palm, its back to the front
+    for i, long in enumerate((.038, .046, .045, .036)):                         # four short fingers side by side, curling in
+        x = (i - 1.5) * .0138 + s * .006
+        grain((x * .9, -.030, .001), (x + s * .004, -.060 - long, -.006), .0104, .0118)
+    grain((-s * .020, -.018, .004), (-s * .037, -.050, .009), .0118)            # the thumb stands off on the inner side
+    grain((-s * .036, -.047, .009), (-s * .036, -.080, .008), .0098)
+    lumps.move(matrix)
+    o = to_object(lumps, 'Hand', wrist)
+    apply(o, 'REMESH', mode='VOXEL', voxel_size=.0026 * SIZE)
+    apply(o, 'SMOOTH', factor=.5, iterations=4)
+    apply(o, 'DECIMATE', ratio=.28)
+    bpy.ops.object.shade_smooth()
+    me = o.data
+    for a in [a.name for a in me.attributes if a.name == 'Dye']:
+        me.attributes.remove(me.attributes[a])
+    me.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set(
+        'color', np.tile(np.append(rgb(d['skin']), 1), len(me.vertices)).astype(np.float32))
+    if not me.uv_layers:
+        me.uv_layers.new(name='UVMap')
+    if not me.materials:
+        me.materials.append(MATERIALS['bisque'])
+    return o
+
+
+def build_arm(name, d, s, root):
+    """Rotation zero is the relaxed pose: hanging a little out, the elbow a little bent, the hand beside the skirt."""
+    dye, trim = rgb(d['apron'] if name == 'sami' else d['dress']), rgb(d['trim'])
+    word, shoulder = 'Left' if s > 0 else 'Right', (s * SHOULDER[0], SHOULDER[1], 0)
+    hangs = turn(z=s * ARM_OUT, at=shoulder)
+    bends = hangs @ turn(x=ELBOW[0], z=s * ELBOW[1], at=(0, -UPPER, 0))
+
+    def upper(u, v):
+        a, cap = u * TAU, min(1, v / .30)
+        r = (.0560 * power(sin(cap * pi / 2), .55) + .0010) * (1 - .12 * v)
+        f = 1 + (.045 * sin(a * PLEATS + v * 2) + .035 * sin(a * 7 - v * 3)) * (1 - .4 * v) * min(1, v * 8) * min(1, (1 - v) * 4)
+        return np.array([sin(a) * r * f, .050 - .215 * v, cos(a) * r * f * .98])
+
+    def lower(u, v):
+        a, swell = u * TAU, sin(min(1, v / .93) * pi * .5)
+        r = .0488 + .0050 * swell - .0030 * exp(-((v - .88) / .05) ** 2)
+        f = 1 + (.050 * sin(a * PLEATS + 3 * v) + .035 * sin(a * 6 + 5 * v)) * min(1, v * 4)
+        return np.array([sin(a) * r * f, .012 - .166 * v, cos(a) * r * f * .95 + .010 * v])
+    top = Part().grid(48, 8, upper, 'linen', dye, (.31 / LINEN_TILE, .20 / LINEN_TILE), True)
+    top.grid(20, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi) * .0480, -UPPER + cos(v * pi) * .0480,
+                                           cos(u * TAU) * sin(v * pi) * .0480]), 'linen', dye, (2, 1), True)
+    arm = hang(join(word + 'Arm', [to_object(top.move(hangs), 'Sleeve', shoulder, 1)]), root)
+    elbow = np.array(bends.translation)
+    low = Part().grid(48, 8, lower, 'linen', dye, (.34 / LINEN_TILE, .17 / LINEN_TILE), True).move(bends)
+    cuff = Part()
+
+    def rolled(u, v):                                                           # the linen is turned back into a soft roll
+        p, b, fat = lower(u, .955), v * TAU, .0072 + .0010 * sin(u * TAU * 5)
+        out = np.array([sin(u * TAU), 0, cos(u * TAU)])
+        return p + out * cos(b) * fat - np.array([0, sin(b) * fat * 1.25, 0])
+    cuff.grid(40, 8, rolled, 'linen', dye * (1.04 if name != 'noor' else 1), (.34 / LINEN_TILE, .5), True)
+    if name == 'noor':
+        lace(cuff, 40, lambda u, v: np.array([sin(u * TAU) * (.052 + .008 * v), -.138 - .024 * v, cos(u * TAU) * (.052 + .008 * v) * .95 + .009]),
+             11, trim)
+    else:
+        cuff.stitches(braid(lambda a, o: lower(a / TAU, .84 - o / .166) * np.array([1.03, 1, 1.03]), -pi, pi, 22, .0060, .0017, trim))
+    grip = bends @ turn(x=.12, at=(0, -FORE, .010))
+    hand = build_hand(d, s, np.array(grip.translation) if GAME else elbow, grip)
+    sleeve = [to_object(low, 'Low', elbow, 1), to_object(cuff.move(bends), 'Cuff', elbow)]
+    fore = hang(join(word + 'Forearm', sleeve if GAME else sleeve + [hand]), arm)
+    FRAMES.update({word + 'Arm': hangs, word + 'Forearm': bends, word + 'Hand': grip})
+    if GAME:
+        hand.name = word + 'Hand'
+        hang(hand, fore)
+
+
+def build_leg(name, d, s, root):
+    """A ribbed sock, a worn leather shoe and, for Sami, one leg of his breeches; the pivot is the hip."""
+    dye, hip = rgb(d['shoe']), (s * LEG_X, .40, 0)
+
+    def foot(a, grow=0.):
+        c, k, r = cos(a), sin(a), 1 + grow
+        return math.copysign(abs(k) ** .86, k) * .0610 * r * (1 if c > 0 else .84), (.088 if c > 0 else .062) * c * r
+
+    def upper(u, v):
+        a = u * TAU
+        (x, z), opening, toe = foot(a), ease(.42, .96, v), max(0, cos(a))
+        w, high = 1 - v, .098 if name == 'sami' else .080
+        lip, swell = 1 - .46 * opening, 1 + .055 * sin(min(1, v / .5) * pi)
+        y = high * power(sin(v * pi / 2), .8) * (1 - .48 * toe * toe * (1 - .3 * opening))
+        return np.array([x * swell * lip, y - .050, z * swell * lip * (1 - .10 * opening * toe) - .030 * opening * (1 + toe)])
+
+    def rub(u, v):
+        v = 1 - v
+        z = upper(u, v)[2]
+        return (1 - .42 * exp(-v / .05)) * (1 + .42 * exp(-((z - .066) / .030) ** 2 - ((v - .42) / .22) ** 2)) * (1 - .35 * exp(-(1 - v) / .05))
+    shoe = Part().grid(32, 12, lambda u, v: upper(u, 1 - v), 'leather', dye, wrap=True, shade=rub)
+
+    def sole(u, v):
+        x, z = foot(u * TAU, .07)
+        r = 1 - (v - .8) * 5 if v > .8 else 1
+        return np.array([x * r, -.055 - .022 * min(1, v / .8), z * r])
+    shoe.grid(32, 5, sole, 'leather', dye * .60, wrap=True)
+    fine = Part()
+
+    def welt(a, t):
+        x, z = foot(a, .035)
+        return np.array([x, -.0465 + t, z])
+    fine.stitches(running(welt, -2.2, 2.2, 30, .0012, rgb('c79a68')))
+
+    def cord(points, r, colour):
+        fine.lock(spline(points), lambda t: r, lambda t: r, colour, (0, 0, 0), 12, 5, mat='leather')
+    if name != 'sami':
+        fine.grid(20, 3, lambda u, v: np.array([-cos(u * pi) * (.0560 - .004 * v), .004 + .018 * sin(u * pi) - (v - .5) * .019,
+                                                .004 + .046 * sin(u * pi) + (v - .5) * .010]), 'leather', dye * .70)
+        fine.stitches([(np.array([.0570, -.004, .010]), np.array([.0570, .008, .010]), np.array([1., 0, 0]), .0065, rgb(BRASS))])
+    else:
+        for i in range(3):
+            cord([(-.024, .010 + i * .008, .036 - i * .012), (0, .019 + i * .009, .040 - i * .012), (.024, .010 + i * .008, .036 - i * .012)],
+                 .0026, dye * 1.7)
+        for k in (-1, 1):
+            cord([(0, .030, .022), (k * .020, .046, .030), (k * .034, .034, .036), (k * .018, .026, .032), (0, .029, .024)], .0022, dye * 1.7)
+            cord([(0, .029, .024), (k * .014, .018, .044), (k * .024, .000, .056)], .0020, dye * 1.7)
+    place = turn(at=(s * LEG_X, .077, .030))
+    shoe.move(place)
+    fine.move(place)
+    n = len(fine.v)
+
+    def sock(u, v):
+        r = (.0395 + .0055 * sin(v * pi * .8) + .0035 * exp(-((v - .8) / .05) ** 2)) * (1 + .030 * cos(u * TAU * 24))
+        return np.array([sin(u * TAU) * r, .1275 - .255 * v, cos(u * TAU) * r])
+    fine.grid(96, 6, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: .86 + .14 * cos(u * TAU * 24))
+    fine.move(turn(at=(s * LEG_X, .21, 0)), n)
+    word, knee = 'Left' if s > 0 else 'Right', (hip[0], KNEE, 0) if GAME else hip
+    parts = [to_object(shoe, 'Shoe', knee, 1), to_object(fine, 'Fine', knee)]
+    if GAME:                                                                    # sock and shoe swing from the knee, under skirt or breeches
+        shin, parts = join(word + 'Shin', parts), []
+    if name == 'sami':
+        cloth = rgb(d['dress'])
+
+        def breech(u, v):
+            a, r = u * TAU, .080 + .013 * sin(v * pi * .8) - .030 * v ** 7
+            f = 1 + .040 * sin(a * 8 + v * 1.5) * v
+            return np.array([sin(a) * r * f, .105 - .317 * v, cos(a) * r * f * 1.06])
+        leg = Part().grid(48, 9, breech, 'linen', cloth, (.52 / LINEN_TILE, .32 / LINEN_TILE), True)
+        leg.grid(30, 3, lambda u, v: np.array([sin(u * TAU) * (.059 + .0045 * sin(v * pi)), -.200 - .026 * v,
+                                               cos(u * TAU) * (.059 + .0045 * sin(v * pi)) * 1.05]), 'linen', cloth, (3.4, .3), True)
+        parts.append(to_object(leg.move(turn(at=hip)), 'Breech', hip, 1))
+    leg = hang(join(word + 'Leg', parts), root) if parts else empty(word + 'Leg', hip, root)
+    if GAME:
+        hang(shin, leg)
+
+
+# ----------------------------------------------------------------------------------------------------- shade, export, order
+def shade_the_folds():
+    """Cycles measures how much sky each point sees; the answer is multiplied into the vertex colours, a little warm."""
+    meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('Eye') and not o.name.endswith(('Soft', 'Strands'))]
+    fluff, shades = [o for o in bpy.context.scene.objects if o.name.endswith(('Soft', 'Strands'))], {}
+    for o in fluff:
+        o.hide_render = True
+    s = bpy.context.scene
+    s.world.light_settings.distance = .10
+    s.cycles.samples = 24
+    for o in meshes:
+        o.data.color_attributes.new('AO', 'FLOAT_COLOR', 'POINT')
+        o.data.color_attributes.active_color = o.data.color_attributes['AO']
+    select(meshes)
+    bpy.ops.object.bake(type='AO', target='VERTEX_COLORS')
+    for o in meshes:
+        me, n = o.data, len(o.data.vertices)
+        ao, dye = np.empty(n * 4, np.float32), np.empty(n * 4, np.float32)
+        me.attributes['AO'].data.foreach_get('color', ao)
+        me.attributes['Dye'].data.foreach_get('color', dye)
+        ao, dye = np.clip(ao.reshape(-1, 4)[:, :1], 0, 1), dye.reshape(-1, 4)
+        if o.name == 'Head':
+            near = round_the_eyes(in_face(me))[:, None]
+            ao = ao * (1 - near) + np.maximum(ao, .93) * near
+        edges = np.empty(len(me.edges) * 2, np.int32)                           # evens out the grain of a quick bake
+        me.edges.foreach_get('vertices', edges)
+        a, b = edges.reshape(-1, 2).T
+        for _ in range(2):
+            total, count = ao.copy(), np.ones((n, 1), np.float32)
+            for p, q in ((a, b), (b, a)):
+                np.add.at(total, p, ao[q])
+                np.add.at(count, p, 1)
+            ao = total / count
+        soft = .80 if o.name == 'Head' else .72 if o.name == 'Hair' and 'Glasses' in bpy.data.objects else .48 if o.name in ('Hair', 'PlaitL', 'PlaitR') else .25
+        k = np.clip(soft + (1.2 - soft) * ao, 0, 1)                             # points under the lids would stain her skin
+        shades[o.name] = k ** np.array([.62, 1.0, 1.12] if o.name == 'Head' else [.80, 1.0, 1.10])
+        dye[:, :3] = np.clip(dye[:, :3] * shades[o.name], 0, 1)
+        dye[:, 3] = 1
+        for old in ('AO', 'Dye'):
+            me.attributes.remove(me.attributes[old])
+        me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', dye.ravel())
+        me.color_attributes.active_color = me.color_attributes['Color']
+        me.color_attributes.render_color_index = 0
+    for o in fluff:                                                             # loose hairs take shade and light from the wool under them
+        o.hide_render = False
+        wool, me = o.parent.data, o.data
+        tree = KDTree(len(wool.vertices))
+        for i, v in enumerate(wool.vertices):
+            tree.insert(v.co, i)
+        tree.balance()
+        near = [tree.find(v.co)[1] for v in me.vertices]
+        dye = np.empty(len(near) * 4, np.float32)
+        me.attributes['Dye'].data.foreach_get('color', dye)
+        dye = dye.reshape(-1, 4)
+        shade, facing = shades[o.parent.name][near], [wool.vertices[i].normal for i in near]
+        if o.name == 'HairSoft':                                                # the halo is the outside of the hair: never the dark under the hairline
+            slot = me.materials.find('halo')
+            for i in {i for p in me.polygons if p.material_index == slot for i in p.vertices}:
+                shade[i] = np.maximum(shade[i], .85)
+                facing[i] = (me.vertices[i].co - Vector(blender(MIDDLE))).normalized()
+        dye[:, :3], dye[:, 3] = np.clip(dye[:, :3] * shade, 0, 1), 1
+        me.attributes.remove(me.attributes['Dye'])
+        me.color_attributes.new('Color', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', dye.ravel())
+        me.color_attributes.active_color = me.color_attributes['Color']
+        me.color_attributes.render_color_index = 0
+        me.normals_split_custom_set_from_vertices(rows(NORMALS[o.name]) if o.name in NORMALS else facing)
+        if o.name in NORMALS:                                                   # plain threads carry no picture
+            me.uv_layers.remove(me.uv_layers[0])
+
+
+def stuffs(bakery, d):
+    """Bakes the stuffs once and makes the finished materials."""
+    bakery.tile('linen', weave, .0016, LINEN_TILE)
+    wool_pictures(bakery)
+    loose_pictures(bakery)
+    bakery.tile('leather', hide, .0010, .10, 256)
+    bakery.lace()
+    fade = np.ones((64, 8, 4), np.float32)
+    fade[..., 3] = .85 * (1 - np.linspace(0, 1, 64)[:, None]) ** .7
+    i = bakery.images
+    MATERIALS.clear()
+    MATERIALS.update(
+        face=finished('face', .44, i['linen'], i['linen-relief']), bisque=finished('bisque', .58), strand=finished('strand', .60),
+        linen=finished('linen', .96, i['linen'], i['linen-relief'], .7),
+        wool=finished('wool', .74, i['wool'], i['wool-relief'], .7, sheen=np.clip(rgb(d['hair']) * .45, 0, 1)),
+        lock=finished('lock', .74, i['lock'], i['lock-relief'], 1., alpha='cut', sheen=np.clip(rgb(d['hair']) * .45, 0, 1)),
+        wisp=finished('wisp', .85, i['wisp'], alpha='soft'), down=finished('down', .95, i['down'], alpha='soft'), halo=finished('halo', 1, i['halo'], alpha='soft'),
+        flyaway=finished('flyaway', 1, bakery.picture('flyaway', fade), alpha='soft'),
+        lace=finished('lace', .95, i['lace'], alpha='cut'), thread=finished('thread', .72),
+        leather=finished('leather', .58, i['leather'], i['leather-relief'], .8), brass=finished('brass', .30, metal=1), **{n: finished(n, .34, bakery.picture(n, eye_picture(s))) for s, n in ((1, 'EyeL'), (-1, 'EyeR'))})
+    for n in ('wool', 'strand', 'wisp', 'down', 'halo'):                         # wool has no gloss of its own
+        next(q for q in MATERIALS[n].node_tree.nodes if q.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .16
+    t = MATERIALS['face'].node_tree
+    for n in [n for n in t.nodes if n.type == 'TEX_IMAGE']:                     # these get the painted face once it is baked
+        n.name = 'Face' if n.image == i['linen'] else 'Relief'
+    MATERIALS['ear'] = MATERIALS['face'].copy()                                 # the same skin and paint, but the ears never shine
+    MATERIALS['ear'].name = 'ear'
+    b = next(n for n in MATERIALS['ear'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    b.inputs['Roughness'].default_value, b.inputs['Specular IOR Level'].default_value = .85, .05
+    MATERIALS['shade'] = finished('shade', 1)
+    next(n for n in MATERIALS['shade'].node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = 0
+    for name in ('EyeL', 'EyeR'):                                               # a bead needs no vertex colour
+        eye = MATERIALS[name].node_tree
+        b, pic = (next(n for n in eye.nodes if n.type == k) for k in ('BSDF_PRINCIPLED', 'TEX_IMAGE'))
+        eye.links.new(pic.outputs['Color'], b.inputs['Base Color'])
+        b.inputs['Specular IOR Level'].default_value = .12                      # its window light is painted; the room adds a little life
+
+
+def build(name, out):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    del_keys.clear()
+    folder, d = tempfile.mkdtemp(prefix='dolls-'), DOLLS[name]
+    try:
+        bakery = Bakery(folder)
+        stuffs(bakery, d)
+        root = empty(name.title(), (0, 0, 0))
+        torso = build_torso(name, d, root)
+        (build_overalls if name == 'sami' else build_dress)(d, torso)
+        head, surface = build_head(d, bakery, root)
+        build_hair(name, d, head)
+        if name == 'sami':
+            build_glasses(surface, head)
+        for s in (1, -1):
+            build_arm(name, d, s, root)
+            build_leg(name, d, s, root)
+        shade_the_folds()
+        if GAME:
+            write_game(name, d, out, bakery)
+            return
+        for o in del_keys:
+            if 'pivot' in o:
+                del o['pivot']
+        path = os.path.join(out, name + '.glb')
+        bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_animations=False,
+                                  export_vertex_color='ACTIVE', export_image_format='AUTO', export_image_quality=88)
+        tris = sum(len(p.vertices) - 2 for o in bpy.context.scene.objects if o.type == 'MESH' for p in o.data.polygons)
+        print(f'DOLL {name}: {tris:,} triangles, {os.path.getsize(path) / 1e6:.2f} MB, {path}')
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
+# ------------------------------------------------------------------------------------------------------- for the game itself
+THIN = dict(Head=.22, Hair=.31, PlaitL=.55, PlaitR=.55, Glasses=.6, Torso=.30, Dress=.31, Overalls=.34, Arm=.24, Forearm=.26, Hand=.32, Shin=.29, Leg=.26)
+SHARED = {'linen': 512, 'linen-relief': 512, 'wool': 512, 'wool-relief': 512, 'leather': 256, 'leather-relief': 256, 'lace': 256,
+          'down': 256, 'halo': 256, 'flyaway': 64, 'EyeL': 256, 'EyeR': 256}
+
+
+def thinned(o, share):
+    """Fewer triangles, but the normals of the full mesh: light still sees every fold, only the outline is simpler."""
+    me = o.data
+    full, points = np.empty(len(me.corner_normals) * 3, np.float32), [v.co.copy() for v in me.vertices]
+    me.corner_normals.foreach_get('vector', full)
+    faces, start = [tuple(p.vertices) for p in me.polygons], [p.loop_start for p in me.polygons]
+    full, tree = full.reshape(-1, 3), BVHTree.FromPolygons(points, faces)
+    if o.name == 'Head':                                                        # eyes, nose and mouth keep their points
+        at, group = in_face(me), o.vertex_groups.new(name='Keep')
+        a, y, z = np.abs(at[:, 0]), at[:, 1], at[:, 2]
+        near = np.maximum.reduce([np.exp(-((a - EYE[0]) / .046) ** 4 - ((y - EYE[1]) / .040) ** 4), np.exp(-(a / .040) ** 4 - ((y + .140) / .040) ** 4),
+                                  .5 * np.exp(-((a - .080) / .050) ** 4 - ((y - .001) / .022) ** 4)]) * (z > .03)
+        for i, k in enumerate(near):
+            group.add([i], float((.22 if a[i] > .135 and abs(y[i] + .088) < .06 and z[i] > -.05 else .62) * (1 - .90 * k)), 'REPLACE')
+        apply(o, 'DECIMATE', ratio=share, vertex_group='Keep', vertex_group_factor=1.)
+    else:
+        apply(o, 'DECIMATE', ratio=share)
+    me = o.data
+    normals = np.empty((len(me.loops), 3), np.float32)
+    for p in me.polygons:
+        own = p.normal
+        for k in p.loop_indices:
+            co = me.vertices[me.loops[k].vertex_index].co
+            _, _, face, _ = tree.find_nearest(co.lerp(p.center, .06))
+            corners = [points[i] for i in faces[face]]
+            w = np.array([1 / (1e-7 + (co - q).length) ** 2 for q in corners])
+            n = Vector((w[:, None] * full[start[face]:start[face] + len(corners)]).sum(0) / w.sum())
+            normals[k] = n.normalized() if n.dot(own) > .05 else own
+    corner = np.empty(len(me.loops), np.int32)                                  # one normal a point, except at true edges
+    me.loops.foreach_get('vertex_index', corner)
+    even = np.zeros((len(me.vertices), 3))
+    np.add.at(even, corner, normals)
+    even = rows(even)[corner]
+    return np.where((even * normals).sum(1, keepdims=True) > .72, even, normals)
+
+
+def takes_shape(local):
+    """Three shapes the face can take, as steps from rest, in the face's own units: a lid that closes over the glass, lips and
+    cheeks that rise, brows whose inner ends lift. The paint lies on the skin and goes with it."""
+    x, y, z = local.T
+    a, side, front = np.abs(x), np.where(x < 0, -1, 1), z > .05
+    blink, smile, brow = np.zeros_like(local), np.zeros_like(local), np.zeros_like(local)
+    ways = np.radians(np.arange(361))
+    ox, oy = np.cos(ways) * LIDS, np.sin(ways) * LIDS
+    top, low = oy >= np.interp(ox, [ox.min(), ox.max()], [oy[ox.argmin()], oy[ox.argmax()]]), None
+    low, order = ~top, np.argsort(ox)
+    up = np.array([(ox[i], oy[i]) for i in order if top[i]])
+    down = np.array([(ox[i], oy[i]) for i in order if low[i]])
+    u, w = a - EYE[0], y - EYE[1]
+    high, floor = np.interp(u, *up.T), np.interp(u, *down.T)
+    gap = np.clip(high - floor, 0, None) * ((u > ox.min()) & (u < ox.max()))
+    ring = 1 + (np.hypot(u, w) - lid_edge(u, w)) / .0243
+    lid = np.clip((w - high) / .032, 0, 1)                                      # 0 on the edge of the lid, 1 where it no longer moves
+    k = np.where((w > (high + floor) / 2) & front & (ring > .5), (1 - lid) ** 1.6, 0)
+    blink[:, 1] = -gap * .93 * k
+    to = w + blink[:, 1]
+    for s, (fit, at) in GLASS.items():
+        dome = at + BEAD[2] * np.sqrt(np.clip(1 - (u / BEAD[0]) ** 2 - (to / BEAD[1]) ** 2, 0, 1))
+        dome = dome + np.stack([np.ones_like(u), u * s, to, u * u - to * to, u * s * to], -1) @ fit - fit[0]
+        over = np.maximum(dome + .0022 - .0012 * np.clip(1 - ring, 0, 1), z) - z
+        blink[:, 2] += np.where(side == s, over * glide(0, .35, k) * (gap > 0), 0)
+    m = y - LIPS
+    corner = glide(.004, .036, a) * np.exp(-(np.clip(a - .036, 0, None) / .020) ** 2) * np.exp(-(m / .021) ** 2) * front
+    cheek = np.exp(-((a - .088) / .034) ** 2 - ((y + .118) / .030) ** 2) * front
+    smile[:, 1], smile[:, 0], smile[:, 2] = corner * .0078 + cheek * .0035, side * corner * .0030, cheek * .0025 - corner * .0010
+    line = np.exp(-((y + .002) / .020) ** 2) * front
+    brow[:, 1] = line * (.0075 * np.exp(-((a - .050) / .022) ** 2) - .0030 * np.exp(-((a - .112) / .022) ** 2))
+    return dict(blink=blink, smile=smile, brow=brow)
+
+
+def packed(a, kind):
+    return base64.b64encode(np.ascontiguousarray(a, kind).tobytes()).decode()
+
+
+def write_game(name, d, out, bakery):
+    """One JSON a doll: her parts, each about its own pivot in house units, small whole numbers in base64."""
+    back, nodes, parts, total = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))), {}, [], 0
+    for o in [o for o in bpy.context.scene.objects if 'pivot' in o]:
+        nodes[o.name] = dict(at=[round(float(q), 5) for q in o['pivot']], parent=o.parent.name if o.parent else None)
+    for o in [o for o in bpy.context.scene.objects if o.type == 'MESH' and 'pivot' in o]:
+        kind, soft = o.name.replace('Left', '').replace('Right', ''), o.name.endswith(('Soft', 'Strands'))
+        if o.name.startswith('Eye'):                                            # the back of a bead is never seen
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y > .003 * SIZE], context='VERTS')
+            bm.to_mesh(o.data)
+            bm.free()
+        apply(o, 'TRIANGULATE')
+        me = o.data
+        if soft or kind not in THIN:
+            normals = np.empty(len(me.loops) * 3, np.float32)
+            me.corner_normals.foreach_get('vector', normals)
+            normals = normals.reshape(-1, 3)
+        else:
+            normals = thinned(o, THIN[kind])
+            me = o.data
+        n, loops = len(me.vertices), len(me.loops)
+        co, corner, uv, dye = np.empty(n * 3, np.float32), np.empty(loops, np.int32), np.zeros(loops * 2, np.float32), np.ones((n, 4), np.float32)
+        me.vertices.foreach_get('co', co)
+        me.loops.foreach_get('vertex_index', corner)
+        if me.uv_layers:
+            me.uv_layers[0].data.foreach_get('uv', uv)
+        if 'Color' in me.attributes:
+            flat = np.empty(n * 4, np.float32)
+            me.attributes['Color'].data.foreach_get('color', flat)
+            dye = flat.reshape(-1, 4)
+        wool = np.append(rgb(d['hair']), 1)
+        if 'Hair' in o.name or 'Plait' in o.name:                               # shade in the wool is brown, never black
+            dye = np.maximum(dye, wool * .40)
+        if o.name == 'Head':                                                    # below the parting the scalp has the wool's colour
+            under = glide(.128, .140, in_face(me)[:, 1])[:, None]
+            dye = dye * (1 - under) + wool * under
+        co, uv, turned = co.reshape(-1, 3) / SIZE, uv.reshape(-1, 2), np.array(back)
+        shapes = takes_shape(in_face(me)) if o.name == 'Head' else {}
+        if o.name in FRAMES:                                                    # shaded where they rest, kept hanging straight: the game poses them
+            turned = np.array(FRAMES[o.name].to_3x3()).T @ turned
+        co, normals = co @ turned.T, normals @ turned.T
+        tris = np.empty(len(me.polygons) * 3, np.int32)
+        me.polygons.foreach_get('vertices', tris)
+        slot = np.empty(len(me.polygons), np.int32)
+        me.polygons.foreach_get('material_index', slot)
+        if o.name == 'Head':                                                    # and is as dull as wool: bisque there would shine through the parting
+            me.materials.append(bpy.data.materials['strand'])
+            slot[(under[tris.reshape(-1, 3), 0] > .99).all(1)] = len(me.materials) - 1
+        for m in sorted(set(slot.tolist())):
+            mine = np.repeat(slot == m, 3)
+            v, t, q = corner[mine], np.round(uv[mine] * 4096) / 4096, np.round(rows(normals[mine]) * 127).astype(int)
+            t = t - np.floor(t.min(0))
+            key = np.concatenate([v[:, None], np.round(t * 4096).astype(int), np.round(q / 6).astype(int)], 1)
+            _, first, index = np.unique(key, axis=0, return_index=True, return_inverse=True)
+            seen = np.full(len(first), -1)                                      # points in the order they are used: it packs far better
+            order = index.ravel()[np.sort(np.unique(index.ravel(), return_index=True)[1])]
+            seen[order] = np.arange(len(order))
+            index, first = seen[index.ravel()], first[order]
+            p, t, q, c = co[v[first]], t[first], q[first], dye[v[first], :3]
+            low, wide = p.min(0), np.maximum(np.ptp(p, 0), 1e-6)
+            tall = max(1., float(t.max()))
+            part = dict(node=o.name, stuff=me.materials[m].name.split('.')[0], count=len(p), low=[round(float(i), 6) for i in low],
+                        size=[round(float(i), 6) for i in wide], tile=round(tall, 5), index=packed(index, '<u2'), at=packed(np.round((p - low) / wide * 65535), '<u2'),
+                        normal=packed(q, 'i1'), dye=packed(np.round(np.clip(c, 0, 1) ** (1 / 2.2) * 255), 'u1'))
+            assert len(p) < 65536, (o.name, len(p))
+            if t.any():
+                part['uv'] = packed(np.round(t / tall * 65535), '<u2')
+            if part['stuff'] in ('face', 'ear', 'shade') and shapes:
+                part['shapes'] = {}
+                for shape, step in shapes.items():
+                    step = step[v[first]] * HEAD
+                    most = float(np.abs(step).max())
+                    if most > 2e-4:
+                        part['shapes'][shape] = dict(most=round(most, 6), step=packed(np.round(step / most * 127), 'i1'))
+            total += len(index) // 3
+            parts.append(part)
+    os.makedirs(out, exist_ok=True)
+    path = os.path.join(out, name + '.json')
+    with open(path, 'w') as f:
+        json.dump(dict(id=name, triangles=total, nodes=nodes, parts=parts), f, separators=(',', ':'))
+    for key, size in [('face', 1024), *(SHARED.items() if name == 'lina' else ())]:
+        image = bakery.images.get(key) or next((i for i in bpy.data.images if i.name == key), None)
+        image = image.copy()
+        image.scale(size, max(1, round(size * image.size[1] / image.size[0])))
+        image.file_format = 'WEBP'
+        image.save(filepath=os.path.join(out, (key + '-' + name if key == 'face' else key.lower()) + '.webp'), quality=88)
+    print(f'GAME {name}: {total:,} triangles, {len(parts)} parts, {os.path.getsize(path) / 1e6:.2f} MB, {path}')
+
+
+def preview(out):
+    """preview_dolls.png: the three files as they were written, side by side, through an 85 mm portrait lens."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    for name, x in (('lina', -.56), ('noor', 0), ('sami', .54)):
+        before = set(scene.objects)
+        bpy.ops.import_scene.gltf(filepath=os.path.join(out, name + '.glb'))
+        for o in set(scene.objects) - before:
+            if o.parent is None:
+                o.location.x += x
+
+    def stand(o, at, look):
+        o.location = at
+        o.rotation_euler = (Vector(look) - Vector(at)).to_track_quat('-Z', 'Y').to_euler()
+        scene.collection.objects.link(o)
+    lens = bpy.data.cameras.new('Portrait')
+    lens.lens = 85
+    scene.camera = bpy.data.objects.new('Portrait', lens)
+    stand(scene.camera, (0, -4.25, 1.04), (0, 0, .87))
+    for name, at, size, watts, colour in (('Key', (-1.5, -1.9, 2.1), 1.3, 104, (1, .89, .77)),          # large, soft, 45 degrees up
+                                          ('Fill', (1.9, -2.2, 1.1), 1.8, 20, (.80, .88, 1)),
+                                          ('Rim', (1.5, 1.5, 1.7), .9, 135, (1, .68, .40))):             # warm, soft, from behind on the right
+        lamp = bpy.data.lights.new(name, 'AREA')
+        lamp.size, lamp.energy, lamp.color = size, watts, colour
+        stand(bpy.data.objects.new(name, lamp), at, (0, 0, .95))
+    scene.world = bpy.data.worlds.new('Room')
+    scene.world.use_nodes = True
+    scene.world.node_tree.nodes['Background'].inputs[0].default_value = (.022, .016, .013, 1)
+    scene.render.engine, scene.cycles.samples, scene.cycles.use_denoising = 'CYCLES', 40, True
+    scene.cycles.transparent_max_bounces = 64                                   # many loose hairs lie over one another
+    scene.render.resolution_x, scene.render.resolution_y = 1800, 1000
+    scene.view_settings.view_transform = 'Khronos PBR Neutral'                  # colours as they are, not greyed as Blender's own film curve does
+    scene.render.filepath = os.path.join(out, 'preview_dolls.png')
+    bpy.ops.render.render(write_still=True)
+    print('PREVIEW', scene.render.filepath)
+
+
+def main():
+    global GAME
+    argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    p = argparse.ArgumentParser(description='Builds the three dolls as .glb files.')
+    p.add_argument('--out', default=os.path.dirname(bpy.data.filepath) or os.path.expanduser('~'))
+    p.add_argument('--doll', choices=[*DOLLS, 'all', 'preview'], default='all')
+    p.add_argument('--game', action='store_true', help='writes the light dolls of the game instead of .glb files')
+    a = p.parse_args(argv)
+    out = os.path.abspath(a.out)
+    os.makedirs(out, exist_ok=True)
+    for name in DOLLS if a.doll == 'all' else [a.doll] if a.doll in DOLLS else []:
+        GAME = name if a.game else None
+        build(name, out)
+    if a.doll in ('all', 'preview') and not a.game:
+        preview(out)
+
+
+if __name__ == '__main__':
+    main()

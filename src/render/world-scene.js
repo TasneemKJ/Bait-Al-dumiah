@@ -26,7 +26,12 @@ import {handmade} from './surface-noise.js';
 import {shadeFrom} from './surface-shade.js';
 import {softShadows} from './soft-shadow.js';
 import {createMirrors,handMarks} from './mirror.js';
+import {createLens} from './miniature-lens.js';
+import {warmStudio} from './warm-studio.js';
 
+// The studio lamp (owner, 2026-12-27): where it aims, and from where; wide, its shadow map holding the house alone.
+export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
+export const KEY_FROM=KEY_AT.clone().add(new T.Vector3(-1,Math.SQRT2,1).normalize().multiplyScalar(30));
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -34,6 +39,7 @@ export function buildScene(canvas){
  renderer.toneMappingExposure=1.15;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-10,10,6,-6,.1,100);
+ scene.environment=warmStudio(renderer);
  const depthFog=new T.FogExp2(0xe7d8c8,.0012);scene.fog=depthFog;
  const controls=new OrbitControls(camera,canvas);controls.enablePan=false;controls.screenSpacePanning=false;
  controls.enableDamping=true;controls.dampingFactor=.10;
@@ -41,17 +47,21 @@ export function buildScene(canvas){
  controls.maxPolarAngle=1.50;controls.minZoom=.8;controls.maxZoom=3.5;
  controls.touches.ONE=T.TOUCH.ROTATE;controls.touches.TWO=T.TOUCH.DOLLY_ROTATE;
  const hemi=new T.HemisphereLight(0xffecde,0x816a7b,2.3);scene.add(hemi);
- const key=new T.DirectionalLight(0xffeddb,3.5);key.position.set(-5,11,10);
+ // One warm lamp, 45 degrees up and 45 to the left, far enough off that it reaches every room alike.
+ const key=new T.SpotLight(0xffe2bd,3.5,0,KEY_CONE,1,0);key.position.copy(KEY_FROM);key.target.position.copy(KEY_AT);
+ scene.add(key.target);
  key.castShadow=true;key.shadow.mapSize.set(2048,2048);
- Object.assign(key.shadow.camera,{left:-9,right:9,top:12,bottom:-5,near:1,far:35});
- key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.6;softShadows(key);scene.add(key);
+ Object.assign(key.shadow.camera,{near:14,far:46});
+ key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78;
+  key.shadow.radius=12;key.shadow.focus=KEY_HOUSE;softShadows(key);scene.add(key);
  const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.set(7,6,-6);scene.add(fill);
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);
  const courtyard=createLevantineSetting(house.root);
- const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll));
+ const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll,scene.environment));
  createKeepsakeDetails(house.root);const details=createCraftDetails(house.root);
  const lanterns=createGarden(house.root);
- const atmosphere=createAtmosphere(scene),roomEffects=createRoomEffects(house.root),
+ const atmosphere=createAtmosphere(scene),lens=createLens(renderer,scene,camera,atmosphere.table);
+ const roomEffects=createRoomEffects(house.root),
    roomFrame=createRoomFrame(house.root),
    preview=createPlacementPreview(house.root);
  const restoration=createRestoration(house.root),
@@ -65,7 +75,7 @@ export function buildScene(canvas){
  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]);
  const mirrors=createMirrors({scene,house:house.root,water:courtyard.water,
   hidden:[courtyard.ripple,roomFrame.root,preview.root,...handMarks(house.root)]});
- return {mirrors,renderer,scene,camera,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
+ return {mirrors,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
    courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};

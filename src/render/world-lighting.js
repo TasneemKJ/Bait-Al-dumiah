@@ -12,10 +12,10 @@ export function revealTremorPx(age,reducedMotion=false){
 }
 // Sets every light, the fog and the window glow from the blend between day and night.
 export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rainMix=0,lampDip=0}){
- const {renderer,depthFog,hemi,key,fill,house,courtyard}=rig;
+ const {renderer,scene,depthFog,hemi,key,fill,house,courtyard}=rig;
  const cue=courtyard.update(state,nightMix),look=lighting(nightMix),
    haze=fogPolicy(nightMix),hush=visitorHush(state);hemi.intensity=look.ambient;key.intensity=look.key;
- fill.intensity=look.rim;renderer.toneMappingExposure=look.exposure;
+ if(scene)scene.environmentIntensity=look.room;fill.intensity=look.rim;renderer.toneMappingExposure=look.exposure;
  depthFog.density=haze.density;depthFog.color.setHex(haze.color);
  hemi.color.set(0xe9e0d5).lerp(new T.Color(0x849bc9),nightMix);const dusk=duskGlow(state.clock);
  hemi.intensity*=1-.2*dusk*(1-nightMix);

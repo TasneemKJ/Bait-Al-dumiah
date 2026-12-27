@@ -22,23 +22,30 @@ def sources():
         files[name] = re.sub(r'from\s*([\'"])(\.{1,2}/[^\'"]+)\1', resolve, source)
     return files
 
+# The dolls are files (public/dolls): the fixture gets their shapes; their pictures stay blank here.
+def dolls():
+    return {p.stem: json.loads(p.read_text()) for p in (ROOT/'public/dolls').glob('*.json')}
+
 with sync_playwright() as p:
     opts = {'headless': True}
     if os.environ.get('CHROMIUM_PATH'): opts['executable_path'] = os.environ['CHROMIUM_PATH']
-    browser = p.chromium.launch(**opts)
+    # ART_BROWSER=webkit runs the same checks where only WebKit is installed.
+    browser = getattr(p, os.environ.get('ART_BROWSER', 'chromium')).launch(**opts)
     page = browser.new_page()
     page.set_content('<!doctype html><html><head></head><body>Artwork construction fixture</body></html>')
-    results = page.evaluate('''async sources => {
+    results = page.evaluate('''async ([sources, dolls]) => {
       const imports={};
       for(const [id,code] of Object.entries(sources)) imports[id]=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
       imports.three=imports['vendor/three.module.min.js'];
       const map=document.createElement('script');map.type='importmap';map.textContent=JSON.stringify({imports});document.head.append(map);
+      const {loadDolls}=await import('project/src/render/doll-models.js'),{Texture}=await import('three');
+      await loadDolls({json:async id=>dolls[id],picture:async()=>new Texture()});
       const results=[];
       for(const id of Object.keys(sources).filter(id=>id.startsWith('project/tests/art-')&&id.endsWith('-checks.js')).sort()){
         const suite=await import(id);results.push(...await suite.runArtChecks());
       }
       return results.sort((a,b)=>a.name.localeCompare(b.name));
-    }''', sources())
+    }''', [sources(), dolls()])
     browser.close()
 output = Path(os.environ.get('ART_RESULTS', ROOT/'artifacts/art-checks.json'))
 output.parent.mkdir(parents=True, exist_ok=True)

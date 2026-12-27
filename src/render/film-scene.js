@@ -80,7 +80,8 @@ function studioMaterials(scene){
   if(!o.isMesh||!o.material)return;
   const convert=m=>{if(!m.isMeshStandardMaterial)return m;
    if(!cache.has(m))cache.set(m,new T.MeshPhongMaterial({color:m.color,map:m.map,
-    vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,side:m.side,
+    vertexColors:m.vertexColors,transparent:m.transparent,alphaTest:m.alphaTest,
+     depthWrite:m.depthWrite,opacity:m.opacity,side:m.side,
     shininess:m.metalness>.3?45:12,specular:0x423544,emissive:m.emissive,
     emissiveIntensity:m.emissiveIntensity}));return cache.get(m);};
   o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);

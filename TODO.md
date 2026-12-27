@@ -433,6 +433,35 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
   - Retro: slow = my first look jumped past dusk into the loss; cost = small; lesson = jump by the state's clock (in the look script).
 - [x] 2026-12-09 stake wording fix (advisor review): «يوم غدٍ» said on night 1 read as day 2, but the quiet day is the day after the next night (day 3). Now «إن لم يعد ما أُخذ قبل حلول الليل القادم، تصمت لينا يوماً كاملاً بعده.» (en: "for the day after"). Gate case added to tests/mischief-stake-2026-12-09.test.mjs (fails on old copy). Strip refreshed. Retro: a time word in a line must be checked against the rule's timeline; the gate now does.
 
+## Dolls from Blender — 2026-12-27 (in the game since the evening, see "The dolls in the game")
+- [x] Face levels (owner: "Lets work on the face surface/parts levels", with the turnaround sheet of Lina): heights traced from the sheet's side view, `scripts/dolls/build_dolls.py`. Nose tip stands out .0236 (sheet .0239, before .0135), upper lip .0130 (.0133, before .0046).
+- [x] The owner's four fixes: eyes, hairline and temples, thicker curls and tufts, 85 mm preview with a warm rim light (`preview_dolls.png`).
+- [ ] Mouth corners .0044 too shallow against the sheet.
+- [ ] Toward the photo: hair still reads as clay strands, not wool; Noor's forehead curls join into one garland; shoulders, sleeves and long body; bodice lace and needlework; hands.
+- [x] 573,890 triangles for the three against the house's 400,000: the game's copies have 170,000 for the three; the whole house 398,000.
+- [x] Owner's call: "Finish the doll work"; the Blender dolls replace the code dolls (docs/STYLE.md v1.7).
+- Retro: old-against-new votes from the outside judge followed the row's place (bottom row won in both orders), so they are void; the relief is judged by depth against the sheet. Clay before paint showed in one look what paint had hidden for a day.
+
+### Faces of the Blender dolls: study and four refinements, 2026-12-27
+Asked: "Study how to make the dolls faces cute and captivating as in the images", then four refinements to the version in the owner's picture.
+- [x] Study. Yao 2022 (10.3389/fpsyg.2021.674456): eyes 15 % larger are not reliably cuter, 15 % smaller are less cute, a soft expression counts for more. Borgi 2014 (10.3389/fpsyg.2014.00411): baby proportions; eyes take 46 % of the looks. Doll makers: washes in thin coats, brows and lashes hair by hair, no lip outline.
+- [x] The face is painted in layers in the script (`face_paint()`), traced from the sheets. In three.js the red to blue of the skin is 1.33 to 1.37 (sheets 1.34, before 1.47).
+- [x] Refinements: lid fold and its paint 60 % softer, brows lower; lips 30 % flatter, soft corners, #c98a7c; ears 1.5 mm nearer (doll taken as 20 cm tall) with their own material that does not shine, lower cheeks fuller; halo cards (`halo()`, `wisps()`) round crown, buns, plaits and hairline.
+- [x] Warmer lips ("Do what you recommend"): only the paint, shape kept. Upper #c05340, lower #ee8a74, highlight #f8b09c, in place of #c98a7c. Lip against the skin beside it, linear light, three.js, left side: gap to the pictures 50 % before, 8 % after.
+- [ ] Open: Sami's fringe spiky; Noor's curls like ribbon; pale line at Noor's parting; 1,049,332 triangles for the three (house budget 400,000).
+- NOT ASSESSED: glTF validator, breathing check, the game's own tests (nothing of this is wired in).
+Retro: the version in the owner's picture was guessed wrong before the picture came, one detour; the halo took most of the builds, because grey marks were blamed on the wrong cards: hide one kind of card at a time first. A blind reader who always prefers the second picture proves nothing: both orders, always.
+
+### Hair of the Blender dolls: single strands, 2026-12-27
+Asked: "Now the hair", Noor's turnaround sheet, "I think you should work on individual hair strands /better".
+- [x] Shapes read off both sheets: plaits start behind the ears, coiled buns, separate curls, hair combed to the nape, ribbon bows.
+- [x] Every lock, plait, bun, curl and tassel is a bundle of single threads (`strands()` in scripts/dolls/build_dolls.py) over an undercoat; loose hairs are a part of their own (`HairSoft`), no shadows from them.
+- [x] Blind vote (Gemini, both orders), strands against painted threads: 6.5 to 3.5 and 6 to 3.5. Loads in three.js with 0 page errors.
+- [ ] Faults the reader still names: Noor's curls too thin and pointed, tassels end in points, Sami's hair bristly, hairline edge hard, brown a little ashy. Seen by us: a thin pale line at Noor's parting, flat corners under Sami's fringe.
+- [x] Weight: 1,010,888 triangles for the three, 43 MB: the game gets light copies (`--game`), 170,000 and 5.1 MB.
+- [ ] Next: bodies and clothes to the sheets; ears (plain discs) with them.
+Retro: painted threads could not pass as wool, however fine; real strands did it in one step. First strands looked like straw because each was shaded too round. The first vote split by position, so it was not counted.
+
 ### Study: first five minutes, fresh save, 2026-12-27
 - [x] Blind play plus replays, nothing changed in the game: `studio/play/first-five-minutes-2026-12-27.md`, sheet in `studio/play/evidence/2026-12-27-first-five-minutes.jpg`.
 - [x] The three fixes, at the owner's yes: goal card stays open until the first care; the whole thread board answers; nothing interrupts the first mystery. Gate `tests/first-minutes-2026-12-27.test.mjs`; before and after in `studio/play/evidence/2026-12-27-first-minutes-fixed.jpg`.
@@ -450,3 +479,19 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
   - Two readers: five points fixed (bare wood tinted, hand marks in the mirror, a drawing on every dusk frame, both mirrors in one frame, wiring without tests); a sixth, a late camera, did not reach the game and has its test.
 - [ ] Told, not built: the wall mirror in the parlor is a flat grey disc; the lanterns throw little light of their own.
 - Retro: a guess about what costs time was wrong once, counting each drawing found it. Most tokens: the look, in three strengths. Lesson lives here: weigh a reflection by what stands in it, or bare ground changes colour too.
+
+### The dolls in the game, 2026-12-27
+Asked: "Finish the doll work". Read as: the set-aside dolls, put right, tested and in the game, looking like the owner's pictures.
+Goal: the dolls of the pictures move in the house. Measures: 0 failing tests; whole house under 400,000 triangles; no movement lost.
+- [x] Light copies written by the Blender script, moved by the game's own joints; old code-drawn doll files removed.
+- [x] Lens, warm room and studio lamp of the owner's list; the painted wall and sky keep their colours (`film-curve.js`).
+- [x] Tea, sleep, comfort, clapping and waving fitted to the new arms, measured by contact, `tests/heirloom-dolls-2026-12-27.test.mjs`.
+- [x] The built game hung on its loading page: the lens files were not in the build. Fixed; gate in `tests/release-build.test.mjs`.
+- [x] Small portraits were grey and speckled: lit by the same warm room, drawn four times larger and shrunk.
+- [x] Weight: triangles 349,000 to 398,000, draws 320 to 300, build 2.1 to 7.1 MB. A frame on this Mac 6.0 to 9.4 ms, on Low 2.9 to 3.6 ms.
+- [x] 157 of the 327 browser art checks are gone with the meshes they measured; skirt, plaits, feet, tea, sleep, comfort and hands have new
+  tests in `npm test`. 22 others failed before and still do.
+- [ ] Told, not built: Sami's fringe is spiky; hands are simple mitts close up.
+- NOT ASSESSED: a real iPhone (speed, heat, memory), sound (untouched).
+Retro: the source version ran while the built game was dead, so open the build before anything is called done. Most time went into dolls drawn
+in code that could not reach the pictures. Lesson lives in the build gate and CHARACTERS.md §4.

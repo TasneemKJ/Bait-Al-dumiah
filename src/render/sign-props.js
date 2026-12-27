@@ -1,4 +1,4 @@
-import {DOLL_SKIN} from './doll-face.js';
+import {DOLL_SKIN} from './doll-measures.js';
 import * as T from 'three';
 import {CUP_MARKS,CUP_OWNERS,DOORSTEP_MARKS,FLOWER_STEM,ROOMS,TUNE_ORDER} from '../content.js';
 import {palette as P,ball,box,cylinder,line,ring,mat} from './primitives.js';

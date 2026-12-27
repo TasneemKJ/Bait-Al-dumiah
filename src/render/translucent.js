@@ -7,7 +7,15 @@ import * as T from 'three';
 
 // How far light goes in, in house units, for red, green and blue; and how round the thing is (its radius).
 export const SKIN=[.15,.065,.03];
-const SOLID={face:[SKIN,.25],limb:[SKIN,.045]};
+const SOLID={face:[SKIN,.25,0],limb:[SKIN,.045,.45],ear:[SKIN,.02,1]};
+// What comes out again past the edge of the light is terracotta (owner, 2026-12-27: #d86848). How much depends on how
+// thin the bisque is: on a face each point says so itself (aThin: nose tip, cheeks, chin), an ear is thin all over.
+export const TERRACOTTA=0xd86848;
+export const GLOWING=.34;
+// A shadow map cuts the light off where it only grazes a cheek, in steps, just where scattered light should fade. So
+// skin asks for its shade from above itself, in house units: things that stand off it still shade it.
+export const LIFT={face:.080,limb:.010,ear:.010};
+const lifted=by=>swap(T.ShaderChunk.shadowmap_vertex,'spotLightShadows[ i ].shadowNormalBias',by.toFixed(4));
 // A leaf or a petal is a thin sheet: its sunny side is as it was, and this share of the light shows on the far side.
 export const LEAF=[.30,.42,.06];
 export const PETAL=[.45,.20,.22];
@@ -20,7 +28,7 @@ export const spread=(x,m)=>deep(m)*.25+(1-deep(m))*Math.max(0,x+wrap(m))/(1+wrap
 // The light behind cloth: the bulb in a shade, and the sky at a window. applyLighting sets both in every frame.
 export const BULB=[1,.74,.44];   // its colour, warm white
 export const GLOW=.20;           // how strong it stands in its shade, beside the room's own lamp
-export const SKY=.34;            // the sun's light in the sky at a window, a share
+export const SKY=.22;            // the sun's light in the sky at a window, a share
 export const SHEER=[.80,.62,.40]; // what one straight pass through the cloth leaves of the light
 export const BEHIND={lamp:{value:new T.Vector3()},sky:{value:new T.Vector3()}};
 export function lightBehind(house,key){
@@ -46,7 +54,12 @@ void nzDirect(const in IncidentLight light,const in vec3 at,const in vec3 n,cons
  reflectedLight.directDiffuse+=(spread-saturate(x))*light.color*BRDF_Lambert(material.diffuseColor);}
 #undef RE_Direct
 #define RE_Direct nzDirect`;
-const ROUND=inside('nzDeep,nzWrap','nzDeep*.25+(1.-nzDeep)*max(vec3(0.),x+nzWrap)/((1.+nzWrap)*(1.+nzWrap))');
+// The band lies across the terminator: nothing in full light, most just past it, gone where no light could reach.
+const ROUND=inside('nzDeep,nzWrap,nzWarm','nzDeep*.25+(1.-nzDeep)*max(vec3(0.),x+nzWrap)/((1.+nzWrap)*(1.+nzWrap))')
+ .replace('uniform vec3','varying float vThin;\nuniform float nzEven;\nuniform vec3')
+ .replace('BRDF_Lambert(material.diffuseColor);}',`BRDF_Lambert(material.diffuseColor);
+ float band=smoothstep(-.62,.02,x)*(1.-smoothstep(.02,.72,x));
+ reflectedLight.directDiffuse+=nzWarm*(nzEven+vThin)*band*light.color*RECIPROCAL_PI;}`);
 const SHEET=inside('nzThin','vec3(saturate(x))+nzThin*saturate(-x)');
 // Slanted light passes through more cloth, so it comes out dimmer and warmer. A shade is brightest beside its bulb and
 // dim at its hems; its folds, and a curtain's, hold light back. Some light goes nearly straight on, so the bulb is a
@@ -69,8 +82,13 @@ export function letThrough(m,what=m.userData.through){
  const before=m.onBeforeCompile,key=m.customProgramCacheKey();
  const solid=SOLID[what],thin=THIN[what],cloth=CLOTH[what];
  m.onBeforeCompile=(s,r)=>{before.call(m,s,r);
-  if(solid){const [reach,round]=solid,of=f=>({value:new T.Vector3(...reach.map(d=>f(d/round)))});
-   s.uniforms.nzDeep=of(deep);s.uniforms.nzWrap=of(wrap)}
+  if(solid){const [reach,round,even]=solid,of=f=>({value:new T.Vector3(...reach.map(d=>f(d/round)))});
+   s.uniforms.nzDeep=of(deep);s.uniforms.nzWrap=of(wrap);
+   s.uniforms.nzWarm={value:new T.Color(TERRACOTTA).multiplyScalar(GLOWING)};s.uniforms.nzEven={value:even};
+   s.vertexShader=swap(s.vertexShader,'#include <shadowmap_vertex>',lifted(LIFT[what]));
+   s.vertexShader=swap(swap(s.vertexShader,'#include <common>',
+    '#include <common>\n'+(what==='face'?'attribute float aThin;':'')+'varying float vThin;'),
+    '#include <project_vertex>','#include <project_vertex>\n vThin='+(what==='face'?'aThin;':'0.;'))}
   if(thin)s.uniforms.nzThin={value:new T.Vector3(...thin)};
   if(!cloth){s.fragmentShader=swap(s.fragmentShader,'#include <lights_physical_pars_fragment>',solid?ROUND:SHEET);
    return}
@@ -82,7 +100,7 @@ export function letThrough(m,what=m.userData.through){
 uniform vec3 nzBehind;varying vec3 vCloth;`),'#include <emissivemap_fragment>',`#include <emissivemap_fragment>
  {${cloth[1]}totalEmissiveRadiance+=nzBehind*through*diffuseColor.rgb;}`);
  };
- const plain=before===T.Material.prototype.onBeforeCompile,kind=solid?'round':thin?'sheet':what;
+ const plain=before===T.Material.prototype.onBeforeCompile,kind=solid?what:thin?'sheet':what;
  m.customProgramCacheKey=()=>kind+':'+(plain?'':key);
  m.needsUpdate=true;return m;
 }

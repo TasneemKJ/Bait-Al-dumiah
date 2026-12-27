@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.1 · 2026-12-27 · changes need the owner
+Locked: v3.2 · 2026-12-27 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -13,11 +13,10 @@ things (every tier, §3b), soft shadows from the key light (every tier but the p
 the whole screen. Nothing is pure black: shadow colours are plum and ink.
 
 ## 2. The shadow map: soft directional shadows (every tier but the player's own Low, v3)
-- One caster: the key directional light, a small sun up at the front left (LIGHTS.md), map 2048 x 2048, camera box left -9,
-  right 9, top 12, bottom -5, near 1, far 35; normal bias 0, bias -0.0003, strength 0.6 (`buildScene`,
-  `src/render/world-scene.js`).
+- One caster: the key lamp, up at the front left (LIGHTS.md), map 2048 x 2048 fitted to the house, near 14, far 46;
+  normal bias 0, bias -0.0003, strength 0.78 (`buildScene`, `src/render/world-scene.js`).
 <!-- check: src/render/world-scene.js ::  key.castShadow=true;key.shadow.mapSize.set(2048,2048); -->
-<!-- check: src/render/world-scene.js ::  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.6;softShadows(key);scene.add(key); -->
+<!-- check: src/render/world-scene.js ::  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78; -->
 - The edge is crisp where a thing touches and widens by 0.075 each way for every unit the shadow falls, never past 0.34
   (`src/render/soft-shadow.js`, in place of three.js's own soft filter, so every surface has it).
 <!-- check: src/render/soft-shadow.js :: export const SUN=.075 -->
@@ -27,7 +26,7 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 <!-- check: src/render/world-frame.js ::  setShadows(renderer.shadowMap,scene,budget.shadows); -->
 - The map is drawn again every other frame, for half the cost (`renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-frame.js ::  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged; -->
-- What casts: every mesh made by `primitives.js` `mesh()` casts and receives by default; doll parts and fingers cast.
+- What casts: every mesh made by `primitives.js` `mesh()` casts and receives by default; doll parts cast, their loose hairs do not.
   The things of the tea and sewing tables cast too; the tea itself, glows and painted shade do not. Opted out to keep the budget: music-box small parts ("Small parts cast no shadow", `src/render/music-boxes.js`),
   the mischief things (`src/render/mischief-art.js`), restoration shelf pieces (receive only,
   `src/render/restoration.js`).
@@ -94,7 +93,7 @@ Gate: `npm test` (architecture and triangle budget in `tests/`), then `python sc
 triangles, 388 draw calls) and `python scripts/art_check.py` on Low and High.
 
 ### Recipe: Change shadow strength for the whole house
-1. Shadow-map shade: `key.shadow.intensity` (0.6; three blind readers put .6 above .8 and 1) and the key light
+1. Shadow-map shade: `key.shadow.intensity` (0.78 under the one warm lamp of v3.2; under the old sun three blind readers chose 0.6) and the key light
    intensity in `lighting()` (LIGHTS.md). Softness: `SUN` in `src/render/soft-shadow.js`.
 2. Blob shade: the dolls' `SHADE` (0.7, `doll-carry.js`) and the plinths' 0.17 together, so dolls stay darker than furniture.
 3. Screen shade: `#app::after` opacity 0.5 by day and 0.64 at night.
@@ -106,6 +105,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.2 · 2026-12-27: the shadow of the owner's studio light (§2); loose hairs cast none.
 - v3.1 · 2026-12-27: the owner asked for a soft contact shadow under the dolls' feet (§3).
 - v3 · 2026-12-27: the owner asked for soft directional shadows (§1, §2). Phones have them too; the invisible ground plane is
   gone, because it only drew a false patch on the wallpaper; the Settings help line now says what Low does.

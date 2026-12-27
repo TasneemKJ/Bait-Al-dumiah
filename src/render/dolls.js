@@ -1,21 +1,16 @@
-import {gatheredDressGeometry,dollFabric,bodiceGeometry,trouserLegGeometry,shirtFabric} from './doll-couture.js';
 import * as T from 'three';
-import {createLaceHem,createCollar} from './doll-trimmings.js';
-import {createSpectacles} from './doll-spectacles.js';
-import {batchDoll} from './doll-rig-batch.js';
-import {createArm,levelCup,balanceWalk,gaze,express,carePose,greeting,
-  hairFollow,clothFollow,groundWalkingFeet} from './doll-acting.js';
+import {ARM_REST,HIP,SMALL} from './doll-measures.js';
+import {createBody} from './doll-body.js';
+import {closeEyes} from './doll-expression.js';
+import {levelCup,balanceWalk,gaze,express,carePose,greeting,
+  hairFollow,clothFollow,groundWalkingFeet,CHIN_UP} from './doll-acting.js';
 import {turnHead} from './doll-turning.js';
 import {playerHand,carryStep,dangle,createContact,layContact} from './doll-carry.js';
-import {createApron,createOveralls,createFoot,createSock} from './doll-wardrobe.js';
-import {createHair,fabricBow} from './doll-hair.js';
-import {createSculptedHead,createPortraitEye,createBrow,closePortraitEye,createPortraitMouth,createNose,
-  createEar,bisqueMaterial,createNeckJoint} from './doll-face.js';
 import {wishGlowStrength,wishGlowOpacity} from '../wish-glow.js';
 import {createTeaSteam,createComfortHearts,createSleepCrescent} from './resident-effects.js';
 import {DOLLS,ROOMS} from '../content.js';
 import {gatherRoom} from '../simulation.js';
-import {palette as P,cylinder,ring,mat,cup,batch} from './primitives.js';
+import {palette as P,mat,cup} from './primitives.js';
 import {softTexture} from './textiles.js';
 export function blinkOpen(time,index=0){
  if(!Number.isFinite(time))return 1;const phase=((time+(Number.isFinite(index)?index:0)*1.37)%4.8+4.8)%4.8;
@@ -27,58 +22,11 @@ function ball(p,x,y,z,rx,ry,rz,color){const mesh=new T.Mesh(Math.max(rx,ry,rz)<.
   mat(color):color);mesh.position.set(x,y,z);mesh.scale.set(rx,ry,rz);
   mesh.castShadow=true;mesh.receiveShadow=true;p.add(mesh);return mesh}
 
-function skirt(parent,color){
- const pivot=new T.Group();pivot.name='cloth-skirt-pivot';pivot.userData.noBatch=true;
- pivot.position.y=.75;parent.add(pivot);parent=pivot;
- const mesh=new T.Mesh(gatheredDressGeometry(color),dollFabric(color));mesh.name='gathered-dress';
- mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);
- createLaceHem(parent,color);return pivot;
-}
-const ribbon=fabricBow;
-// One articulated leg: sock, knee, ankle band, foot and, for Sami, a tailored trouser leg.
-function createLeg(body,def,sign,skin){
- const leg=new T.Group();leg.name='articulated-leg';leg.position.set(sign*.12,.40,0);body.add(leg);
- const hosiery=createSock(leg,skin);leg.sock=hosiery.sock;leg.knee=hosiery.knee;
- ring(leg,0,-.095,0,.063,.008,def.color,true);
- leg.foot=createFoot(leg,def,sign);
- if(def.id==='sami'){const trousers=new T.Mesh(trouserLegGeometry(sign),
-   dollFabric(def.id));trousers.name='tailored-trouser-leg';
- trousers.castShadow=trousers.receiveShadow=true;leg.add(trousers);leg.trousers=trousers;}
- const shin=new T.Group();shin.name='articulated-shin';shin.userData.noBatch=true;
- shin.position.y=-.058;leg.add(shin);leg.shin=shin;
- for(const child of [leg.sock,leg.foot]){child.position.y+=.058;shin.add(child)}batch(leg);
- return leg;
-}
-
 function makeDoll(def){
  // `hang` turns about the crown when she is carried (doll-carry.js); standing, it does nothing.
- const root=new T.Group(),hang=new T.Group(),body=new T.Group();root.add(hang);hang.add(body);
- const skin=bisqueMaterial();
- const legs=[-1,1].map(sign=>createLeg(body,def,sign,skin));
- const clothSkirt=def.id!=='sami'?skirt(body,def.id):null;
- const torso=new T.Mesh(bodiceGeometry(),shirtFabric(def.id));
- torso.name='tailored-bodice';torso.castShadow=torso.receiveShadow=true;body.add(torso);
- let garments=null;
- if(def.id==='sami')garments=createOveralls(body,def);else{garments=createApron(body,def);
- ribbon(body,0,.74,.153,def.id==='lina'?0xb47787:0xd7be89)}
- if(clothSkirt){garments.root.position.y=-.75;clothSkirt.add(garments.root)}
- // A scalloped collar and tiny seams make the residents feel sewn, not conical.
- createCollar(body);
- cylinder(body,0,.845,0,.066,.085,skin);createNeckJoint(body);
- const arms=[-1,1].map(sign=>createArm(body,sign,def,skin));
- const head=new T.Group();head.name='doll-head';head.position.set(0,1.12,.008);
- head.scale.set(.80,.88,.86);body.add(head);
- const hairStyle=createHair(head,def);
- const faceHull=createSculptedHead(head,skin,def.id);
- const ears=[-1,1].map(sign=>createEar(head,sign,skin,def.id));
- const eyes=[],brows=[];
- for(const sign of [-1,1]){
-  const eye=createPortraitEye(head,sign,def.id);eyes.push(eye);
-  brows.push(createBrow(head,sign,def.hair,def.id));
- }
- const nose=createNose(head,skin,def.id);
- const mouth=createPortraitMouth(head,def.id);
- const spectacles=def.id==='sami'?createSpectacles(head):null;
+ const root=new T.Group(),hang=new T.Group(),body=new T.Group();
+ root.scale.setScalar(SMALL);root.add(hang);hang.add(body);
+ const rig=createBody(body,def.id),{arms}=rig;
  const tea=new T.Group();tea.name='held-tea';tea.position.set(0,-.025,.065);tea.scale.setScalar(.85);
  cup(tea,0,0,0,0xf1d9b5);arms[1].hand.add(tea);tea.visible=false;const steam=createTeaSteam(tea);
  const hit=new T.Mesh(new T.CapsuleGeometry(.38,.74,3,8),new T.MeshBasicMaterial({visible:false}));
@@ -95,13 +43,8 @@ function makeDoll(def){
  const sparkles=new T.Group();sparkles.position.y=1.65;root.add(sparkles);
  for(let i=0;i<3;i++){const s=new T.Mesh(new T.OctahedronGeometry(.037),mat(0xf0cc8b,{emissive:0xf0cc8b,
    emissiveIntensity:.5}));s.position.set((i-1)*.18,Math.sin(i)*.13,0);sparkles.add(s)}
- const staticBody=new T.Group();
- for(const o of [...body.children])if(o.isMesh)staticBody.add(o);body.add(staticBody);batch(staticBody);
- const doll=batchDoll({root,hang,body,contact,carry:null,torso,head,spectacles,skirt:clothSkirt,garments,hairStyle,
-   faceHull,brows,mouth,nose,ears,arms,legs,eyes,hit,halo,tea,
-   steam,wishGlow,comfortHearts,sleepCrescent,sparkles,room:null,id:def.id});
- // The fringe would shade the beads: they keep the daylight, and with it the one small glint that makes them eyes.
- for(const eye of eyes)eye.iris.receiveShadow=false;return doll;
+ return {root,hang,body,contact,carry:null,...rig,hit,halo,tea,
+   steam,wishGlow,comfortHearts,sleepCrescent,sparkles,room:null,id:def.id};
 }
 // While the player looks close at a thing, a doll standing before it steps out of the picture, to the nearer free side.
 export const STEP_CLEAR=.76,ROOM_REACH=1.72;
@@ -113,7 +56,7 @@ export function stepAside(x,at){
 function stepLegs(v,walks,beat){
  v.legs.forEach((leg,j)=>{const phase=Math.sin(beat+j*Math.PI),strength=walks?Math.min(1,v.walkSpeed*15):0;
   leg.rotation.x=phase*.16*strength;leg.shin.rotation.x=Math.max(0,phase)*.22*strength;
-  leg.position.y=.40+Math.max(0,phase)*.022*strength});
+  leg.position.y=HIP+Math.max(0,phase)*.022*strength});
 }
 const WALK=.5; // how fast a doll makes room for another, in house units a second
 export function createDolls(parent){
@@ -159,12 +102,12 @@ export function createDolls(parent){
    v.head.rotation.z=d.action==='rest'?.16:motion?Math.sin(t*.6+i)*.04:0;
    v.baseHeadYaw=motion?T.MathUtils.damp(v.baseHeadYaw||0,selected===d.id?
      T.MathUtils.clamp(Number.isFinite(viewerYaw)?viewerYaw:0,-.25,
-     .25):Math.sin(t*.36+i)*.06,5,dt):0;v.head.rotation.y=v.baseHeadYaw;v.head.rotation.x=d.action==='rest'?.23:0;
+     .25):Math.sin(t*.36+i)*.06,5,dt):0;v.head.rotation.y=v.baseHeadYaw;v.head.rotation.x=d.action==='rest'?.23:CHIN_UP;
    const openness=d.action==='rest'?.12:motion?blinkOpen(t,i):1;
-   v.eyes.forEach(e=>closePortraitEye(e,openness));
+   closeEyes(v,openness);
    v.arms.forEach((a,j)=>{const sign=j===0?-1:1;a.rotation.y=0;
    a.rotation.z=sign*(d.action==='play'?.55+(motion?
-     Math.sin(t*4)*.18:0):d.action==='soothe'?.50:d.action==='rest'?.46:.19);
+     Math.sin(t*4)*.18:0):d.action==='soothe'?.50:d.action==='rest'?.46:ARM_REST);
    a.rotation.x=d.action==='tea'&&j===1?-1.2:d.action==='rest'?(j===0?-.88:-.68):0});
    // The hand carries the cup; wrist pitching must not spill its surface or tilt steam sideways.
    balanceWalk(v,d,t,i,motion);groundWalkingFeet(v,d,motion);

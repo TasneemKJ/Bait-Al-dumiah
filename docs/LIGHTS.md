@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2 · 2026-12-27 · changes need the owner
+Locked: v3 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -15,10 +15,20 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 <!-- check: src/render/world-lighting.js :: // Sets every light, the fog and the window glow from the blend between day and night. -->
 
 ## 2. The rig
-- Built in `buildScene` (`src/render/world-scene.js`): one hemisphere light (`0xffecde` over `0x816a7b`), one key
-  directional light from up-left-front at (-5, 11, 10) that casts the shadow map, one cool fill directional from the
-  back-right at (7, 6, -6). Exponential fog `0xe7d8c8` at density 0.0012.
-<!-- check: src/render/world-scene.js ::  const key=new T.DirectionalLight(0xffeddb,3.5);key.position.set(-5,11,10); -->
+- Built in `buildScene` (`src/render/world-scene.js`): one hemisphere light (`0xffecde` over `0x816a7b`), one warm
+  key lamp, 45 degrees up and 45 to the left and far enough off to reach every room alike, that casts the shadow map, one
+  cool fill directional from the back-right at (7, 6, -6). Exponential fog `0xe7d8c8` at density 0.0012.
+<!-- check: src/render/world-scene.js :: const key=new T.SpotLight(0xffe2bd,3.5,0,KEY_CONE,1,0); -->
+- **The warm room** (v3, `src/render/warm-studio.js`): a small painted room with a soft window up on the left is drawn once and
+  lights every surface a little from all round; it is what bisque, glass eyes and brass reflect. It gives most of the soft
+  light by day, the hemisphere the rest.
+<!-- check: src/render/world-scene.js ::  scene.environment=warmStudio(renderer); -->
+- **The lens** (v3, `src/render/miniature-lens.js`): while a room or a doll is looked at, what stands behind the dolls goes softly
+  out of focus (the whole house and the tables stay sharp); the brightest places
+  glow a very little (0.15), the film curve comes last. Nothing in front of the dolls is blurred. The painted wall and sky keep
+  their own colours through it (`src/render/film-curve.js`) and never glow. Low, and a device that cannot keep up, go without.
+<!-- check: src/render/miniature-lens.js :: export const GLOW={strength:.15,radius:.45,threshold:.72}; -->
+<!-- check: src/render/atmosphere.js :: unfilm(c,film) -->
 - Room practicals: one point light per room, found by its `userData.room` tag, never by list position
   (`practicalLight`).
 - A dim face fill (`caretaker-face-fill`, `0xffdfbe`, 0.18 rising to 0.66 at night) points at the dolls from the
@@ -31,9 +41,9 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - `nightMix` eases toward 0 or 1 with `damp(..., 2.2, dt)`; under reduced motion it switches at once
   (`renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-frame.js ::  else st.nightMix=state.settings.reducedMotion?Number(night):T.MathUtils.damp(st.nightMix,Number(night),2.2,dt); -->
-- `lighting(mix)` lerps day to night: ambient 1.15 to 0.50, key 2.35 to 0.50, rim (fill) 1.05 to 1.70, lamp energy
-  1.4 to 8.4, exposure 1.08 to 1.03.
-<!-- check: src/render/visual-policy.js ::  return {ambient:lerp(1.15,.50),key:lerp(2.35,.50),rim:lerp(1.05,1.70),lamps:lerp(1.4,8.4),exposure:lerp(1.08,1.03)}; -->
+- `lighting(mix)` lerps day to night: ambient 0.26 to 0.30, the warm room 0.62 to 0.20, key 3.1 to 0.50, rim
+  (fill) 1.25 to 1.70, lamp energy to 8.4 at night, exposure 1.05 (the owner's number).
+<!-- check: src/render/visual-policy.js :: return {ambient:lerp(.26,.30),room:lerp(.62,.20),key:lerp(3.1,.50),rim:lerp(1.25,1.70), -->
 - Colours: the hemisphere goes from `0xe9e0d5` to moon blue `0x849bc9`; the key from `0xffe5c2` through dusk amber
   `0xffa860` to `0xb8caff`; the fill from `0xb8cbd5` to `0x829bdb` (`applyLighting`).
 - Fog thickens from 0.0012 to 0.0105 and turns from `0xe7d8c8` to `0x252943` (`fog`, `visual-policy.js`).
@@ -67,7 +77,7 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
   has a dark shade. A curtain is lit by the window: its edge before the glass is brighter than its far edge, by day a little,
   less in rain. Never brighter by much than the glass itself.
 <!-- check: src/render/translucent.js :: export const GLOW=.20; -->
-<!-- check: src/render/translucent.js :: export const SKY=.34; -->
+<!-- check: src/render/translucent.js :: export const SKY=.22; -->
 <!-- check: src/render/world-lighting.js ::  lightBehind(house,key); -->
 - **The closed door** lets warm light `0xf0ae5d` under it at night, and by day too once mended (`doorGlow`,
   `src/render/levantine-setting.js`).
@@ -128,3 +138,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-24: owner-delegated unlock (2026-12-21); the garden lanterns are the lamp (§5), the golden hour is an evening (§4).
 - v2 · 2026-12-27: the owner asked for subsurface scattering: light through lampshades and curtains (§5).
+- v3 · 2026-12-27: the owner asked for a 45 degree studio light, a warm room, a lens and ACES at 1.05 (§2, §3).

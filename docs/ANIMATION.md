@@ -1,6 +1,6 @@
 # Bait Al-dumiah animation bible
 Status: v1.2 · 2026-12-27 · the owner asked for the dolls' breath, swing and head turns (§3, §3b)
-Locked: v1.2 · 2026-12-27 · changes need the owner
+Locked: v1.3 · 2026-12-27 · changes need the owner
 
 How the dolls, the visitor and the timed effects move, and how long the authored moments last. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in that file. The
@@ -17,13 +17,12 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 <!-- check: src/render/dolls.js ::    v.sparkles.rotation.y=motion?t*.7:0; -->
 
 ## 2. The doll rig
-- Parts per doll: body, head, two legs each with a shin and foot, two arms each with a forearm and a hand with four
-  capsule fingers and a thumb, eyes with irises, brows, mouth, hair tails and bows, a skirt pivot
-  (`createArm`, `src/render/doll-acting.js`; `src/render/dolls.js`).
-<!-- check: src/render/doll-acting.js :: const forearm=new T.Group();forearm.name='articulated-forearm';forearm.userData.noBatch=true; -->
-- Arms are posed by a two-link solver in body space (`aimArm`): upper arm 0.132, forearm about 0.129, elbow pole out
-  and down. Moving parts are `noBatch`; the still parts of a doll are merged by `batchDoll`
-  (`src/render/doll-rig-batch.js`), which shares one vertex-coloured material per plain matte colour.
+- Parts per doll: body, head, two legs each with a shin and shoe, two arms each with a forearm and a hand, two eyes that
+  turn, and Lina's two plaits, hung on the joints of `src/render/doll-measures.js` (`createBody`, `src/render/doll-body.js`).
+  The parts themselves come from Blender (CHARACTERS.md §4).
+<!-- check: src/render/doll-measures.js :: export const LEG_X=.098,HIP=.40,KNEE=.342,WAIST=.655,NECK=.895; -->
+- Arms are posed by a two-link solver in body space (`aimArm`): upper arm 0.158, forearm 0.152, elbow pole out
+  and down.
 - Feet are kept on the floor each frame by measuring the sole's lowest vertex (`groundWalkingFeet`).
 
 ## 3. Idle life of a doll
@@ -47,7 +46,7 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 - **Hair and cloth** follow the head and the walk (`hairFollow`, `clothFollow`), damped, clamped to small angles.
 
 ## 3b. In the player's hand (`src/render/doll-carry.js`)
-- She hangs from the crown of her head (1.36 above her soles): a damped pendulum whose pivot is the hand. One swing
+- She hangs from the crown of her head (1.34 above her soles, in her own size): a damped pendulum whose pivot is the hand. One swing
   takes 0.85 s and never passes 0.6 rad (34 degrees); feet and arms hang a little behind it, the head stays nearer upright.
 <!-- check: src/render/doll-carry.js :: export const MOST=.6; -->
 <!-- check: src/render/doll-carry.js :: const WEIGHT=54.6,DRAG=2.2,PULL=.55; -->
@@ -58,7 +57,7 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 ## 4. Care actions (4 s each)
 - A care sets the doll's action for 4 seconds (`care`, `src/simulation.js`), then she returns to idle.
 <!-- check: src/simulation.js ::  d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+4; -->
-- **Tea**: both hands lift the cup in 0.85 s, hold to 2.55 s with a subtle 2.5 s sip cycle (from 0.25 s to 2.75 s: cup lifts toward the mouth, head bows 0.09 extra, torso leans 0.035), lower over 1.30 s; the head bows 0.28 base; the cup is
+- **Tea**: both hands lift the cup in 0.85 s, hold to 2.55 s with a subtle 2.5 s sip cycle (from 0.25 s to 2.75 s: cup lifts to the lips, head bows 0.07 extra, torso leans 0.035), lower over 1.30 s; the head bows 0.06 base, so she looks over the cup and not from under her brow; the cup is
   kept level by `levelCup` so the steam never tilts (`carePose`).
 <!-- check: src/render/doll-acting.js ::   const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift; -->
 - **Play**: hands clap (gap 0.028 to 0.083 at 3.2 Hz), the body bounces (0.065) and rocks; sparkles turn.
@@ -67,8 +66,8 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 - **Soothe**: both hands to the chest, palms in; comfort hearts rise for 2 s (`createComfortHearts`,
   `src/render/resident-effects.js`).
 <!-- check: src/render/resident-effects.js :: export function createComfortHearts(parent){ -->
-- Faces: a mood from the action or needs (sleepy, delighted, comforted, content, worried) shapes the mouth and brows
-  (`express`, `src/render/doll-acting.js`; `shapeMouth`, `src/render/doll-expression.js`).
+- Faces: a mood from the action or needs (sleepy, delighted, comforted, content, worried) blends the three shapes of the face, `blink`, `smile` and `brow`
+  (`express`, `src/render/doll-acting.js`; `wearMood`, `src/render/doll-expression.js`).
 
 ## 5. Greetings
 - A greeting lasts 1.65 s: a small hop, a head wobble and a wave of the right hand (`greeting`).
@@ -123,6 +122,7 @@ Gate: `npm test` (`tests/intro.test.mjs`, `tests/film.test.mjs`, `tests/idle-lif
 <!-- check: src/render/dolls.js :: // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged. -->
 
 ## Changelog
+- v1.3 · 2026-12-27: the dolls from Blender on the same joints and movements; tea and sleep fitted to their arms (§2, §3).
 - v1.2 · 2026-12-27: the owner asked for a gentle breath out of step, a swing when dragged, looks between two by day and slow turns to
   the door or the viewer after dusk (§3, §3b). `roommateChemistry` and `nightCuriosity` are gone; breath back to 1.4%.
 - v1.1 · 2026-12-19: owner-approved unlock; raised stop-motion idle breath from 1.4% to 2.4% and added a subtle 2.5 s sip cycle during the Tea care hold.

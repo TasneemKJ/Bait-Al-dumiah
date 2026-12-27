@@ -3,10 +3,11 @@ import * as T from 'three';
 import {isNight,stitchStatus,musicStatus,storyStatus} from '../simulation.js';
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
-import {detail,pixelGovernor,duskGlow} from './visual-policy.js';
+import {detail,pixelGovernor,duskGlow,lensKeeper} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {panRules} from './look-close.js';
 import {setShadows} from './soft-shadow.js';
+import {DEPTH} from './miniature-lens.js';
 import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
 
 // Looking close at the back wall opens the front of the house (lean-camera.js openNear).
@@ -62,13 +63,24 @@ const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,
 // Sharpness and shadows, as the player chose and the device can carry.
 function fitDetail({st,canvas,renderer,scene,resize},state,dt){
  const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
- st.pixels??=pixelGovernor();budget.pixelRatio=st.pixels.ratio(budget.pixelRatio,dt);
+ st.pixels??=pixelGovernor();const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
+ st.keepLens??=lensKeeper();st.lens=st.keepLens(state.settings.quality,budget.pixelRatio,top);
  const densityChanged=st.pixelRatio!==budget.pixelRatio;
  if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
  renderer.setPixelRatio(budget.pixelRatio);resize()}
  // The dolls breathe slowly: their shadows are drawn again every other frame, which is half the cost.
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
  setShadows(renderer.shadowMap,scene,budget.shadows);
+}
+// The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
+// a thing, works at a table or chooses a place: then all is sharp.
+const DOLL_PLANE=.88,plane=new T.Vector3();
+function drawThroughLens({st,lens,camera,controls,house,working},dt){
+ const sharp=working()||st.lean||st.placement||st.homeStage,
+   goal=sharp?0:st.focusedDoll?DEPTH.doll:st.focusedRoom?DEPTH.room:0;
+ st.soft=st.reducedMotion?goal:T.MathUtils.damp(st.soft??0,goal,4,dt);
+ plane.set(0,0,DOLL_PLANE);house.root.localToWorld(plane);plane.set(controls.target.x,controls.target.y,plane.z);
+ lens.draw({on:st.lens,focus:plane.sub(camera.position).dot(camera.getWorldDirection(viewDir)),soft:st.soft});
 }
 // A doll seen close who goes to another room takes the camera along, once she stands there.
 export function followPortrait({st,scene,residents,cameraMove,focusPose}){
@@ -103,7 +115,7 @@ export function renderFrame(w,state,dt,selected){
    Number(room===focusRoom):T.MathUtils.damp(st.lampFocus[room]??0,Number(room===focusRoom),3,dt);
  w.firstWeek.update(state,dt,st.reducedMotion);
  const lampDip=revealLampJuice(st,canvas,state);
- applyLighting({renderer,depthFog,hemi,key,fill,house,courtyard},{state,
+ applyLighting({renderer,scene,depthFog,hemi,key,fill,house,courtyard},{state,
    nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
  details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
@@ -130,5 +142,5 @@ export function renderFrame(w,state,dt,selected){
  if(working())ghost.root.visible=false;
  updateAndClampPhonePan(w);w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
   on:state.settings.quality!=='low',light:st.nightMix+duskGlow(state.clock)});
- openFront(w,dt);renderer.render(scene,camera);
+ openFront(w,dt);drawThroughLens(w,dt);
 }

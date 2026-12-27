@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.6 · 2026-12-27 · changes need the owner
+Locked: v1.7 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -18,11 +18,12 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: DESIGN_RULES.md :: 2. **Cute and creepy, Levantine.** -->
 - `AGENTS.md` standing rule: "soft porcelain, cream paper, rose and gold, gentle dread".
 
-## 2. One kind of art: code
-- Everything in the world is a Three.js mesh built in code plus canvas or data textures painted in code. There are
-  no painted plates, no sprite sheets, no GLB models (`DESIGN.md` "Procedural meshes and canvas textures only";
-  `README.md`: "original procedural meshes and canvas textures, not final sculpted GLB artwork").
-<!-- check: README.md :: Assets are original procedural meshes and canvas textures, not final sculpted GLB artwork. -->
+## 2. One kind of art: code, and three dolls made by a script
+- The house and everything in it is a Three.js mesh built in code plus canvas or data textures painted in code. There are
+  no painted plates and no sprite sheets. **The three dolls are the one exception** (v1.7): they are modelled and painted in
+  Blender by `scripts/dolls/build_dolls.py` and shipped as light copies (CHARACTERS.md §4). Nothing else comes from outside
+  the code without the owner's word.
+<!-- check: README.md :: The three dolls are modelled in Blender by the project's own script -->
 - The renderer is a WebGL2 `WebGLRenderer` with sRGB output and ACES Filmic tone mapping, exposure 1.15 at build
   (`buildScene`, `src/render/world-scene.js`); LIGHTS.md owns how the exposure moves.
 <!-- check: src/render/world-scene.js ::  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping; -->
@@ -113,7 +114,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/translucent.js :: export const LEAF=[.30,.42,.06]; -->
 <!-- check: src/render/translucent.js :: export const PETAL=[.45,.20,.22]; -->
 <!-- check: src/render/primitives.js :: export const living=(color,through='leaf')=>mat(color,{userData:{through}}); -->
-- The doll surfaces (matte bisque, bead eyes, painted blush, hair grain) are owned by CHARACTERS.md.
+- The doll surfaces (matte bisque, bead eyes, painted blush, wool hair, linen) are owned by CHARACTERS.md.
 
 ## 5. Shape language
 - Rounded boxes (`box(..., rounded=true)` pushes vertices out to a 0.10 radius), ellipsoid balls, lathe and
@@ -135,7 +136,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   17.5 ms, with a growing wait for a level that already failed.
 <!-- check: src/render/visual-policy.js :: export const PIXEL_STEP=.25,SLOW_FRAME=.020,FAST_FRAME=.0175,SLOW_HOLD=1.5,FAST_HOLD=6,WARM_UP=2; -->
 - Low tier also drops the near dust layer and two of the five moths (ATMOSPHERE.md).
-- Budgets (`ARCHITECTURE.md` rule 5): dist at most 2 MB, under 400k triangles and 388 draw calls on the phone
+- Budgets (`ARCHITECTURE.md` rule 5): dist at most 7.5 MB, under 400k triangles and 388 draw calls on the phone
   profile. Static parts are merged into one draw per material (`batch`, `compactStatic`).
 
 ## Recipes
@@ -165,11 +166,11 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   cream `0xe8d7c1` (`buildRoof`). Not a conflict in meaning, only worth knowing when a store shot shows the gable.
 - `DESIGN_RULES.md` rule 7 and `AGENTS.md` ask for "Levantine-warm Arabic"; the studio rule is fusha only. This is a
   language matter (LANGUAGE.md) but the same DESIGN_RULES line sets the tone of the look.
-- `README.md` lists the play look as a "first playable, not a claim of production certification" with "not final
-  sculpted GLB artwork", while the store sells the same art as finished (`ios/store/listing.json`). Not false, but
+- `README.md` lists the play look as a "first playable, not a claim of production certification", while the store sells the same art as finished (`ios/store/listing.json`). Not false, but
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.7 · 2026-12-27: the owner asked for the dolls of their pictures and to finish them: the dolls come from Blender (§2).
 - v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
 - v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).
 - v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).

@@ -4,7 +4,8 @@ import {coziness,secretCozyNeeded} from '../sim-queries.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:a));
 export function lighting(mix){
  const t=clamp(mix,0,1),lerp=(a,b)=>a+(b-a)*t;
- return {ambient:lerp(1.15,.50),key:lerp(2.35,.50),rim:lerp(1.05,1.70),lamps:lerp(1.4,8.4),exposure:lerp(1.08,1.03)};
+ return {ambient:lerp(.26,.30),room:lerp(.62,.20),key:lerp(3.1,.50),rim:lerp(1.25,1.70),
+  lamps:lerp(2.2,8.4),exposure:1.05};
 }
 // The rain night (src/sim-arc.js): cooler and dimmer daylight-sky, more haze; the room lamps stay warm.
 export function rainLook(mix){
@@ -47,6 +48,10 @@ export function detail(width,height,preference='auto',dpr=1){
  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high';
  return {level,pixelRatio:clamp(dpr,1,preference==='low'?LOW_PIXELS:PIXEL_CEILING),shadows:preference!=='low'};
 }
+// The lens (miniature-lens.js) is for High and for devices that keep up: never on Low, and gone for the session once
+// frames were slow enough to cost two fifths of the sharpness.
+export const lensKeeper=()=>{let slow=false;
+ return (preference,ratio,top)=>{slow||=ratio<top*.6;return !slow&&preference!=='low'}};
 // Adaptive sharpness: a smoothed frame time over 20 ms for 1.5 s drops a quarter step; under 17.5 ms (60 fps
 // or better) for 6 s climbs one back, never above the ceiling. A level that has already proved too slow waits
 // twice as long each time (up to about three minutes) before it is tried again, so a device never see-saws.

@@ -4,7 +4,7 @@
 import {textureCanvas} from './helpers/render-node.mjs';
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import * as T from 'three';
 import {noiseTile,surfaceKind,handmade,NOISE_SIZE} from '../src/render/surface-noise.js';
-import {createHouse} from '../src/render/house.js';import {createDolls} from '../src/render/dolls.js';
+import {createHouse} from '../src/render/house.js';import {createDolls} from '../src/render/dolls.js';import './helpers/dolls.mjs';
 import {mat,palette,glaze} from '../src/render/primitives.js';import {craftMaterial} from '../src/render/textiles.js';
 const stage=t=>{textureCanvas(t);const make=document.createElement;document.createElement=(...a)=>{const c=make(...a),x=c.getContext('2d');
   return {...c,getContext:()=>new Proxy(x,{get:(o,k)=>k==='getImageData'?(_x,_y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}):o[k]})}}};

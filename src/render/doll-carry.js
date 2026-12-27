@@ -1,10 +1,12 @@
+import {SMALL,LEG_X} from './doll-measures.js';
 import * as T from 'three';
 import {ROOMS} from '../content.js';
 
 // A doll in the player's hand (owner, 2026-12-27). She is held by the crown of her head, comes forward out of the
 // open front, and hangs: a damped pendulum whose pivot is the hand, so her feet lag, swing past and settle. Let go, she
 // glides before her place, goes in through the opening and is set down. She never passes a wall, a floor or a doll.
-export const CROWN=1.36;  // where she is held, above her soles
+const HANG=1.34;                 // where she is held, above her soles, in her own size
+export const CROWN=HANG*SMALL;   // and in the house's
 export const CLEAR=2.16;  // from here on her skirt is before the pillars and she may leave her room
 export const MOST=.6;     // the widest swing, in radians
 const BACK=.88,FRONT=2.5,LIFT=.16,HOVER=.14,FASTEST=18;
@@ -62,7 +64,7 @@ export function carryStep(v,{room,x,free,still,dt}){
  }
  swingStep(c,within(goal,c),dt,feel);
  v.root.position.set(c.x,c.y-CROWN,c.z);v.hang.rotation.z=c.angle;
- v.hang.position.set(CROWN*Math.sin(c.angle),CROWN*(1-Math.cos(c.angle)),0);
+ v.hang.position.set(HANG*Math.sin(c.angle),HANG*(1-Math.cos(c.angle)),0);
 }
 function setDown(v,x,y){v.carry=null;v.root.position.set(x,y,BACK);v.hang.rotation.z=0;v.hang.position.set(0,0,0)}
 // Strung limbs hang a little behind the swing; the head stays nearer upright.
@@ -74,7 +76,7 @@ export function dangle(v){
 // The contact shadow: dark and close under each shoe, inside a wide faint one. x across, z towards the viewer.
 const soft=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export function footShade(x,z){
- const wide=.35*soft(1-Math.hypot(x/.45,z/.33)),foot=.9*soft((1-Math.hypot((Math.abs(x)-.12)/.17,(z-.06)/.26))/.6);
+ const wide=.35*soft(1-Math.hypot(x/.45,z/.33)),foot=.9*soft((1-Math.hypot((Math.abs(x)-LEG_X)/.13,(z-.05)/.21))/.6);
  return 1-(1-wide)*(1-foot);
 }
 export const SHADE=.7;

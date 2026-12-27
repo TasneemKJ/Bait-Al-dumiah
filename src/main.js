@@ -1,3 +1,4 @@
+import './render/doll-ready.js';
 import {createFilmUI} from './film-ui.js';
 import {createHomeSession} from './home-session.js';
 import {createHomeUI} from './home-ui.js';
