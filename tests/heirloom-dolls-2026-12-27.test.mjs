@@ -49,7 +49,7 @@ test('the game moves them at the joints Blender gave them',()=>{const script=rea
  has(`SHOULDER, UPPER, FORE = (${M.SHOULDER.map(n).join(', ')}), ${n(M.UPPER)}, ${n(M.FORE)}`);
  has(`ARM_OUT, ELBOW, HAND_TURN = ${n(M.ARM_REST)}, (-.30, -.38), ${n(M.HAND_REST)}`);assert.deepEqual(M.ELBOW_REST,[-.30,-.38]);
  has(`LEG_X, KNEE, NECK = ${n(M.LEG_X)}, ${n(M.KNEE)}, (0, ${n(M.NECK)}, 0)`);has('SIZE = .90');assert.equal(M.SMALL,.9);
- has('HEAD, HEAD_AT = 1.0, (0, 1.119, .008)');assert.deepEqual(M.HEAD_AT,[0,1.119,.008]);
+ has('HEAD, HEAD_AT = 1.0, (0, 1.119, .028)');assert.deepEqual(M.HEAD_AT,[0,1.119,.028]);
  for(const id of WHO){const {nodes}=dollFile(id);assert.deepEqual(nodes.Head.at,[0,M.NECK,0]);
   near(nodes.LeftArm.at[0],M.SHOULDER[0],1e-4,'shoulder');near(nodes.LeftLeg.at[1],M.HIP,1e-4,'hip');near(nodes.RightShin.at[1],M.KNEE,1e-4,'knee')}
 });
@@ -148,7 +148,7 @@ test('tea: both hands hold the cup, its rim comes to the lips and not into them,
  act(view,state,'tea',1.5);for(const v of view.dolls){const cup=[];
   for(const m of v.tea.children.filter(o=>o.isMesh)){const p=m.geometry.attributes.position;
    for(let i=0;i<p.count;i++)cup.push(new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld))}
-  const face=points(v.head,/^Head:face/),lips=v.head.localToWorld(new T.Vector3(0,M.HEAD_AT[1]+M.LIPS-M.NECK,.17)),rim=span(cup).max.y;
+  const face=points(v.head,/^Head:face/),lips=v.head.localToWorld(new T.Vector3(0,M.HEAD_AT[1]+M.LIPS-M.NECK,.19)),rim=span(cup).max.y;
   near(rim-lips.y,.01,.03,v.id+' rim at the lips');const d=gap(cup,face);assert.ok(d>.004&&d<.045,v.id+' cup before the face: '+d);
   for(const a of v.arms)assert.ok(gap(points(a.hand,/Hand:/),cup)<.025,v.id+' holds it');
   const [a,b]=v.eyes.map(e=>e.iris.position.y);assert.equal(a,b);assert.ok(a<-.001,'they look at the cup')}

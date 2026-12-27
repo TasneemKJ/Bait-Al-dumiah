@@ -23,6 +23,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 |---|---|---|---|
 | 0 | the dolls before the sheets | | .840 / .843 / .836 / .839 |
 | 1 | the cut | new clothes, bare arms and legs, lace, dungarees, shoes, hair, ears, spectacles; joints moved in the game | .898 / .905 / .907 / .904 |
+| 2 | the side view | heads 2 cm forward, skirts deeper, rounder backs, fuller calves, heels further back; the cup and the sleeping hand follow the head | .900 / .911 / .908 / .906 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

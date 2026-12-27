@@ -5,6 +5,6 @@ export const SHOULDER=[.135,.815],UPPER=.158,FORE=.152; // shoulder to elbow, el
 export const ARM_REST=.60,ELBOW_REST=[-.30,-.38];    // how far a resting arm hangs out; its elbow, forward and inward
 export const HAND_REST=1.05;                         // a resting hand is turned with its thumb to the front
 export const LEG_X=.098,HIP=.40,KNEE=.342,WAIST=.655,NECK=.895;
-export const HEAD_AT=[0,1.119,.008];                 // the middle of the head; the face is measured from here
+export const HEAD_AT=[0,1.119,.028];                 // the middle of the head; the face is measured from here
 export const EYE=[.0755,-.0570],LIPS=-.157;
 export const DOLL_SKIN=0xefbf9e;                     // the painted portrait in the house shows them in this one colour

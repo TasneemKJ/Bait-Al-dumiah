@@ -75,7 +75,7 @@ export function carePose(v,d,t,still){
     1,0),-sign*Math.PI/2))});
  }
  if(d.action==='rest'){
-  aimArm(v.arms[1],[.129,.933,.122]);aimArm(v.arms[0],[-.080,.705,.163]);
+  aimArm(v.arms[1],[.129,.933,.142]);aimArm(v.arms[0],[-.080,.705,.163]);
   const wrist=v.arms[1],parent=wrist.quaternion.clone().multiply(wrist.forearm.quaternion);
   wrist.hand.quaternion.copy(parent.invert()).multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,
     0,1),new T.Vector3(0,1,.10).normalize()));
@@ -93,8 +93,8 @@ export function carePose(v,d,t,still){
   const age=Math.max(0,t-(Number.isFinite(d.lastCare)?d.lastCare:t)),lift=still?1:age<.85?
     smooth(age/.85):age<=2.55?1:1-smooth((age-2.55)/1.30);
   const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift;
-  v.teaPhase=lift;aimArm(v.arms[1],[.060,.826+sip*.044,.246-sip*.068],lift);
-  aimArm(v.arms[0],[-.050,.793+sip*.022,.217-sip*.048],lift);
+  v.teaPhase=lift;aimArm(v.arms[1],[.060,.826+sip*.044,.262-sip*.064],lift);
+  aimArm(v.arms[0],[-.050,.793+sip*.022,.233-sip*.044],lift);
   v.head.rotation.x=CHIN_UP*(1-lift)+.06*lift+.07*sip;v.body.rotation.x=.035*sip;
   v.arms.forEach((arm,i)=>{const parent=arm.quaternion.clone().multiply(arm.forearm.quaternion),
     palm=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),i===0?-Math.PI/2:-.35);

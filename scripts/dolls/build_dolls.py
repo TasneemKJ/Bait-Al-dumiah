@@ -53,11 +53,11 @@ TAU, sin, cos, pi, exp = math.tau, math.sin, math.cos, math.pi, math.exp
 # House units, Y up, Z towards the viewer. Shares of the doll's height were read off the reference picture; the head with its hair is
 # a third of her (HEAD = 1.19 gives a 1 : 2.5 toddler). Everything is multiplied by SIZE at the very end.
 SIZE = .90
-WAIST, SEAM_AT, HEM, APRON_HEM, DEEP = .655, .682, .288, .326, .85       # the torso's pivot; where the skirt is gathered, and ends
+WAIST, SEAM_AT, HEM, APRON_HEM, DEEP = .655, .682, .288, .326, .895       # the torso's pivot; where the skirt is gathered, and ends
 SHOULDER, UPPER, FORE = (.135, .815), .158, .152
 ARM_OUT, ELBOW, HAND_TURN = .6, (-.30, -.38), 1.05     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
-HEAD, HEAD_AT = 1.0, (0, 1.119, .008)     # the head's scale and middle; the tables below are in its own units
+HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
 EYE, BEAD, LIPS = (.0755, -.0570), (.0390, .0335, .0116), -.1570
 RULER, IRIS = .1566, .0250                  # the tables' unit for the eyes; the iris fills about nine tenths of the opening, its top under the lid
 PLEATS, GATHERS = 16, 22
@@ -78,10 +78,10 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='f3cbb5',
-                 wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4), sleeve=.128, narrow=.05),
+                 wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='946f60', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='f3cbb5',
-                 wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096),
+                 wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='645149', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='efc7b1',
                  wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18),
@@ -1729,7 +1729,7 @@ def build_glasses(surface, head):
 # ------------------------------------------------------------------------------------------------- the clothes and the body
 CHESTS = dict(girl=[(.150, .640, .122), (.150, .690, .124), (.150, .750, .124), (.149, .800, .117), (.141, .835, .103), (.112, .862, .086), (.074, .880, .070)],
               boy=[(.168, .575, .146), (.162, .650, .141), (.154, .720, .133), (.148, .785, .121), (.138, .826, .105), (.112, .858, .088), (.074, .880, .070)])
-SEAT = [(.166, .612, .147), (.178, .565, .151), (.188, .500, .152), (.189, .440, .146), (.189, .374, .134)]
+SEAT = [(.166, .612, .140), (.178, .565, .146), (.188, .500, .152), (.189, .440, .146), (.189, .374, .134)]
 BODY = {}
 
 
@@ -1762,6 +1762,7 @@ def behind(p):
 
 def bodice(a, y, lift=0., of='rows'):
     x, z = (np.interp(y, BODY[of][:, 1], BODY[of][:, i]) for i in (0, 2))
+    z += .020 * ease(.62, .70, y) * (cos(a) < 0) * (of == 'rows')              # the back is rounder than the chest
     return np.array([sin(a) * (x + lift), y, cos(a) * (z + lift)])
 
 
@@ -1798,7 +1799,7 @@ def skirt(d, a, y, lift=0., share=1.):
     v = clamp((SEAM_AT - y) / (SEAM_AT - HEM), 0, 1.15)
     deep, off = fold(d, a, v)
     r = flare(v) * (1 - d.get('narrow', 0) * v) + share * off + crumple(a, y, d['sway'][1], .0016) * min(1, v * 3) + lift
-    return np.array([sin(a) * r, y + .005 * deep * v ** 3, cos(a) * r * DEEP])
+    return np.array([sin(a) * r, y + .005 * deep * v ** 3, cos(a) * r * DEEP + d['lean'] * power(v, .6)])
 
 
 def lace(part, cols, at, scallops, dye, rows=3, wrap=False):
@@ -2117,7 +2118,7 @@ def build_leg(name, d, s, root):
 
     def foot(a, grow=0.):
         c, k, r = cos(a), sin(a), 1 + grow
-        return math.copysign(abs(k) ** .90, k) * (.0590 + .0030 * c) * r, (.106 if c > 0 else .102) * c * r
+        return math.copysign(abs(k) ** .90, k) * (.0590 + .0030 * c) * r, (.108 if c > 0 else .110) * c * r
 
     def upper(u, v):
         a = u * TAU
@@ -2171,7 +2172,7 @@ def build_leg(name, d, s, root):
             cord([on_shoe(0, .028, .005), on_shoe(k * .014, .050, .004), on_shoe(k * .028, .060, .002)], .0019, dye * 1.9)
             fine.stitches([(on_shoe(k * (.030 + .010 * i / 6), .066 - .0125 * i, .001), on_shoe(k * (.030 + .010 * (i + .6) / 6), .066 - .0125 * (i + .6), .001),
                             np.array([k * .5, .8, .2]), .0010, rgb('b98f66')) for i in range(6)])
-    place = turn(y=s * .13, at=(s * LEG_X, .077, .036))
+    place = turn(y=s * .13, at=(s * LEG_X, .077, .030))
     shoe.move(place)
     fine.move(place)
     n, high = len(fine.v), .150 if boy else .160
@@ -2179,11 +2180,11 @@ def build_leg(name, d, s, root):
     def sock(u, v):                                                             # a ribbed ankle sock, its edge turned over
         a, rib = u * TAU, .026 * cos(u * TAU * 30)
         r = (.0500 if not boy else .0480) + .0026 * exp(-((v - .16) / .15) ** 4) - .0030 * v - .004 * exp(-v / .02)
-        return np.array([sin(a) * r * (1 + rib * min(1, .25 + v * 5)), high - .092 * v, cos(a) * r * (1 + rib * min(1, .25 + v * 5)) * 1.04])
+        return np.array([sin(a) * r * (1 + rib * min(1, .25 + v * 5)), high - .092 * v, cos(a) * r * (1 + rib * min(1, .25 + v * 5)) * 1.10 - .010])
     fine.grid(120, 8, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: (.84 + .16 * cos(u * TAU * 30)) * (1 - .22 * exp(-((v - .36) / .05) ** 2)))
     if not boy:                                                                 # a bare leg, rounder at the calf
-        fine.grid(28, 9, lambda u, v: np.array([sin(u * TAU) * (.0480 + .0085 * sin(min(1, (1 - v) * 1.25) * pi * .62)), .385 - .245 * v,
-                                                cos(u * TAU) * (.0495 + .0090 * sin(min(1, (1 - v) * 1.25) * pi * .62)) - .003 * sin(v * pi)]), 'bisque', rgb(d['skin']), wrap=True)
+        fine.grid(28, 9, lambda u, v: np.array([sin(u * TAU) * (.0505 + .0085 * sin(min(1, (1 - v) * 1.25) * pi * .62)), .385 - .245 * v,
+                                                cos(u * TAU) * (.0560 + .0110 * sin(min(1, (1 - v) * 1.25) * pi * .62)) - .012 - .003 * sin(v * pi)]), 'bisque', rgb(d['skin']), wrap=True)
     fine.move(turn(at=(s * LEG_X, 0, 0)), n)
     word, knee = 'Left' if s > 0 else 'Right', (hip[0], KNEE, 0) if GAME else hip
     parts = [to_object(shoe, 'Shoe', knee, 1), to_object(fine, 'Fine', knee)]
