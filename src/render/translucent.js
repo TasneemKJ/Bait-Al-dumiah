@@ -30,6 +30,11 @@ export const BULB=[1,.74,.44];   // its colour, warm white
 export const GLOW=.20;           // how strong it stands in its shade, beside the room's own lamp
 export const SKY=.22;            // the sun's light in the sky at a window, a share
 export const SHEER=[.80,.62,.40]; // what one straight pass through the cloth leaves of the light
+// A curtain is sheer (owner, 2026-12-27): so much of it is thread on the crest of a pleat. Along a pleat's side
+// one looks through more cloth, the hem is folded double, and the window and wall behind show through the rest.
+export const VEIL=.36,PLEATED=.60; // on a crest, and on average over all its pleats (the film draws no pleats)
+export const PLEAT={deep:.048,turns:4,held:.48,wide:.32}; // depth, number, how flat if held
+const HEM=.045,STEEP=PLEAT.deep*PLEAT.turns*2*Math.PI/PLEAT.wide; // the hem's share of the height; a pleat's slope
 export const BEHIND={lamp:{value:new T.Vector3()},sky:{value:new T.Vector3()}};
 export function lightBehind(house,key){
  const lamps=house.lights.filter(l=>l.isLight&&l.userData.room),[glass]=house.windows;
@@ -72,8 +77,11 @@ const CLOTH={
  float near=1./(1.+q*q),hem=vCloth.y<.334||vCloth.y>.666?.45:1.;
  vec3 through=pow(${vec(SHEER)},vec3(inversesqrt(near)))*pow(near,1.5)/(r*r)*hem*(.85+.15*cos(vCloth.x*150.796));
  through*=.75+1.5*pow(min(1.,abs(vCloth.z)),6.)*exp(-5.*q*q);`],
- curtain:['vCloth=vec3(aGlass,abs(normal.z),0.);',
-  `vec3 through=vCloth.x*pow(${vec(SHEER)},vec3(1./max(.3,vCloth.y)));`],
+ curtain:['vCloth=vec3(aGlass,uv);',
+  `float thick=sqrt(1.+pow2(${STEEP.toFixed(3)}*(1.-${PLEAT.held}*pow2(sin(vCloth.z*3.14159)))*sin(vCloth.y*${
+   (PLEAT.turns*2*Math.PI).toFixed(3)})));
+ diffuseColor.a=1.-pow(1.-diffuseColor.a,thick*(2.-step(${HEM},vCloth.z)));
+ vec3 through=vCloth.x*pow(${vec(SHEER)},vec3(min(thick,3.3)));`],
 };
 const swap=(text,from,to)=>{
  if(!text.includes(from))throw new Error('three.js changed: '+from);return text.replace(from,to)};

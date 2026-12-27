@@ -508,3 +508,14 @@ Asked: "Apply \"water caustics\"". Goal: the lamp's light gathers in a moving ne
 - [ ] Told, not built: the drawn ring reads as a flat decal; the water disc is turned 22.5 degrees against its stone, so thin gaps stay at the corners; the brass stem ends on the water, not on the floor.
 - NOT ASSESSED: a real iPhone (compile, speed).
 Retro: a check that waited on a timer inside a frozen clock hung for two minutes; one reader hung too and was replaced by thirty lines of my own. Most tokens: looks. Lesson lives in the tests: run the shader somewhere, do not only read its numbers.
+
+### Sheer curtains, 2026-12-27 (owner's ask)
+Asked: "Apply \"sheer curtains\"". Goal: the six window curtains let the window show through; colour, shape and sway stay.
+- [x] `src/render/translucent.js`, `src/render/fabric-shapes.js`; gate `tests/sheer-curtains-2026-12-27.test.mjs`; STYLE.md §4; moments `first-room` (day), `table-mirror` (night).
+  - /better: pro = density follows the pleats, never one flat glassy value; raw = the curtain's own pleat curve and what hangs behind it; method = cloth crossed by the eye, worked out per pixel; right = blind votes both ways, two readers, a look with the curtains taken away
+  - Attack: "thin plastic". So: pleats up to 80 percent, hem double, matte, and nothing drawn over the cloth that hangs behind it.
+  - Blind, both orders: 6 and 6 against 2 and 2. No triangle and no drawing added.
+  - Second edit, needed by the first: the shade in the rooms' corners lay in the very plane of the shutters and flickered; it lies .005 in front now and is drawn before the cloth (`ornaments.js`).
+- [ ] Told, not built: the gold rings do not hold the cloth, the curtains do not gather there.
+- NOT ASSESSED: a real iPhone.
+Retro: the finish skipped see-through things, so the first try was flat; the test said so before the picture. The dots were blamed on shadows until the curtains were taken away: take the new thing out first. Most tokens: reading. Lesson lives in the tests.

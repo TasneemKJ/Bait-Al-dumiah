@@ -75,7 +75,8 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - **Light through cloth** (`src/render/translucent.js`, v2). A lampshade is lit by the bulb inside it: brightest beside the bulb,
   dimmer and warmer towards the hems. It follows the room lamps (night, dips, focus); a placed keepsake lamp that is put out
   has a dark shade. A curtain is lit by the window: its edge before the glass is brighter than its far edge, by day a little,
-  less in rain. Never brighter by much than the glass itself.
+  less in rain. Never brighter by much than the glass itself. The cloth is sheer (STYLE.md §4): a second, plain view of the window
+  comes through it, and it casts no shadow.
 <!-- check: src/render/translucent.js :: export const GLOW=.20; -->
 <!-- check: src/render/translucent.js :: export const SKY=.22; -->
 <!-- check: src/render/world-lighting.js ::  lightBehind(house,key); -->
@@ -133,6 +134,12 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 4. If it should dip for the visitor, multiply by `1 - visitorHush(state)`.
 Gate: `npm test` (`tests/lamp-pool.test.mjs`, `tests/wish-glow.test.mjs` as models), then `python
 scripts/atmosphere_check.py` and view day, dusk and night screenshots.
+
+### Recipe: Retune a sheer curtain
+1. `VEIL` is how much is thread on a pleat's crest; the sides follow from the depth and number of pleats (`PLEAT`). Keep it .3 to .45:
+   under that it reads as plastic film, over that as board. Set `PLEATED` to the new average; the test names it.
+2. Look at the kitchen window by day and an upper one at night, enlarged, left and right curtain alike.
+Gate: `npm test` (`tests/sheer-curtains-2026-12-27.test.mjs`).
 
 ### Recipe: Retune the net in the water
 1. Strength is `GLOW` (day) and `MOON` (night); softness is `SOFT`; how far the light gathers is `LENS`; cells and pace are `WAVES`.

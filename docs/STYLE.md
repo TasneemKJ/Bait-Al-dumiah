@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.7 · 2026-12-27 · changes need the owner
+Locked: v1.8 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -114,6 +114,13 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/translucent.js :: export const LEAF=[.30,.42,.06]; -->
 <!-- check: src/render/translucent.js :: export const PETAL=[.45,.20,.22]; -->
 <!-- check: src/render/primitives.js :: export const living=(color,through='leaf')=>mat(color,{userData:{through}}); -->
+- **Sheer curtains** (`src/render/translucent.js`, `src/render/fabric-shapes.js`, v1.8): the six window curtains are thin cream voile. On the
+  crest of a pleat 36 percent of it is thread, along a pleat's side up to about 80, the hem is folded double; nowhere quite solid.
+  Glass, frame and shutters show through. Matte, never shiny, and it throws no shadow of its own. Colour, shape and sway are unchanged.
+  Rain on the panes and the shade in a room's corners are drawn before the cloth. Lampshades, valances and eaves stay solid.
+<!-- check: src/render/translucent.js :: export const VEIL=.36,PLEATED=.60; -->
+  Measured on one picture each (iPad, 27 December): by day #cca985 before the frame, #c4a88f before the glass, #bb9e7a before a
+  shutter; at night #ccab8a and #c7b6ab.
 - The doll surfaces (matte bisque, bead eyes, painted blush, wool hair, linen) are owned by CHARACTERS.md.
 
 ## 5. Shape language
@@ -170,6 +177,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.8 · 2026-12-27: the owner asked for sheer curtains (§4).
 - v1.7 · 2026-12-27: the owner asked for the dolls of their pictures and to finish them: the dolls come from Blender (§2).
 - v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
 - v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).

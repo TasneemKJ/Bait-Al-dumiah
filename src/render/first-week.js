@@ -32,7 +32,8 @@ function beads(parent){
  const glass=mat(0xdfe9ee,{transparent:true,opacity:.62,roughness:.08,metalness:0,emissive:0x8baaca,
   emissiveIntensity:.18,depthWrite:false});
  const mesh=new T.InstancedMesh(new T.SphereGeometry(1,8,6),glass,PANES.length*BEADS);
- mesh.name='rain-beads';mesh.userData.noBatch=true;mesh.frustumCulled=false;parent.add(mesh);
+ mesh.name='rain-beads';mesh.renderOrder=-1; // drawn before the sheer curtains, which hang in front of it
+ mesh.userData.noBatch=true;mesh.frustumCulled=false;parent.add(mesh);
  const seeds=[];let k=0;
  for(const [room,x,y] of PANES){const r=ROOMS.find(q=>q.id===room);
   for(let i=0;i<BEADS;i++,k++){const u=((i*37)%BEADS)/BEADS,v=((i*53+7)%BEADS)/BEADS;

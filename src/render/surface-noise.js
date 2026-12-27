@@ -69,9 +69,11 @@ export const HAND={
   v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;rough=n.a*.20-.28*max(0.,edge);`,
  brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;',
 };
-// What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean).
+// What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean);
+// a sheer curtain is see-through and cloth all the same.
 export function surfaceKind(m){
- if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.transparent||m.emissive.getHex()!==0)return null;
+ if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.emissive.getHex()!==0)return null;
+ if(m.transparent&&!m.userData.through)return null;
  const name=m.map?.name??'',pattern=m.map?.userData.pattern??'';
  if(name.startsWith('waxed-walnut'))return 'wood';
  if(pattern.startsWith('limewash'))return 'wall';if(pattern.startsWith('eight-point'))return 'tile';

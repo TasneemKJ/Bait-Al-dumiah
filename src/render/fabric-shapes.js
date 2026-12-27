@@ -1,11 +1,13 @@
 import * as T from 'three';
 import {craftMaterial} from './textiles.js';
-import {beforeGlass} from './translucent.js';
+import {beforeGlass,VEIL,PLEAT} from './translucent.js';
 const materials=new Map();
+// Each fold lies over the one behind it, so none of them may wipe another out.
+const sheer=m=>{m.transparent=m.forceSinglePass=true;m.opacity=VEIL;m.depthWrite=false};
 export function cloth(color,through=null){
  const key=color+(through??'');
  if(!materials.has(key)){const m=craftMaterial(color).clone();m.side=T.DoubleSide;
- m.userData.shared=true;if(through)m.userData.through=through;materials.set(key,m)}
+ m.userData.shared=true;if(through)m.userData.through=through;if(through==='curtain')sheer(m);materials.set(key,m)}
  return materials.get(key);
 }
 export function pleatedShade(parent,x,y,z,radius=.36,height=.38,color=0xecd1aa){
@@ -19,17 +21,19 @@ export function pleatedShade(parent,x,y,z,radius=.36,height=.38,color=0xecd1aa){
  mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 export function drapedCurtain(parent,x,y,z,side=1){
- const geometry=new T.PlaneGeometry(.32,1.45,14,18),p=geometry.attributes.position,uv=geometry.attributes.uv;
+ const geometry=new T.PlaneGeometry(PLEAT.wide,1.45,14,18),p=geometry.attributes.position,uv=geometry.attributes.uv;
  for(let i=0;i<p.count;i++){
   const u=uv.getX(i),v=uv.getY(i),tie=Math.pow(Math.sin(v*Math.PI),2);
   p.setX(i,p.getX(i)+side*.10*tie);
-  p.setZ(i,.048*Math.cos(u*Math.PI*8)*(1-tie*.48)+.045*Math.sin(v*Math.PI));
+  p.setZ(i,PLEAT.deep*Math.cos(u*Math.PI*2*PLEAT.turns)*(1-tie*PLEAT.held)+.045*Math.sin(v*Math.PI));
   p.setY(i,p.getY(i)-.025*Math.sin(u*Math.PI*4)*(1-v));
  }
  geometry.computeVertexNormals();beforeGlass(geometry,side);
  const mesh=new T.Mesh(geometry,cloth(0xeed8c6,'curtain'));
  mesh.position.set(x,y,z);mesh.name='draped-curtain';
- mesh.userData.noBatch=true;mesh.userData.curtainSide=side;mesh.castShadow=true;
+ mesh.userData.noBatch=true;mesh.userData.curtainSide=side;
+ mesh.castShadow=false; // the light goes through
+
  mesh.receiveShadow=true;parent.add(mesh);return mesh;
 }
 export function valance(parent,x,y,z){

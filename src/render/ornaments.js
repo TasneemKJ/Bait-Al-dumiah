@@ -31,7 +31,8 @@ function borderShade(p){
  g.addColorStop(0,'rgba(45,26,39,.28)');g.addColorStop(1,'rgba(45,26,39,0)');c.fillStyle=g;c.fillRect(0,0,128,128)}
  const texture=new T.CanvasTexture(canvas);texture.colorSpace=T.SRGBColorSpace;
  const o=new T.Mesh(new T.PlaneGeometry(4.68,2.93),new T.MeshBasicMaterial({map:texture,transparent:true,
-   depthWrite:false}));o.position.set(0,1.61,-1.49);o.userData.noBatch=true;p.add(o);
+   depthWrite:false}));o.position.set(0,1.61,-1.485);o.renderOrder=-1; // under the sheer curtains
+ o.userData.noBatch=true;p.add(o);
 }
 function dressKitchen(g,room,halo){
   vase(g,.56,1.04,-1.25,0xc48488);
