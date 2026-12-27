@@ -107,3 +107,10 @@
 ## Sound, heard for the first time (2026-12-26, a trial of the studio's new film tool)
 - [ ] Twenty seconds of play filmed with their sound: about -45 LUFS, some 27 dB under the studio's aim for a phone (-18). A player hears almost nothing.
 - [ ] Needs the owner (docs/SOUND.md is locked and says all sound is made in code): may the sounds of things in a hand become recordings? Strangers gave five of today's sounds 2.1 of 10, and recordings of the same things 9.0. Nothing was changed.
+
+## The house with procedural noise, a look sample (owner, 2026-12-27: "Show me how will bait al dumiah be like if we do procedural noise")
+- [x] Shown: now, A light, B old, by day and night, and a night film. Nothing in the game changed. Verdict: studio/play/evidence/2026-12-27-noise-judge.md; the sample: studio/looks/noise-2026-12-27/.
+  - /better: pro = scale and hue before strength, faces kept clean; raw = the game's own materials and the critics' "flat primitives"; methods = one baked noise tile, grain along each board; proof = two blind runs, order swapped.
+  - Devil's advocate: at phone size nobody sees A beside today's game. What that changed: the report says so, and says the night light is the bigger lever.
+  - Retro: slow = the first version worked the noise out live and lost the graphics; tokens = reading the render files; the lesson lives in the judge file (bake it, never live).
+- [ ] Needs the owner: A into the game (without the mist), or leave the look as it is. STYLE.md is locked (A5).
