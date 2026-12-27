@@ -61,7 +61,7 @@ function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boole
 // The table and the paper stay in play; `open` lets dusk and night into the room (home-backdrop.js).
 const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,renderer,house:house?.root??house});
 // Sharpness and shadows, as the player chose and the device can carry.
-function fitDetail({st,canvas,renderer,scene,resize},state,dt){
+function fitDetail({st,canvas,renderer,scene,resize,lamps},state,dt){
  const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
  st.pixels??=pixelGovernor();const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
  st.keepLens??=lensKeeper();st.lens=st.keepLens(state.settings.quality,budget.pixelRatio,top);
@@ -71,6 +71,7 @@ function fitDetail({st,canvas,renderer,scene,resize},state,dt){
  // The dolls breathe slowly: their shadows are drawn again every other frame, which is half the cost.
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
  setShadows(renderer.shadowMap,scene,budget.shadows);
+ lamps.update(budget.shadows);
 }
 // The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
 // a thing, works at a table or chooses a place: then all is sharp.

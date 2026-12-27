@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.3 · 2026-12-27 · changes need the owner
+Locked: v3.4 · 2026-12-27 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -21,7 +21,7 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 - The edge is crisp where a thing touches and widens by 0.075 each way for every unit the shadow falls, never past 0.34
   (`src/render/soft-shadow.js`, in place of three.js's own soft filter, so every surface has it).
 <!-- check: src/render/soft-shadow.js :: export const SUN=.075 -->
-- Lamps and the fill light cast no shadow.
+- Lamps and the fill light are in no shadow map; what a doll does to the lamps and the windows is §2b.
 - `detail()` (`src/render/visual-policy.js`) gives the map to phones and tablets alike; "Gentle on battery" (Low) goes
   without. `setShadows` rebuilds the surfaces when that changes, so nothing keeps an old shadow.
 <!-- check: src/render/world-frame.js ::  setShadows(renderer.shadowMap,scene,budget.shadows); -->
@@ -33,6 +33,19 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
   `src/render/restoration.js`).
 <!-- check: src/render/restoration.js ::   // out of the shadow pass leaves the full house within its geometry budget. -->
 - Doll portraits are rendered with the shadow map turned off and then restored (`src/render/doll-portraits.js`).
+
+## 2b. Penumbra: the dolls before the lamps and the windows (every tier but Low, v3.4)
+- A light with a size throws a dark core and a half-lit border that widens the farther the shadow falls. A doll stands in the way
+  as four balls (`BALLS`, `src/render/penumbra.js`): by day her shadow falls away from the window, at night away from each lamp
+  that reaches the place. No shadow map, nothing drawn twice.
+<!-- check: src/render/penumbra.js :: export const LAMP_SIZE=.16,WINDOW_SIZE=.46; -->
+- The core keeps 0.20, 0.14, 0.20 of the light it blocks (plum), the border leans warm, and the room's soft light is held back
+  with it, or it would fill the core again. A faint light throws a faint shadow (`REACH`).
+<!-- check: src/render/penumbra.js :: export const CORE=[.20,.14,.20]; -->
+<!-- check: src/render/penumbra.js :: export const SOFT=[.26,.19,.28]; -->
+- The dolls take none of it on themselves. Furniture throws none from these lights: balls do not fit a table; it has §2, §3a, §3b.
+- Measured on the pictures (27 December): the core on the kitchen floor 18 percent darker at night, 7 by day, where the key lamp
+  lights the same floor. The rest of the room keeps its light. Frame time on a phone: NOT ASSESSED.
 
 ## 3. Blob and contact shadows (every tier)
 - Under each doll (v3.1): a 0.90 x 0.66 quad, plum `0x453041`, dark and close under each shoe inside a wide faint one
@@ -116,6 +129,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.4 · 2026-12-27: the dolls' soft shadows from lamps and windows (§2b; owner: "penumbra").
 - v3.3 · 2026-12-27: contact shadows at the feet of all that stands on a floor (§3a; owner: "contact shadows").
 - v3.2 · 2026-12-27: the shadow of the owner's studio light (§2); loose hairs cast none.
 - v3.1 · 2026-12-27: the owner asked for a soft contact shadow under the dolls' feet (§3).

@@ -32,6 +32,7 @@ import {warmStudio} from './warm-studio.js';
 import {createReflectionProbes} from './reflection-probe.js';
 import {reflectRooms,withoutRooms} from './reflection-room.js';
 import {createGroundContact} from './ground-contact.js';
+import {lampShadows} from './penumbra.js';
 
 // The studio lamp (owner, 2026-12-27): where it aims, and from where; wide, its shadow map holding the house alone.
 export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
@@ -93,8 +94,8 @@ export function buildScene(canvas){
   prepare:reflectHouse,hidden:away});
  reflectHouse();scene.userData.probes=probes;
  const contact=createGroundContact({renderer,scene,house:house.root,hidden:away});
- return {contact,probes,mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,
-   house,residents,ghost,courtyard,lanterns,portraitCache,details,atmosphere,
+ return {lamps:lampShadows(residents.dolls.map(d=>d.root)),contact,probes,mirrors,caustics,renderer,scene,camera,lens,
+   depthFog,controls,things,hemi,key,fill,house,residents,ghost,courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};
 }
