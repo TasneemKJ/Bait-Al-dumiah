@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.8 · 2026-12-27 · changes need the owner
+Locked: v1.9 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -123,6 +123,11 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   shutter; at night #ccab8a and #c7b6ab.
 - The doll surfaces (matte bisque, bead eyes, painted blush, wool hair, linen) are owned by CHARACTERS.md.
 
+- **Leaves cut by a mask** (owner, 2026-12-27: "alpha mask"; `src/render/leaf-mask.js`): the leaves of the potted plants and of the jasmine
+  on the posts are folded felt, their pinked edge cut by an alpha test, with a midrib and side veins a shade darker. One mask drawn in
+  code at load, sixteen triangles a leaf, the greens of §3. No holes: a leaf with holes looked eaten.
+<!-- check: src/render/leaf-mask.js :: const N=128,PX=2/N,WIDE=.62; -->
+
 ## 5. Shape language
 - Rounded boxes (`box(..., rounded=true)` pushes vertices out to a 0.10 radius), ellipsoid balls, lathe and
   extruded shapes, capsules for fingers; nothing sharp-edged at toy scale (`primitives.js`).
@@ -177,6 +182,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.9 · 2026-12-27: the owner asked for an alpha mask: felt leaves with a pinked edge (§4).
 - v1.8 · 2026-12-27: the owner asked for sheer curtains (§4).
 - v1.7 · 2026-12-27: the owner asked for the dolls of their pictures and to finish them: the dolls come from Blender (§2).
 - v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
