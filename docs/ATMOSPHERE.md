@@ -31,7 +31,8 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
   sky, lit from the moon's side, dark under their flat base. The volume is ray-marched once at load, a strip a frame, into one
   picture; after that two readings of it drift past, the far one at half the pace, 5 units in 100 seconds. Behind the moon and the
   house, before the stars. Night only: by day the house stands before the paper wall. Still under reduced motion and pause.
-<!-- check: src/render/cloud-layer.js :: export const NIGHT_WOOL={lit:0x8583ab,shade:0x35314f,edge:0xd9c9c4}; -->
+  Always darker than the moon, a warm edge only where its light falls, fibres that fray the outline; one bank passes behind the roof.
+<!-- check: src/render/cloud-layer.js :: export const NIGHT_WOOL={lit:0x6a6687,shade:0x37334f,edge:0xe6c79a}; -->
 
 ## 3. Dust, moths and air
 - Two dust layers: 56 far motes (`atmosphere-dust-far`) at about 0.36 opacity and 28 near motes

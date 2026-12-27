@@ -91,15 +91,16 @@ const green=rnd=>LEAF_GREENS[Math.floor(rnd()*LEAF_GREENS.length)];
 // between two
 // joints a smaller one inwards, and here and there one towards the viewer. Instances (foliage.js).
 function vineOnPosts(root){
- const vine=foliage(),rnd=seeded(7),at=i=>[4.95+Math.sin(i*.53)*.10,.22+i*.175,1.70+Math.cos(i*.53)*.08];
+ const vine=foliage(),rnd=seeded(7),at=i=>[5.03+Math.sin(i*.53)*.10,.22+i*.175,1.70+Math.cos(i*.53)*.08];
  for(const sign of [-1,1])for(let i=0;i<34;i++){
   const side=([x,y,z])=>[sign*x,y,z],p=side(at(i)),q=side(at(i+.5)),face=()=>[(rnd()-.5)*.8,.15+rnd()*.5,1];
   if(i)vine.stem(side(at(i-1)),p,.015);
   const out=.45+rnd()*.55,inn=.55+rnd()*.5;
   vine.leaf(p,[sign*Math.cos(out),Math.sin(out),.1],face(),.23+.07*rnd(),green(rnd));
-  if(i<33)vine.leaf(q,[-sign*Math.cos(inn),Math.sin(inn),.25],face(),.15+.06*rnd(),green(rnd));
+  if(i<33)vine.leaf([q[0],q[1],Math.max(q[2],1.80)],[-sign*Math.cos(inn),Math.sin(inn),.3],face(),.15+.06*rnd(),
+   green(rnd));
   if(i%3===1)vine.leaf([p[0],p[1]-.05,p[2]+.03],[sign*(rnd()-.2),-.3-rnd()*.5,.5],face(),.17+.05*rnd(),green(rnd));
-  if(i%4===0)vine.rose(p[0]-sign*.04,p[1],p[2]+.09,1.1);
+  if(i%4===0)vine.rose(p[0],p[1],p[2]+.09,1.1);
  }
  vine.build(root,'vine');
 }

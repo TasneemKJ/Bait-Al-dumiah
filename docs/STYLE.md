@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.0 · 2026-12-27 · changes need the owner
+Locked: v2.1 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -41,7 +41,12 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/content.js ::  {id:'kitchen',x:-2.4,y:0,tint:0xbdd9ca}, -->
 - **Roof** (`buildRoof`, `src/render/house.js`): a cream gable `0xe8d7c1`, a terracotta slab `0x8a5d4d` and tiles
   that cycle three terracottas `0xa8755d`, `0x9c644e`, `0xb18064`.
-<!-- check: src/render/house.js :: const tile=box(staticRoot,x,y,z,.40,.065,.51,[0xa8755d,0x9c644e,0xb18064][(row+col)%3], -->
+  Since v2.1 they are laid by rules with a seed (`src/render/architecture.js`; owner, 2026-12-27: "procedural architecture"):
+  each course laps over the one below, joints are staggered, every tile lies, tilts and was fired a little differently, one in
+  nine clearly darker or paler; half-round caps ride the ridge. The three stone posts have twenty courses of uneven height,
+  every third one dark, each stone a tone of its own. Same outline, places and colours; the same seed lays the same house.
+<!-- check: src/render/architecture.js :: const CLAY=[0xa8755d,0x9c644e,0xb18064]; -->
+<!-- check: src/render/architecture.js :: export const ROOF={seed:1227,courses:13,across:8,step:.40,wide:.525,from:-2.135,slope:.355,lap:.10}; -->
 - **Interface tokens** (`src/styles.css` `:root`): `--ink #574451`, `--muted #846f76`, `--paper #fbf4e9`, `--line
   #dfcdbf`, `--rose #a9627e`, `--rose-dark #804a64`, `--gold #b68d5d`, page background `#f1e7dd`. UI.md owns where
   they are used.
@@ -189,6 +194,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v2.1 · 2026-12-27: the owner asked for procedural architecture: roof and posts laid by rules (Roof).
 - v2.0 · 2026-12-27: the owner asked for instanced foliage: a fuller vine, shrubs, pots and tufts (§4).
 - v1.9 · 2026-12-27: the owner asked for an alpha mask: felt leaves with a pinked edge (§4).
 - v1.8 · 2026-12-27: the owner asked for sheer curtains (§4).

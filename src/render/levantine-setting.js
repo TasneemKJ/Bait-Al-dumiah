@@ -1,3 +1,4 @@
+import {pierCourses} from './architecture.js';
 import * as T from 'three';
 import {nightFrame} from '../night-score.js';
 import {box,ball,cylinder,ring,arch,mat,batch,palette as P} from './primitives.js';
@@ -70,7 +71,8 @@ function bakeMasonry(staticRoot,materials,band){
  staticRoot.traverse(mesh=>{
   if(!mesh.isMesh||!materials.includes(mesh.material))return;
   mesh.geometry=mesh.geometry.clone();const count=mesh.geometry.attributes.position.count,colors=[];
-  for(let i=0;i<count;i++)colors.push(mesh.material.color.r,mesh.material.color.g,mesh.material.color.b);
+  const {r,g,b}=mesh.material.color,tone=mesh.userData.tone??1; // a stone's own tone
+  for(let i=0;i<count;i++)colors.push(r*tone,g*tone,b*tone);
   mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh.material=band;
  });
 }
@@ -87,8 +89,9 @@ export function createLevantineSetting(parent){
   // Preserve its complete geometry and finish while keeping it independently hideable.
   if(x===-2.4&&y===3.2){a.userData.noBatch=true;studioArch=a}
  }
- for(const x of [-4.68,0,4.68])for(let i=0;i<20;i++){const b=box(staticRoot,x,.18+i*.305,1.69,.24,.295,
-   .18,i%3===0?dark:stone);b.name='coursed-stone-pier'}
+ for(const x of [-4.68,0,4.68])for(const c of pierCourses(1227+Math.round(x*100))){
+  const b=box(staticRoot,x+c.dx,c.y,1.69+c.dz,.24,c.h,.18,c.dark?dark:stone);
+  b.name='coursed-stone-pier';b.userData.tone=c.tone}
  // A small, closed door between the two ground-floor rooms echoes the journal.
  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door';
  for(const x of [-.22,.22])for(const y of [.57,1.19,1.81])box(staticRoot,x,y,-1.31,.26,.41,.035,dark,true);

@@ -1,3 +1,4 @@
+import {layRoof,layRidge} from './architecture.js';
 import * as T from 'three';
 import {crescentGeometry} from './resident-effects.js';
 import {hangingMoon,ceilingMoons} from './hanging-moon.js';
@@ -179,13 +180,10 @@ function buildRoof(staticRoot){
    mat(0xe8d7c1));gable.position.z=-1.77;staticRoot.add(gable);
  for(const sign of [-1,1]){const roof=box(staticRoot,sign*2.56,7.30,-.05,5.5,.18,3.97,
    0x8a5d4d);roof.rotation.z=-sign*.355;
- for(let row=0;row<7;row++)for(let col=0;col<13;col++){const x=sign*(.20+col*.40),
-   y=8.40-Math.abs(x)*.3707,z=-1.88+row*.57;
- const tile=box(staticRoot,x,y,z,.40,.065,.51,[0xa8755d,0x9c644e,0xb18064][(row+col)%3],
-   true);tile.rotation.z=-sign*.355}
+ layRoof(staticRoot,sign,box);
  line(staticRoot,[0,8.30,1.99],[sign*5.17,6.37,1.99],.095,P.cream);
  line(staticRoot,[0,8.36,-2.05],[sign*5.17,6.44,-2.05],.07,P.cream)}
- line(staticRoot,[0,8.31,-2.08],[0,8.31,2.0],.07,P.gold);
+ line(staticRoot,[0,8.31,-2.08],[0,8.31,2.0],.07,P.gold);layRidge(staticRoot,mat);
 }
 
 export function createHouse(scene){
