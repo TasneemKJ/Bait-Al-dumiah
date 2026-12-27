@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {NOISE_READ} from './surface-noise.js';
 // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a
 // papered wall, lit by a warm lamp pool behind the roof. Everything is drawn in the backdrop shader in the
 // house's own palette (cream paper, rose, gold; plum and lamplight at night), in screen pixels so the paper
@@ -6,10 +7,14 @@ import * as T from 'three';
 // prototype floating in a pink void"): `open` eases to 1 on Play, paper and planks then grow and move with the house
 // (`unit`, `origin`: the title's own scale and place), dusk colours the paper, and at night it opens into the sky.
 // Room colours are written as sRGB and linearised (pow 2.2) before the shader's colour-space step.
-export const HOME_GLSL=`
+export const HOME_GLSL=NOISE_READ+`
 uniform float home; uniform float open; uniform float unit; uniform vec2 origin; uniform float deep;
 uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
 uniform vec4 plinth; uniform vec4 porch;
+// The noise tile with its step from one pixel to the next said outright: wall and table are chosen pixel by pixel,
+// where a GPU may not work the step out by itself, and the planks narrow towards the horizon.
+vec4 nzStep(vec2 p,vec2 perUnit){float s=1./(dpr*unit);
+ return textureGrad(nzMap,p,vec2(perUnit.x*s,0.),vec2(0.,perUnit.y*s))*2.-1.;}
 float boxSd(vec2 p,float s){vec2 d=abs(p)-vec2(s);return length(max(d,0.))+min(max(d.x,d.y),0.);}
 // An eight-point star (khatam): two squares, one turned an eighth of a turn.
 float khatam(vec2 p,float s){vec2 r=vec2(p.x-p.y,p.x+p.y)*.7071;return min(boxSd(p,s),boxSd(r,s));}
@@ -20,6 +25,10 @@ vec3 homeWall(vec2 px,vec2 uv,float night){
  if(mod(id.y,2.)>.5)q.x=mod(px.x+cell.x*.5,cell.x)-cell.x*.5;
  float aa=1.;float star=1.-smoothstep(-aa,aa,khatam(q,5.));
  float stripe=1.-smoothstep(.4,1.4,cell.x*.5-abs(mod(px.x,cell.x)-cell.x*.5));
+ // Old paper: a slow fade, its fibres and the faintest warm spots, from the one noise tile (surface-noise.js).
+ float fade=nzStep(px*.0006,vec2(.0006)).r,fibre=nzStep(px*.0042,vec2(.0042)).g;
+ float spot=smoothstep(.15,.6,nzStep(px*.0030+3.,vec2(.0030)).a);
+ c*=1.+fade*.030+fibre*.030-spot*.018;c*=mix(vec3(1.),vec3(1.02,.98,.92),spot*.3);
  vec3 ink=mix(vec3(.70,.50,.50),vec3(.78,.62,.40),night);
  c=mix(c,ink,star*mix(.13,.16,night));c=mix(c,ink,stripe*mix(.08,.07,night));
  vec2 d=(uv-focus)*vec2(res.x/res.y,1.);
@@ -39,8 +48,11 @@ vec3 homeTable(vec2 px,vec2 uv,float night){
  float depth=clamp((horizon-uv.y)*res.y/max(deep*unit,1.),0.,1.);
  vec3 c=mix(mix(vec3(.55,.38,.33),vec3(.25,.17,.17),night),mix(vec3(.36,.24,.22),vec3(.12,.08,.09),night),depth);
  float plank=log(1.+depth*9.)*6.;float seam=1.-smoothstep(0.,.06,abs(fract(plank)-.5)*2.-.9);
- float grain=sin(px.x*.045+sin(plank*7.1)*3.+sin(px.x*.011)*2.)*.5+.5;
- c*=1.-seam*.18;c*=.95+grain*.06;
+ // Each plank reads its own stretch of the noise tile: years and fibres along the board, one shade per plank.
+ float own=nzH(floor(plank))-.5,narrow=54./((1.+depth*9.)*max(deep,1.)); // planks passed per unit of height
+ float w=nzStep(vec2(px.x*.00105+own*5.3,plank*.42+own*3.1),vec2(.00105,narrow*.42)).b;
+ float cloud=nzStep(vec2(px.x*.0007,plank*.09),vec2(.0007,narrow*.09)).r;
+ c*=1.-seam*.18;c*=1.+w*.25+own*.10+cloud*.09;c*=vec3(1.+w*.04,1.,1.-w*.04);
  vec2 d=(uv-vec2(focus.x,horizon))*vec2(res.x/res.y*.6,2.4);
  c+=exp(-dot(d,d)*3.)*mix(vec3(.05,.035,.025),vec3(.16,.09,.04),night);
  float rim=1.-smoothstep(0.,2.5,(horizon-uv.y)*res.y);

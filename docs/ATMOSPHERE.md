@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.2 · 2026-12-24 · changes need the owner
+Locked: v1.3 · 2026-12-27 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -22,6 +22,10 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 <!-- check: src/render/atmosphere.js ::  c=mix(c,sunset,.62*dusk*(1.-night)); -->
 - 140 star points `0xffe1b2` up to 0.78 opacity at night; a crescent moon `0xf0d5b0` with a soft halo, shown when
   night passes 0.05.
+
+- Thin cloud crosses the night sky, two slow readings of the house's one noise tile; it holds still under reduced motion and
+  pause. No mist lies on the ground: the owner left it out (2026-12-27).
+<!-- check: src/render/atmosphere.js ::  c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060); -->
 
 ## 3. Dust, moths and air
 - Two dust layers: 56 far motes (`atmosphere-dust-far`) at about 0.36 opacity and 28 near motes
@@ -103,6 +107,7 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.3 · 2026-12-27: thin cloud at night (§2), part of the owner's yes to look A.
 - v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the room stays in play, and the night opens it (§2).
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the visitor's footprints lie in the hiding room, floury and pale.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

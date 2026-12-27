@@ -113,4 +113,12 @@
   - /better: pro = scale and hue before strength, faces kept clean; raw = the game's own materials and the critics' "flat primitives"; methods = one baked noise tile, grain along each board; proof = two blind runs, order swapped.
   - Devil's advocate: at phone size nobody sees A beside today's game. What that changed: the report says so, and says the night light is the bigger lever.
   - Retro: slow = the first version worked the noise out live and lost the graphics; tokens = reading the render files; the lesson lives in the judge file (bake it, never live).
-- [ ] Needs the owner: A into the game (without the mist), or leave the look as it is. STYLE.md is locked (A5).
+- [x] The owner: "Yes" (2026-12-27). A is in the game, without the mist: src/render/surface-noise.js, STYLE.md v1.1, ATMOSPHERE.md v1.3, WORLD.md v2.2.
+  Gate: tests/surfaces-made-by-hand-2026-12-27.test.mjs, 6 tests, failing on the old code. Evidence: studio/play/evidence/2026-12-27-handmade-*.
+  - Three readers of the code (once it was built) found two real faults, both fixed: the table's grain was read about 14 times too
+    fine near its far edge (it could shimmer when the house moves), and wall and table were read inside a per-pixel choice, where some
+    GPUs may draw a seam. Not faults: the film (it swaps in its own materials), the sewing thread, the clean preview while placing.
+  - Cost on this Mac, old beside new, middle of 7: 11 to 19% more time a frame (whole house 4.3 to 4.8 ms, on a second run 5.8 to 6.9). JavaScript 393 of 500 KiB. A real iPhone: NOT ASSESSED.
+  - Audit (A9): the dolls, panels, light and words are untouched. One thing differs from the sample: the courtyard's tiles were tinted by halves there, and are whole here.
+  - Retro: slow = long lines and one long function met the limits one at a time; tokens = the render files again; lesson = `awk 'length>120'` before the suite.
+- [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

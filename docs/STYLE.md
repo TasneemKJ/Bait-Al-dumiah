@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -68,6 +68,16 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/textiles.js :: // Fine paper/fibre variation is baked once rather than animated screen noise. -->
 - `craftMaterial(color, kind)` (`textiles.js`) is the cloth and wood material: roughness 0.98 for fabric, 0.72 for
   wood, with bump from the matching finish.
+- **Made by hand** (`handmade`, `src/render/surface-noise.js`, v1.1): one 512 px tile of repeating noise, worked out once at
+  load from a fixed seed, is read by every fixed surface of the house. Wood gets years and fibres along its longest side;
+  each board, stone and roof tile keeps a shade of its own; plaster and paint get a slow unevenness; tiles differ one from
+  another; brass is duller where it was touched. The hue moves a little with the shade, to the warm or the cool side, so an uneven place never goes grey. Strengths are in
+  `HAND`, as shares of brightness (plaster 0.135, wood 0.24, stone 0.17 between blocks at most).
+<!-- check: src/render/surface-noise.js :: wall:'v=n.r*.135+n.g*.040;warm=n.r*.060; -->
+<!-- check: src/render/surface-noise.js :: wood:'v=w*.24+n.r*.05+own*.12; -->
+  The dolls and the visitor stay clean, and so do glaze, glass, glows and anything see-through (`surfaceKind` answers null).
+<!-- check: src/render/world-scene.js ::  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]); -->
+  Never worked out live for each pixel: on 2026-12-27 that lost the graphics in both night pictures.
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
   shadow, so all soft light in the game has the same falloff.
 <!-- check: src/render/textiles.js :: export function softTexture(){ -->
@@ -106,6 +116,8 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 3. If it needs a pattern, add a painter to `PAINTERS` in `src/render/textiles.js`, paint at 512 px, bake grain once,
    tag `tex.userData.pattern` with a plain name.
 4. Mark shared textures `userData.shared=true` so `disposeScene` and batching treat them right.
+5. A new way of making (a `surfaceKind`) gets one line in `HAND`: `v` brightness, `warm` hue, `h` height, `rough` shine, read
+   from the tile only, no loops. A thing placed after the house is built calls `handmade(thing)` once.
 Gate: `npm test` (architecture limits: 500 lines and 40 kB per module, 120 characters per line), then
 `python scripts/art_check.py` and view the screenshots at 390x844 in day and night.
 
@@ -130,4 +142,5 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.1 · 2026-12-27: the owner's yes to look A, light, without the mist: surfaces made by hand (§4).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

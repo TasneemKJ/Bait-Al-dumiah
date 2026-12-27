@@ -2,9 +2,10 @@ import * as T from 'three';
 import {softTexture} from './textiles.js';
 import {nightSky,duskGlow} from './visual-policy.js';
 import {HOME_GLSL,homeUniforms,updateHomeUniforms} from './home-backdrop.js';
+import {noiseTile} from './surface-noise.js';
 const vertex=`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const fragment=`varying vec2 vUv;${HOME_GLSL}
- uniform float night; uniform float dusk; 
+ uniform float night; uniform float dusk; uniform float drift;
  uniform vec3 nightBottom; uniform vec3 nightTop; uniform vec3 nightGlow;
  void main(){
  vec3 day=mix(vec3(.74,.64,.64),vec3(.94,.85,.73),smoothstep(0.,.7,vUv.y));
@@ -16,6 +17,10 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  float sunsetBand=smoothstep(.66,0.,vUv.y),horizon=smoothstep(.42,.08,vUv.y);
  vec3 sunset=mix(vec3(.44,.31,.41),vec3(.80,.41,.24),sunsetBand)+vec3(.10,.05,.0)*horizon;
  c=mix(c,sunset,.62*dusk*(1.-night));
+ // Thin cloud crosses the night sky, slowly: two readings of the one noise tile (surface-noise.js).
+ vec2 q=vUv*vec2(3.4,2.3);float far=nzT2(q+vec2(drift*.004,0.)).r;
+ float near=nzT2(q*1.7+far*.10-vec2(drift*.006,0.)).r;
+ c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060);
  c=homeRoom(c,night,dusk);
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
@@ -41,12 +46,13 @@ export function houseFootShade(root){
  m.name='house-foot-shade';m.rotation.x=-Math.PI/2;m.position.set(0,FOOT_SHADE.y,FOOT_SHADE.z);m.renderOrder=-1;
  root.add(m);return m;
 }
+const skyUniforms=sky=>({night:{value:0},dusk:{value:0},drift:{value:0},nzMap:{value:noiseTile()},
+ nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
+ nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()});
 export function createAtmosphere(scene){
- const sky=nightSky();
  const backdrop=new T.Mesh(new T.PlaneGeometry(160,90),
-   new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{night:{value:0},
-   dusk:{value:0},nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
-   nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()},depthWrite:false}));
+   new T.ShaderMaterial({vertexShader:vertex,
+   fragmentShader:fragment,uniforms:skyUniforms(nightSky()),depthWrite:false}));
    backdrop.position.set(0,18,-28);scene.add(backdrop);
  const soft=softTexture(),starPos=new Float32Array(140*3);
  for(let i=0;i<140;i++){starPos[i*3]=Math.sin(i*127.1)*26;starPos[i*3+1]=4+(i*2.71)%23;
@@ -92,6 +98,7 @@ export function createAtmosphere(scene){
   dust.visible=!state.settings.reducedMotion;
   dustNear.visible=!state.settings.reducedMotion&&level!=='low';
   dust.material.opacity=.36+dusk*.12*(1-mix);dustNear.material.opacity=.26+dusk*.10*(1-mix);
+  if(!still)backdrop.material.uniforms.drift.value=t;
   if(!still){dust.rotation.y=t*.007;dust.position.y=Math.sin(t*.12)*.09;
    dustNear.rotation.y=-t*.005;dustNear.position.y=Math.cos(t*.15)*.07}
   moths.forEach((m,i)=>{m.visible=mix>.5&&!state.settings.reducedMotion&&i<(level==='low'?
