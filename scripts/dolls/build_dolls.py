@@ -58,7 +58,7 @@ SHOULDER, UPPER, FORE = (.135, .815), .158, .152
 ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.05     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
 HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
-EYE, BEAD, LIPS = (.0755, -.0570), (.0390, .0335, .0116), -.1570
+EYE, BEAD, LIPS = [.0755, -.0570], (.0390, .0335, .0116), -.1570     # a doll's `high` = how much higher the eyes sit
 RULER = .1566                               # the tables' unit for the eyes. A doll's `eye` = the size of the opening, and the radius of the iris in it
 PLEATS, GATHERS = 16, 22
 # The lids' edge as both turnaround sheets draw it, from the outer corner over the top; 1 = RULER, outwards and up. The inner corner is round and
@@ -72,20 +72,21 @@ OPENING = [(.226, -.016), (.198, .043), (.152, .086), (.102, .114), (.050, .130)
 SEAM = [(0, 0), (.035, .008), (.075, .013), (.115, .006), (.155, -.006), (.190, -.016), (.225, -.021), (.255, -.019), (.285, -.013)]
 UPPER_LIP = [(0, .078), (.030, .085), (.060, .085), (.100, .073), (.135, .052), (.170, .029), (.203, .010), (.225, 0)]
 LOWER_LIP = [(0, .120), (.055, .121), (.100, .109), (.140, .080), (.175, .042), (.200, .012), (.214, 0)]
-BROW = [(.305, -.340), (.370, -.349), (.450, -.348), (.550, -.329), (.650, -.291), (.745, -.234)]        # from the nose outwards; down is plus here
+# From the nose outwards, down is plus here; a doll's `brows` = how much lower they sit, and how thick they are.
+BROW = [(.296, -.332), (.365, -.349), (.450, -.354), (.550, -.334), (.650, -.292), (.752, -.232)]
 SPAN = .56                                  # the painted face covers this much, wide and high
 LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
-                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
-                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a4745a', skin='efcbb7',
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
-                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='aa7a60', skin='efcbb7',
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
-                 mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
+                 mark='bccad4', button='5b4030', brow='85594a', skin='ebc7b3',
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -591,14 +592,14 @@ def face_paint(d, n=2048):
     g = ((np.arange(n) + .5) / n - .5) * SPAN
     x, y = np.meshgrid(g, g)
     a, v, r = np.abs(x) / RULER, (EYE[1] - y) / RULER, np.random.default_rng(len(d['hair']) + int(d['hair'], 16))
-    c = np.ones((n, n, 1)) * rgb(d['skin'])
+    c, still = np.ones((n, n, 1)) * rgb(d['skin']), v - d.get('high', 0) / RULER                         # still: where nose and cheeks are
 
     def over(k, colour):
         nonlocal c
         c = c * (1 - k[..., None]) + rgb(colour) * k[..., None]
 
     def spot(u, w, wide, high):
-        return np.exp(-((a - u) / wide) ** 2 - ((v - w) / high) ** 2)
+        return np.exp(-((a - u) / wide) ** 2 - ((still - w) / high) ** 2)
 
     def hair(points, thick, k, colour):
         """One stroke of a fine brush through three points, thin at its end, only where it is."""
@@ -634,7 +635,7 @@ def face_paint(d, n=2048):
     over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
     over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
     # nose: a warm flush, as thin bisque lets light through; the shade under the ball and round the wings is orange, never grey; two small nostrils
-    p, w = a / d['nose'], .134 + (v - .134) / d['nose']
+    p, w = a / d['nose'], .134 + (still - .134) / d['nose']
     over(.30 * np.exp(-(p / .17) ** 2 - ((w - .315) / .075) ** 2), 'ea9c80')
     over(.88 * np.exp(-(p / .19) ** 4 - ((w - .362 + 1.6 * p * p) / .060) ** 2), 'ffa57e')
     wing = np.hypot((p - .108 * d['wings']) / .068, (w - .312) / .064)
@@ -656,33 +657,33 @@ def face_paint(d, n=2048):
     over(.86 * inside * np.exp(-(lift / .0112) ** 2), '5e2a22')
     over(.24 * np.exp(-((m - .280) / .030) ** 2 - ((lift - .002) / .026) ** 2), '94523d')                  # the small pit at each corner
     # brows: a breath of colour, then hair by hair, upright by the nose and lying down outwards
-    spine = spline([(q, w) for q, w in BROW])
+    spine = spline([(q, w + d['brows'][0]) for q, w in BROW])
     way = np.array([spine(q) for q in np.linspace(0, 1, 60)])
     small = np.zeros((n // 8, n // 8))
     for i, q in enumerate(way):
-        small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / (.050 - .028 * i / 59)) ** 2) * glide(0, .2, i / 59 + .06))
-    over(.62 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
+        small = np.maximum(small, np.exp(-(np.hypot(a[4::8, 4::8] - q[0], v[4::8, 4::8] - q[1]) / ((.046 - .026 * i / 59) * d['brows'][1])) ** 2) * glide(-.02, .30, i / 59))
+    over(.44 * np.clip(np.kron(small, np.ones((8, 8))), 0, 1), d['brow'])
     for side in (-1, 1):
-        for i in range(170):
-            f = r.random() ** .9
+        for i in range(300):
+            f = r.random() ** 1.05
             (q, w), (q1, w1) = spine(f)[:2], spine(min(1, f + .05))[:2]
             along = math.atan2(w1 - w, q1 - q) if f < .95 else .62
             lean = along - (1.05 - .95 * f ** .6) + r.normal(0, .10)
-            thick = (.037 - .023 * f) * r.uniform(-1, 1)
+            thick = (.038 - .025 * f) * d['brows'][1] * r.uniform(-1, 1) * (.72 + .28 * min(1, f * 5))
             long = r.uniform(.045, .075) * (1 - .25 * f)
             q, w = q - sin(along) * thick - .3 * long * cos(lean), w + cos(along) * thick - .3 * long * sin(lean)
             mid = (q + .55 * long * cos(lean), w + .55 * long * sin(lean))
             tip = (mid[0] + .50 * long * cos(lean + .28), mid[1] + .50 * long * sin(lean + .28))
-            hair([(side * q, w), (side * mid[0], mid[1]), (side * tip[0], tip[1])], .0038, r.uniform(.22, .55), d['brow'])
+            hair([(side * q, w), (side * mid[0], mid[1]), (side * tip[0], tip[1])], .0034, r.uniform(.26, .62), d['brow'])
         for i in range(26):                                                     # lashes: a small fan at the outer corner, a few faint ones below
             top_, f = i < 14, (i % 14) / 13
             turn_ = (-.10 + 1.05 * f if top_ else -.62 - 1.15 * ((i - 14) / 11)) + r.normal(0, .03)
             edge = float(lid_edge(math.cos(turn_), math.sin(turn_))) / RULER
-            long, lean = (r.uniform(.050, .072) * (1 - .45 * f), turn_ - .55 + .25 * f) if top_ else (r.uniform(.022, .036), turn_ + .30)
+            long, lean = (r.uniform(.036, .054) * (1 - .45 * f), turn_ - .55 + .25 * f) if top_ else (r.uniform(.022, .036), turn_ + .30)
             root = np.array([EYE[0] / RULER + cos(turn_) * edge, -sin(turn_) * edge])
             mid = root + .55 * long * np.array([cos(lean), -sin(lean)])
             tip = mid + .50 * long * np.array([cos(lean + .5), -sin(lean + .5)])
-            hair([(side * q[0], q[1]) for q in (root, mid, tip)], .0040 if top_ else .0026, .70 if top_ else .42, '3a1d12')
+            hair([(side * q[0], q[1]) for q in (root, mid, tip)], .0030 if top_ else .0022, .62 if top_ else .36, '4a2a1c')
     px = np.ones((n, n, 4), np.float32)
     px[..., :3] = np.where(c <= .0031308, c * 12.92, 1.055 * np.clip(c, 1e-9, 1) ** (1 / 2.4) - .055)
     image = bpy.data.images.new('paint', n, n)
@@ -1719,21 +1720,21 @@ def build_glasses(surface, head):
     """Thin round brass: a torus for each eye, a bridge, two arms over the ears."""
     z, objects, rest = surface(0, EYE[1] + .016) + .0045, [], Part()
     for s in (-1, 1):
-        bpy.ops.mesh.primitive_torus_add(major_radius=.0600 * HEAD * SIZE, minor_radius=.0029 * HEAD * SIZE, major_segments=48, minor_segments=8,
+        bpy.ops.mesh.primitive_torus_add(major_radius=.0572 * HEAD * SIZE, minor_radius=.0023 * HEAD * SIZE, major_segments=48, minor_segments=8,
                                          rotation=(pi / 2, 0, s * .20))
         o = bpy.context.object
         bpy.ops.object.transform_apply(location=False, rotation=True)
-        o.data.transform(Matrix.Translation(blender(in_head((s * (EYE[0] + .005), EYE[1] - .001, z - .007)) - np.array(HEAD_AT))))
+        o.data.transform(Matrix.Translation(blender(in_head((s * (EYE[0] + .005), EYE[1] - .008, z - .007)) - np.array(HEAD_AT))))
         o.data.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set(
             'color', np.tile(np.append(rgb(BRASS), 1), len(o.data.vertices)).astype(np.float32))
         o.data.materials.append(MATERIALS['brass'])
         bpy.ops.object.shade_smooth()
         objects.append(o)
-        arm = spline([(s * (EYE[0] + .063), EYE[1] + .010, z - .026), (s * .164, EYE[1] + .010, .108), (s * .184, EYE[1] + .013, .052),
+        arm = spline([(s * (EYE[0] + .060), EYE[1] + .006, z - .026), (s * .164, EYE[1] + .010, .108), (s * .184, EYE[1] + .013, .052),
                       (s * .190, EYE[1] + .004, -.008)])
         rest.lock(arm, lambda t: .0022, lambda t: .0022, rgb(BRASS), (0, 0, 0), 20, 6, mat='brass')
-    bridge = spline([(-.0225, EYE[1] + .014, z), (0, EYE[1] + .021, z + .004), (.0225, EYE[1] + .014, z)])
-    rest.lock(bridge, lambda t: .0026, lambda t: .0026, rgb(BRASS), (0, 0, 0), 10, 6, mat='brass')
+    bridge = spline([(-.0250, EYE[1] + .006, z), (0, EYE[1] + .013, z + .004), (.0250, EYE[1] + .006, z)])
+    rest.lock(bridge, lambda t: .0021, lambda t: .0021, rgb(BRASS), (0, 0, 0), 10, 6, mat='brass')
     objects.insert(0, to_object(rest.move(HEAD_MATRIX), 'Glasses', HEAD_AT))
     o = join('Glasses', objects)
     o['pivot'] = list(HEAD_AT)
@@ -2409,6 +2410,7 @@ def build(name, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     del_keys.clear()
     folder, d = tempfile.mkdtemp(prefix='dolls-'), DOLLS[name]
+    EYE[1] = -.0570 + d.get('high', 0)
     LIDS[:] = lid_table(d['eye'][0])                                            # her own opening, for form, paint and glass alike
     try:
         bakery = Bakery(folder)
