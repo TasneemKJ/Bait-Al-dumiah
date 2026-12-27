@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {dollPicture} from './doll-models.js';
 import {letThrough} from './translucent.js';
+import {rimLight} from './rim-light.js';
 
 // The stuffs the dolls are made of, as scripts/dolls/build_dolls.py paints them: every colour lies in the vertices or
 // in a picture, so each stuff is one material for all three. Bisque lets light through (translucent.js).
@@ -15,6 +16,7 @@ const WAYS={
  wool:()=>({map:dollPicture('wool'),...relief('wool',.7),roughness:.74,specularIntensity:.32,
   sheen:1,sheenColor:new T.Color(.055,.030,.020),sheenRoughness:.5}),
  strand:()=>({roughness:.6,specularIntensity:.32}),
+ crown:()=>WAYS.strand(), // the hairs on a head, whose edge is the head's (rim-light.js)
  down:()=>({map:dollPicture('down'),roughness:.95,specularIntensity:.32,...soft}),
  halo:()=>({map:dollPicture('halo'),roughness:1,specularIntensity:.32,...soft}),
  flyaway:()=>({map:dollPicture('flyaway'),roughness:1,side:T.DoubleSide,...soft}),
@@ -28,6 +30,8 @@ WAYS.EyeL=eye('eyel');WAYS.EyeR=eye('eyer');
 for(const id of ['lina','noor','sami'])WAYS['face-'+id]=()=>({map:dollPicture('face-'+id),
  roughness:.8,sheen:.2,sheenRoughness:.72,sheenColor:new T.Color(1,.93,.86)});
 const THROUGH={bisque:'limb',ear:'ear'};
+// What catches the light behind a doll on its edge. Glass, brass, painted shade, thread, lashes and loose hairs do not.
+const EDGE={face:'skin',bisque:'skin',ear:'skin',wool:'hair',crown:'crown',linen:'cloth',lace:'cloth',leather:'cloth'};
 export const isSoft=stuff=>['down','halo','flyaway'].includes(stuff);
 // The pale haze of a room does not lie over the dolls (fog: false).
 export function dollStuff(stuff,id){
@@ -36,5 +40,6 @@ export function dollStuff(stuff,id){
  const m=new T.MeshPhysicalMaterial({color:0xffffff,vertexColors:true,fog:false,...way()});
  if(stuff==='ear')m.map=dollPicture('face-'+id);
  m.name='doll-'+key;m.userData.shared=true;const kind=stuff==='face'?'face':THROUGH[stuff];if(kind)letThrough(m,kind);
+ if(EDGE[stuff])rimLight(m,EDGE[stuff]);
  made.set(key,m);return m;
 }

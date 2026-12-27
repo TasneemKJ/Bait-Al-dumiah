@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {lightBehind} from './translucent.js';
+import {RIM_DAY,RIM_NOW} from './rim-light.js';
 import {lighting,duskGlow,fog as fogPolicy,practicalLight,rainLook,visitorHush} from './visual-policy.js';
 
 export function revealLampDip(age,reducedMotion=false){
@@ -16,6 +17,7 @@ export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rai
  const cue=courtyard.update(state,nightMix),look=lighting(nightMix),
    haze=fogPolicy(nightMix),hush=visitorHush(state);hemi.intensity=look.ambient;key.intensity=look.key;
  if(scene)scene.environmentIntensity=look.room;fill.intensity=look.rim;renderer.toneMappingExposure=look.exposure;
+ RIM_NOW.value=RIM_DAY+(1-RIM_DAY)*nightMix;
  depthFog.density=haze.density;depthFog.color.setHex(haze.color);
  hemi.color.set(0xe9e0d5).lerp(new T.Color(0x849bc9),nightMix);const dusk=duskGlow(state.clock);
  hemi.intensity*=1-.2*dusk*(1-nightMix);

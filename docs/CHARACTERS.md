@@ -66,6 +66,7 @@ models and paints all three; the differences are data (`DOLLS` in that script). 
   and shade on a face is soft and warm; an ear is softer than a head. As much light leaves the skin as before: never a
   glow, never wax.
 <!-- check: src/render/translucent.js :: export const SKIN=[.15,.065,.03]; -->
+- **An edge of light** on the side towards the back of the house, soft by day, clearer at night: LIGHTS.md §6a. Never an outline.
 - **Eyes:** dark glass beads behind the lids, a deep brown iris almost as wide as the opening, a sliver of dull white
   (`#b8a398`) and no bright painted star. Never a white ring around the iris. Lids, smile and brows are three shapes the
   face can take (`blink`, `smile`, `brow`).

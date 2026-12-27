@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.1 · 2026-12-27 · changes need the owner
+Locked: v3.2 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -101,6 +101,18 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
   percent) but "the room lamps stay warm" (`rainLook`).
 <!-- check: src/render/visual-policy.js :: // The rain night (src/sim-arc.js): cooler and dimmer daylight-sky, more haze; the room lamps stay warm. -->
 
+## 6a. The edge of light on the dolls
+- **Fresnel rim light** (`src/render/rim-light.js`, v3.2): where a doll's surface turns away from the eye it catches the cool light that
+  stands at the back of the house, high on the right. A thin edge on that side only: hair, cheek, ear, sleeve, hem.
+<!-- check: src/render/world-scene.js :: export const BACK_FROM=new T.Vector3(7,6,-6); -->
+- One light makes it, never a lamp of a room: with all of them she was lit from both sides, through walls, and it read as an outline.
+- Whole at night, 40 percent by day, for a light behind one hardly shows in a sunny room; it comes up with the evening.
+<!-- check: src/render/rim-light.js :: export const RIM_DAY=.40,RIM_NOW={value:1}; -->
+- With the house turned fully to the right and raised, that light is no longer behind the dolls, and the edge fades away.
+- Skin and cloth are whitened by about a quarter at the edge, hair by a seventh, so brown stays brown. The hairs on a head take the round of the
+  head. Eyes, brass, thread, lashes and loose hairs have no edge, nor has anything a pixel or two wide: it would glitter.
+- Only the dolls have it: not the ghost, the furniture, the small portraits or the film, which has a back light of its own.
+
 ## 6b. Light in the water
 - **Water caustics** (`src/render/caustics.js`, v3.1): the lamp's light bends where it enters the courtyard basin and gathers in a
   slow net on the basin's floor and on the far wall under the water. It is no painted pattern: 14,400 points of light fall through a
@@ -135,6 +147,11 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 Gate: `npm test` (`tests/lamp-pool.test.mjs`, `tests/wish-glow.test.mjs` as models), then `python
 scripts/atmosphere_check.py` and view day, dusk and night screenshots.
 
+### Recipe: Retune the edge on the dolls
+1. `RIM` holds, for each stuff, how strong, how thin and how pale. Look at one doll large, by day and at night, old beside new.
+2. If it reads as an outline, first count the lights that make it, then lower it.
+Gate: `npm test` (`tests/fresnel-rim-2026-12-27.test.mjs`).
+
 ### Recipe: Retune a sheer curtain
 1. `VEIL` is how much is thread on a pleat's crest; the sides follow from the depth and number of pleats (`PLEAT`). Keep it .3 to .45:
    under that it reads as plastic film, over that as board. Set `PLEATED` to the new average; the test names it.
@@ -168,3 +185,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v2 · 2026-12-27: the owner asked for subsurface scattering: light through lampshades and curtains (§5).
 - v3 · 2026-12-27: the owner asked for a 45 degree studio light, a warm room, a lens and ACES at 1.05 (§2, §3).
 - v3.1 · 2026-12-27: the owner asked for water caustics: a net of light in the basin (§6b).
+- v3.2 · 2026-12-27: the owner asked for sheer curtains (§5) and a fresnel rim light on the dolls (§6a).

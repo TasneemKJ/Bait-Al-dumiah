@@ -519,3 +519,13 @@ Asked: "Apply \"sheer curtains\"". Goal: the six window curtains let the window 
 - [ ] Told, not built: the gold rings do not hold the cloth, the curtains do not gather there.
 - NOT ASSESSED: a real iPhone.
 Retro: the finish skipped see-through things, so the first try was flat; the test said so before the picture. The dots were blamed on shadows until the curtains were taken away: take the new thing out first. Most tokens: reading. Lesson lives in the tests.
+
+### Fresnel rim light, 2026-12-27 (owner's ask)
+Asked: "Apply \"fresnel rim light\"". Goal: a thin edge of light on the three dolls, from a light that is there; shapes, colours and the house stay.
+- [x] `src/render/rim-light.js`, `doll-materials.js`, `doll-body.js`, `world-lighting.js`; gate `tests/fresnel-rim-2026-12-27.test.mjs`; LIGHTS.md §6a; moments `first-room` (day), `table-mirror` (night).
+  - /better: pro = one light with a place, never all round; raw = only the light added, taken as a picture of its own; method = grazing angle times the side of the light, and the head's round for its hairs; right = blind marks one doll at a time, two readers, every stuff compiled in a browser
+  - Attack: "a halo pasted on". So: one light, one side, faint by day, nothing on things a pixel or two wide.
+  - Blind: at night new 8 and 8, old 7 and 7. By day the old was still preferred (8 and 8 against 6 and 7), one of the two pointing at the wrong side.
+- [ ] Told, not built: the edge does not know when a plait or the other leg stands in the light; it needs a second shadow map.
+- NOT ASSESSED: a real iPhone; its speed; Low quality was not photographed.
+Retro: three tries at numbers before the cause, every lamp made an edge; count the lights first. Most tokens: pictures. Two votes on small pictures named the wrong half: ask with one large doll. The lesson lives in LIGHTS.md's recipe.

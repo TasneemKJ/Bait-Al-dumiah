@@ -32,6 +32,8 @@ import {warmStudio} from './warm-studio.js';
 
 // The studio lamp (owner, 2026-12-27): where it aims, and from where; wide, its shadow map holding the house alone.
 export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
+// The cool light at the back of the house, high on the right: the dolls' edges answer it (rim-light.js).
+export const BACK_FROM=new T.Vector3(7,6,-6);
 export const KEY_FROM=KEY_AT.clone().add(new T.Vector3(-1,Math.SQRT2,1).normalize().multiplyScalar(30));
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
@@ -55,7 +57,7 @@ export function buildScene(canvas){
  Object.assign(key.shadow.camera,{near:14,far:46});
  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78;
   key.shadow.radius=12;key.shadow.focus=KEY_HOUSE;softShadows(key);scene.add(key);
- const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.set(7,6,-6);scene.add(fill);
+ const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.copy(BACK_FROM);scene.add(fill);
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);
  const courtyard=createLevantineSetting(house.root);
  const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll,scene.environment));
