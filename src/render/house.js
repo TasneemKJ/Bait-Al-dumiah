@@ -222,5 +222,5 @@ export function createHouse(scene){
  staticRoot.traverse(o=>{
    if(o.material?.color?.getHex()===0xb9cacc)windows.add(o.material)});unifyPaintedColors(workCeiling);
  batch(workCeiling);workCeiling.userData.noBatch=true;unifyPaintedColors(staticRoot);batch(staticRoot);
- return {root,lights,windows,originalTeaSet,studioChair,workCeiling};
+ return {root,staticRoot,lights,windows,originalTeaSet,studioChair,workCeiling};
 }

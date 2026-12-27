@@ -147,5 +147,20 @@
   - Two readers of the code found no fault in it, and gaps in the test; closed.
   - Retro: slow = a first fault check that never ran the test (zsh reads $T as one word) and said "caught" six times: a control run on the unbroken code comes first;
     tokens = reading the render files again; lesson = STYLE.md section 4: ask what the light can show before making a map for it.
+- [x] Ambient occlusion (owner, 2026-12-27: "Lets apply ambient occlusion"). In the game, phones too: soft shade in the rooms' corners, under tables, sofa and
+  bed, behind the piers and round the courtyard's basin. SHADOWS.md v2, section 3b. Gate: tests/ambient-occlusion-2026-12-27.test.mjs, failing on the old code;
+  17 planted faults caught, with a clean control run. Evidence: studio/play/evidence/2026-12-27-ambient-occlusion-*.
+  - Two readers of the code found a real fault, fixed: the sewing chair and upper ceiling are hidden while sewing but left their shade behind. They cast none now
+    (under 1% of the pixels). Also fixed: highlights were dimmed in full, not in part; faces seen from inside looked out on the wrong side.
+  - /better: pro = shade only where things meet, never a grey veil; raw = the house's own fixed triangles; methods = distances measured once at load, read by each
+    surface, no second pass over the picture; proof = blind runs with the order swapped and control pairs, a count of changed pixels, frame cost.
+  - /better, asked again: the shade alone on a white house, and a reference of rays cast at the house: 0.86 agreement (wrong-side control 0.04), 9.4% of open
+    places shaded, 4.7% of closed places missed (2026-12-27-ambient-occlusion-reference.md).
+  - Devil's advocate: "a phone will never show it". Partly true: 10 to 57% of the judged pixels change by more than 6 of 255, and the judge says a player feels it more than notices it.
+  - Judge: five runs side by side, two passed their controls, in opposite orders: 7.5 to 8.5 and 7.5 to 8, both for the shade. The other three do not count.
+  - Cost on this Mac, old and new in turn, twice each: 3.4 to 3.6 ms a frame (about 5% more); about 0.15 to 0.2 s more, once, at load (in node). A real iPhone: NOT ASSESSED.
+  - Audit (A9): dolls, colours, lights, shapes, words and panels untouched. Cups, tray and placed keepsakes can be taken away, so they cast no such shade.
+  - Retro: slow = 4.5 million points placed where 0.8 million do the same, and a new test that passed before its fix; tokens = the judge's long answers; lesson =
+    a blind set carries an identical pair and a known difference (the judge sometimes does not look), and a test is watched failing before the fix is written.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

@@ -23,6 +23,7 @@ import {createMischief} from './mischief.js';
 import {createMusicBoxes} from './music-boxes.js';
 import {createHouseThings} from './house-things.js';
 import {handmade} from './surface-noise.js';
+import {shadeFrom} from './surface-shade.js';
 
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
@@ -59,6 +60,7 @@ export function buildScene(canvas){
  const decorSync=createDecorSync(house.root),slots=createSlotMarkers(house.root),canary=createCanary(house.root),
    firstWeek=createFirstWeek(house.root),mischief=createMischief(house.root),musicBoxes=createMusicBoxes(house.root);
  const things=createHouseThings(house.root);
+ shadeFrom(house,courtyard);
  // Last, when every fixed thing is in its place: the house is dressed, its people are not.
  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]);
  return {renderer,scene,camera,depthFog,controls,things,hemi,key,fill,house,residents,ghost,

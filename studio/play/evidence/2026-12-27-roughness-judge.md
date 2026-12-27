@@ -8,6 +8,8 @@ Gemini through agy, four runs. Each saw four screens in two versions, not told w
 | Bolder (taken out: streaks on the wooden base at night) | 7 and 7.5 | 7 and 7.5 |
 
 "No difference I can see" in every pair of every run. No gain is claimed.
+Later the same day this judge, asked the same way, also missed a change of 9 to 57% of the pixels (see 2026-12-27-ambient-occlusion-judge.md). So these four
+answers are weak evidence; the count of changed pixels below is what shows that the change is small.
 Changed by more than 6 of 255: quiet 0.2 to 0.7% of the pixels, bolder 0.3 to 1.2%. All surfaces fully dry or very polished: at most 2.1%.
 
 ## Quiet, X without, Y with

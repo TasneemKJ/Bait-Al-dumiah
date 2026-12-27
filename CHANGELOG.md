@@ -2,6 +2,7 @@
 Each merged batch adds an entry and a `vX.Y.Z` tag.
 
 ## Unreleased
+- Visual: ambient occlusion. Soft shade gathers in the corners of the rooms, under tables, sofa and bed, behind the piers and round the courtyard's basin, on phones too. Worked out once, at load. The dolls and movable things are unchanged.
 - Visual: roughness maps. Tiles are smooth on the face and dry in the joints, tarnished brass is dull, wax wears off the wood in patches. A quiet change: it is hard to see on a phone. Dolls, colours and lights are unchanged.
 - Visual: normal maps. The joints between floor tiles are cut in, each stone of the piers has worn edges, and the fine grain stays calm at a distance. Dolls and painted walls are unchanged.
 - Visual: the house looks made by hand. Wood has grain along each board, every stone and roof tile its own shade, plaster and paint a slight unevenness; thin cloud crosses the night sky. One noise tile, worked out once at load. The dolls are unchanged.

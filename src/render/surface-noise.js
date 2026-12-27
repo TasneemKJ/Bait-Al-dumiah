@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
+import {SHADE,SHADE_VERTEX,SHADE_READ,SHADE_LIGHT} from './surface-shade.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -90,7 +91,7 @@ const SLOPE={wood:`vec2 g=(texture2D(nzSlopes,at).ba*2.-1.)*vec2(.22,.85);nzSlop
 const WORN='nzSlope-=.40*sign(vPart.xyz)*smoothstep(.80,1.,abs(vPart.xyz));';
 const VERTEX=`#include <project_vertex>
  vec3 nzS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
- vP=position*nzS;vN2=normal/nzS;vPart=aPart;`;
+ vP=position*nzS;vN2=normal/nzS;vPart=aPart;${SHADE_VERTEX}`;
 const colour=kind=>`#include <color_fragment>
  {float v=0.,warm=0.,h=0.,rough=0.,own=nzH(vPart.w+uO)-.5;
  vec3 nn=normalize(vN2),bl=pow(abs(nn),vec3(6.));bl/=bl.x+bl.y+bl.z;
@@ -108,17 +109,19 @@ function dress(m,kind){
  const offset=(made++*3.71)%50,cells=m.map?.repeat.x>1?4:8; // the courtyard's map holds 4 tiles a side, a room's 8
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
+  Object.assign(s.uniforms,SHADE,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
    uO:{value:offset},uCells:{value:cells}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
- attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;`)
+ attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;`)
    .replace('#include <project_vertex>',VERTEX);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying vec3 vP;varying vec3 vN2;varying vec4 vPart;uniform float uO,uCells;
- uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}`)
+ uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}
+ ${SHADE_READ}`)
    .replace('#include <color_fragment>',colour(kind))
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
- roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF);
+ roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF)
+   .replace('#include <aomap_fragment>',SHADE_LIGHT);
  };
  m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m;
 }

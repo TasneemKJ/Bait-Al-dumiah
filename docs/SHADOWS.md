@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v2 · 2026-12-27 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -8,8 +8,8 @@ comes from. Hidden `check:` tags hold exact text in that file. The lights that c
 [ATMOSPHERE.md](ATMOSPHERE.md) for its timing, here for its look.
 
 ## 1. The rule
-Three layers of shade, from cheap to costly: soft blob shadows that are always there, a real shadow map from the
-key light only on the high detail tier, and one CSS vignette over the whole screen. Nothing is pure black: shadow
+Four layers of shade: soft blob shadows that are always there, ambient occlusion in the house's corners and under its fixed
+things (every tier, §3b), a real shadow map from the key light only on the high detail tier, and one CSS vignette over the whole screen. Nothing is pure black: shadow
 colours are plum and ink.
 
 ## 2. The shadow map (high tier only)
@@ -41,6 +41,21 @@ colours are plum and ink.
 - The film has its own contact helper (`contact()` in `src/render/film-scene.js`) for cups, the tea pot and dolls.
 - Placed keepsakes, the canary and story props: no blob of their own; on the low tier they read only through the
   room's plinth shade. OBJECTS.md lists them.
+
+## 3b. Ambient occlusion (every tier, v2)
+- At load, once, the fixed house is measured (`shadeFrom`, `src/render/surface-shade.js`): a block of cells 0.10 apart holds how
+  far each place is from the nearest surface, up to 0.72. Every dressed surface (STYLE.md §4, "Made by hand") looks out from
+  itself at 0.14, 0.34 and 0.70; where something is nearer than that, the place is closed in.
+<!-- check: src/render/surface-shade.js :: export const NEAR=[[.14,.45],[.34,.40],[.70,.30]]; -->
+- It holds back the soft light of the room in full, and the sun and lamps by 0.45 of that, because a phone has no shadow map to
+  stop them. A fully closed place keeps about a third of the soft light, tinted plum, never black.
+<!-- check: src/render/surface-shade.js :: export const DARK=[.40,.32,.36]; -->
+- What casts it: the house, its fixed furniture and the courtyard. What can be taken away, moves or is hidden casts none (cups,
+  thread jars, the dolls, placed keepsakes, and the sewing chair and upper ceiling, which are hidden while sewing), so nothing
+  leaves its shade behind. The dolls and glazed things do not receive it.
+<!-- check: src/render/surface-shade.js :: const still=[house.staticRoot,courtyard.staticRoot]; -->
+<!-- check: src/render/world-scene.js ::  shadeFrom(house,courtyard); -->
+- Never a screen effect: that needs a second pass over the whole picture, every frame, on a phone.
 
 ## 4. Moving shade
 - **The passing shadow**: a blurred lattice and jasmine shape (`passingShadow`, `src/render/levantine-setting.js`),
@@ -91,4 +106,5 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v2 · 2026-12-27: the owner asked for ambient occlusion (§1, §3b).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
