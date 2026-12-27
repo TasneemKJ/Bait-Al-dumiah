@@ -7,7 +7,7 @@ import {mat,palette as P,texture,batch} from './primitives.js';
 const silver=new T.MeshStandardMaterial({color:0xa9b6b5,metalness:.45,roughness:.32});
 function mesh(parent,geometry,material,position=[0,0,0],name=''){
  const o=new T.Mesh(geometry,material);o.position.fromArray(position);o.name=name;
- o.castShadow=false;o.receiveShadow=true;parent.add(o);return o;
+ o.castShadow=!(material.transparent||material.isMeshBasicMaterial);o.receiveShadow=true;parent.add(o);return o;
 }
 function group(parent,name){const o=new T.Group();o.name=name;o.userData.noBatch=true;parent.add(o);return o}
 function box(parent,size,material,position,name=''){return mesh(parent,

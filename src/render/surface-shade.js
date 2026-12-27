@@ -3,7 +3,7 @@ import * as T from 'three';
 // Ambient occlusion (owner, 2026-12-27). At load, once, the fixed house is measured: a small block of cells holds how
 // far each place is from the nearest surface. A surface then looks a little way out from itself, at three distances:
 // where something is nearer than it should be, the place is closed in and the soft light of the room reaches it less.
-// Phones draw no shadow map (visual-policy.js), so this is the shade that sets their furniture on the floor.
+// The sun's own shadow is soft-shadow.js; the lamps cast none, so by night this is what sets furniture on the floor.
 const STEP=.10,REACH=.72; // the size of a cell, and the furthest distance worth knowing, in house units
 export const NEAR=[[.14,.45],[.34,.40],[.70,.30]]; // how far out it looks, and how much each look counts
 export const DARK=[.40,.32,.36];                   // light left in a fully closed place, a share: plum, never black
@@ -86,7 +86,7 @@ export const SHADE_READ=`varying vec3 vAt;varying vec3 vOut;uniform sampler3D nz
  ${NEAR.map(([r,w])=>`c+=${w.toFixed(3)}*max(0.,
   1.-texture(nzAway,(p+n*${r.toFixed(3)})*nzSpan).r*${(REACH/r).toFixed(3)});`).join('\n ')}
  return min(1.,c);}`;
-// The room's soft light is held back in full. The sun and the lamps lose a part: on a phone nothing else stops them.
+// The room's soft light is held back in full. The sun and the lamps lose a part: nothing else stops the lamps.
 export const SHADE_LIGHT=`#include <aomap_fragment>
  {vec3 nzShade=mix(vec3(1.),${vec(DARK)},nzClosed());reflectedLight.indirectDiffuse*=nzShade;
  vec3 nzSun=mix(vec3(1.),nzShade,.45);

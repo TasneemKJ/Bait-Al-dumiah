@@ -162,5 +162,20 @@
   - Audit (A9): dolls, colours, lights, shapes, words and panels untouched. Cups, tray and placed keepsakes can be taken away, so they cast no such shade.
   - Retro: slow = 4.5 million points placed where 0.8 million do the same, and a new test that passed before its fix; tokens = the judge's long answers; lesson =
     a blind set carries an identical pair and a known difference (the judge sometimes does not look), and a test is watched failing before the fix is written.
+- [x] Soft directional shadows (owner, 2026-12-27: "Lets apply soft directional shadows"). In the game, phones too (they had no shadow map): crisp where a thing stands,
+  softer the further the shadow falls. SHADOWS.md v3, section 2. Gate: tests/soft-shadows-2026-12-27.test.mjs, 10 tests; 14 planted faults caught, with clean
+  control runs. Evidence: studio/play/evidence/2026-12-27-soft-shadows-*.
+  - /better: pro = the edge follows the distance, contact stays crisp; raw = the light and things already in the scene; methods = the shadow map read twice (how far off, then
+    blur by that), in three.js's own place; proof = rays cast at a small sun, blind runs, frame cost.
+  - Rays: .975 agreement; error on the soft edges .110, the old filter .261 (2026-12-27-soft-shadows-reference.md).
+  - Judge: strength .6 got 8.5 in all three blind runs, no shadow 5.5 to 7. A second round on the finished version failed its controls and does not count.
+  - Devil's advocate: "it will slow phones". On this Mac, in turn, twice each: whole house 6.3 to 7.2 ms before, 6.2 to 7.8 with; tea scene 1.8 before, 2.7 with. The map is
+    drawn every other frame for that. A real iPhone: NOT ASSESSED. The budget script's counts leave the shadow pass out (320 calls with it and without it).
+  - Two readers of the code found real faults, fixed: choosing "Gentle on battery" while playing froze the last shadow or did nothing; the Settings line had become untrue.
+  - Fixed on the way: a dirty patch on Lina's apron and a false grey patch on the wallpaper by the stairs, both on iPads.
+  - Audit (A9): dolls, colours, lights and shapes untouched. Words: the one Settings line, English and Arabic, because this change made it untrue.
+  - Retro: slow = the shadow filter was built before a real close-up was looked at, so grain and the apron came late; tokens = the judge's long answers; lesson = a setting
+    is tried while the game runs, not only at the start, and a skip tool holds the clock still: run it before believing "no change".
+- [ ] Told to the owner, not built: the lamps cast no shadow, so at night light lies under the table; the sun patches on the floor do not come from the side the sun is on.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

@@ -10,7 +10,8 @@ const spillMaterial=new T.MeshPhysicalMaterial({color:0xb5682e,roughness:.28,cle
 const innerBottom=.024,liquidSpan=.19;
 const fillY=fill=>innerBottom+Math.max(0,Math.min(1,fill))*liquidSpan;
 function mesh(parent,geometry,material,position=[0,0,0]){const o=new T.Mesh(geometry,material);
-o.position.fromArray(position);o.castShadow=false;o.receiveShadow=true;parent.add(o);return o}
+o.position.fromArray(position);o.castShadow=!(material.transparent||material.isMeshBasicMaterial);
+o.receiveShadow=true;parent.add(o);return o}
 function torus(parent,r,tube,material,position,flat=false){const o=mesh(parent,new T.TorusGeometry(r,
   tube,4,20),material,position);if(flat)o.rotation.x=-Math.PI/2;return o}
 function cylinder(parent,r,h,material,position){return mesh(parent,new T.CylinderGeometry(r,r,h,16),material,position)}

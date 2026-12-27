@@ -113,8 +113,8 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 
 ## 6. Detail budget and tiers
 - `detail(width, height, preference, dpr)` in `src/render/visual-policy.js`: Auto is "low" when the screen's short
-  side is under 700 px, "high" otherwise; High and Low can be chosen in Settings. Shadow maps only in "high"
-  (SHADOWS.md). Pixel ratio up to 3 (`PIXEL_CEILING`), 1.25 when the player picks Low (`LOW_PIXELS`).
+  side is under 700 px, "high" otherwise; High and Low can be chosen in Settings. Shadow maps in all but the player's
+  own Low (SHADOWS.md). Pixel ratio up to 3 (`PIXEL_CEILING`), 1.25 when the player picks Low (`LOW_PIXELS`).
 <!-- check: src/render/visual-policy.js ::  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high'; -->
 - `pixelGovernor()` steps the pixel ratio down by 0.25 after 1.5 s of frames over 20 ms and back up after 6 s under
   17.5 ms, with a growing wait for a level that already failed.
@@ -150,10 +150,6 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   cream `0xe8d7c1` (`buildRoof`). Not a conflict in meaning, only worth knowing when a store shot shows the gable.
 - `DESIGN_RULES.md` rule 7 and `AGENTS.md` ask for "Levantine-warm Arabic"; the studio rule is fusha only. This is a
   language matter (LANGUAGE.md) but the same DESIGN_RULES line sets the tone of the look.
-- The Settings help line says Auto "reduces shadows and pixel density on small screens" (`qualityHelp`,
-  `src/locale-house.js`), but `detail()` gives Auto the full device pixel ratio up to 3; only Low caps it at 1.25,
-  and only the governor lowers Auto when frames are slow.
-<!-- check: src/locale-house.js :: "qualityHelp":"Automatic reduces shadows and pixel density on small screens." -->
 - `README.md` lists the play look as a "first playable, not a claim of production certification" with "not final
   sculpted GLB artwork", while the store sells the same art as finished (`ios/store/listing.json`). Not false, but
   the README line is out of date for 1.4.

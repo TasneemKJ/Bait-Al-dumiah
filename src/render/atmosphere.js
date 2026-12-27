@@ -26,10 +26,10 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  #include <colorspace_fragment>
 }`;
 // 2026-12-08 (owner: assets well placed, nothing floating): in the intro and in play the house hung in the pale
-// room with nothing under it, because phones draw no shadow map (SHADOWS.md §2) and the key light throws the
-// map's shade behind the house. A soft-mask blob under the plinth and the courtyard slab (SHADOWS.md recipe "Give
-// a new object a shadow", step 2: plum 0x422535, 0.17-0.35, depthWrite false, a hair above the floor) sets it down
-// on every tier. Footprint from home-backdrop.js: plinth 12.8 wide, z -2.42..2.58; slab front z 3.75; floor y -.70.
+// room with nothing under it, because the key light throws the house's own shade behind it, where there is no
+// ground to catch it (SHADOWS.md §2). A soft-mask blob under the plinth and the courtyard slab (SHADOWS.md recipe
+// "Give a new object a shadow", step 2: plum 0x422535, 0.17-0.35, depthWrite false, a hair above the floor) sets it
+// down on every tier. Footprint from home-backdrop.js: plinth 12.8 wide, z -2.42..2.58; slab front z 3.75; floor -.70.
 export const FOOT_SHADE={width:15.2,depth:8.4,z:.67,y:-.695,color:0x422535,opacity:.35,inner:[.86,.80]};
 function footShadeTexture(){
  const c=document.createElement('canvas');c.width=256;c.height=144;const g=c.getContext('2d');

@@ -39,12 +39,13 @@ export function practicalLight(roomId,mix,lamps,cue=1,focused=false){
 const PRACTICAL_SHARE=.22;
 // A focused room's lamp lifts 12%; a weight between 0 and 1 eases it so focus changes never jump in brightness.
 const focusWeight=f=>f===true?1:Number.isFinite(f)?Math.min(1,Math.max(0,f)):0;
-// The tier decides shadows; sharpness is the device's own up to 3x (a 3x iPhone draws every pixel), unless
-// the player chose Low. The pixel governor below steps it down only while frames are actually slow.
+// Only the player's own Low goes without shadows (owner, 2026-12-27: soft shadows on phones too). Sharpness is the
+// device's own up to 3x (a 3x iPhone draws every pixel), unless the player chose Low. The pixel governor below steps it
+// down only while frames are actually slow.
 export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25;
 export function detail(width,height,preference='auto',dpr=1){
  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high';
- return {level,pixelRatio:clamp(dpr,1,preference==='low'?LOW_PIXELS:PIXEL_CEILING),shadows:level==='high'};
+ return {level,pixelRatio:clamp(dpr,1,preference==='low'?LOW_PIXELS:PIXEL_CEILING),shadows:preference!=='low'};
 }
 // Adaptive sharpness: a smoothed frame time over 20 ms for 1.5 s drops a quarter step; under 17.5 ms (60 fps
 // or better) for 6 s climbs one back, never above the ceiling. A level that has already proved too slow waits

@@ -24,13 +24,14 @@ import {createMusicBoxes} from './music-boxes.js';
 import {createHouseThings} from './house-things.js';
 import {handmade} from './surface-noise.js';
 import {shadeFrom} from './surface-shade.js';
+import {softShadows} from './soft-shadow.js';
 
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-10,10,6,-6,.1,100);
  const depthFog=new T.FogExp2(0xe7d8c8,.0012);scene.fog=depthFog;
  const controls=new OrbitControls(camera,canvas);controls.enablePan=false;controls.screenSpacePanning=false;
@@ -42,10 +43,8 @@ export function buildScene(canvas){
  const key=new T.DirectionalLight(0xffeddb,3.5);key.position.set(-5,11,10);
  key.castShadow=true;key.shadow.mapSize.set(2048,2048);
  Object.assign(key.shadow.camera,{left:-9,right:9,top:12,bottom:-5,near:1,far:35});
- key.shadow.normalBias=.035;key.shadow.bias=-.0003;scene.add(key);
+ key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.6;softShadows(key);scene.add(key);
  const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.set(7,6,-6);scene.add(fill);
- const floor=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShadowMaterial({opacity:.15}));floor.rotation.x=-Math.PI/2;
- floor.position.y=-.70;floor.receiveShadow=true;scene.add(floor);
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);
  const courtyard=createLevantineSetting(house.root);
  const portraitCache=createPortraitCache(residents,doll=>renderPortrait(renderer,doll));

@@ -6,6 +6,7 @@ import {ROOMS} from '../content.js';
 import {detail,pixelGovernor} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {panRules} from './look-close.js';
+import {setShadows} from './soft-shadow.js';
 import {PHONE_PAN_WIDTH,HOUSE_PAN_MAX_X,ROOM_PAN_MAX_X,clampHorizontalPan} from './camera-motion.js';
 
 // Looking close at the back wall opens the front of the house (lean-camera.js openNear).
@@ -58,22 +59,29 @@ function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boole
 // mutable view state.
 // The table and the paper stay in play; `open` lets dusk and night into the room (home-backdrop.js).
 const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,renderer,house:house?.root??house});
+// Sharpness and shadows, as the player chose and the device can carry.
+function fitDetail({st,canvas,renderer,scene,resize},state,dt){
+ const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
+ st.pixels??=pixelGovernor();budget.pixelRatio=st.pixels.ratio(budget.pixelRatio,dt);
+ const densityChanged=st.pixelRatio!==budget.pixelRatio;
+ if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
+ renderer.setPixelRatio(budget.pixelRatio);resize()}
+ // The dolls breathe slowly: their shadows are drawn again every other frame, which is half the cost.
+ st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
+ setShadows(renderer.shadowMap,scene,budget.shadows);
+}
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,
    ghost,courtyard,lanterns,details,atmosphere,roomEffects,roomFrame,
    preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,
-     cameraMove,working,setWorkActivity,resize,focusPose}=w;
+     cameraMove,working,setWorkActivity,focusPose}=w;
  if(st.disposed||st.lost)return;st.reducedMotion=state.settings.reducedMotion;
  setWorkActivity(state.activities.active?.id);
  st.stitchSections=st.stitchActive?(stitchStatus(state)?.sections??[]):[];
  // The camera is presentation, not time: a glide finishes even while a sheet pauses the game (round 7: a glide
  // caught by a sheet used to stay frozen, and the house kept reporting itself as moving).
  cameraMove.tick(dt,st.reducedMotion);
- const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
- st.pixels??=pixelGovernor();budget.pixelRatio=st.pixels.ratio(budget.pixelRatio,dt);
- const densityChanged=st.pixelRatio!==budget.pixelRatio;
- if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
- renderer.setPixelRatio(budget.pixelRatio);renderer.shadowMap.enabled=budget.shadows;resize()}
+ fitDetail(w,state,dt);
  decorSync.add(state);
  decorSync.place(state,{reducedMotion:st.reducedMotion,nightMix:st.nightMix,hiddenId:st.previewPose?.moveId});
  objects.update(state,working());
