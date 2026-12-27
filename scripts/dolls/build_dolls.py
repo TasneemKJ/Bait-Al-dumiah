@@ -78,13 +78,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
-                 wide=.950, cheeks=.0225, chin=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
-                 wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.04, sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
-                 wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18, fore=.190),
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.14, sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -615,7 +615,6 @@ def face_paint(d, n=2048):
     ends = glide(1.10, .98, a)
     over(.58 * ends * spot(.70, .53, .30, .25), 'e98468')
     over(.18 * ends * spot(.73, .55, .18, .15), 'e0705c')
-    over(.26 * spot(0, .32, .17, .12), 'e08372')
     over(.12 * spot(0, .97, .20, .10), 'e08372')
     over(.22 * ends * spot(.52, -.24, .26, .10), 'c97f66')
     over(.20 * glide(-.12, -.62, v), 'd9ab96')                                   # the forehead takes the most light: a thin coat keeps it from going chalky
@@ -633,12 +632,13 @@ def face_paint(d, n=2048):
     over(.30 * (1 - up) * np.exp(-((out - .014) / .010) ** 2), 'f6d6c6')
     over(.55 * (1 - up) * np.exp(-(np.clip(out, 0, 1) / .005) ** 2), '7c4a36')
     over(.26 * (1 - up) * np.exp(-((out - .050) / .022) ** 2), 'b87458')
-    # nose: two soft warm nostrils and the fold round each wing; the groove; the shade under the lower lip
-    over(.42 * np.exp(-(((a - .080) / .026) ** 2 + ((v - .384 - .10 * (a - .080)) / .013) ** 2) ** 1.3), '8c3a28')
-    wing = np.hypot((a - .110) / .086, (v - .325) / .082)
-    over(.15 * np.exp(-((wing - 1) / .11) ** 2) * glide(.09, .16, a) * glide(.25, .34, v), 'c4705a')
-    over(.10 * np.exp(-(a / .10) ** 2 - ((v - .425) / .022) ** 2), 'c4705a')
-    over(.60 * np.exp(-(a / .15) ** 2 - ((v - .372) / .034) ** 2), 'ffc9ae')                               # light that has gone through the thin bisque: no grey under the ball
+    # nose: a warm flush, as thin bisque lets light through; the shade under the ball and round the wings is orange, never grey; two small nostrils
+    p, w = a / d['nose'], .134 + (v - .134) / d['nose']
+    over(.30 * np.exp(-(p / .17) ** 2 - ((w - .315) / .075) ** 2), 'ea9c80')
+    over(.75 * np.exp(-(p / .19) ** 4 - ((w - .376 + .6 * p * p) / .050) ** 2), 'ffab84')
+    wing = np.hypot((p - .118) / .070, (w - .348) / .066)
+    over(.38 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
+    over(.92 * np.exp(-(((p - .078) / .036) ** 2 + ((w - .378 + .15 * (p - .078)) / .017) ** 2) ** 1.2), '6a2718')
     # lips: the upper one darker, for it lies in its own shade; no outline
     ax, lift = a, y / RULER - LIPS / RULER - MOUTH[0](a)
     high, low, inside = MOUTH[1](a) * (a < .225), MOUTH[2](a) * (a < .214), glide(.276, .190, a)
@@ -938,10 +938,12 @@ LINE = np.array([(-.2235, -.0560), (-.2180, -.0440), (-.2120, -.0345), (-.2050, 
                  (-.1350, -.0222), (-.1000, -.0195), (-.0560, -.0168), (-.0350, -.0118), (-.0150, -.0058), (.0050, -.0018), (.0250, 0),
                  (.0450, -.0012), (.0700, -.0080)])
 LINE[:, 0] = np.where(LINE[:, 0] < -.17, -.17 + (LINE[:, 0] + .17) * .908, LINE[:, 0])            # a shorter chin
-LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0014, ball=.0195, bay=-.1000, baw=.0220, bau=.0240,
-              bad=.0225, brid=.0010, brw=.0140, wing=.0048, wgx=.0205, wgy=-.1085, wgs=.0092, nost=.0014, nox=.0140, muz=.0211,
-              muy=-.1389, muw=.0320, muu=.0200, mud=.0266, phil=.0013, lipw=.0400, uph=.0140, up=.0026, lo=.0042,
+LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0014, muz=.0140,
+              muy=-.1420, muw=.0320, muu=.0165, mud=.0240, phil=.0013, lipw=.0400, uph=.0140, up=.0026, lo=.0042,
               part=.0020, corner=.0006, chin=.0010, chw=.0300, smile=.0008)
+# The nose, measured on the three sheets from the front and the side: a round button that stands .022 out, turned up a little, cut in sharply
+# underneath, with a small round wing on each side. Its root is at NOSE_ROOT; a doll's `nose` makes the whole of it larger or smaller.
+NOSE_ROOT, BUTTON, WING = -.078, (-.0240, .0220, .0185, .0162, .0172), (.0218, -.0318, .0090, .0066)
 FOREHEAD = .166
 
 
@@ -974,10 +976,14 @@ def sculpt(d, x, y):
     z = z + q['brow'] * form(a - .075, y + .006, .050, .020) + q['pad'] * form(a - EYE[0], y - EYE[1] + .040, .030, .012)
     v = y - q['muy']                                                                                     # the muzzle under nose and lips
     z = z + q['muz'] * form(x, v, q['muw'], np.where(v > 0, q['muu'], q['mud'])) + q['chin'] * d['chin'] * form(x, y + .200, q['chw'], .014)
-    v = y - q['bay']                                                                                     # nose: ball, bridge, wings, nostrils
-    z = z + q['ball'] * np.exp(-((x / q['baw']) ** 2 + (v / np.where(v > 0, q['bau'], q['bad'])) ** 2) ** 1.30) + q['brid'] * form(x, y + .075, q['brw'], .022)
-    z = z + q['wing'] * form(a - q['wgx'], y - q['wgy'], q['wgs'], q['wgs']) - q['nost'] * form(a - q['nox'], y - q['wgy'] + .0085, .0042, .0028)
-    v = y - (q['wgy'] - .012 + LIPS + q['uph']) / 2                                                      # the groove above the lip
+    u, v = a / d['nose'], (y - NOSE_ROOT) / d['nose']                                                    # the nose, in its own size
+    at, wide, over, under, high = BUTTON
+    z = z + d['nose'] * high * np.exp(-np.hypot(u / wide, (v - at) / np.where(v > at, over, under)) ** np.where(v > at, 2.6, 2.6))
+    z = z + d['nose'] * .0030 * np.exp(-(u / .0190) ** 2 - ((v + .006) / .0170) ** 2)                   # the low bridge runs into it
+    out, at, wide, high = WING
+    z = z + d['nose'] * high * np.exp(-np.hypot((u - out) / wide, (v - at) / wide) ** 2.5)
+    z = z - .0034 * form(u - .0118, v + .0385, .0050, .0032) - .0040 * form(x, y + .046, .028, .020)     # nostrils; the dip between the eyes
+    v = y - (-.1205 + LIPS + q['uph']) / 2                                                      # the groove above the lip
     z = z + q['phil'] * (.7 * form(a - .0085, v, .0050, .0090) - form(x, v, .0050, .0090))
     z = z - q['corner'] * form(a - q['lipw'] - .002, y - LIPS - .0005, .0075, .0075)
     z = z - q['smile'] * form(a - .031 - .018 * np.clip((-.112 - y) / .05, 0, 1), y + .134, .0090, .024)
@@ -1031,7 +1037,7 @@ def build_skull(d):
         return sum(b * a * sheet[np.clip(j + n - 1, 0, len(gy) - 1), np.clip(i + m - 1, 0, len(gx) - 1)]
                    for n, b in enumerate(weights(g)) for m, a in enumerate(weights(f)))
     for inside in (lambda c: abs(c.x) < .078 and -.236 < c.y < -.044,
-                   lambda c: (abs(c.x) < .034 and -.130 < c.y < -.080) or (abs(c.x) < .046 and -.186 < c.y < -.130)):
+                   lambda c: (abs(c.x) < .042 and -.134 < c.y < -.078) or (abs(c.x) < .046 and -.186 < c.y < -.130)):
         chosen = [f for f in bm.faces if f.normal.z > .25 and inside(f.calc_center_median())]
         bmesh.ops.subdivide_edges(bm, edges=list({e for f in chosen for e in f.edges}), cuts=1, use_grid_fill=True)
     front = [v for v in bm.verts if v.co.z > .012]
