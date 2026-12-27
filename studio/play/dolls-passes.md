@@ -34,6 +34,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 10 | the mouths | measured on the sheets, each doll their own: a taller, softer upper lip, the lower lip coming up out of the dark without a bright rim, the line dark past the lips and level at its ends (it ran 27 px, now 34; sheets 37 to 40), Sami's and Noor's 2 px lower, Sami's a seventh wider | .914 / .911 / .908 / .911 |
 | 11 | the eyes | each doll their own opening and iris, measured on the sheets (Lina's opening 7 in 100 smaller, Noor's 5, Sami's as it was; iris 24 px across, now 22 to 23, sheets 21 to 23), grey-brown glass with the pupil showing in it, light whites on both sides, a soft window for the highlight, a pale lid fold and a finer line in place of a black one | .914 / .911 / .908 / .911 |
 | 12 | brows, lashes, Sami's glasses | Sami's eyes 3 px higher where the sheet has them, his brows out from behind the rims and above them, the rims a twentieth smaller, a fifth thinner and level with the eyes; all brows fuller, rosier, in single hairs, Noor's higher; lashes shorter and brown | .914 / .911 / .908 / .911 |
+| 13 | ears and skin | the ears have a rolled edge, a second fold, a deep hollow open to the face and a plain lobe; the skin went from pink to the sheet's cream (within 7 levels between the brows), less shade over the lids, the rose with a softer edge | .913 / .911 / .908 / .911 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

@@ -79,13 +79,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
-                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a4745a', skin='efcbb7',
+                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a4745a', skin='f0ceb7',
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
-                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='aa7a60', skin='efcbb7',
+                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
-                 mark='bccad4', button='5b4030', brow='85594a', skin='ebc7b3',
+                 mark='bccad4', button='5b4030', brow='85594a', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
@@ -615,11 +615,11 @@ def face_paint(d, n=2048):
             c[j[0]:j[1], i[0]:i[1]] = c[j[0]:j[1], i[0]:i[1]] * (1 - m) + rgb(colour) * m
     # washes: rose on the cheeks in two coats, a breath of it on nose, chin and lids; the edge is never seen
     ends = glide(1.10, .98, a)
-    over(.58 * ends * spot(.70, .53, .30, .25), 'e98468')
-    over(.18 * ends * spot(.73, .55, .18, .15), 'e0705c')
+    over(.52 * ends * spot(.70, .53, .32, .26), 'ea876a')
+    over(.24 * ends * spot(.71, .54, .20, .16), 'e2745c')
     over(.12 * spot(0, .97, .20, .10), 'e08372')
-    over(.22 * ends * spot(.52, -.24, .26, .10), 'c97f66')
-    over(.20 * glide(-.12, -.62, v), 'd9ab96')                                   # the forehead takes the most light: a thin coat keeps it from going chalky
+    over(.15 * ends * spot(.52, -.24, .26, .10), 'd08a68')
+    over(.16 * glide(-.12, -.62, v), 'e0b596')                                   # the forehead takes the most light: a thin coat keeps it from going chalky
     # the lids: a pale roll, the crease above it as a soft copper line, a dark line at the lashes, a light wet edge below
     u, w = x / RULER, -(v - 0)
     u = np.abs(u) - EYE[0] / RULER
@@ -1197,15 +1197,22 @@ def build_head(d, bakery, root):
         lids(trim, s, surface)
         n = len(trim.v)
 
-        def ear(u, v):                                                          # a rolled edge, one soft fold inside it, a hollow, a lobe
-            a, deep = u * TAU, clamp(1 - (v / .60) ** 2)
-            fold_ = .0026 * exp(-((v - .60) / .10) ** 2) * ease(-.5, .5, cos(a - .5))
-            return np.array([cos(a) * v * (.0285 - .0085 * max(0, -sin(a)) ** 1.5), sin(a) * v * .041,
-                             .0058 * exp(-((v - .88) / .10) ** 2) + fold_ - .0075 * deep * (1 + .9 * v * sin(a)) - .018 * power((v - .90) / .10, 1.5)])
-        trim.grid(32, 20, ear, 'ear', np.array([1, .93, .90]), wrap=True)
-        for i in range(32 * 21):
-            trim.c[n + i] = trim.c[n + i] * (1 - .55 * np.array([.10, .42, .50]) * ease(.75, .20, (i // 32) / 20))
-        trim.move(turn(y=s * .84, z=-s * .22, at=(s * (.179 if d.get('ears') else .166), -.088, -.028), scale=d.get('ears', 1.14)), n)
+        def ear(u, v):                                                          # a rolled edge, a second fold inside it, a deep hollow, a full lobe
+            a = u * TAU
+            rim = exp(-((v - .88) / .085) ** 2) * (.35 + .65 * ease(-.95, -.35, sin(a))) * (.25 + .75 * ease(-.95, -.45, cos(a)))
+            far = math.hypot(cos(a) * v + .24, .80 * (sin(a) * v - .14))         # from the middle of the hollow: high, and open towards the face
+            inner = .0040 * exp(-((v - .57 - .05 * sin(a)) / .085) ** 2) * ease(-.35, .45, cos(a - .35))
+            hollow = .0135 * clamp(1 - (far / .56) ** 2) ** .8
+            lobe = .0040 * ease(-.55, -1, sin(a)) * exp(-((v - .62) / .26) ** 2)
+            return np.array([cos(a) * v * (.0280 - .0080 * max(0, -sin(a)) ** 1.5), sin(a) * v * .041,
+                             .0070 * rim + inner + lobe - hollow - .018 * power((v - .90) / .10, 1.5)])
+        trim.grid(32, 20, ear, 'ear', np.array([.95, .85, .80]), wrap=True)
+        for i in range(32 * 21):                                                # warm shade in the hollow and in the groove under the rolled edge
+            a, v = (i % 32) / 32 * TAU, (i // 32) / 20
+            far = math.hypot(cos(a) * v + .24, .80 * (sin(a) * v - .14))
+            shade = ease(.62, .22, far) + .55 * exp(-((v - .735) / .070) ** 2) * ease(-.7, .1, sin(a))
+            trim.c[n + i] = trim.c[n + i] * (1 - np.array([.40, .55, .57]) * min(1, shade))
+        trim.move(turn(y=s * .84, z=-s * .22, at=(s * (.179 if d.get('ears') else .163), -.088, -.028), scale=d.get('ears', 1.10)), n)
     trim.move(HEAD_MATRIX)
     head = join('Head', [to_object(skull, 'Skull', NECK), to_object(trim, 'Trim', NECK)])
     # The painted face lies on the head as seen from the front; Cycles bakes the paint through this map.
