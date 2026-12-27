@@ -85,8 +85,8 @@ DOLLS = {
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='936f5d', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='998d55', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
-    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='5f4c45', shoe='664a3e', seam='d6d1c4',
-                 mark='bccad4', button='5b4030', brow='85594a', skin='ecc9b0',
+    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='5f4c45', shoe='664a3e', seam='b3b6b2',
+                 mark='95a6b4', button='4c3b33', brow='85594a', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
@@ -1975,7 +1975,7 @@ def button(part, p, out, r, dye):
     n = len(part.f)
     part.grid(16, 6, disc, 'thread', dye, (1, 1), True, lambda u, v: 1.25 if .12 < v < .34 else .80)
     part.f[n:], part.uv[n:] = [f[::-1] for f in part.f[n:]], [q[::-1] for q in part.uv[n:]]
-    part.stitches([(p + side * k * r * .34 + out * r * .17, p + side * k * r * .10 + out * r * .17, out, r * .13, rgb('1c120d')) for k in (-1, 1)])
+    part.stitches([(p + (side * k + up * m) * r * .30 + out * r * .17, p + (side * k + up * m) * r * .13 + out * r * .17, out, r * .11, rgb('1c120d')) for k in (-1, 1) for m in (-1, 1)])
 
 
 def build_dress(d, torso):
@@ -2065,7 +2065,7 @@ def build_overalls(d, torso):
         return np.array([sin(a) * x, y, cos(a) * z])
     work.grid(110, 5, lambda u, v: belt(u * TAU, top - v * (top - low), .0030 * min(1, v * 8, (1 - v) * 8)), 'linen', C['dress'], (1.08 / LINEN_TILE, .046 / LINEN_TILE), True)
     for y in (top - .008, low + .008):
-        work.stitches(running(lambda s, t, y=y: belt(s, y + t, .0036), -1.45, 1.45, 30, .0012, C['seam']))
+        work.stitches(running(lambda s, t, y=y: belt(s, y + t, .0036), -1.45, 1.45, 46, .0010, C['seam']))
 
     def half(y):
         return .110 + .046 * power((.794 - y) / (.794 - top), 1.5)
@@ -2076,28 +2076,29 @@ def build_overalls(d, torso):
     work.grid(24, 10, bib, 'linen', C['dress'], (.24 / LINEN_TILE, .17 / LINEN_TILE))
     roll(work, lambda u: on_chest((u * 2 - 1) * .109, .792, .0050), 24, .0034, C['dress'])
     front = lambda x, y, lift=.0082: on_chest(x, y, lift)
-    work.stitches(running(lambda x, t: front(x, .781 + t), -.100, .100, 16, .0012, C['seam']))
+    work.stitches(running(lambda x, t: front(x, .784 + t), -.104, .104, 26, .0010, C['seam']))
     for k in (-1, 1):
-        work.stitches(running(lambda t, o, k=k: front(k * (half(.794 - t) - .011) - o, .794 - t), .012, .165, 14, .0012, C['seam']))
+        work.stitches(running(lambda t, o, k=k: front(k * (half(.794 - t) - .011) - o, .794 - t), .012, .165, 21, .0010, C['seam']))
 
     def lip(x):                                                                 # the pocket's lower edge comes to a blunt point
         return .632 + .026 * power(abs(x) / .077, 1.1)
 
     def pocket(u, v):
         x = (u * 2 - 1) * (.077 - .003 * v)
-        edge = min(1, u * 14, (1 - u) * 14, v * 14, (1 - v) * 14)
-        return front(x, .742 - v * (.742 - lip(x)), .0075 + .0052 * edge)
+        edge = min(1, u * 22, (1 - u) * 22, v * 22, (1 - v) * 22)
+        return front(x, .742 - v * (.742 - lip(x)), .0078 + .0030 * edge)
     work.grid(20, 12, pocket, 'linen', C['dress'] * 1.04, (.155 / LINEN_TILE, .11 / LINEN_TILE), shade=lambda u, v: .80 if min(u, 1 - u, v, 1 - v) < .02 else 1)
-    pin = lambda x, y: front(x, y, .0135)
-    work.stitches(running(lambda x, t: pin(x, .727 + t), -.068, .068, 13, .0012, C['seam']))
-    work.stitches(running(lambda x, t: pin(x, lip(x) + .008 + t), -.068, .068, 14, .0012, C['seam']))
+    pin = lambda x, y: front(x, y, .0114)
+    for y in (.7375, .7265):
+        work.stitches(running(lambda x, t, y=y: pin(x, y + t), -.070, .070, 18, .0010, C['seam']))
+    work.stitches(running(lambda x, t: pin(x, lip(x) + .0065 + t), -.070, .070, 19, .0010, C['seam']))
     for k in (-1, 1):
-        work.stitches(running(lambda t, o, k=k: pin(k * .069 - o, .738 - t), .004, .072, 7, .0012, C['seam']))
-    star = [((k * .003, m * .003), (k * .015, m * .015)) for k in (-1, 1) for m in (-1, 1)] + [((k * .017, m * .017), (k * .029, m * .027)) for k in (-1, 1) for m in (-1, 1)]
+        work.stitches(running(lambda t, o, k=k: pin(k * .0715 - o, .738 - t), .006, .076, 10, .0010, C['seam']))
+    star = [((k * .001, m * .001), (k * .0225, m * .0225)) for k in (-1, 1) for m in (-1, 1)]
     for k in (-1, 1):                                                           # a snow star: a cross, and an arrow to it from each side
         star += [((k * .050, 0), (k * .030, 0)), ((k * .030, 0), (k * .042, .011)), ((k * .030, 0), (k * .042, -.011)),
-                 ((k * .001, .021), (k * .010, .031)), ((k * .001, -.021), (k * .010, -.031))]
-    work.stitches([sew(pin, a[0], .690 + a[1], b[0], .690 + b[1], .0022, C['mark']) for a, b in star])
+                 ((k * .0005, .0215), (k * .0115, .0325)), ((k * .0005, -.0215), (k * .0115, -.0325))]
+    work.stitches([sew(pin, a[0], .690 + a[1], b[0], .690 + b[1], .0019, C['mark']) for a, b in star])
     for k in (-1, 1):                                                           # the side pockets' mouths; the seam before and behind
         way = spline([(k * .108, .566, 0), (k * .126, .528, 0), (k * .152, .503, 0), (k * .186, .490, 0)])
         work.stitches([sew(on_seat, *way(i / 11)[:2], *way((i + .62) / 11)[:2], .0013, C['seam']) for i in range(11)])
@@ -2107,35 +2108,42 @@ def build_overalls(d, torso):
     work.stitches([sew(on_seat, x, y, x_, y_, .0012, C['seam']) for (x, y), (x_, y_) in
                    [((.030, .566 - i * .016), (.030, .556 - i * .016)) for i in range(6)] + [((.029, .470), (.022, .458)), ((.018, .454), (.008, .447))]])
     for k in (-1, 1):                                                           # from the button on the bib over the shoulder, across his back, to the other hip
-        rest = [(k * .098, .762, 1), (k * .105, .800, 1), (k * .111, .834, 1)]
-        over = [(k * .100, .836, -1), (k * .064, .795, -1), (k * .006, .727, -1), (-k * .046, .660, -1), (-k * .090, .597, -1)]
+        rest = [(k * .092, .766, 1, .0030), (k * .094, .792, 1, .0050), (k * .097, .822, 1, .0100), (k * .098, .848, 1, .0110)]
+        over = [(k * .094, .846, -1, .0110), (k * .080, .812, -1, .0110), (k * .044, .766, -1, .0120), (k * .004, .720, -1, .0135 if k > 0 else .0095),
+                (-k * .040, .667, -1, .0120), (-k * .074, .618, -1, .0170), (-k * .090, .585, -1, .0190)]
 
-        def lay(q, lift):
-            x, y, way = q
+        def outwards(p):                                                        # square to his chest at this place, a little flatter over the shoulder
+            def f(q):
+                x, z = (np.interp(q[1], BODY['rows'][:, 1], BODY['rows'][:, i]) for i in (0, 2))
+                return (q[0] / x) ** 2 + (q[2] / z) ** 2
+            e = .004
+            g = np.array([f(p + e * np.eye(3)[i]) - f(p - e * np.eye(3)[i]) for i in range(3)])
+            return unit(unit(g) + np.array([0, .45 * ease(.80, .86, p[1]), 0]))
+
+        def lay(x, y, way, lift):
             p = on_chest(x, y) * np.array([1, 1, way])
-            return p + unit(p - np.array([x * .55, y - .055, 0])) * lift if y > .82 else on_chest(x, y, lift) * np.array([1, 1, way])
-        high = .0135 if k > 0 else .0095
-        line = spline([lay(q, .0125) for q in rest] + [np.array([k * .114, .8690, .030]), np.array([k * .113, .8760, -.012]), np.array([k * .108, .8640, -.058])] + [lay(q, high) for q in over])
+            return p + outwards(p) * lift
+        line = spline([lay(*q) for q in rest] + [np.array([k * .097, .8690, 0]) + np.array([k * .5, .85, 0]) * .0110] + [lay(*q) for q in over])
 
         def strap(v, off, lift=0.):
             p, along = line(v), unit(line(min(1, v + .01)) - line(max(0, v - .01)))
-            out = unit(p - np.array([p[0] * .75, p[1] - .035 * ease(.80, .87, p[1]), 0]))
+            out = outwards(p)
             side = unit(np.cross(along, out))
             return p + side * off + unit(np.cross(side, along)) * lift
-        broad = .0215
+        broad = lambda v: .0205 * (1 - .9 * ease(.978, 1.004, v))                # the end behind is cut to a blunt point
         for face, rise in ((1, .0016), (-1, -.0012)):
             n = len(work.f)
-            work.grid(4, 44, lambda u, v: strap(v, (u * 2 - 1) * broad, rise * (1 - (u * 2 - 1) ** 6)), 'linen', C['dress'] * (1 if face > 0 else .7), (.045 / LINEN_TILE, .44 / LINEN_TILE))
+            work.grid(52, 4, lambda u, v: strap(u, (v * 2 - 1) * broad(u), rise * (1 - (v * 2 - 1) ** 6)), 'linen', C['dress'] * (1 if face > 0 else .7), (.46 / LINEN_TILE, .043 / LINEN_TILE))
             if face > 0:
                 a, b, c = (work.v[i] for i in work.f[n + 8][:3])
                 flip = np.dot(np.cross(b - a, c - a), a - np.array([a[0] * .6, .74, 0])) < 0
             if flip == (face > 0):
                 work.f[n:], work.uv[n:] = [f[::-1] for f in work.f[n:]], [q[::-1] for q in work.uv[n:]]
-        for o in (-.0165, .0165):
-            work.stitches([(strap(i / 40, o, .0022), strap((i + .58) / 40, o, .0022), unit(np.cross(strap(i / 40, 1), strap(i / 40 + .01, 0) - strap(i / 40, 0))) * 0 +
-                            unit(strap(i / 40, 0, 1) - strap(i / 40, 0)), .0011, C['seam']) for i in range(1, 39)])
-        for v in (.018, .975):
-            button(work, strap(v, 0, .0020), strap(v, 0, 1) - strap(v, 0), .0150, C['button'])
+        for o in (-.0160, .0160):
+            work.stitches([(strap(i / 56, o, .0020), strap((i + .56) / 56, o, .0020), unit(strap(i / 56, 0, 1) - strap(i / 56, 0)), .0010, C['seam']) for i in range(3, 54)])
+        button(work, front(k * .092, .770, .0105), np.array([k * .12, .05, 1]), .0148, C['button'])
+        work.stitches([sew(front, k * .093, .756, k * .094, .744, .0016, C['trim'])])                                   # the loop that holds it
+        button(work, strap(.945, 0, .0028), strap(.945, 0, 1) - strap(.945, 0), .0148, C['button'])
     hang(join('Overalls', [to_object(soft, 'Seat', at, 1), to_object(work, 'Work', at)]), torso)
 
 
@@ -2155,9 +2163,11 @@ def build_torso(name, d, root):
                                             cos(u * TAU) * (.0685 + .0075 * v + .0030 * sin(v * pi))]), 'linen', cloth, (3.4, .17), True)
     front = lambda x, y, lift=.0012: on_chest(x, y, lift)
     if boy:                                                                     # a slit at the neck, held by one button
-        work.stitches([sew(front, k * .0045, .874 - i * .012, k * .0040, .862 - i * .012, .0014, cloth * .72) for k in (-1, 1) for i in range(3)])
-        work.stitches([sew(front, 0, .876, 0, .842, .0030, cloth * .22)])
-        button(work, front(0, .826), np.array([0, .25, 1]), .0088, rgb('a08e76'))
+        work.grid(6, 5, lambda u, v: front((u * 2 - 1) * .0085 * (1 - v) ** .8, .884 - .026 * v, .0016 + .0012 * (1 - v)), 'linen', cloth * .30, (.05, .1))
+        for k in (-1, 1):
+            work.grid(8, 3, lambda u, v, k=k: front(k * (.0090 * (1 - u) ** .8 + .0030 * v), .886 - .028 * u, .0018 + .0022 * sin(v * pi)), 'linen', cloth * 1.04, (.1, .03))
+            work.stitches([sew(front, k * .017, .868 - i * .0105, k * .017, .862 - i * .0105, .0009, cloth * .66) for i in range(8)])
+        button(work, front(0, .8460, .0024), np.array([0, .45, 1]), .0110, rgb('b5a58d'))
         return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
 
     def collar(u, v):                                                           # lace lying on the shoulders, open behind

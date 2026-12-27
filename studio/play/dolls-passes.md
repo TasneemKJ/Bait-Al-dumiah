@@ -42,6 +42,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 18 | embroidery | Noor's flowers are sewn in crosses, six knots to a petal, olive leaves and dotted stems, her chest twigs where the sheet has them; Lina's petals are flat threads with a pale inner half, her leaves sage; shade on both dresses deepens the cloth's own colour | .913 / .911 / .908 / .911 |
 | 19 | sleeves | each sleeve is one bent surface: no seam or ball at the elbow, cloth rucks up in the crook, gathers at the cuff; chain-stitched strips on both bodices; the dark patches that showed on every bent elbow in the game are gone (dolls-pass-19-elbows.jpg); light copies 3,300 triangles smaller | .913 / .911 / .908 / .911 |
 | 20 | dungarees | seat and legs are one cloth that parts in a groove: the line across both legs and the dark hollow between them are gone; creases fan out from the crotch and sag above the turn-ups, a dark side seam, deeper gathers behind, turn-ups cut crisp | .912 / .911 / .908 / .910 |
+| 21 | bib, straps, buttons, shirt | straps lie on the shoulder and pass behind the bib, cut to a point and buttoned over the waistband behind; dark four-hole buttons with their loops; flat pocket, star tone on tone; stitching finer and closer; open neck with a button and a stitched placket | .912 / .911 / .908 / .910 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
