@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {UPPER,FORE,ARM_REST,ELBOW_REST,LEG_X,HIP} from './doll-measures.js';
+import {UPPER,FORE,ARM_REST,ELBOW_REST,HAND_REST,LEG_X,HIP} from './doll-measures.js';
 import {wearMood} from './doll-expression.js';
 const rotation=new T.Quaternion();
 const cupForward=new T.Vector3(),cupPoint=new T.Vector3();
@@ -55,7 +55,8 @@ export const stopMotionTime=(t,fps=12)=>Number.isFinite(t)&&fps>0?Math.floor(t*f
 export const BREATH=Math.PI*2/4.8; // one breath in 4.8 seconds
 export function carePose(v,d,t,still){
  v.arms.forEach((arm,j)=>{const [fore,inward]=d.action==='idle'?ELBOW_REST:[0,0];
-  arm.forearm.rotation.set(fore,0,(j===0?-1:1)*inward);arm.hand.rotation.set(0,0,0)});
+  arm.forearm.rotation.set(fore,0,(j===0?-1:1)*inward);
+  arm.hand.rotation.set(0,d.action==='idle'?(j===0?-1:1)*HAND_REST:0,0)});
  // Bisque barely gives: a small slow breath, and each doll at her own moment of it (`breathAt`), never in step.
  const own=v.breathAt??0;
  v.teaPhase=0;v.body.rotation.x=0;const breath=d.action==='idle'&&!still?Math.sin(stopMotionTime(t,12)*BREATH+own):0;
@@ -107,7 +108,8 @@ export function greeting(v,d,t,still){
  const weight=smooth(age/.22)*(1-smooth((age-1.25)/.40));v.greeting=weight>.01;
  v.body.position.y+=Math.sin(Math.min(1,age/.42)*Math.PI)*.045*weight;
  v.head.rotation.z+=Math.sin(age*8)*.06*weight;
- aimArm(v.arms[1],[.360,.905,.060],weight);v.arms[1].hand.rotation.z=Math.sin(age*12)*.22*weight;
+ aimArm(v.arms[1],[.360,.905,.060],weight);
+ v.arms[1].hand.rotation.set(0,HAND_REST*(1-weight),Math.sin(age*12)*.22*weight);
 }
 
 export function hairFollow(v,t,still,dt){

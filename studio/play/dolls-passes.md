@@ -1,0 +1,33 @@
+# The three dolls, matched to the owner's three sheets: 40 passes
+
+Owner, 27 December 2026: "Match these dolls /better", with a turnaround sheet each of Sami, Lina and Noor; then "Iterate 40 times".
+The feeling: a player who has seen the sheets says "that is her" from any side.
+
+## /better, once for the whole job
+1. What a professional would do unasked: match the outline from four sides before any detail; one picture proves nothing.
+2. Rawest material: the sheets themselves, measured in pixels; not a description of them.
+3. Method: `scripts/dolls/build_dolls.py`, the same four views at the same scale laid under each sheet; colours by measured cloth.
+4. Who else says so: the outline overlap (a number), and Gemini with one large doll at a time, never told which is wished for.
+
+## Design ideas
+- The outline is recognised first, the hair second, the face third, cloth fourth: the passes go in that order.
+- The sheet decides. Where two of its views disagree, the front view wins.
+- Nothing is added that is not on a sheet (A9).
+- The light copy in the game is the doll; the full one is only its source. A detail that dies in the copy does not count.
+
+## Measure
+Overlap: shared area over joint area, sheet against ours, mean of four views (1.000 = the same). Hard numbers to hold: tests 0 fail,
+three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
+
+| Pass | Theme | What changed | Overlap Sami / Lina / Noor / all |
+|---|---|---|---|
+| 0 | the dolls before the sheets | | .840 / .843 / .836 / .839 |
+| 1 | the cut | new clothes, bare arms and legs, lace, dungarees, shoes, hair, ears, spectacles; joints moved in the game | .898 / .905 / .907 / .904 |
+
+## Themes to come
+2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
+8 the shape of the face · 9 nose · 10 mouth · 11 eyes · 12 brows and lashes · 13 ears · 14 blush and skin · 15 linen · 16 skirt folds ·
+17 sleeves · 18 lace · 19 chest embroidery · 20 garland · 21 dungarees · 22 pocket, star, buttons · 23 shirt · 24 backs · 25 plaits and
+tassels · 26 bows · 27 spectacles · 28 hair strands and light in them · 29 colours in the game's light · 30 night · 31 resting and
+caring poses · 32 walking and carrying · 33 portraits · 34 read small, in the whole house · 35 wear and age · 36 shade in the folds ·
+37 what the light copy lost · 38 speed with the look kept · 39 a whole run watched by an outside judge · 40 the last faults

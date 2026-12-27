@@ -1,5 +1,8 @@
 # TODO
 
+## The dolls match the owner's sheets — 2026-12-27
+- [ ] "Match these dolls /better", then "Iterate 40 times" (owner). Log, measure and themes: `studio/play/dolls-passes.md`.
+
 ## 1.1 — first week and idle life (2026-11-13)
 - [x] Paywall decline test (four bridge outcomes + ended plan): passes unchanged.
 - [x] Production build bundled/minified; debug seam compiled out (`build:debug` keeps it).

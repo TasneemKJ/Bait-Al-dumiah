@@ -40,14 +40,14 @@ test('every number in the shipped dolls can be drawn: finite, in range, no broke
 test('three dolls stay light enough for a phone, and nothing in their folder is unused',t=>{const {view}=house(t);let tri=0,draws=0,kilobytes=0;
  for(const v of view.dolls){let own=0;v.root.traverseVisible(o=>{if(!o.isMesh||o.material.visible===false)return;draws++;
    own+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});tri+=own;assert.ok(own<62000,v.id+' triangles '+own)}
- assert.ok(tri<175000,'triangles '+tri);assert.ok(draws<=135,'draws '+draws);
+ assert.ok(tri<175000,'triangles '+tri);assert.ok(draws<=145,'draws '+draws);   // bare arms and legs, lace cuffs
  const files=readdirSync(file('public/dolls')).filter(f=>!f.startsWith('.'));for(const f of files)kilobytes+=statSync(file('public/dolls/'+f)).size/1024;
  assert.ok(kilobytes<7000,'on disk '+kilobytes);assert.deepEqual(files.sort(),[...WHO.map(i=>i+'.json'),...PICTURES.map(p=>p+'.webp')].sort());
 });
 test('the game moves them at the joints Blender gave them',()=>{const script=read('scripts/dolls/build_dolls.py');
  const n=v=>String(v).replace(/^(-?)0\./,'$1.'),has=line=>assert.ok(script.includes(line),line);
  has(`SHOULDER, UPPER, FORE = (${M.SHOULDER.map(n).join(', ')}), ${n(M.UPPER)}, ${n(M.FORE)}`);
- has(`ARM_OUT, ELBOW = ${n(M.ARM_REST)}, (-.34, -.10)`);assert.deepEqual(M.ELBOW_REST,[-.34,-.10]);
+ has(`ARM_OUT, ELBOW, HAND_TURN = ${n(M.ARM_REST)}, (-.30, -.38), ${n(M.HAND_REST)}`);assert.deepEqual(M.ELBOW_REST,[-.30,-.38]);
  has(`LEG_X, KNEE, NECK = ${n(M.LEG_X)}, ${n(M.KNEE)}, (0, ${n(M.NECK)}, 0)`);has('SIZE = .90');assert.equal(M.SMALL,.9);
  has('HEAD, HEAD_AT = 1.0, (0, 1.119, .008)');assert.deepEqual(M.HEAD_AT,[0,1.119,.008]);
  for(const id of WHO){const {nodes}=dollFile(id);assert.deepEqual(nodes.Head.at,[0,M.NECK,0]);
@@ -65,7 +65,7 @@ test('Lina has two plaits, Noor buns and curls, Sami is a boy with round glasses
  for(const [i,tail] of lina.hairStyle.tails.entries()){const s=span(points(tail,/:wool$/));assert.equal(Math.sign(s.min.x),i?1:-1);near(size(s).y/TALL,.32,.04,'plait and tassel')}
  assert.ok(size(span(points(noor.head,/:wool$/))).x>size(span(points(sami.head,/:wool$/))).x+.02,'her buns stand out');
  assert.ok(lina.skirt&&noor.skirt&&!sami.skirt,'dresses and breeches');assert.ok(sami.spectacles&&!lina.spectacles&&!noor.spectacles);
- for(const v of [lina,noor]){assert.ok(points(v.body,/:lace$/).length>100,'lace');assert.ok(points(v.skirt,/:thread$/).length>2000,'raised stitches')}
+ for(const v of [lina,noor]){assert.ok(points(v.body,/:lace$/).length>100,'lace');assert.ok(points(v.skirt,/:thread$/).length>1500,'raised stitches')}
 });
 test('the stitches face the player: none is sewn inside out',()=>{
  for(const id of WHO)for(const node of ['Dress','Overalls','Torso']){const part=dollFile(id).parts.find(p=>p.node===node&&p.stuff==='thread');if(!part)continue;
@@ -80,8 +80,39 @@ test('no hair hangs before an eye',t=>{const {view}=house(t);
   const over=points(v.head,/:(wool|strand)$/).filter(q=>q.z>at.z-.02&&Math.hypot((q.x-at.x)/.034,(q.y-at.y)/.026)<1);
   assert.equal(over.length,0,`${v.id}: ${over.length} points`)}
 });
-test('the sleeves reach the hands, the shoes are below the hem',t=>{const {view}=house(t);
- for(const v of view.dolls)for(const arm of v.arms){const cuff=span(points(arm,/Forearm:linen/)),hand=span(points(arm,/Hand:bisque/));assert.ok(cuff.min.y<hand.max.y+.01,v.id)}
+// The owner's three sheets of 27 December show each doll from the front, a quarter, the side and the back.
+test('sheets: the forearm is bare from the sleeve to the hand, with no gap at either end',t=>{const {view}=house(t);
+ for(const v of view.dolls)for(const arm of v.arms){const skin=points(arm,/Forearm:bisque/);
+  assert.ok(gap(skin,points(arm,/Forearm:linen/))<.02,v.id+' sleeve');assert.ok(gap(skin,points(arm,/Hand:bisque/))<.008,v.id+' wrist')}
+});
+test('sheets: the girls have bare legs over ankle socks, a lace collar all round, lace at the wrists and the hem',t=>{const {doll}=house(t);
+ for(const id of ['lina','noor']){const v=doll(id),bare=span(points(v.legs[0],/:bisque/)),knit=span(points(v.legs[0],/:thread/)),hem=span(points(v.skirt,/:lace/));
+  assert.ok(bare.max.y>hem.min.y,id+' the leg goes up under the hem');assert.ok(knit.max.y<hem.min.y-.04,id+' skin shows between hem and sock');
+  const collar=points(v.torso,/^Torso:lace/).filter(p=>p.y>.77);for(const z of [1,-1])assert.ok(collar.some(p=>p.z*z>.05),id+' collar, side '+z);
+  for(const a of v.arms)assert.ok(points(a,/Forearm:lace/).length>40,id+' cuff')}
+});
+// Red against blue, in the lighter half of the cloth: folds are shaded warm and would count as another dye.
+const tint=part=>{const c=partGeometry(part).attributes.color,all=[];for(let i=0;i<c.count;i++)all.push([c.getY(i),c.getX(i)/Math.max(1e-4,c.getZ(i))]);
+ return all.sort((a,b)=>b[0]-a[0]).slice(0,c.count>>1).map(p=>p[1]).sort((a,b)=>a-b)};
+test('sheets: dress and apron are one cloth: rose for Lina, cream for Noor',()=>{const mid={};
+ for(const id of ['lina','noor']){const list=tint(dollFile(id).parts.find(p=>p.node==='Dress'&&p.stuff==='linen')),at=q=>list[Math.floor(q*(list.length-1))];
+  mid[id]=at(.5);assert.ok(at(.95)/at(.05)<1.35,`${id}: two cloths, ${at(.05)} to ${at(.95)}`)}
+ assert.ok(mid.lina>mid.noor*1.4,'rose beside cream');
+});
+test("sheets: Sami's straps cross on his back, his trousers are one piece, his ears stand free of his hair",t=>{const {doll}=house(t),v=doll('sami');
+ const back=points(v.garments,/Overalls:linen/).filter(p=>p.z<-.06&&p.y>.62&&p.y<.80);
+ assert.ok(back.some(p=>Math.abs(p.x)<.016),'they meet in the middle');for(const s of [1,-1])assert.ok(back.some(p=>p.x*s>.05),'and part again');
+ const seat=span(points(v.garments,/Overalls:linen/));for(const leg of v.legs)assert.ok(span(points(leg,/Leg:linen/)).max.y>seat.min.y+.01,'the legs go up into the seat');
+ const ears=points(v.head,/:ear$/);for(const s of [1,-1]){const ear=span(ears.filter(p=>p.x*s>0)),c=ear.getCenter(new T.Vector3());
+  const over=points(v.head,/:(wool|strand)$/).filter(p=>p.x*s>Math.min(Math.abs(ear.min.x),Math.abs(ear.max.x))+.01&&Math.abs(p.y-c.y)<.03&&Math.abs(p.z-c.z)<.02);
+  assert.equal(over.length,0,`ear ${s}: ${over.length} points of hair over it`)}
+});
+test('sheets: at rest the thumb is to the front; a hand that holds or waves is turned back',t=>{const {view,state,doll}=house(t);
+ act(view,state,'idle',9);const v=doll('noor');assert.ok(Math.abs(Math.abs(v.arms[0].hand.rotation.y)-M.HAND_REST)<1e-6);
+ assert.equal(Math.sign(v.arms[0].hand.rotation.y),-Math.sign(v.arms[1].hand.rotation.y));
+ act(view,state,'tea',12);assert.equal(v.arms[0].hand.rotation.y,0);
+});
+test('the shoes are below the hem',t=>{const {view}=house(t);
  for(const id of ['lina','noor']){const v=view.dolls.find(d=>d.id===id);assert.ok(span(points(v.legs[0],/leather/)).min.y<span(points(v.skirt,/linen/)).min.y-.08)}
 });
 test('a mood moves the face a little and gently, and comes back',t=>{const {doll}=house(t),v=doll('lina'),face=v.face.find(m=>m.name==='Head:face');

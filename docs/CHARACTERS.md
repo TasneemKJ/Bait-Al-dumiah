@@ -1,6 +1,6 @@
 # Bait Al-dumiah characters bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.3 · 2026-12-27 · changes need the owner
+Locked: v1.4 · 2026-12-27 · changes need the owner
 
 Who lives in the house, how each one is built and what each one is called in both languages. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold the exact text in that file;
@@ -52,14 +52,14 @@ The ritual owner per doll is `ACTIVITIES` in `src/content.js` (tea: lina, stitch
 - The Arabic bio for Lina is a different line from the English (it says the gathering is not sweet without her
   tea), not a translation. That is allowed; the meaning (she is the tea keeper) matches.
 
-## 4. How a doll is built (made in Blender, moved by the game; v1.3)
+## 4. How a doll is built (made in Blender, moved by the game; v1.4)
 The owner asked for handcrafted bisque dolls like their pictures (2026-12-27). One script, `scripts/dolls/build_dolls.py`,
 models and paints all three; the differences are data (`DOLLS` in that script). It writes the light copies the game shows,
 `public/dolls/*.json` and the shared pictures beside them; the game moves them (ANIMATION.md) and never changes their shape.
 <!-- check: src/render/doll-models.js :: // The dolls are made in Blender (scripts/dolls/build_dolls.py --game) and come as one small JSON each beside a handful -->
 - **Size:** two and a half heads tall, 1.33 in her own units, shown at 0.90. The script and the game share one set of joints
   (`src/render/doll-measures.js`); a test holds the two together.
-<!-- check: src/render/doll-measures.js :: export const SHOULDER=[.104,.796],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist -->
+<!-- check: src/render/doll-measures.js :: export const SHOULDER=[.135,.815],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist -->
 - **Bisque:** matte unglazed porcelain (roughness 0.8, the owner's number), a faint sheen on the face; blush, lips, lashes and brows painted into the skin in thin layers. Ears have their own surface that does not shine.
 <!-- check: src/render/doll-materials.js ::  bisque:()=>({roughness:.8}), -->
 - **Skin lets light in** (`src/render/translucent.js`, v1.1): red goes furthest, then green, then blue, so the edge between light
@@ -70,14 +70,21 @@ models and paints all three; the differences are data (`DOLLS` in that script). 
 - **Eyes:** dark glass beads behind the lids, a deep brown iris almost as wide as the opening, a sliver of dull white
   (`#b8a398`) and no bright painted star. Never a white ring around the iris. Lids, smile and brows are three shapes the
   face can take (`blink`, `smile`, `brow`).
-- **Hair:** wool, made strand by strand over an undercoat, with a few loose fibres. Lina: brown, centre parting, two plaits
-  with ribbon bows. Noor: lighter brown, two coiled buns, curls at the brow and temples. Sami: dark brown, short and tousled.
-- **Clothes:** woven linen with gathered folds, stitches, lace and small embroidery. Lina: rose dress and apron. Noor: cream
-  dress and apron. Sami: cream shirt, blue overalls, brass spectacles, always. Leather shoes and knitted socks for all.
-- **Palette** (sRGB, `DOLLS` in the script): skin `#f1c2a7` (Sami `#edbb9e`), measured in the painted faces
-  `#f0bfa5` and `#ecb89c`.
-  Lina dress `#b57f6e`, apron `#c99c86`, hair `#6b4f41`, shoes `#5c3b26`. Noor dress `#d6bd95`, apron `#e6d1ab`, hair
-  `#84624b`, shoes `#8a5631`. Lips `#c05340` above, `#ee8a74` below.
+- **The owner's three sheets** (27 December 2026) are the model: each doll from the front, a quarter, the side and the back.
+  Where this text and a sheet differ, the sheet is right. Log of the passes: `studio/play/dolls-passes.md`.
+- **Hair:** wool, made strand by strand over an undercoat, with a few loose fibres. Lina: cool dark brown, centre parting,
+  two plaits with beige bows and full soft tassels. Noor: lighter reddish brown, two braided buns, curls at the brow,
+  ringlets. Sami: dark brown, thick locks swept from a parting above his left eye, pointed ends, his ears always free.
+- **Clothes:** washed linen with gathered folds. **Girls:** dress and apron of one cloth (Lina dusty rose, Noor cream), a lace
+  collar all round, lace at the wrists and hem, two strips down the bodice (Lina stitched, Noor lace), a flower on the
+  chest and a garland on the apron that climbs at its corners, a closed seam with small knots behind; full sleeves (Noor's
+  shorter), bare legs, beige ankle socks, brown shoes with a strap and a buckle. **Sami:** cream collarless shirt with one button, sleeves
+  turned up below the elbow over bare forearms; dusty blue dungarees with a pocket and a stitched star, straps that
+  cross on his back, turned-up legs; laced brown shoes, round dull-brass spectacles, always.
+- **Palette** (sRGB, `DOLLS` in the script): skin `#f3cbb5` (Sami `#efc7b1`). Lina cloth `#c68f83`, hair `#78645f`; Noor cloth
+  `#e3d7c7`, hair `#946f60`; Sami dungarees `#7d8d9b`, shirt `#dccfbd`, hair `#645149`. Lace `#f4e9d8`, `#fff8ec`; socks
+  `#d2b9a3`; shoes `#7a5a4b`, Sami's `#664a3e`; brass `#8f7c5c`. The shade in the folds is multiplied in.
+<!-- check: scripts/dolls/build_dolls.py ::     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d', -->
 - **Weight:** about 170,000 triangles for the three together (a test holds each doll's count), 5.1 MB with the pictures.
 - The painted family portrait in the house still shows them in plain colours (`DOLL_SKIN`).
 Gate: `tests/heirloom-dolls-2026-12-27.test.mjs` and `tests/bisque-dolls-2026-12-27.test.mjs`.
@@ -149,6 +156,7 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 <!-- check: src/locale-store.js ::   canaryNote:'A canary by the sitting room window. It sings by day, and softly into the night. On a night the '+ -->
 
 ## Changelog
+- v1.4 · 2026-12-27: the owner's three turnaround sheets ("Match these dolls", then "Iterate 40 times"): cut, hair, clothes and colours (§4).
 - v1.3 · 2026-12-27: the owner asked for the dolls of their pictures, then to finish them: made in Blender, moved by the game (§4).
 - v1.2 · 2026-12-27: the owner asked for matte bisque, solid dark bead eyes and painted blush (§ body).
 - v1.1 · 2026-12-27: the owner asked for subsurface scattering: light goes into the dolls' skin (§ body).
