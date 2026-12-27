@@ -1836,17 +1836,51 @@ BODY = {}
 
 
 def thigh(y):
-    """Half width and half depth of one trouser leg at this height."""
-    wide = .0935 * (.93 + .07 * ease(.46, .37, y)) - .0125 * ease(.36, .17, y)
-    return wide, wide * (1.07 + .27 * ease(.17, .42, y))
+    """One trouser leg at this height: how far its cloth lies outwards, inwards and to the front from its own middle."""
+    wide = .0935 * (.93 + .07 * ease(.46, .37, y))
+    return wide - .0040 * ease(.36, .19, y), LEG_X - .0150 * ease(.374, .20, y), (wide - .0125 * ease(.36, .17, y)) * (1.07 + .27 * ease(.17, .42, y))
+
+
+@functools.lru_cache(None)
+def pulls(s):
+    """The creases of one leg: round from the front to the outer side, height, slant, how far round, depth. They fan out from the crotch and sag above the turn-up."""
+    r = random.Random(23 + s)
+    return [(a + r.uniform(-.18, .18), y + r.uniform(-.008, .008), slant + r.uniform(-.010, .010), far * r.uniform(.85, 1.2), deep * r.uniform(.8, 1.15)) for a, y, slant, far, deep in (
+        (-.45, .398, -.030, .75, .9), (-.35, .368, -.046, .85, 1.), (.55, .338, -.020, .55, .6), (-.70, .326, -.030, .50, .7), (.05, .292, .016, .70, .55),
+        (-.55, .252, .020, .60, .7), (.45, .232, -.016, .75, .9), (-.30, .206, .012, .80, .8), (1.55, .330, .030, .50, .6), (1.65, .250, -.024, .60, .7), (1.40, .207, .010, .50, .7),
+        (2.70, .404, .024, .60, .8), (-2.60, .372, -.030, .70, 1.), (2.60, .345, .030, .70, .9), (-2.75, .300, -.018, .75, .8), (2.75, .262, .020, .65, 1.), (-2.50, .232, .012, .65, .8), (2.60, .206, -.012, .70, .9))]
+
+
+def drape(b, y, s):
+    """How the cloth of a leg lies at this place: below 0 in a crease, above 0 on the fold beside it."""
+    h = 0
+    for a, at, slant, far, deep in pulls(s):
+        round_ = (b * s - a + pi) % TAU - pi
+        q, k = (y - at - slant * round_) / .0082, exp(-(round_ / far) ** 2) * deep
+        if k > .02 and -4 < q < 7:
+            h += k * (.55 * exp(-((q - 2.3) / 1.5) ** 2) - exp(-abs(q * (1.5 if q > 0 else .75)) ** 1.3))
+    return clamp(h, -1.1, .8)
+
+
+def leg_cloth(b, y, s, tuck=0.):
+    """A place on one leg, seen from the hip's own middle; b goes round from the front."""
+    out, inn, deep = thigh(y)
+    off = .0058 * drape(b, y, s) * ease(.425, .395, y) + crumple(b, .9 * y, 4 + s, .0016) - .025 * clamp(y - .386, -.03, .03) + .0030 * exp(-((y - .200) / .020) ** 2)
+    k = math.sqrt(max(0, 1 - (.8 * tuck) ** 2)) * (1 - .10 * ease(.186, .172, y))
+    return np.array([sin(b) * ((out if sin(b) * s > 0 else inn) + off) * k, y - .40, cos(b) * (deep + off) * k])
 
 
 def both_legs(a, y):
-    """How far the outline of the two legs together lies from the middle, in direction a; between them a crotch."""
-    (rx, rz), x, z = thigh(y), abs(sin(a)), cos(a)
-    p, q, r = (x / rx) ** 2 + (z / rz) ** 2, LEG_X * x / rx ** 2, (LEG_X / rx) ** 2 - 1
-    root = q * q - p * r
-    return max(.088, (q + math.sqrt(root)) / p) if root > 0 else .088
+    """The outline of the two legs together in direction a, and where on its leg that is; they part in a groove, not in a hollow."""
+    (out, _, deep), x, z = thigh(y), abs(sin(a)), cos(a)
+    for r in (out, LEG_X * (1.02 + 1.3 * ease(.372, .412, y))):
+        p, q = (x / r) ** 2 + (z / deep) ** 2, LEG_X * x / r ** 2
+        root = q * q - p * ((LEG_X / r) ** 2 - 1)
+        if root >= 0:
+            far = (q + math.sqrt(root)) / p
+            if (far * x >= LEG_X) == (r == out):
+                return far, math.atan2((far * x - LEG_X) / r, far * z / deep)
+    return .05, 0.
 
 
 def cut(name):
@@ -1997,17 +2031,37 @@ def build_overalls(d, torso):
     def gather(a):                                                              # only behind
         return sin(a * 26) * ease(.35, .75, -cos(a))
 
-    def seat(u, v):
-        a, (x, y, z) = u * TAU, shape(v)
-        off = .0060 * gather(a) * max(0, 1 - v * 2.2) + crumple(a, y, 1.3, .0022) * min(1, v * 4, (1 - v) * 4)
-        low_, far = ease(.446, .380, y), both_legs(a, y) + .0016 - .0060 * ease(.408, .374, y)
+    def round_(a, y):                                                           # the cloth of the seat in direction a, at height y
+        (x, z), v = (np.interp(y, BODY['seat'][:, 1], BODY['seat'][:, i]) for i in (0, 2)), clamp((.612 - y) / .238)
+        off = .0085 * gather(a) * max(0, 1 - v * 2.0) + crumple(a, y, 1.3, .0022) * min(1, v * 4)
+        (far, b), low_ = both_legs(a, y), ease(.545 - .035 * (cos(a) < 0), .400 - .012 * (cos(a) < 0), y)
+        s = 1 if sin(a) >= 0 else -1
+        far += .0058 * drape(b * s, y, s) * ease(.425, .395, y) + crumple(b * s, .9 * y, 4 + s, .0016) + .025 * clamp(y - .386, -.03, .03)
+        far *= math.sqrt(1 - (.8 * clamp((.370 - y) / .020)) ** 2)              # its end turns in under the legs
         return np.array([sin(a) * ((x + off) * (1 - low_) + far * low_), y, cos(a) * ((z + off) * (1 - low_) + far * low_)])
-    soft = Part().grid(120, 16, seat, 'linen', C['dress'], (1.12 / LINEN_TILE, .30 / LINEN_TILE), True)
+
+    def seat(u, v):
+        y = shape(v)[1]
+        return round_(u * TAU, y - .024 * ease(.46, .374, y))
+
+    def on_seat(x, y, lift=.0012, way=0.):                                      # the place on it that lies x to the side; way = pi behind
+        a = way
+        for _ in range(8):
+            p = round_(a, y)
+            a += (x - p[0]) / p[2]
+        return p + unit(p * np.array([1, 0, 1])) * lift
+
+    def worn_blue(u, v):
+        a, y = u * TAU, shape(v)[1]
+        y -= .024 * ease(.46, .374, y)
+        s = 1 if sin(a) >= 0 else -1
+        return (1 + .42 * min(0, drape(both_legs(a, y)[1] * s, y, s)) * ease(.425, .395, y)) * (1 - .22 * max(0, -gather(a)) * max(0, 1 - v * 2.0))
+    soft = Part().grid(120, 22, seat, 'linen', C['dress'], (1.12 / LINEN_TILE, .30 / LINEN_TILE), True, shade=worn_blue)
     work = Part()
 
     def belt(a, y, lift=0.):
         k = (top - y) / (top - low)
-        x, z = .1700 + .0085 * k + .0022 * sin(clamp(k) * pi) + lift + .0045 * gather(a), .1490 + .0050 * k + .0022 * sin(clamp(k) * pi) + lift + .0045 * gather(a)
+        x, z = .1700 + .0085 * k + .0022 * sin(clamp(k) * pi) + lift + .0070 * gather(a), .1490 + .0050 * k + .0022 * sin(clamp(k) * pi) + lift + .0070 * gather(a)
         return np.array([sin(a) * x, y, cos(a) * z])
     work.grid(110, 5, lambda u, v: belt(u * TAU, top - v * (top - low), .0030 * min(1, v * 8, (1 - v) * 8)), 'linen', C['dress'], (1.08 / LINEN_TILE, .046 / LINEN_TILE), True)
     for y in (top - .008, low + .008):
@@ -2044,13 +2098,12 @@ def build_overalls(d, torso):
         star += [((k * .050, 0), (k * .030, 0)), ((k * .030, 0), (k * .042, .011)), ((k * .030, 0), (k * .042, -.011)),
                  ((k * .001, .021), (k * .010, .031)), ((k * .001, -.021), (k * .010, -.031))]
     work.stitches([sew(pin, a[0], .690 + a[1], b[0], .690 + b[1], .0022, C['mark']) for a, b in star])
-    on_seat = lambda x, y, lift=.0012: on_chest(x, y, lift, 'seat')
     for k in (-1, 1):                                                           # the side pockets' mouths; the seam before and behind
         way = spline([(k * .108, .566, 0), (k * .126, .528, 0), (k * .152, .503, 0), (k * .186, .490, 0)])
         work.stitches([sew(on_seat, *way(i / 11)[:2], *way((i + .62) / 11)[:2], .0013, C['seam']) for i in range(11)])
     for turned in (False, True):
-        place = (lambda x, y: behind(on_seat(x, y))) if turned else on_seat
-        work.stitches([sew(place, 0, .568 - i * .017, 0, .553 - i * .017, .0014, C['dress'] * .55) for i in range(6)])
+        place = (lambda x, y: on_seat(x, y, way=pi)) if turned else on_seat
+        work.stitches([sew(place, 0, .568 - i * .017, 0, .553 - i * .017, .0014, C['dress'] * .55) for i in range(8 if turned else 9)])
     work.stitches([sew(on_seat, x, y, x_, y_, .0012, C['seam']) for (x, y), (x_, y_) in
                    [((.030, .566 - i * .016), (.030, .556 - i * .016)) for i in range(6)] + [((.029, .470), (.022, .458)), ((.018, .454), (.008, .447))]])
     for k in (-1, 1):                                                           # from the button on the bib over the shoulder, across his back, to the other hip
@@ -2378,14 +2431,12 @@ def build_leg(name, d, s, root):
     if boy:
         cloth = rgb(d['dress'])
 
-        def breech(u, v):
-            a, y = u * TAU, .150 - .385 * v
-            (rx, rz), off = thigh(y + .40), crumple(a, .34 * v, 4 + s, .0044) * ease(-.03, -.08, y)
-            k = 1 - .22 * ease(.004, .034, y)                                  # its upper end hides inside the seat
-            return np.array([sin(a) * (rx + off) * k, y, cos(a) * (rz + off) * k])
-        leg = Part().grid(56, 20, breech, 'linen', cloth, (.56 / LINEN_TILE, .34 / LINEN_TILE), True,
-                          shade=lambda u, v: 1 + 26 * crumple(u * TAU, .34 * v, 4 + s, .0044) * ease(.40, .55, v))
-        edge = spline([(.0790, -.226), (.0862, -.2255), (.0872, -.240), (.0880, -.262), (.0868, -.278), (.0820, -.2815), (.0770, -.276), (.0740, -.250)])
+        height = lambda v: .426 - .261 * v
+        leg = Part().grid(64, 26, lambda u, v: leg_cloth(u * TAU, height(v), s, clamp((height(v) - .402) / .024)), 'linen', cloth, (.56 / LINEN_TILE, .27 / LINEN_TILE), True,
+                          shade=lambda u, v: 1 + .42 * min(0, drape(u * TAU, height(v), s)) + .08 * max(0, drape(u * TAU, height(v), s)))
+        side = lambda o, y: leg_cloth(s * pi / 2 + o / .09, y, s) + np.array([s * .0008, 0, 0])
+        leg.grid(2, 16, lambda u, v: side((u - .5) * .0030 * s, .392 - .206 * v), 'linen', cloth * .50, (.01, 2))      # the side seam, in the leg's own linen: no second material
+        edge = spline([(.0770, -.224), (.0838, -.2235), (.0858, -.236), (.0866, -.260), (.0850, -.277), (.0800, -.2815), (.0750, -.276), (.0720, -.250)])
 
         def turnup(u, v):
             a, (r, y, *_) = u * TAU, edge(v)
@@ -2434,6 +2485,12 @@ def shade_the_folds():
             far = at.reshape(-1, 3) @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) / SIZE - elbow_of(o.name)
             near = np.exp(-(np.linalg.norm(far, axis=1) / .078) ** 6)[:, None]
             ao = ao * (1 - near) + np.maximum(ao, .82) * near
+        if o.name.endswith('Leg') or o.name == 'Overalls':                      # the seat and the legs lie in each other: no shade where they cross
+            at = np.empty(n * 3, np.float32)
+            me.vertices.foreach_get('co', at)
+            x, y = at.reshape(-1, 3)[:, 0] / SIZE + o['pivot'][0], at.reshape(-1, 3)[:, 2] / SIZE + o['pivot'][1]
+            near = (np.exp(-((y - .386) / .036) ** 6) * glide(.030, .070, np.abs(x)))[:, None]
+            ao = ao * (1 - near) + np.maximum(ao, .96) * near
         edges = np.empty(len(me.edges) * 2, np.int32)                           # evens out the grain of a quick bake
         me.edges.foreach_get('vertices', edges)
         a, b = edges.reshape(-1, 2).T
