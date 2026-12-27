@@ -2111,13 +2111,13 @@ def build_torso(name, d, root):
         a = (u * 2 - 1) * (pi - .05)
         drop, wave = cos(a) ** 2, .0024 * abs(sin(a * 9)) * v
         return np.array([sin(a) * (.0710 + .0450 * v), .8960 - (.0250 + .0220 * drop) * v ** 1.25 - wave, cos(a) * (.0670 + .0370 * v)])
-    lace(work, 76, collar, 18, C['trim'] * 1.2, 4)
+    lace(work, 76, collar, 18, C['trim'] * 1.05, 4)
     roll(work, lambda u: collar(u, 0), 40, .0030, C['trim'], 1.2)
     for k in (-1, 1):
         if name == 'noor':
-            lace(work, 18, lambda u, v: front(k * (.1015 + .0070 * u) + (v - .5) * .0150, .686 + .166 * u, .0030), 11, C['trim'] * 1.2, 2)
+            work.stitches(braid(lambda t, o: front(k * (.1000 + .0060 * (t - .686) / .17) - o, t, .0018), .690, .852, 15, .0056, .0021, C['trim'] * 1.1))
         else:
-            work.stitches(braid(lambda t, o: front(k * (.0900 + .0040 * (t - .686) / .17) - o, t, .0016), .690, .858, 20, .0044, .0017, C['seam']))
+            work.stitches(braid(lambda t, o: front(k * (.0900 + .0040 * (t - .686) / .17) - o, t, .0016), .690, .858, 18, .0052, .0018, C['seam'] * 1.25))
     ink = (C['leaf'], C['petal'], C['heart'])
     work.stitches(flower(front, 0, .784, .0280, 8, .0080, C['petal'], C['heart']))
     for k in (-1, 1):
@@ -2219,25 +2219,40 @@ def build_arm(name, d, s, root):
     fore_long, stout = d.get('fore', FORE), 1.24 if boy else 1.06
     end = .034 if boy else d['sleeve']                                          # how far down the forearm the sleeve comes
 
-    def upper(u, v):
-        a, cap = u * TAU, min(1, v / .30)
-        r = (.0575 * power(sin(cap * pi / 2), .55) + .0010) * (1 + (-.02 if boy else .09) * v)
-        gathered = 0 if boy else .040 * sin(a * 20) * max(0, 1 - v * 3) * min(1, v * 9)
-        return np.array([sin(a), 0, cos(a) * .98]) * (r * (1 + gathered) * (1 - (.07 if boy else .11) * ease(.66, 1, v)) + crumple(a, .2 * v, 2 + s, .0024) * min(1, v * 4, (1 - v) * 6)) + np.array([0, .050 - .215 * v, 0])
+    long, m1, m2 = UPPER + end, np.array(hangs), np.array(bends)
+
+    def ruck(a, y):                                                             # the cloth rucks up in the crook of the arm, less over the rest
+        return crumple(a, y, 2 + s, 1.) * (.0018 + .0030 * exp(-((y - UPPER) / .050) ** 2))
+
+    def pleat(a, y):
+        return 0 if boy else sin(a * 17 + 1.2 * sin(a * 3)) * ease(long - .055, long - .008, y)
+
+    def local(a, y):
+        """The sleeve as one piece, y down from the shoulder: round at the top, fullest under the elbow, drawn in at the cuff."""
+        r = .0575 * power(sin(clamp((y + .050) / .065) * pi / 2), .55) + .0010
+        r += (.0010 if boy else .0075) * ease(.02, UPPER + .02, y) - (0 if boy else .0290 * ease(long - .050, long, y) ** 1.4)
+        r += ruck(a, y) * ease(-.04, .02, y) * (1 if boy else ease(long, long - .03, y)) + .0024 * pleat(a, y)
+        return np.array([sin(a) * r, -y, cos(a) * r * .97 + .006 * ease(UPPER, long, y), 1.])
+
+    def sleeve(a, y, tuck=0.):                                                  # both halves lie on this one bent surface: at rest no seam shows
+        p, k = local(a, y), ease(UPPER - .050, UPPER + .050, y)                 # `tuck`: a hidden end turns in, so that a bent elbow stays round
+        p[[0, 2]] *= math.sqrt(max(0, 1 - (.86 * tuck) ** 2))
+        return ((m1 @ p) * (1 - k) + (m2 @ (p + np.array([0, UPPER, 0, 0]))) * k)[:3]
 
     def lower(u, v):
-        a = u * TAU
-        if boy:
-            r = .0565
-        else:                                                                   # full, then drawn in where the cuff is sewn on
-            r = .0626 + .0050 * sin(min(1, v / .8) * pi * .6) - .0255 * ease(.60, 1, v) + .0022 * sin(a * 18) * ease(.55, .95, v)
-        r = r * (.91 + .09 * ease(0, .34, v)) + crumple(a, .2 * v, 5 + s, .0024) * min(1, v * 4)
-        return np.array([sin(a) * r, .012 - (end + .012) * v, cos(a) * r * .96 + .006 * v])
-    top = Part().grid(48, 9, upper, 'linen', dye, (.34 / LINEN_TILE, .20 / LINEN_TILE), True)
-    top.grid(20, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi), cos(v * pi), cos(u * TAU) * sin(v * pi)]) * (.0552 if boy else .0600) - np.array([0, UPPER, 0]), 'linen', dye, (2, 1), True)
-    arm = hang(join(word + 'Arm', [to_object(top.move(hangs), 'Sleeve', shoulder, 1)]), root)
+        return local(u * TAU, UPPER + end * v)[:3] + np.array([0, UPPER, 0])
+
+    def dark(a, y):
+        return clamp(1 + 70 * min(0, ruck(a, y)) - .26 * max(0, -pleat(a, y)), .5, 1)
+    top = Part().grid(*((36, 11) if GAME else (48, 15)), lambda u, v: sleeve(u * TAU, -.050 + (UPPER + .086) * v, clamp((-.050 + (UPPER + .086) * v - UPPER - .004) / .032)), 'linen', dye, (.34 / LINEN_TILE, .22 / LINEN_TILE), True,
+                      lambda u, v: dark(u * TAU, -.050 + (UPPER + .086) * v))
+    n = len(top.v)
+    top.grid(*((12, 5) if GAME else (16, 6)), lambda u, v: np.array([sin(u * TAU) * sin(v * pi), cos(v * pi), cos(u * TAU) * sin(v * pi)]) * (.0535 if boy else .0590) - np.array([0, UPPER, 0]), 'linen', dye, (2, 1), True)
+    top.move(hangs, n)
+    arm = hang(join(word + 'Arm', [to_object(top, 'Sleeve', shoulder, 1)]), root)
     elbow = np.array(bends.translation)
-    low = Part().grid(48, 8, lower, 'linen', dye, (.36 / LINEN_TILE, (end + .012) / LINEN_TILE), True).move(bends)
+    low = Part().grid(*((36 if boy else 56, 7) if GAME else (48 if boy else 68, 10)), lambda u, v: sleeve(u * TAU, UPPER - .036 + (end + .036) * v, clamp((UPPER - .004 - (UPPER - .036 + (end + .036) * v)) / .032)), 'linen', dye, (.36 / LINEN_TILE, (end + .028) / LINEN_TILE), True,
+                      lambda u, v: dark(u * TAU, UPPER - .036 + (end + .036) * v))
     cuff = Part()
 
     def bare(u, v):                                                             # the forearm: round below the elbow, a soft crease at the wrist
@@ -2254,9 +2269,9 @@ def build_arm(name, d, s, root):
             return np.array([sin(a) * r, y + .0030 * sin(a + s), cos(a) * r * .97 + .004])
         cuff.grid(44, 14, turned, 'linen', dye * 1.03, (.40 / LINEN_TILE, .13 / LINEN_TILE), True)
     else:
-        roll(cuff, lambda u: lower(u, .985), 36, .0036, dye * .90, 1.3, True)
+        roll(cuff, lambda u: lower(u, .985) * np.array([1.05, 1, 1.05]), 36, .0034, dye, 2.0, True)
         lace(cuff, 44, lambda u, v: np.array([sin(u * TAU) * (.0420 + .0125 * v), -end + .002 - .034 * v + .0018 * sin(u * TAU * 11), cos(u * TAU) * (.0410 + .0120 * v) + .007]),
-             11, rgb(d['trim']) * 1.2, 3, True)
+             11, rgb(d['trim']) * 1.05, 3, True)
     grip = bends @ turn(x=.12, y=s * HAND_TURN, at=(0, -fore_long, .010))
     hand = build_hand(d, s, np.array(grip.translation) if GAME else elbow, grip)
     sleeve = [to_object(low, 'Low', elbow, 1), to_object(cuff.move(bends), 'Cuff', elbow)]
@@ -2351,7 +2366,7 @@ def build_leg(name, d, s, root):
         a, rib = u * TAU, .015 * cos(u * TAU * 33)
         r = (.0500 if not boy else .0480) + .0026 * exp(-((v - .16) / .15) ** 4) - .0030 * v - .0070 * ease(.70, 1, v) - .004 * exp(-v / .02) + .0013 * sin(v * 26 + sin(a * 2) * 1.6) * ease(.36, .55, v)   # a little slack at the ankle
         return np.array([sin(a) * r * (1 + rib * min(1, .25 + v * 5)), high - .092 * v, cos(a) * r * (1 + rib * min(1, .25 + v * 5)) * 1.10 - .010])
-    fine.grid(132, 9, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: (.80 + .20 * cos(u * TAU * 33)) * (1 - .22 * exp(-((v - .36) / .05) ** 2)))
+    fine.grid(66 if GAME else 132, 8 if GAME else 9, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: (.80 + .20 * cos(u * TAU * 33)) * (1 - .22 * exp(-((v - .36) / .05) ** 2)))
     if not boy:                                                                 # a bare leg, rounder at the calf
         fine.grid(28, 9, lambda u, v: np.array([sin(u * TAU) * (.0505 + .0085 * sin(min(1, (1 - v) * 1.25) * pi * .62)), .385 - .245 * v,
                                                 cos(u * TAU) * (.0560 + .0110 * sin(min(1, (1 - v) * 1.25) * pi * .62)) - .012 - .003 * sin(v * pi)]), 'bisque', rgb(d['skin']), wrap=True)
@@ -2384,6 +2399,12 @@ def build_leg(name, d, s, root):
 
 
 # ----------------------------------------------------------------------------------------------------- shade, export, order
+def elbow_of(name):
+    """Where the elbow is, seen from the pivot of an upper arm; a forearm turns about it."""
+    word = name.replace('Forearm', '').replace('Arm', '')
+    return np.zeros(3) if name.endswith('Forearm') else np.array(FRAMES[word + 'Forearm'].translation) - np.array(FRAMES[word + 'Arm'].translation)
+
+
 def shade_the_folds():
     """Cycles measures how much sky each point sees; the answer is multiplied into the vertex colours, a little warm."""
     meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('Eye') and not o.name.endswith(('Soft', 'Strands'))]
@@ -2407,6 +2428,12 @@ def shade_the_folds():
         if o.name == 'Head':
             near = round_the_eyes(in_face(me))[:, None]
             ao = ao * (1 - near) + np.maximum(ao, .93) * near
+        if o.name.endswith(('Arm', 'Forearm')):                                 # what an elbow hides at rest comes to light when it bends
+            at = np.empty(n * 3, np.float32)
+            me.vertices.foreach_get('co', at)
+            far = at.reshape(-1, 3) @ np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]]) / SIZE - elbow_of(o.name)
+            near = np.exp(-(np.linalg.norm(far, axis=1) / .078) ** 6)[:, None]
+            ao = ao * (1 - near) + np.maximum(ao, .82) * near
         edges = np.empty(len(me.edges) * 2, np.int32)                           # evens out the grain of a quick bake
         me.edges.foreach_get('vertices', edges)
         a, b = edges.reshape(-1, 2).T

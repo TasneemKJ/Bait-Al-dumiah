@@ -40,6 +40,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 16 | linen | the weave no longer repeats as a square grid: threads as coarse as the sheet's, each crossing dyed a little unlike the next, broken streaks both ways, soft worn patches over the whole cloth | .913 / .911 / .908 / .911 |
 | 17 | skirt folds | even curtain waves replaced by short crisp gathers at the seam and about 28 creases of different lengths, steep on one side, shaded in the cloth's own colour | .913 / .911 / .908 / .911 |
 | 18 | embroidery | Noor's flowers are sewn in crosses, six knots to a petal, olive leaves and dotted stems, her chest twigs where the sheet has them; Lina's petals are flat threads with a pale inner half, her leaves sage; shade on both dresses deepens the cloth's own colour | .913 / .911 / .908 / .911 |
+| 19 | sleeves | each sleeve is one bent surface: no seam or ball at the elbow, cloth rucks up in the crook, gathers at the cuff; chain-stitched strips on both bodices; the dark patches that showed on every bent elbow in the game are gone (dolls-pass-19-elbows.jpg); light copies 3,300 triangles smaller | .913 / .911 / .908 / .911 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
