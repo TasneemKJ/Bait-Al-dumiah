@@ -56,7 +56,7 @@ TAU, sin, cos, pi, exp = math.tau, math.sin, math.cos, math.pi, math.exp
 SIZE = .90
 WAIST, SEAM_AT, HEM, APRON_HEM, DEEP = .655, .682, .288, .326, .895       # the torso's pivot; where the skirt is gathered, and ends
 SHOULDER, UPPER, FORE = (.135, .815), .158, .152
-ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.05     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
+ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.30     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
 HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
 EYE, BEAD, LIPS = [.0755, -.0570], (.0390, .0335, .0116), -.1570     # a doll's `high` = how much higher the eyes sit
@@ -2290,14 +2290,15 @@ def build_torso(name, d, root):
 
 def hand_bones(s):
     """The hand as rounded cones (from, to, first and last radius): wrist and palm, four fingers curling in, the thumb on the inner side."""
-    palm = [((0, .034, 0), (0, -.005, 0), .0150, .0268), ((0, -.005, .001), (s * .002, -.035, .001), .0268, .0285)]
+    palm = [((0, .008, 0), (0, -.008, 0), .0240, .0245)]                        # a ball inside the forearm's end, so the wrist can bend
     fingers = []
-    for i, long in enumerate((.043, .051, .048, .037)):                         # from the one beside the thumb outwards
-        x, lean = s * (i - 1.5) * .0164 + s * .002, s * (i - 1.5) * .0008
-        bend, tip = np.array([x + lean, -.056 - long * .52, -.004]), np.array([x + lean * 1.5, -.056 - long * .98, -.015])
-        fingers.append([((x * .84, -.036, .002), bend, .0100, .0088), (bend, tip, .0088, .0072)])
-    bend = np.array([-s * .0325, -.043, .003])
-    fingers.append([((-s * .013, -.010, .001), bend, .0130, .0098), (bend, (-s * .0430, -.070, -.001), .0098, .0076)])
+    for i, long in enumerate((.044, .053, .051, .041)):                         # from the one beside the thumb outwards
+        x = s * (i - 1.5)
+        palm.append(((x * .0080, -.006, .001), (x * .0190, -.047, -.0010), .0202, .0108))
+        way = [np.array([x * .0194 * k, -.044 - long * q, z]) for k, q, z in ((.80, -.34, -.002), (1, .24, -.002), (1.02, .64, -.0095), (.96, .94, -.0230))]
+        fingers.append([(way[j], way[j + 1], *r) for j, r in enumerate(((.0100, .0108), (.0108, .0103), (.0103, .0084)))])
+    bend = np.array([-s * .0440, -.034, -.011])
+    fingers.append([((-s * .018, -.010, -.001), bend, .0150, .0112), (bend, (-s * .0530, -.058, -.024), .0112, .0084)])
     return palm, fingers
 
 
@@ -2312,12 +2313,12 @@ def hand_skin(p, bones):
         h = np.maximum(soft - np.abs(a - b), 0) / soft
         return np.minimum(a, b) - h * h * soft / 4
     palm, fingers = bones
-    skin = meet(cone(*palm[0]), cone(*palm[1], 1.32), .016)
-    rest = [meet(cone(*f[0]), cone(*f[1]), .006) for f in fingers]
+    skin = functools.reduce(lambda skin, q: meet(skin, cone(*q), .016), palm[1:], cone(*palm[0]))
+    rest = [functools.reduce(lambda skin, q: meet(skin, cone(*q), .003), f[1:], cone(*f[0])) for f in fingers]
     apart = rest[0]
     for f in rest[1:]:
         apart = meet(apart, f, .0012)
-    return meet(skin, apart, .0100)
+    return meet(skin, apart, .0060)
 
 
 def build_hand(d, s, wrist, matrix):
@@ -2350,10 +2351,15 @@ def build_hand(d, s, wrist, matrix):
     apply(o, 'DECIMATE', ratio=.22)
     bpy.ops.object.shade_smooth()
     me = o.data
+    raw = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('co', raw)
+    raw = raw.reshape(-1, 3).astype(float) / SIZE
+    down = ((np.stack([raw[:, 0], raw[:, 2], -raw[:, 1]], 1) + np.array(wrist) - np.array(matrix)[:3, 3]) @ np.array(matrix)[:3, :3])[:, 1]
+    rosy = (.35 + .65 * glide(-.050, -.095, down) + .35 * np.exp(-((down + .052) / .009) ** 2))[:, None]          # a child's warm fingers and knuckles
     for a in [a.name for a in me.attributes if a.name == 'Dye']:
         me.attributes.remove(me.attributes[a])
     me.attributes.new('Dye', 'FLOAT_COLOR', 'POINT').data.foreach_set(
-        'color', np.tile(np.append(rgb(d['skin']), 1), len(me.vertices)).astype(np.float32))
+        'color', np.c_[rgb(d['skin']) * (1 + rosy * np.array([.02, -.16, -.20])), np.ones(len(rosy))].ravel().astype(np.float32))
     if not me.uv_layers:
         me.uv_layers.new(name='UVMap')
     if not me.materials:
@@ -2414,9 +2420,15 @@ def build_arm(name, d, s, root):
 
     def bare(u, v):                                                             # the forearm: round below the elbow, a soft crease at the wrist
         a, y = u * TAU, -(end - .016) - (fore_long + .006 - end + .016) * v
-        r = (.0290 + .0080 * ease(-fore_long, -.030, y)) * (1 + (stout - 1) * ease(-fore_long, -fore_long * .6, y))
+        r = (.0338 + .0050 * ease(-fore_long, -.030, y)) * (1 + (stout - 1) * ease(-fore_long, -fore_long * .6, y))
+        r *= 1 - .22 * ease(.86, 1, v) ** 1.5                                   # it closes round the wrist in a soft crease
         return np.array([sin(a) * r * 1.02, y, cos(a) * r + .006 + .003 * v])
     cuff.grid(24, 9, bare, 'bisque', skin, wrap=True)
+    deep, wide, n = (-.056, .0505, len(cuff.f)) if boy else (-end + .0045, .0420, len(cuff.f))
+    cuff.grid(24, 2, lambda u, v: np.array([sin(u * TAU) * (wide - (wide - .0240) * v), deep + .006 * v, cos(u * TAU) * (wide - (wide - .0240) * v) + .007]), 'linen', dye * .42, (.3, .03), True)      # no one looks up her sleeve into nothing
+    p, q, w = (cuff.v[i] for i in cuff.f[n][:3])
+    if np.cross(q - p, w - p)[1] > 0:
+        cuff.f[n:], cuff.uv[n:] = [f[::-1] for f in cuff.f[n:]], [f[::-1] for f in cuff.uv[n:]]
     if boy:                                                                     # the linen turned up twice: a broad flat band with a thick edge
         edge = spline([(.0530, -.020), (.0585, -.0185), (.0600, -.030), (.0612, -.052), (.0614, -.072), (.0590, -.0765), (.0535, -.074), (.0490, -.058)])
 

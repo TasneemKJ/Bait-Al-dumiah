@@ -49,6 +49,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 25 | Noor's hair | her ears are free (the hair had buried them); buns are one slim plait wound in a spiral, set back where the sheet has them; one fine ringlet instead of three thick ones; thinner curls; all crowns lighter and warmer on top, as on the sheets | .907 / .918 / .911 / .912 |
 | 26 | buns and loose hairs | Noor's plait is wound over a ball from behind it to its middle, so there is braid from every side (the judge saw the padding as a dark band); loose hairs are long, thin and curling all round the head instead of standing up at the crown | .907 / .918 / .913 / .913 |
 | 27 | lace, necklines and shoulders | Lace drawn as crochet (nubs of yarn, a flower of five holes in each scallop); the collar half as deep and lying on the cloth; the neck of all three climbs behind; the girls' shoulders high and broad with sleeves gathered in | .909 / .920 / .920 / .916 |
+| 28 | hands and wrists | The hand rebuilt from the sheets: a domed back, four short curved fingers, the thumb standing off them, rosy fingertips; fuller wrists that close round the hand; the sleeve ends no longer open into nothing; the wrist turned as on the sheets; the hand under the tea cup lifted to it | .912 / .919 / .919 / .917 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

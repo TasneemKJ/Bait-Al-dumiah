@@ -94,7 +94,7 @@ export function carePose(v,d,t,still){
     smooth(age/.85):age<=2.55?1:1-smooth((age-2.55)/1.30);
   const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift;
   v.teaPhase=lift;aimArm(v.arms[1],[.060,.826+sip*.044,.262-sip*.064],lift);
-  aimArm(v.arms[0],[-.050,.793+sip*.022,.233-sip*.044],lift);
+  aimArm(v.arms[0],[-.047,.801+sip*.022,.233-sip*.044],lift);
   v.head.rotation.x=CHIN_UP*(1-lift)+.06*lift+.07*sip;v.body.rotation.x=.035*sip;
   v.arms.forEach((arm,i)=>{const parent=arm.quaternion.clone().multiply(arm.forearm.quaternion),
     palm=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),i===0?-Math.PI/2:-.35);
