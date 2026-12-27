@@ -112,8 +112,9 @@ NOOR_TOP = [[(-.004, .120, .142), (.050, .102, .138), (.098, .076, .116), (.142,
             [(-.004, .196, -.140), (.074, .184, -.142), (.140, .162, -.134), (.182, .124, -.112), (.202, .102, -.092), (.207, .090, -.080)],
             [(-.004, .110, -.212), (.070, .104, -.210), (.136, .094, -.182), (.180, .086, -.138), (.200, .084, -.104), (.207, .084, -.082)]]
 NOOR_LOW = [[(.140, .046, .084), (.160, .040, .058), (.180, .046, .020), (.194, .058, -.018), (.201, .068, -.046), (.206, .076, -.066)],
-            [(.172, -.012, .012), (.186, .004, -.006), (.198, .024, -.028), (.206, .044, -.048), (.209, .062, -.062), (.208, .074, -.072)],
-            [(.152, -.140, -.046), (.180, -.076, -.064), (.196, -.014, -.076), (.206, .028, -.078), (.209, .056, -.078), (.208, .074, -.078)],
+            [(.168, -.020, .016), (.182, .000, -.004), (.195, .024, -.028), (.206, .044, -.048), (.209, .062, -.062), (.208, .074, -.072)],
+            [(.164, -.052, -.066), (.178, -.026, -.072), (.192, .006, -.078), (.204, .034, -.080), (.209, .056, -.078), (.208, .074, -.078)],
+            [(.150, -.132, -.074), (.168, -.088, -.090), (.186, -.034, -.100), (.200, .018, -.100), (.207, .050, -.090), (.208, .073, -.082)],
             [(.112, -.158, -.086), (.146, -.112, -.106), (.170, -.052, -.122), (.194, .006, -.112), (.206, .046, -.094), (.208, .072, -.082)],
             [(-.004, -.156, -.116), (.056, -.118, -.152), (.114, -.056, -.174), (.166, .008, -.148), (.198, .048, -.108), (.208, .074, -.084)],
             [(-.004, -.030, -.212), (.062, .002, -.212), (.122, .034, -.190), (.170, .058, -.146), (.198, .070, -.108), (.208, .078, -.084)],
@@ -1532,13 +1533,13 @@ def plait(part, centre, frame, radius, dye, turns, taper, seed):
         swell = lambda t, i=i: (1 + .09 * sin(t * 23 + i * 2.1 + seed)) * (.12 + .88 * ease(0, .07, t))      # it grows out of the hair
         wide, deep = lambda t: radius * .62 * (1 - (1 - taper) * t) * swell(t), lambda t: radius * .52 * (1 - (1 - taper) * t) * swell(t)
         part.lock(path, lambda t: wide(t) * .94, lambda t: deep(t) * .94, dye * tone * .85,
-                  centre, round(turns * 18), 10, crossing, .35, tile=.15, rough=.06)
-        strand_lock(part, path, wide, deep, centre, round(turns * 135), dye * tone, rng, round(turns * 26), span=(0, 2), long=(.18, .30), steps=12, stray=.10, frizz=.0022, tones=(.62, 1.42),
-                    shade=[.10 + .95 * crossing(t) ** 1.6 for t in np.linspace(0, 1, round(turns * 26))])
-        for j in range(round(turns * 34)):                                      # soft hairs off each strand
+                  centre, round(turns * (18 if radius > .04 else 9 if GAME else 14)), 10 if radius > .04 else 6 if GAME else 8, crossing, .35, tile=.15, rough=.06)
+        strand_lock(part, path, wide, deep, lambda t: centre(t) - frame(t)[1] * radius * .12, round(turns * (135 if radius > .04 else 60)), dye * tone, rng, round(turns * (26 if radius > .04 else 16)), span=(0, 2), long=(.18, .30), steps=12, stray=.10, frizz=.0022, tones=(.62, 1.42),
+                    shade=[.10 + .95 * crossing(t) ** 1.6 for t in np.linspace(0, 1, round(turns * (26 if radius > .04 else 16)))])
+        for j in range(round(turns * (34 if radius > .04 else 12))):                                      # soft hairs off each strand
             t = r.random()
             out = unit(path(t) - centre(t) + np.array([r.uniform(-.3, .3) * radius for _ in range(3)]))
-            tuft(part, path(t) + out * radius * .46 * (1 - (1 - taper) * t), unit(path(min(1, t + .02)) - path(max(0, t - .02))), out, dye * tone, r, .75, 1. if j % 4 == 0 else r.uniform(.25, .5))
+            tuft(part, path(t) + out * radius * .46 * (1 - (1 - taper) * t), unit(path(min(1, t + .02)) - path(max(0, t - .02))), out, dye * tone, r, .75 if radius > .04 else .42, 1. if j % 4 == 0 else r.uniform(.25, .5))
 
 
 def fuzz(loose, path, thick, middle, r, count):
@@ -1726,19 +1727,21 @@ def build_hair(name, d, head):
         elif name == 'noor':
             dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_TOP], s, dye, 3 + (s > 0), loose=loose, fibres=130, tufts=620, net=(24, 70), locks=36, over=40)
             dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_LOW], s, dye, 5 + (s > 0), loose=loose, fibres=70, tufts=450, net=(22, 70), locks=34, over=30)
-            n, bun = len(hair.v), (s * .217, .066, -.080)
-            hair.grid(16, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi) * .066, cos(v * pi) * .070,
-                                                    cos(u * TAU) * sin(v * pi) * .030]), 'wool', dye * .5, (3, 1), True)
+            n, bun = len(hair.v), (s * .190, .070, -.116)
+            hair.grid(16, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi) * .052, cos(v * pi) * .054,
+                                                    cos(u * TAU) * sin(v * pi) * .036]), 'wool', dye * .42, (3, 1), True)
+            wound = 2.05
 
-            def coil(t):                                                        # one plait wound flat, its end tucked into the middle
-                a, k = (t * 1.72 + .12) * TAU * s, .0660 * (1 - ease(.40, 1, t) * .97)
-                return np.array([cos(a) * k, sin(a) * k * 1.06, .004 + .022 * ease(.45, .95, t) - .034 * (1 - ease(0, .07, t))])
+            def coil(t):                                                        # one slim plait wound from the outside in over a soft ball, its end tucked into the middle
+                a, k = (t * wound + .30) * TAU * s, .0640 * (1 - ease(0, 1, t) * .30 - .70 * t ** 1.6) + .001
+                return np.array([cos(a) * k, sin(a) * k * 1.06, .050 * math.sqrt(max(0, 1 - (k / .076) ** 2)) - .020 * (1 - ease(0, .06, t)) - .016 * ease(.93, 1, t)])
 
             def lay(t):
-                a = (t * 1.72 + .12) * TAU * s
-                return unit(np.array([cos(a), sin(a), .10])), np.array([0, 0, 1.])
-            plait(hair, coil, lay, .0450, dye, 3.5, .76, 17 + (s > 0))
-            hair.move(turn(y=s * 1.12, z=-s * .10, at=bun), n)
+                a, p = (t * wound + .30) * TAU * s, coil(t)
+                up = unit(np.array([p[0], p[1], p[2] * 1.6 + .02]))
+                return unit(np.cross(np.array([-sin(a), cos(a), 0]), up)) * s, up
+            plait(hair, coil, lay, .0325, dye, 5.6, .74, 17 + (s > 0))
+            hair.move(turn(y=s * 1.22, z=-s * .10, at=bun, scale=1.20), n)
             for way in CURLED[s]:                                               # single curls lying on the forehead, skin between them
                 flat = spline([(s * x, y, .2) for x, y in way])
 
@@ -1746,14 +1749,14 @@ def build_hair(name, d, head):
                     p = flat(t)
                     front = SKIN['tree'].ray_cast(Vector((clamp(p[0], -.146, .146), p[1], 1)), Vector((0, 0, -1)))[0]
                     return outward(np.array(front), .001 + .0055 * ease(0, .15, t) + .006 * ease(.1, .8, t)) + np.array([p[0] - clamp(p[0], -.146, .146), 0, -2.2 * max(0, abs(p[0]) - .146)])
-                yarn(hair, path, .0082, dye * r.uniform(.95, 1.2), r, loose)
-            for x, y, z, long, wide, turns, lean in ((.176, -.022, .034, .205, .0150, 3.1, .10), (.170, .004, .048, .100, .0125, 1.9, .22), (.186, .010, .016, .120, .0130, 2.1, .16)):
+                yarn(hair, path, .0068, dye * r.uniform(1.0, 1.25), r, loose)
+            for x, y, z, long, wide, turns, lean in ((.166, -.014, .040, .225, .0140, 3.3, .10), (.160, .014, .056, .085, .0100, 1.4, .16)):
                 d_, hand, start = unit(np.array([s * lean, -1, .06])), r.choice((-1, 1)), r.random() * 6
 
                 def path(t, x=x, y=y, z=z, long=long, wide=wide, turns=turns, d_=d_, hand=hand, start=start):
                     a, k = start + hand * t * turns * TAU, wide * min(1, t * 4) * (1 - .30 * t)
                     return np.array([s * (x + .010), y, z]) + d_ * long * t + np.array([cos(a) * k, 0, sin(a) * k])
-                yarn(hair, path, .0074, dye * r.uniform(.9, 1.15), r, loose, 44)
+                yarn(hair, path, .0062, dye * r.uniform(.9, 1.15), r, loose, 44)
             for i in range(16):
                 a = r.random() * TAU
                 loose.append(((bun[0] + s * .03, bun[1] + sin(a) * .100, bun[2] + cos(a) * .092),
@@ -1833,8 +1836,7 @@ def build_hair(name, d, head):
     flyaways(hair, loose, dye, 5)
     for i, p in enumerate(hair.v):                                              # sun and hands have worn the top lighter than the nape
         k = ease(.06, .25, p[1])
-        c = np.asarray(hair.c[i], float) * (1 + 1.35 * k)
-        hair.c[i] = np.clip(c + (c.mean() - c) * .05 * k, 0, 1)
+        hair.c[i] = np.clip(np.asarray(hair.c[i], float) * (1 + (1.15 if name == 'noor' else 1.7) * k) * np.array([1 + .03 * k, 1, 1 - .11 * k]), 0, 1)
     o = wool_object(hair.move(HEAD_MATRIX), 'Hair', HEAD_AT, head)
     for part, kid, pivot in kids:
         wool_object(part, kid, pivot, o)
@@ -2780,6 +2782,9 @@ def write_game(name, d, out, bakery):
             normals = np.empty(len(me.loops) * 3, np.float32)
             me.corner_normals.foreach_get('vector', normals)
             normals = normals.reshape(-1, 3)
+            lost = np.flatnonzero(np.linalg.norm(normals, axis=1) < .5)          # a sliver of hair with no way of its own takes its neighbour's
+            for q in lost:
+                normals[q] = normals[q - 1]
         else:
             normals = thinned(o, THIN[kind])
             me = o.data

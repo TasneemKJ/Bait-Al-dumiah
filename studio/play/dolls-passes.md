@@ -46,6 +46,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 22 | the shape of the heads | hair measured row by row on the sheets: rounder behind, tucked in at the nape (it was up to 38 px short there); plaits gathered behind the ear, buns lower and closer; nothing over the ears | .914 / .918 / .914 / .915 |
 | 23 | Sami's cut, and the browns | short layered locks from the crown down, each over the tips of the row below, instead of long combed ones; the hair closes in behind the ears; ragged nape and fringe; all three hair dyes solved through the picture's tone curve so they land on the sheets' browns (they were up to a fifth too red) | .907 / .918 / .914 / .913 |
 | 24 | Lina's hair | the hairline swells and draws back, with wisps on the skin; it runs over the top of the ear and closes behind it; woollier strands with crimp; plaits looser; tassels soft bells instead of dark straws; bows broader and a third lighter. The sheets disagree on the plaits (front, three-quarter and back views: before the shoulder; side view: behind it): ours follow the three | .907 / .918 / .914 / .913 |
+| 25 | Noor's hair | her ears are free (the hair had buried them); buns are one slim plait wound in a spiral, set back where the sheet has them; one fine ringlet instead of three thick ones; thinner curls; all crowns lighter and warmer on top, as on the sheets | .907 / .918 / .911 / .912 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
