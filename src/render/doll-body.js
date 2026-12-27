@@ -6,13 +6,15 @@ import {SHOULDER,UPPER,FORE,FORES,ARM_REST,LEG_X,HIP,KNEE,WAIST,NECK} from './do
 // Hangs the parts Blender made on the joints the game moves. Every part lies about its own pivot, hanging straight.
 const group=(parent,name,x,y,z)=>{const g=new T.Group();g.name=name;g.userData.noBatch=true;g.position.set(x,y,z);
  parent.add(g);return g};
-const UNSHADED=new Set(['strand','EyeL','EyeR']); // the wool below casts for the hairs; a bead lies in its socket
+// The wool below casts for the hairs, the cloth for its stitches (a sock is all thread); a bead lies in its socket.
+const UNSHADED=new Set(['strand','EyeL','EyeR']),casts=(node,stuff)=>!isSoft(stuff)&&!UNSHADED.has(stuff)&&
+ (stuff!=='thread'||node.endsWith('Shin'));
 function fill(parent,id,node){
  const found=dollModel(id).parts.filter(p=>p.node===node);
  return found.map(({stuff,geometry})=>{const light=isSoft(stuff),
    mesh=new T.Mesh(geometry,dollStuff(node==='HairStrands'&&stuff==='strand'?'crown':stuff,id));
   mesh.name=node+':'+stuff;
-  mesh.castShadow=!light&&!UNSHADED.has(stuff);mesh.receiveShadow=!light&&!stuff.startsWith('Eye');
+  mesh.castShadow=casts(node,stuff);mesh.receiveShadow=!light&&!stuff.startsWith('Eye');
   if(light)mesh.renderOrder=1;parent.add(mesh);return mesh});
 }
 const at=(id,node)=>dollModel(id).nodes[node].at;

@@ -2912,9 +2912,48 @@ def packed(a, kind):
     return base64.b64encode(np.ascontiguousarray(a, kind).tobytes()).decode()
 
 
+def seen_only(nodes, parts):
+    """Leaves out what can never show: the scalp under the wool, the inside of a bun or a plait. A triangle goes when every way out from it is
+    blocked, and only things that never move against each other may block it."""
+    i = np.arange(96) + .5
+    high, turn_ = 1 - 2 * i / 96, i * pi * (1 + 5 ** .5)
+    ways = np.stack([np.sqrt(1 - high ** 2) * np.cos(turn_), high, np.sqrt(1 - high ** 2) * np.sin(turn_)], 1)
+    for group in (('Head', 'Hair', 'HairStrands'), ('PlaitL', 'PlaitLStrands'), ('PlaitR', 'PlaitRStrands')):
+        mine = [p for p in parts if p['node'] in group and p['stuff'] in ('face', 'strand', 'wool')]
+        raw = lambda p, k, kind: np.frombuffer(base64.b64decode(p[k]), kind)
+        points = [raw(p, 'at', '<u2').reshape(-1, 3) / 65535 * p['size'] + p['low'] + nodes[p['node']]['at'] for p in mine]
+        faces, first = [raw(p, 'index', '<u2').reshape(-1, 3).astype(int) for p in mine], np.cumsum([0] + [len(q) for q in points])
+        if not mine:
+            continue
+        tree = BVHTree.FromPolygons(np.concatenate(points).tolist(), np.concatenate([f + k for f, k in zip(faces, first)]).tolist())
+        for p, at, f in zip(mine, points, faces):
+            out = rows(raw(p, 'normal', 'i1').reshape(-1, 3)[f].sum(1).astype(float))
+            shows = np.zeros(len(f), bool)
+            for j, corners in enumerate(at[f]):
+                flat = np.cross(corners[1] - corners[0], corners[2] - corners[0])
+                size = np.linalg.norm(flat)
+                flat = flat / size if size > 1e-12 else out[j]
+                open_ways = ways[ways @ flat > .06]
+                shows[j] = any(tree.ray_cast(Vector(q + flat * 2e-4), Vector(w))[0] is None
+                               for q in (corners.mean(0), *(corners * .8 + corners.mean(0) * .2)) for w in open_ways)
+            if p['stuff'] != 'strand':                                          # and the neighbours of what shows stay, so no edge opens
+                spot = np.unique(np.round(at, 5), axis=0, return_inverse=True)[1].ravel()[f]
+                shows |= np.isin(spot, spot[shows]).any(1)
+            keep, index = np.unique(f[shows], return_inverse=True)
+            order = keep[np.argsort(np.unique(index.ravel(), return_index=True)[1])]
+            place = np.zeros(len(at), int)
+            place[order] = np.arange(len(order))
+            p['index'], p['count'] = packed(place[f[shows]].ravel(), '<u2'), len(order)
+            for k, kind, wide in (('at', '<u2', 3), ('normal', 'i1', 3), ('dye', 'u1', 3), ('uv', '<u2', 2)):
+                if k in p:
+                    p[k] = packed(raw(p, k, kind).reshape(-1, wide)[order], kind)
+            for shape in p.get('shapes', {}).values():
+                shape['step'] = packed(raw(shape, 'step', 'i1').reshape(-1, 3)[order], 'i1')
+
+
 def write_game(name, d, out, bakery):
     """One JSON a doll: her parts, each about its own pivot in house units, small whole numbers in base64."""
-    back, nodes, parts, total = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))), {}, [], 0
+    back, nodes, parts = Matrix(((1, 0, 0), (0, 0, 1), (0, -1, 0))), {}, []
     for o in [o for o in bpy.context.scene.objects if 'pivot' in o]:
         nodes[o.name] = dict(at=[round(float(q), 5) for q in o['pivot']], parent=o.parent.name if o.parent else None)
     for o in [o for o in bpy.context.scene.objects if o.type == 'MESH' and 'pivot' in o]:
@@ -2985,8 +3024,9 @@ def write_game(name, d, out, bakery):
                     most = float(np.abs(step).max())
                     if most > 2e-4:
                         part['shapes'][shape] = dict(most=round(most, 6), step=packed(np.round(step / most * 127), 'i1'))
-            total += len(index) // 3
             parts.append(part)
+    seen_only(nodes, parts)
+    total = sum(len(base64.b64decode(p['index'])) // 6 for p in parts)
     os.makedirs(out, exist_ok=True)
     path = os.path.join(out, name + '.json')
     with open(path, 'w') as f:

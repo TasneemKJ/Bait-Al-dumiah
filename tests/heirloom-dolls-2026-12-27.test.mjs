@@ -45,8 +45,8 @@ test('each glass eye fills its socket to both corners, so nobody sees through th
 });
 test('three dolls stay light enough for a phone, and nothing in their folder is unused',t=>{const {view}=house(t);let tri=0,draws=0,kilobytes=0;
  for(const v of view.dolls){let own=0;v.root.traverseVisible(o=>{if(!o.isMesh||o.material.visible===false)return;draws++;
-   own+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});tri+=own;assert.ok(own<62000,v.id+' triangles '+own)}
- assert.ok(tri<175000,'triangles '+tri);assert.ok(draws<=145,'draws '+draws);   // bare arms and legs, lace cuffs
+   own+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3});tri+=own;assert.ok(own<60000,v.id+' triangles '+own)}
+ assert.ok(tri<165000,'what never shows is left out: '+tri);assert.ok(draws<=145,'draws '+draws);   // bare arms and legs, lace cuffs
  const files=readdirSync(file('public/dolls')).filter(f=>!f.startsWith('.'));for(const f of files)kilobytes+=statSync(file('public/dolls/'+f)).size/1024;
  assert.ok(kilobytes<7000,'on disk '+kilobytes);assert.deepEqual(files.sort(),[...WHO.map(i=>i+'.json'),...PICTURES.map(p=>p+'.webp')].sort());
 });
@@ -228,4 +228,9 @@ test('a raised arm shows no night under its cuff, and the wire of the spectacles
   for(let i=0;i<c.count;i++)least=Math.min(least,c.getX(i)+c.getY(i)+c.getZ(i));
   assert.ok(least>1.2,`${doll.id} ${o.name}: ${least.toFixed(2)}`)});
  assert.equal(seen,4,'two girls, two cuffs each');
+});
+test('no stitch is drawn a second time for a shadow its cloth casts already; socks, which are all thread, still cast',t=>{const {view}=house(t);
+ const by={sewn:0,sock:0};for(const v of view.dolls)v.body.traverse(o=>{if(!o.isMesh||!/:thread$/.test(o.name))return;
+  const sock=/Shin:/.test(o.name);by[sock?'sock':'sewn']++;assert.equal(o.castShadow,sock,o.name)});
+ assert.ok(by.sewn>=5&&by.sock===6,JSON.stringify(by));
 });
