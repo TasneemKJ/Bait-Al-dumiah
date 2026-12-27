@@ -12,7 +12,9 @@ export const SPLIT={x:0,y:3.2+HOUSE_LIFT};
 // the world units a doll takes to pass from one room's light to the next
 export const BAND=.35;
 // The shape of the picture, not its level: its difference from the room's own mean, added to the studio light and
-// kept between 40 percent and 250 percent of it (owner, 2026-12-27). The polished ones read a sharper picture.
+// kept between 40 percent and 250 percent of it (owner, 2026-12-27). The polished ones read a sharper
+// picture; wax keeps
+// 40 percent of the window's glint, or the wood turns chalky.
 export const CONTRAST=3,POLISH={look:.27,k:3.2},WOOD={look:.28,k:1.2,shine:.5},LIFT_MIN=.4,LIFT_MAX=2.5;
 
 const smooth=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
@@ -124,9 +126,9 @@ vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float ro
  vec3 d=vec3(0.),glint=vec3(0.);
  for(int i=0;i<4;i++){float w=roomWeight(i,vRoomP.xy);if(w<.002)continue;
   vec4 seen=roomPicture(i,vRoomP,r,look*3.);d+=w*(seen.rgb-roomMean(i));
-  glint+=w*roomPicture(i,vRoomP,r,look*5.).a*seen.rgb/1.5;}
+  glint+=w*roomPicture(i,vRoomP,r,look*3.).a*seen.rgb/1.5;}
  vec3 lift=studio+uRoomTune.y*uRoomGain*envMapIntensity*d;
- return mix(studio,clamp(lift,studio*0.40,studio*2.50)+glint*uRoomGain,shine);
+ return mix(studio,clamp(lift,studio*0.40,studio*2.50)+glint*uRoomGain*(uRoomTune.z>=0.?0.4:1.),shine);
 }
 #endif`;
 
