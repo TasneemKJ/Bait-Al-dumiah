@@ -1683,6 +1683,26 @@ def wool_object(part, name, pivot, parent):
     return made[0]
 
 
+# How much farther back the hair reaches than the guides say, from the crown to the nape, measured off the side views of the sheets.
+BEHIND = dict(sami=[(.20, .036), (.18, .012), (.11, .014), (.05, .024), (-.04, .030), (-.09, .026), (-.16, .028), (-.21, .014)],
+              lina=[(.20, .034), (.18, .014), (.14, .000), (.09, -.010), (.02, .000), (-.04, .014), (-.10, .026), (-.14, .034), (-.20, .030)],
+              noor=[(.20, .050), (.18, .042), (.14, .024), (.09, .010), (.02, .008), (-.04, .020), (-.09, .030), (-.14, .036), (-.20, .034)])
+
+
+def drawn(guide, x, y, z):
+    """The same guide, gathered at another place: its far end moves by so much, its root stays."""
+    n = len(guide) - 1
+    return [(p[0] + x * ease(.35, 1, i / n), p[1] + y * ease(.35, 1, i / n), p[2] + z * ease(.35, 1, i / n)) for i, p in enumerate(guide)]
+
+
+def rounded(part, name):
+    """A child's head is round behind and tucks in at the neck: the wool goes out to the sheet's own outline."""
+    y, z = np.array(sorted(BEHIND[name])).T
+    v = np.array(part.v, float)
+    v[:, 2] -= np.interp(v[:, 1], y, z) * glide(np.where(v[:, 1] < .06, -.030, .030), -.120, v[:, 2])     # beside the ears nothing moves: they stand free
+    part.v = list(v)
+
+
 def build_hair(name, d, head):
     dye, hair, loose, kids = np.clip(rgb(d['hair']) * 1.02, 0, 1), Part(), [], []
     SKIN['short'] = name == 'sami'
@@ -1691,11 +1711,12 @@ def build_hair(name, d, head):
     for s in (-1, 1):
         if name == 'lina':
             close = [[(x * (1 - .10 * ease(.08, .20, x)), y * (1 - min(.09, .022 * max(0, i - 1))) if y > 0 else y, z) for x, y, z in g] for i, g in enumerate(LINA)]
+            close = [drawn(g, -.018, .030, -.026) for g in close]
             dress_hair(hair, close, s, dye, 1 + (s > 0), loose=loose, fibres=170)
         elif name == 'noor':
-            dress_hair(hair, NOOR_TOP, s, dye, 3 + (s > 0), loose=loose, fibres=130, tufts=620, net=(24, 70), locks=36, over=40)
-            dress_hair(hair, NOOR_LOW, s, dye, 5 + (s > 0), loose=loose, fibres=70, tufts=450, net=(22, 70), locks=34, over=30)
-            n, bun = len(hair.v), (s * .226, .078, -.074)
+            dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_TOP], s, dye, 3 + (s > 0), loose=loose, fibres=130, tufts=620, net=(24, 70), locks=36, over=40)
+            dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_LOW], s, dye, 5 + (s > 0), loose=loose, fibres=70, tufts=450, net=(22, 70), locks=34, over=30)
+            n, bun = len(hair.v), (s * .217, .066, -.080)
             hair.grid(16, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi) * .066, cos(v * pi) * .070,
                                                     cos(u * TAU) * sin(v * pi) * .030]), 'wool', dye * .5, (3, 1), True)
 
@@ -1755,9 +1776,9 @@ def build_hair(name, d, head):
             loose.append(((x * s + (r.random() - .5) * .03, y + .010 + .02 * r.random(), z + .014),
                           (s * (.3 + .7 * r.random()), -.9 + .5 * r.random(), .35), (s * .3, .3, 1), True))
         if name == 'lina':
-            tail, start = Part(), np.array([s * .184, -.086, -.088])
+            tail, start = Part(), np.array([s * .168, -.058, -.122])
 
-            way = spline([start, (s * .190, -.150, -.070), (s * .200, -.225, -.022), (s * .212, -.292, .036), (s * .220, -.352, .070)])
+            way = spline([start, (s * .178, -.140, -.098), (s * .188, -.222, -.040), (s * .198, -.292, .030), (s * .206, -.352, .066)])
 
             def centre(t):
                 return way(t)
@@ -1786,13 +1807,15 @@ def build_hair(name, d, head):
                 wisps(tail, centre(q) + u * cos(a) * k * .62 + v * sin(a) * k * .48, out + np.array([0, r.uniform(-.3, .3), 0]),
                       np.array([0, 1., 0]) if i % 2 else np.cross(out, (0, 1, 0)), r.uniform(.035, .055), r.uniform(.016, .028), dye, r)
             kids.append((tail.move(HEAD_MATRIX), 'PlaitL' if s > 0 else 'PlaitR', in_head(start)))
+    rounded(hair, name)
     halo(hair, dye, 40 + len(name))
     crown = random.Random(60 + len(name))
     for i in range(150):                                                        # hairs that have come loose and stand in the light over the crown
         a, up = crown.random() * TAU, crown.uniform(.25, 1)
         out = unit(np.array([cos(a) * math.sqrt(1 - up * up), up, sin(a) * math.sqrt(1 - up * up)]))
         hit = SKIN['tree'].ray_cast(Vector(MIDDLE + out * .6), Vector(-out))[0]
-        loose.append((outward(np.array(hit), full(np.array(hit)) + .008), np.cross(out, unit(np.array([crown.gauss(0, 1), crown.gauss(0, 1), crown.gauss(0, 1)]))), out, 'crown'))
+        hit = np.array(hit) - np.array([0, 0, np.interp(hit[1], *np.array(sorted(BEHIND[name])).T) * ease(.030 if hit[1] > .06 else -.030, -.120, hit[2])])
+        loose.append((outward(hit, full(hit) + .008), np.cross(out, unit(np.array([crown.gauss(0, 1), crown.gauss(0, 1), crown.gauss(0, 1)]))), out, 'crown'))
     flyaways(hair, loose, dye, 5)
     for i, p in enumerate(hair.v):                                              # sun and hands have worn the top lighter than the nape
         k = ease(.06, .25, p[1])
