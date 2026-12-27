@@ -11,6 +11,7 @@ import {createState} from '../src/simulation.js';
 import * as M from '../src/render/doll-measures.js';
 import {PICTURES,WHO,partGeometry} from '../src/render/doll-models.js';
 import {createDolls} from '../src/render/dolls.js';
+import {dollStuff} from '../src/render/doll-materials.js';
 import {MOODS,wearMood} from '../src/render/doll-expression.js';
 import {lensKeeper} from '../src/render/visual-policy.js';
 import {UNFILM} from '../src/render/film-curve.js';
@@ -220,3 +221,11 @@ test('her skirt and plaits follow her, and her feet do not slide when her weight
  assert.ok(go.sway>.0003,'she shifts her weight '+go.sway);assert.ok(go.foot<1e-6,'feet '+go.foot)});
 test('skirt and plaits hang still with less motion',t=>{const calm=strolling(t,true);
  assert.equal(calm.skirt,0);assert.equal(calm.plait,0);assert.equal(calm.sway,0)});
+test('a raised arm shows no night under its cuff, and the wire of the spectacles keeps a colour of its own',t=>{textureCanvas(t);
+ assert.ok(dollStuff('brass','sami').metalness<=.6,'bare metal is black in a dim room');
+ let seen=0;for(const doll of createDolls(new T.Group()).dolls)for(const arm of doll.arms)arm.traverse(o=>{
+  if(!o.isMesh||!/:lace$/.test(o.name))return;const c=o.geometry.attributes.color;seen++;let least=9;
+  for(let i=0;i<c.count;i++)least=Math.min(least,c.getX(i)+c.getY(i)+c.getZ(i));
+  assert.ok(least>1.2,`${doll.id} ${o.name}: ${least.toFixed(2)}`)});
+ assert.equal(seen,4,'two girls, two cuffs each');
+});

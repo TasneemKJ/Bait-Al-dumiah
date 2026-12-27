@@ -23,7 +23,7 @@ const WAYS={
  lace:()=>({map:dollPicture('lace'),roughness:.95,alphaTest:.5,side:T.DoubleSide}),
  thread:()=>({roughness:.72}),
  leather:()=>({map:dollPicture('leather'),...relief('leather',.8),roughness:.58}),
- brass:()=>({roughness:.30,metalness:1}),
+ brass:()=>({roughness:.42,metalness:.55}), // half paint: in a dim room bare metal would be black
 };
 const eye=name=>()=>({map:dollPicture(name),roughness:.34,specularIntensity:.24});
 WAYS.EyeL=eye('eyel');WAYS.EyeR=eye('eyer');

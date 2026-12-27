@@ -2501,11 +2501,11 @@ def build_arm(name, d, s, root):
     cuff = Part()
 
     def bare(u, v):                                                             # the forearm: round below the elbow, a soft crease at the wrist
-        a, y = u * TAU, -(end - .016) - (fore_long + .006 - end + .016) * v
+        a, y = u * TAU, -(end - .016) - (fore_long + .006 - end + .016) * (1 - (1 - v) ** 1.7)
         r = (.0338 + .0050 * ease(-fore_long, -.030, y)) * (1 + (stout - 1) * ease(-fore_long, -fore_long * .6, y))
-        r *= 1 - .22 * ease(.86, 1, v) ** 1.5                                   # it closes round the wrist in a soft crease
+        r *= power(1 - (max(0, -y - fore_long + .020) / .0262) ** 2, .5)         # a round end inside the hand: a bent wrist shows no edge
         return np.array([sin(a) * r * 1.02, y, cos(a) * r + .006 + .003 * v])
-    cuff.grid(24, 9, bare, 'bisque', skin, wrap=True)
+    cuff.grid(24, 11, bare, 'bisque', skin, wrap=True)
     deep, wide, n = (-.056, .0505, len(cuff.f)) if boy else (-end + .0045, .0420, len(cuff.f))
     cuff.grid(24, 2, lambda u, v: np.array([sin(u * TAU) * (wide - (wide - .0240) * v), deep + .006 * v, cos(u * TAU) * (wide - (wide - .0240) * v) + .007]), 'linen', dye * .42, (.3, .03), True)      # no one looks up her sleeve into nothing
     p, q, w = (cuff.v[i] for i in cuff.f[n][:3])
@@ -2522,7 +2522,7 @@ def build_arm(name, d, s, root):
     else:
         roll(cuff, lambda u: lower(u, .985) * np.array([1.05, 1, 1.05]), 36, .0034, dye, 2.0, True)
         lace(cuff, 44, lambda u, v: np.array([sin(u * TAU) * (.0420 + .0125 * v), -end + .002 - .034 * v + .0018 * sin(u * TAU * 11), cos(u * TAU) * (.0410 + .0120 * v) + .007]),
-             11, rgb(d['trim']) * 1.05, 3, True)
+             11, rgb(d['trim']) * .90, 3, True)
     grip = bends @ turn(x=.12, y=s * HAND_TURN, at=(0, -fore_long, .010))
     hand = build_hand(d, s, np.array(grip.translation) if GAME else elbow, grip)
     sleeve = [to_object(low, 'Low', elbow, 1), to_object(cuff.move(bends), 'Cuff', elbow)]
@@ -2698,7 +2698,7 @@ def shade_the_folds():
                 np.add.at(total, p, ao[q])
                 np.add.at(count, p, 1)
             ao = total / count
-        soft = .90 if o.name == 'Head' else .72 if o.name == 'Hair' and 'Glasses' in bpy.data.objects else .48 if o.name in ('Hair', 'PlaitL', 'PlaitR') else .25
+        soft = .84 if o.name.endswith('Forearm') else .62 if o.name.endswith('Hand') else .90 if o.name == 'Head' else .72 if o.name == 'Hair' and 'Glasses' in bpy.data.objects else .48 if o.name in ('Hair', 'PlaitL', 'PlaitR') else .25
         k = np.clip(soft + (1.2 - soft) * ao, 0, 1)                             # points under the lids would stain her skin
         shades[o.name] = k ** np.array([.62, 1.0, 1.12] if o.name == 'Head' else [.80, 1.0, 1.10])
         dye[:, :3] = np.clip(dye[:, :3] * shades[o.name], 0, 1)
