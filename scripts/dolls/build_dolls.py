@@ -616,14 +616,38 @@ def hide(u, v):
     return pebble * .5 + worn, .62 + .52 * n_ease(.34, .68, worn) * (.8 + .4 * pebble)
 
 
-def crochet(u, v):
-    """One scallop of cotton lace: close stitches, small round holes in three rows, a softly scalloped edge. Gives tone and thread or hole."""
-    x, d = u * 2 - 1, 1 - v
-    rope = .90 + .10 * n_sin((u * 7 + d * 2) * TAU) * n_sin(d * TAU * 6)
-    solid = d < .80 + .17 * Node.math('SQRT', n_max(1 - x * x, 0.)) + .018 * n_sin(u * TAU * 5)
-    for cx, cy, r in ((-.5, .27, .13), (.5, .27, .13), (0, .46, .19), (-1, .46, .19), (1, .46, .19), (-.32, .66, .11), (.32, .66, .11)):
-        solid = solid * (1 - (Node.math('SQRT', (x - cx) ** 2 + ((d - cy) * 2.2) ** 2) < r))
-    return rope, solid
+def crocheted(size=256, seed=5):
+    """One scallop of crocheted lace, u across and v up from the edge: nubs of yarn in rows and in rings round a small flower of holes."""
+    n, r = size * 2, np.random.default_rng(seed)
+    x, y = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n)
+    edge = lambda u: .24 - .19 * np.abs(np.sin(pi * u)) ** .8                   # the scallop hangs lowest in its middle
+    middle, holes = (.5, .43), [(.5 + .165 * np.cos(a), .43 + .165 * np.sin(a), a) for a in np.arange(5) * 2 * pi / 5 + pi / 2]
+    holes += [(.0, .52, pi / 2), (1., .52, pi / 2)]
+    nubs = [((i + .5 * (j % 2)) / 13, .97 - j * .062, 0) for j in range(4) for i in range(14)]          # the band it hangs from
+    nubs += [(u, edge(u) + d, pi / 2 * np.cos(pi * u)) for d in (.012, .078) for u in (np.arange(17) + .5) / 17]
+    nubs += [(.5 + k * np.cos(a), .43 + k * np.sin(a), a + pi / 2) for k, m in ((.0, 1), (.062, 5), (.255, 20), (.315, 24)) for a in (np.arange(m) + .5) * 2 * pi / m]
+    nubs += [(hx + .082 * np.cos(q), hy + .082 * np.sin(q), q + pi / 2) for hx, hy, _ in holes for q in np.arange(9) * 2 * pi / 9]
+    grid = [((i + .5 * (j % 2)) / 13, .10 + j * .062, 0) for j in range(12) for i in range(14)]
+    nubs = grid + nubs
+    high = np.full((n, n), -1.)
+    for u, v, a in nubs:
+        u, v, a = u + r.normal(0, .004), v + r.normal(0, .004), a + r.normal(0, .25)
+        long, wide, top = r.uniform(.040, .050), r.uniform(.029, .036), r.uniform(.8, 1.)
+        for shift in (-1, 0, 1):
+            if -.1 < u + shift < 1.1:
+                p, q = x - u - shift, y - v
+                s, t = (p * np.cos(a) + q * np.sin(a)) / long, (q * np.cos(a) - p * np.sin(a)) / wide
+                d = 1 - s * s - t * t
+                high = np.maximum(high, np.where(d > 0, np.sqrt(np.maximum(d, 0)) * top + .10 * np.sin((s * 1.2 + t) * 9), -1.))
+    solid = y > edge(x) - .012 + .016 * np.sin(x * 2 * pi * 17)                 # small picots along the edge
+    for hx, hy, a in holes:
+        p, q = x - hx, y - hy
+        s, t = p * np.cos(a) + q * np.sin(a), q * np.cos(a) - p * np.sin(a)
+        solid &= (s / .066) ** 2 + (t / (.046 + .16 * s)) ** 2 > 1               # teardrops, broad end outwards
+    gy, gx = np.gradient(np.clip(high, -.25, 1.2))
+    tone = np.clip(.66 + .34 * np.clip(high, 0, 1) + (gy * -.9 + gx * .5) * n / 256 * .55, .40, 1.08)
+    half = lambda q: q.reshape(size, 2, size, 2).mean((1, 3))
+    return half(tone), half(solid.astype(float))
 
 
 def painted_face(d, x, y, z):
@@ -833,19 +857,9 @@ class Bakery:
         bpy.data.objects.remove(plane)
 
     def lace(self, size=256):
-        bpy.ops.mesh.primitive_plane_add(size=1)
-        plane = bpy.context.object
-
-        def tone():
-            n = Node.tree.nodes.new('ShaderNodeTexCoord')
-            s = Node.tree.nodes.new('ShaderNodeSeparateXYZ')
-            Node.tree.links.new(n.outputs['UV'], s.inputs[0])
-            t, thread = crochet(Node(s.outputs[0]), Node(s.outputs[1]))
-            return [t, thread, 0.]
-        px = pixels(self.bake('lace-parts', plane, size, colour=tone, kind='PNG'))
-        bpy.data.objects.remove(plane)
-        out = np.ones_like(px)
-        out[..., :3], out[..., 3] = px[..., :1], (px[..., 1] > .5)
+        tone, solid = crocheted(size)
+        out = np.ones((size, size, 4))
+        out[..., :3], out[..., 3] = np.minimum(tone, 1)[..., None], solid > .5
         self.images['lace'] = self.picture('lace', out)
 
     def picture(self, name, px, kind='PNG', space='sRGB'):
@@ -1890,7 +1904,7 @@ def build_glasses(surface, head):
 
 
 # ------------------------------------------------------------------------------------------------- the clothes and the body
-CHESTS = dict(girl=[(.150, .640, .122), (.150, .690, .124), (.150, .750, .124), (.149, .800, .117), (.141, .835, .103), (.112, .862, .086), (.074, .880, .070)],
+CHESTS = dict(girl=[(.150, .640, .122), (.150, .690, .124), (.150, .750, .124), (.151, .805, .118), (.148, .845, .105), (.117, .873, .088), (.074, .886, .070)],
               boy=[(.168, .575, .146), (.162, .650, .141), (.154, .720, .133), (.148, .785, .121), (.138, .826, .105), (.112, .858, .088), (.074, .880, .070)])
 SEAT = [(.166, .612, .140), (.178, .565, .146), (.188, .500, .152), (.189, .440, .146), (.189, .374, .134)]
 BODY = {}
@@ -1965,6 +1979,13 @@ def bodice(a, y, lift=0., of='rows'):
 
 def on_chest(x, y, lift=0., of='rows'):
     return bodice(math.asin(clamp(x / bodice(pi / 2, y, 0, of)[0], -1, 1)), y, lift, of)
+
+
+def neckline(part, climb=.040):
+    """The neck of the clothes climbs behind, as on the sheets: chest, collar and straps lean together."""
+    p = np.array(part.v, float)
+    p[:, 1] += climb * glide(.780, .890, p[:, 1]) * glide(.070, -.080, p[:, 2])
+    part.v = list(p)
 
 
 def crumple(a, y, seed, deep=.0028):
@@ -2205,6 +2226,7 @@ def build_overalls(d, torso):
         button(work, front(k * .092, .770, .0105), np.array([k * .12, .05, 1]), .0148, C['button'])
         work.stitches([sew(front, k * .093, .756, k * .094, .744, .0016, C['trim'])])                                   # the loop that holds it
         button(work, strap(.945, 0, .0028), strap(.945, 0, 1) - strap(.945, 0), .0148, C['button'])
+    neckline(work, .014)
     hang(join('Overalls', [to_object(soft, 'Seat', at, 1), to_object(work, 'Work', at)]), torso)
 
 
@@ -2217,6 +2239,7 @@ def build_torso(name, d, root):
         off = crumple(a, y, 3.1 if boy else 1.7, .0020 if boy else .0009) * ease(0, .25, v)
         return np.array([sin(a) * (x + off), y, cos(a) * (z + off)])
     top = Part().grid(48, 12, body, 'linen', cloth, (.86 / LINEN_TILE, .28 / LINEN_TILE), True)
+    neckline(top, .014 if boy else .040)
     work = Part()
     work.grid(24, 4, lambda u, v: np.array([sin(u * TAU) * (.062 + .008 * v), .945 - .070 * v, cos(u * TAU) * (.060 + .006 * v)]),
               'bisque', C['skin'], wrap=True)
@@ -2229,19 +2252,23 @@ def build_torso(name, d, root):
             work.grid(8, 3, lambda u, v, k=k: front(k * (.0090 * (1 - u) ** .8 + .0030 * v), .886 - .028 * u, .0018 + .0022 * sin(v * pi)), 'linen', cloth * 1.04, (.1, .03))
             work.stitches([sew(front, k * .017, .868 - i * .0105, k * .017, .862 - i * .0105, .0009, cloth * .66) for i in range(8)])
         button(work, front(0, .8460, .0024), np.array([0, .45, 1]), .0110, rgb('b5a58d'))
+        neckline(work, .014)
         return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
 
     def collar(u, v):                                                           # lace lying on the shoulders, open behind
         a = (u * 2 - 1) * (pi - .05)
-        drop, wave = cos(a) ** 2, .0024 * abs(sin(a * 9)) * v
-        return np.array([sin(a) * (.0710 + .0450 * v), .8960 - (.0250 + .0220 * drop) * v ** 1.25 - wave, cos(a) * (.0670 + .0370 * v)])
-    lace(work, 76, collar, 18, C['trim'] * 1.05, 4)
+        x, z, rows = .0710 + .0450 * v, .0670 + .0300 * v, BODY['rows'][BODY['rows'][:, 1] > .80]
+        rows = rows[np.argsort(rows[:, 0])]
+        side, before = np.interp(x, rows[:, 0], rows[:, 1]), np.interp(z, *rows[np.argsort(rows[:, 2])][:, [2, 1]].T)
+        cloth = side + (before - side) * cos(a) ** 2 + .0045 + .0012 * sin(a * 9)
+        return np.array([sin(a) * x, .8960 + (min(cloth, .8960) - .8960) * ease(0, .45, v), cos(a) * z])
+    lace(work, 76, collar, 20, C['trim'] * 1.05, 4)
     roll(work, lambda u: collar(u, 0), 40, .0030, C['trim'], 1.2)
     for k in (-1, 1):
         if name == 'noor':
-            work.stitches(braid(lambda t, o: front(k * (.1000 + .0060 * (t - .686) / .17) - o, t, .0018), .690, .852, 15, .0056, .0021, C['trim'] * 1.1))
+            work.stitches(braid(lambda t, o: front(k * (.1000 + .0060 * (t - .686) / .17) - o, t, .0018), .690, .872, 17, .0056, .0021, C['trim'] * 1.1))
         else:
-            work.stitches(braid(lambda t, o: front(k * (.0900 + .0040 * (t - .686) / .17) - o, t, .0016), .690, .858, 18, .0052, .0018, C['seam'] * 1.25))
+            work.stitches(braid(lambda t, o: front(k * (.0900 + .0040 * (t - .686) / .17) - o, t, .0016), .690, .873, 19, .0052, .0018, C['seam'] * 1.25))
     ink = (C['leaf'], C['petal'], C['heart'])
     work.stitches(flower(front, 0, .784, .0280, 8, .0080, C['petal'], C['heart']))
     for k in (-1, 1):
@@ -2257,6 +2284,7 @@ def build_torso(name, d, root):
     back = lambda x, y: behind(on_chest(x, y, .0010))
     work.stitches([sew(back, .004, .866 - i * .017, .004, .851 - i * .017, .0014, C['seam']) for i in range(11)])
     work.stitches([sew(back, -.006, y, .010, y, .0034, C['dress'] * .86) for y in (.835, .775, .712)])
+    neckline(work)
     return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
 
 
@@ -2349,7 +2377,9 @@ def build_arm(name, d, s, root):
         return crumple(a, y, 2 + s, 1.) * (.0018 + .0030 * exp(-((y - UPPER) / .050) ** 2))
 
     def pleat(a, y):
-        return 0 if boy else sin(a * 17 + 1.2 * sin(a * 3)) * ease(long - .055, long - .008, y)
+        if boy:
+            return 0
+        return sin(a * 17 + 1.2 * sin(a * 3)) * ease(long - .055, long - .008, y) + .9 * sin(a * 11 + .9 * sin(a * 2 + s)) * ease(.050, -.010, y) * ease(-.050, -.030, y)      # gathered at the cuff and into the shoulder
 
     def local(a, y):
         """The sleeve as one piece, y down from the shoulder: round at the top, fullest under the elbow, drawn in at the cuff."""
@@ -2361,7 +2391,10 @@ def build_arm(name, d, s, root):
     def sleeve(a, y, tuck=0.):                                                  # both halves lie on this one bent surface: at rest no seam shows
         p, k = local(a, y), ease(UPPER - .050, UPPER + .050, y)                 # `tuck`: a hidden end turns in, so that a bent elbow stays round
         p[[0, 2]] *= math.sqrt(max(0, 1 - (.86 * tuck) ** 2))
-        return ((m1 @ p) * (1 - k) + (m2 @ (p + np.array([0, UPPER, 0, 0]))) * k)[:3]
+        q = ((m1 @ p) * (1 - k) + (m2 @ (p + np.array([0, UPPER, 0, 0]))) * k)[:3]
+        if not boy:                                                             # her sleeve is set in high, level with the shoulder
+            q[1] += .024 * ease(-.010, .046, q[1]) * (1 - .35 * ease(0, .050, s * q[0]))
+        return q
 
     def lower(u, v):
         return local(u * TAU, UPPER + end * v)[:3] + np.array([0, UPPER, 0])

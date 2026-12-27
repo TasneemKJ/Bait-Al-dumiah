@@ -48,6 +48,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 24 | Lina's hair | the hairline swells and draws back, with wisps on the skin; it runs over the top of the ear and closes behind it; woollier strands with crimp; plaits looser; tassels soft bells instead of dark straws; bows broader and a third lighter. The sheets disagree on the plaits (front, three-quarter and back views: before the shoulder; side view: behind it): ours follow the three | .907 / .918 / .914 / .913 |
 | 25 | Noor's hair | her ears are free (the hair had buried them); buns are one slim plait wound in a spiral, set back where the sheet has them; one fine ringlet instead of three thick ones; thinner curls; all crowns lighter and warmer on top, as on the sheets | .907 / .918 / .911 / .912 |
 | 26 | buns and loose hairs | Noor's plait is wound over a ball from behind it to its middle, so there is braid from every side (the judge saw the padding as a dark band); loose hairs are long, thin and curling all round the head instead of standing up at the crown | .907 / .918 / .913 / .913 |
+| 27 | lace, necklines and shoulders | Lace drawn as crochet (nubs of yarn, a flower of five holes in each scallop); the collar half as deep and lying on the cloth; the neck of all three climbs behind; the girls' shoulders high and broad with sleeves gathered in | .909 / .920 / .920 / .916 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
