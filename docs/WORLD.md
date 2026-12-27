@@ -1,6 +1,6 @@
 # Bait Al-dumiah world bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.4 · 2026-12-27 · changes need the owner
+Locked: v2.5 · 2026-12-27 · changes need the owner
 
 Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
 in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test
@@ -40,6 +40,12 @@ and water").
   `src/locale-keepsakes.js`) and the gifts. No mesh in `src/render/` draws a fifth room; what changes on screen is
   the light line under the closed door, which grows with each mending (`levantine-setting.js`, `update`).
 <!-- check: src/render/levantine-setting.js ::   const ajar=state.door>0?.14+.04*state.door:0,glow=Math.max(f.door,ajar); -->
+
+**Left here** (owner, 2026-12-27: "world dressing"; `src/render/world-dressing.js`). In every room lies what its doll put down a
+moment ago: Lina's basket of lemons in the kitchen, her half-knitted scarf on the sofa; Sami's rolls of cloth in the corner and
+his folded pile with the shears and the tape; Noor's picture book stood half open beside the bear and a paper boat under her
+lamp. Off the dolls' lane, off the places of the player's own and earned things, nothing to tap, no words, no glow.
+<!-- check: src/render/world-dressing.js :: export const LANE={x:[-1.45,1.75],z:[.55,1.25]}; // dolls.js -->
 
 ## 3. The clock: the house waits for the lamp
 - The house clock runs from 0 to 120 by day and from 120 to 240 by night, and stands still at the edge of each
@@ -116,6 +122,7 @@ Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, 
   are true of the code only if the fifth room is read as story, not place.
 
 ## Changelog
+- v2.5 · 2026-12-27: the owner asked for world dressing: what each doll left in its room (§2).
 - v2.4 · 2026-12-27: the owner asked for planar reflection; the table is waxed and holds the house (§5).
 - v2.3 · 2026-12-27: owner's yes to the first-minutes fixes; day one's light stands until the first mystery is solved (§3).
 - v2.2 · 2026-12-27: grain on the table's planks, fibres in the paper (§5), part of the owner's yes to look A.

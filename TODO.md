@@ -11,7 +11,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [x] "alpha mask": felt leaves with a pinked edge on the pots and the vine (STYLE §4; evidence 2026-12-27-alpha-mask.jpg)
 - [x] "instancing and instance foliage": vine, pots, shrubs, roses, tufts (STYLE §4; evidence 2026-12-27-foliage.jpg)
 - [x] "procedural architecture": roof tiles, ridge caps and stone posts laid by seeded rules (STYLE, Roof; evidence 2026-12-27-roof-posts-clouds.jpg)
-- [ ] "world dressing"
+- [x] "world dressing": things the dolls left in their rooms (WORLD §2; evidence 2026-12-27-world-dressing.jpg)
 - [x] "volumetric clouds": wool clouds in the night sky, marched once (ATMOSPHERE §2; evidence 2026-12-27-night-clouds.jpg)
 - [ ] Found on the way: coloured specks in the glow beside the moon when the lens is on (there before the clouds). Not fixed yet.
 - [ ] "global illumination"

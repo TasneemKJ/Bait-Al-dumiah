@@ -1,3 +1,4 @@
+import {dressWorld} from './world-dressing.js';
 import {layRoof,layRidge} from './architecture.js';
 import * as T from 'three';
 import {crescentGeometry} from './resident-effects.js';
@@ -167,6 +168,7 @@ function buildRoom(root,staticRoot,room,lights){
    '#f0d7b7']:room.id==='studio'?['#a798bb','#e5d1ba']:['#a6afbb','#e9d0bc']),true);
  if(room.id==='kitchen')originalTeaSet=kitchen(g);if(room.id==='parlor')parlor(g);
  if(room.id==='studio')studioChair=studio(g);if(room.id==='bedroom')bedroom(g);
+ dressWorld(g,room);
  // Warm little pools of light, kept independent of decorative meshes.
  const light=new T.PointLight(0xffd4a0,1.7,5,2);light.position.set(room.x,room.y+2,-.3);
  light.userData.room=room.id;root.add(light);lights.push(light);

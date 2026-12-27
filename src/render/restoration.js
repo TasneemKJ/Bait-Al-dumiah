@@ -5,7 +5,7 @@ import {compactStatic} from './batching.js';
 
 // Earned arrangements reuse the game's authored furniture and material assets,
 // placed on clear surfaces and corners away from SLOTS, dolls, and existing lamps.
-const arrangements={
+export const arrangements={
  kitchen:[['plant',-1.82,1.03,-1.05,.38],['lamp',1.98,.13,-1.05,.68],['cup',-.92,.77,.28,1.05]],
  parlor:[['plant',-1.96,.13,-.18,.70],['lamp',-.72,.13,.55,.60],['musicbox',.98,.13,.42,.54]],
  studio:[['plant',1.98,.13,-.15,.62],['lamp',.68,.83,-.92,.52],['bear',-1.14,.83,-.56,.58]],
