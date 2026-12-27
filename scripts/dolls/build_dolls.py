@@ -85,7 +85,7 @@ DOLLS = {
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='907262', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='998d55', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, jaw=.48, ears=(1.16, .167, -.056), eye=(.945, .0228), brows=(-.022, 1.12), mouth=(.0002, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
-    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
+    'sami': dict(dress='748391', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
                  mark='95a6b4', button='4c3b33', brow='85594a', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.0065, jaw=.20, eye=(1.0, .0240), high=.0134, rise=.0095, brows=(-.084, 1.40), mouth=(-.0050, 1.20, 1.14), sway=(.55, .4), ears=(1.20, .177, -.069), fore=.190),
 }
@@ -224,21 +224,22 @@ class Part:
     def __init__(self):
         self.v, self.f, self.uv, self.c, self.m, self.n = [], [], [], [], [], {}
 
-    def grid(self, cols, rows, at, mat, dye, uv=(1, 1), wrap=False, shade=None):
-        """A sheet of quads: at(u, v) gives its points, v runs down; `wrap` closes it into a cylinder."""
+    def grid(self, cols, rows, at, mat, dye, uv=(1, 1), wrap=False, shade=None, along=None):
+        """A sheet of quads: at(u, v) gives its points, v runs down; `wrap` closes it into a cylinder; `along(u, v)` moves its columns."""
+        along = along or (lambda u, v: u)
         n0, w = len(self.v), cols if wrap else cols + 1
         for j in range(rows + 1):
             for i in range(w):
-                u, v = i / cols, j / rows
+                u, v = along(i / cols, j / rows), j / rows
                 self.v.append(at(u, v))
                 k = shade(u, v) if shade else 1
-                self.c.append(dye * k if mat != 'linen' else dye * k ** (1 + (.45 if dye[1] < dye[0] * .7 else 1.6) * (1 - np.asarray(dye) / max(dye))) * worn(self.v[-1]))
+                self.c.append(dye * k if mat != 'linen' else dye * k ** (1 + (.45 if dye[1] < dye[0] * .7 else .35 if dye[2] > dye[0] else 1.6) * (1 - np.asarray(dye) / max(dye))) * worn(self.v[-1]))
         for j in range(rows):
             for i in range(cols):
                 a, b = n0 + j * w + i, n0 + j * w + (i + 1) % w
                 self.f.append((a, a + w, b + w, b))
                 q = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
-                self.uv.append([(s / cols * uv[0], (1 - t / rows) * uv[1]) for s, t in q])
+                self.uv.append([(along(s / cols, t / rows) * uv[0], (1 - t / rows) * uv[1]) for s, t in q])
                 self.m.append(mat)
         return self
 
@@ -507,7 +508,8 @@ def weave(u, v, threads=34):
     cross = n_sin(n_floor(x) * 12.99 + n_floor(y) * 78.23) * 91.7
     fleck = cross - n_floor(cross) - .5                                         # no two crossings take the dye alike: this hides the tile
     height = n_max(warp, weft)
-    return height + .9 * slub + .22 * fleck, .800 + .175 * height + 1.25 * slub + .150 * fleck + .052 * dash
+    grain = streaks(u * 2, v * 3) + streaks(v * 2, u * 3 + .37)                # yarn spun thick and thin: short dashes along both threads
+    return .62 * height + .9 * slub + .24 * fleck, .815 + .160 * height + 1.9 * slub + .185 * fleck + .062 * dash + .062 * grain
 
 
 def worn(p):
@@ -2034,24 +2036,35 @@ def creases(at):
     return out
 
 
+@functools.lru_cache(None)
+def crowd(at, v, first, last):
+    """Where the columns of the skirt stand at depth v: close together along each crease, so that a narrow fold is drawn and not smeared."""
+    a, w = np.linspace(first, last, 1400), 1
+    for c, long, deep, drift, turned in creases(at):
+        far = (a - c - drift * v + pi) % TAU - pi - .012 * turned
+        w = w + 2.6 * deep * np.exp(-(far / .045) ** 2) * ease(long + .30, long, v)
+    sums = np.concatenate([[0], np.cumsum(np.broadcast_to(w, a.shape)[1:])])
+    return sums / sums[-1], (a - first) / (last - first)
+
+
 def fold(d, a, v):
     """Gathered cloth: short crisp pleats at the seam, and out of them a few deep creases, each of its own length."""
     sway, at = d['sway']
     fine = sin(a * 37 + sway * 2 * sin(3 * a + at)) * (.7 + .3 * sin(a * 9 + at)) * ease(.30, .02, v)
     broad = (.75 * sin(a * 11 + 1.1 * sin(2 * a + at)) + .25 * sin(a * 19 + at)) * ease(.20, .85, v)
-    wide, fall = .030 + .046 * power(v, .8), 0
+    wide, fall = .020 + .028 * power(v, .8), 0
     for c, long, deep, drift, turned in creases(at):                            # steep on one side, where the cloth folds over, and slow on the other
-        far = ((a - c - drift * v + pi) % TAU - pi) / wide * turned
+        far = ((a - c - drift * v + pi) % TAU - pi) / (wide * (.45 + .55 * ease(long + .18, long - .30, v))) * turned
         if -1.6 < far < 4 and v < long + .2:
             fall += deep * exp(-abs(far * (1.9 if far < 0 else .85)) ** 1.15) * ease(long + .18, long - .22, v)
     fall = min(1.2, fall) * (.55 + .45 * ease(0, .22, v))
-    deep = .34 + .62 * fine + .42 * broad - 1.45 * fall + .24 * crumple(a, d['sway'][0] + .4 * v, at, 1.) * min(1, v * 4)
-    return deep, .0062 * fine + broad * (.0040 + .0100 * power(v, .55)) - .0175 * fall
+    deep = .34 + .62 * fine + .42 * broad - 1.75 * fall + .24 * crumple(a, d['sway'][0] + .4 * v, at, 1.) * min(1, v * 4)
+    return deep, .0062 * fine + broad * (.0040 + .0100 * power(v, .55)) - .0215 * fall
 
 
 def valley(deep, v):
     """Between two pleats the cloth is dark, most where they are drawn together."""
-    return 1 - (.42 - .10 * v) * power(.55 - .75 * deep, 1.4)
+    return 1 - min(.80, (.60 - .14 * v) * power(.55 - .75 * deep, 1.35))
 
 
 def flare(v):
@@ -2095,43 +2108,46 @@ def build_dress(d, torso):
     """A skirt gathered to the bodice, an apron panel of the same cloth on its folds, a sewn garland, lace under the hem."""
     C = {k: rgb(v) for k, v in d.items() if isinstance(v, str) and k != 'face'}
     noor = d is DOLLS['noor']
+    ends, up = (APRON_HEM, 0) if noor else (APRON_HEM + .019, .013)             # Lina's apron is the shorter one
     cage = Part().grid(160, 13, lambda u, v: skirt(d, u * TAU, SEAM_AT - v * (SEAM_AT - HEM)), 'linen', C['dress'],
-                       (1.8 / LINEN_TILE, .40 / LINEN_TILE), True, lambda u, v: valley(fold(d, u * TAU, v)[0], v))
+                       (1.8 / LINEN_TILE, .40 / LINEN_TILE), True, lambda u, v: valley(fold(d, u * TAU, v)[0], v),
+                       lambda u, v: float(np.interp(u, *crowd(d['sway'][1], v, 0, TAU))))
 
     def reach(y):
-        return 1.16 - .26 * (SEAM_AT - y) / (SEAM_AT - APRON_HEM)
+        return 1.16 - .26 * (SEAM_AT - y) / (SEAM_AT - ends)
 
     def apron(s, y, lift=0.):
-        v = clamp((SEAM_AT - y) / (SEAM_AT - APRON_HEM), 0, 1.1)
+        v = clamp((SEAM_AT - y) / (SEAM_AT - ends), 0, 1.1)
         return skirt(d, s * reach(y), y, .0012 + .0085 * power(v, .6) + .0045 * v ** 4 + lift, .85)
 
     def sewn(x, y, lift=.0012):                                                # a place on the apron, x from its middle
         v = (SEAM_AT - y) / (SEAM_AT - HEM)
         r = flare(v) * (1 - d.get('narrow', 0) * v) + .008
         return apron(math.asin(clamp(x / r, -1, 1)) / reach(y), y, lift)
-    front = Part().grid(84, 13, lambda u, v: apron(u * 2 - 1, SEAM_AT - v * (SEAM_AT - APRON_HEM)), 'linen', C['dress'],
-                        (.62 / LINEN_TILE, .36 / LINEN_TILE), shade=lambda u, v: valley(fold(d, (u * 2 - 1) * (1.16 - .26 * v), v)[0], v))
+    front = Part().grid(84, 13, lambda u, v: apron(u * 2 - 1, SEAM_AT - v * (SEAM_AT - ends)), 'linen', C['dress'],
+                        (.62 / LINEN_TILE, .36 / LINEN_TILE), shade=lambda u, v: valley(fold(d, (u * 2 - 1) * (1.16 - .26 * v), v)[0], v),
+                        along=lambda u, v: float(np.interp(u, *crowd(d['sway'][1], v * .904, -1.16 + .26 * v, 1.16 - .26 * v))))
     work = Part()
     roll(work, lambda u: skirt(d, u * TAU, SEAM_AT + .0005, .0004), 72, .0026, C['dress'] * .80, 1.2, True)
     roll(work, lambda u: skirt(d, u * TAU, HEM + .003), 110, .0038, C['dress'], 1.5, True)
-    roll(work, lambda u: apron(u * 2 - 1, APRON_HEM + .003, .0006), 60, .0032, C['dress'])
+    roll(work, lambda u: apron(u * 2 - 1, ends + .003, .0006), 60, .0032, C['dress'])
     for k in (-1, 1):                                                           # the apron's sides are turned too, and cast a line of shade
-        work.grid(3, 16, lambda u, v, k=k: apron(k * (1 + .006 * sin(u * pi)), SEAM_AT - .004 - v * (SEAM_AT - APRON_HEM - .006), .0014 - .0095 * u * min(1, v * 3)),
+        work.grid(3, 16, lambda u, v, k=k: apron(k * (1 + .006 * sin(u * pi)), SEAM_AT - .004 - v * (SEAM_AT - ends - .006), .0014 - .0095 * u * min(1, v * 3)),
                   'linen', C['dress'] * .92, (.05, 2.4))
     lace(work, 132, lambda u, v: skirt(d, u * TAU, HEM + .004 - .046 * v, .0034 + .0020 * v), 40, C['trim'] * 1.08, 3, True)
-    work.stitches(running(lambda x, t: sewn(x, APRON_HEM + .017 + t, .0008), -.205, .205, 30, .0013, C['trim'] if noor else C['seam']))
+    work.stitches(running(lambda x, t: sewn(x, ends + .017 + t, .0008), -.205, .205, 30, .0013, C['trim'] if noor else C['seam']))
     for k in (-.945, .945):
-        work.stitches(running(lambda t, o, k=k: apron(k + o / .26, SEAM_AT - t, .0008), .014, SEAM_AT - APRON_HEM - .018, 22, .0012, C['trim'] if noor else C['seam']))
+        work.stitches(running(lambda t, o, k=k: apron(k + o / .26, SEAM_AT - t, .0008), .014, SEAM_AT - ends - .018, 22, .0012, C['trim'] if noor else C['seam']))
     ink = (C['leaf'], C['petal'], C['heart'])
-    work.stitches(flower(sewn, 0, .398, .031, 8, .0088, C['petal'], C['heart']))
+    work.stitches(flower(sewn, 0, .398 + up, .031, 8, .0088, C['petal'], C['heart']))
     for k in (-1, 1):
-        work.stitches(spray(sewn, [(k * x, y) for x, y in ((.030, .396), (.062, .388), (.098, .396), (.134, .402), (.150, .432), (.146, .468), (.148, .500))],
-                            [(k * .076, .3935, .0150, 6), (k * .136, .404, .0225, 7), (k * .150, .4500 if not noor else .4900, .0140, 6)] +
-                            ([] if noor else [(k * .148, .506, .0070, 4)]), *ink))
+        work.stitches(spray(sewn, [(k * x, y + up) for x, y in ((.030, .396), (.062, .388), (.098, .396), (.134, .402), (.150, .432), (.146, .468), (.148, .500))],
+                            [(k * .076, .3935 + up, .0150, 6), (k * .136, .404 + up, .0225, 7), (k * .150, .4630 if not noor else .4900, .0140, 6)] +
+                            ([] if noor else [(k * .148, .519, .0070, 4)]), *ink))
 
     def back(x, y):                                                             # the opening behind goes on into the skirt
         return skirt(d, pi + x / .2, y, .0010)
-    work.stitches([sew(back, 0, SEAM_AT - .006 - i * .019, 0, SEAM_AT - .023 - i * .019, .0013, C['seam']) for i in range(11)])
+    work.stitches([sew(back, 0, SEAM_AT - .006 - i * .019, 0, SEAM_AT - .023 - i * .019, .0013, C['seam']) for i in range(20)])
     at = (0, WAIST, 0)
     hang(join('Dress', [to_object(cage, 'Skirt', at, 1), to_object(front, 'Apron', at, 1), to_object(work, 'Work', at)]), torso)
 
@@ -2174,11 +2190,11 @@ def build_overalls(d, torso):
 
     def belt(a, y, lift=0.):
         k = (top - y) / (top - low)
-        x, z = .1700 + .0085 * k + .0022 * sin(clamp(k) * pi) + lift + .0070 * gather(a), .1490 + .0050 * k + .0022 * sin(clamp(k) * pi) + lift + .0070 * gather(a)
+        x, z = .1662 + .0090 * k + .0010 * sin(clamp(k) * pi) + lift + .0045 * (1 + gather(a)) * ease(.35, .75, -cos(a)), .1445 + .0050 * k + .0010 * sin(clamp(k) * pi) + lift + .0045 * (1 + gather(a)) * ease(.35, .75, -cos(a))
         return np.array([sin(a) * x, y, cos(a) * z])
-    work.grid(110, 5, lambda u, v: belt(u * TAU, top - v * (top - low), .0030 * min(1, v * 8, (1 - v) * 8)), 'linen', C['dress'], (1.08 / LINEN_TILE, .046 / LINEN_TILE), True)
+    work.grid(110, 5, lambda u, v: belt(u * TAU, top - v * (top - low), .0020 * min(1, v * 8, (1 - v) * 8)), 'linen', C['dress'], (1.08 / LINEN_TILE, .046 / LINEN_TILE), True)
     for y in (top - .008, low + .008):
-        work.stitches(running(lambda s, t, y=y: belt(s, y + t, .0036), -1.45, 1.45, 46, .0010, C['seam']))
+        work.stitches(running(lambda s, t, y=y: belt(s, y + t, .0026), -1.45, 1.45, 46, .0010, C['seam']))
 
     def half(y):
         return .110 + .046 * power((.804 - y) / (.804 - top), 1.5)
@@ -2412,7 +2428,7 @@ def build_arm(name, d, s, root):
     long, m1, m2 = UPPER + end, np.array(hangs), np.array(bends)
 
     def ruck(a, y):                                                             # the cloth rucks up in the crook of the arm, less over the rest
-        return crumple(a, y, 2 + s, 1.) * (.0018 + .0030 * exp(-((y - UPPER) / .050) ** 2))
+        return crumple(a, y, 2 + s, 1.) * (.0024 + .0032 * exp(-((y - UPPER) / .050) ** 2))
 
     def pleat(a, y):
         if boy:
@@ -2439,7 +2455,7 @@ def build_arm(name, d, s, root):
         return local(u * TAU, UPPER + end * v)[:3] + np.array([0, UPPER, 0])
 
     def dark(a, y):
-        return clamp(1 + 70 * min(0, ruck(a, y)) - .26 * max(0, -pleat(a, y)), .5, 1)
+        return clamp(1 + 92 * min(0, ruck(a, y)) - .36 * max(0, -pleat(a, y)), .4, 1)
     top = Part().grid(*((36, 11) if GAME else (48, 15)), lambda u, v: sleeve(u * TAU, -.050 + (UPPER + .086) * v, clamp((-.050 + (UPPER + .086) * v - UPPER - .004) / .032)), 'linen', dye, (.34 / LINEN_TILE, .22 / LINEN_TILE), True,
                       lambda u, v: dark(u * TAU, -.050 + (UPPER + .086) * v))
     n = len(top.v)
@@ -2582,7 +2598,7 @@ def build_leg(name, d, s, root):
 
         height = lambda v: .426 - .261 * v
         leg = Part().grid(64, 26, lambda u, v: leg_cloth(u * TAU, height(v), s, clamp((height(v) - .402) / .024)), 'linen', cloth, (.56 / LINEN_TILE, .27 / LINEN_TILE), True,
-                          shade=lambda u, v: 1 + .42 * min(0, drape(u * TAU, height(v), s)) + .08 * max(0, drape(u * TAU, height(v), s)))
+                          shade=lambda u, v: (1 + .62 * min(0, drape(u * TAU, height(v), s)) + .10 * max(0, drape(u * TAU, height(v), s))) * (.94 - .22 * ease(.40, .22, height(v))))
         side = lambda o, y: leg_cloth(s * pi / 2 + o / .09, y, s) + np.array([s * .0008, 0, 0])
         leg.grid(2, 16, lambda u, v: side((u - .5) * .0030 * s, .392 - .206 * v), 'linen', cloth * .50, (.01, 2))      # the side seam, in the leg's own linen: no second material
         edge = spline([(.0770, -.224), (.0838, -.2235), (.0858, -.236), (.0866, -.260), (.0850, -.277), (.0800, -.2815), (.0750, -.276), (.0720, -.250)])

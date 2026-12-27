@@ -54,6 +54,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 30 | eyes and spectacles | The game's glass eyes were cut short at the outer corner and one saw through the head: whole now, with a test; spectacles with thicker duller wire, hinge blocks, a low round bridge, nose pads and straight arms to the ears | .912 / .919 / .919 / .917 |
 | 31 | ears, and Sami's hair round them | Ears from thin forward shells to full ones that lie along the head, lean back, open towards the face and grow out of the cheek; 5 to 16 pixels further back, as on the sheets; the right ear is now a true mirror; hair is tucked behind them; Sami's side lock runs down to the ear | .910 / .919 / .919 / .916 |
 | 32 | shoulders, sleeves and straps | Shoulders 10 pixels further back and sleeves 17 to 40% deeper seen from the side; Sami's straps broader, further apart, round over the shoulder and straight across the back; bib and buttons 5 pixels higher; an open neck slit; the cuff as wide as its sleeve | .913 / .921 / .920 / .918 |
+| 33 | cloth: folds, weave, denim | Skirt creases drawn narrow and dark by crowding the same columns along each fold (spread of light 35 to 54 and 59, sheets 58 and 62); linen with uneven yarn; denim darker, greyer in the shade; waistband flat to the shirt; Lina's apron shorter; the back seam runs to the hem | .912 / .921 / .920 / .918 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
