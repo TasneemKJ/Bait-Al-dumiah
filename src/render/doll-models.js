@@ -11,9 +11,9 @@ const bytes=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
 const whole=text=>new Uint16Array(bytes(text).buffer),signed=text=>new Int8Array(bytes(text).buffer);
 // How thin the bisque is at a place on the face: most at the tip of the nose, then the cheeks and the chin.
 const near=(x,y,sx,sy)=>Math.exp(-((x/sx)**2)-((y/sy)**2));
-function thinness(at){
+function thinness(at,lift=0){
  const out=new Float32Array(at.length/3);
- for(let i=0;i<out.length;i++){const x=Math.abs(at[i*3]),y=at[i*3+1]+NECK-HEAD_AT[1];
+ for(let i=0;i<out.length;i++){const x=Math.abs(at[i*3]),y=at[i*3+1]+NECK-HEAD_AT[1]-lift;
   out[i]=at[i*3+2]<.01?.12:Math.min(1,.12+.42*near(x,y+.107,.022,.020)+.66*near(x-.104,y+.135,.052,.050)+
    .34*near(x,y+.205,.040,.022))}
  return out;
@@ -27,7 +27,7 @@ export function partGeometry(part){
  set('uv',part.uv?Float32Array.from(whole(part.uv),v=>v/65535*part.tile):new Float32Array(n*2),2);
  set('color',Float32Array.from(bytes(part.dye),v=>(v/255)**2.2),3);
  g.setIndex(new T.BufferAttribute(whole(part.index),1));
- if(part.stuff==='face')set('aThin',thinness(at),1);
+ if(part.stuff==='face')set('aThin',thinness(at,part.lift),1);
  const shapes=Object.entries(part.shapes??{});
  if(shapes.length){g.morphTargetsRelative=true;g.morphAttributes.position=shapes.map(([name,{most,step}])=>{
   const a=new T.BufferAttribute(Float32Array.from(signed(step),v=>v/127*most),3);a.name=name;return a})}

@@ -8,4 +8,5 @@ export const HAND_REST=1.05;                         // a resting hand is turned
 export const LEG_X=.098,HIP=.40,KNEE=.342,WAIST=.655,NECK=.895;
 export const HEAD_AT=[0,1.119,.028];                 // the middle of the head; the face is measured from here
 export const EYE=[.0755,-.0570],LIPS=-.157;
+export const LIFT={lina:.022,noor:.017,sami:.004};    // how much higher each face sits under the hair
 export const DOLL_SKIN=0xefbf9e;                     // the painted portrait in the house shows them in this one colour

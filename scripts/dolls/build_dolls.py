@@ -78,13 +78,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
-                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.04, sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.14, sway=(.55, .4), ears=1.18, fore=.190),
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -635,10 +635,10 @@ def face_paint(d, n=2048):
     # nose: a warm flush, as thin bisque lets light through; the shade under the ball and round the wings is orange, never grey; two small nostrils
     p, w = a / d['nose'], .134 + (v - .134) / d['nose']
     over(.30 * np.exp(-(p / .17) ** 2 - ((w - .315) / .075) ** 2), 'ea9c80')
-    over(.75 * np.exp(-(p / .19) ** 4 - ((w - .376 + .6 * p * p) / .050) ** 2), 'ffab84')
-    wing = np.hypot((p - .118) / .070, (w - .348) / .066)
-    over(.38 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
-    over(.92 * np.exp(-(((p - .078) / .036) ** 2 + ((w - .378 + .15 * (p - .078)) / .017) ** 2) ** 1.2), '6a2718')
+    over(.88 * np.exp(-(p / .19) ** 4 - ((w - .362 + 1.6 * p * p) / .060) ** 2), 'ffa57e')
+    wing = np.hypot((p - .108 * d['wings']) / .068, (w - .312) / .064)
+    over(.30 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
+    over(.72 * np.exp(-(((p - .072) / .023) ** 2 + ((w - .362 + .45 * (p - .072)) / .012) ** 2) ** 1.2), '8a3c28')
     # lips: the upper one darker, for it lies in its own shade; no outline
     ax, lift = a, y / RULER - LIPS / RULER - MOUTH[0](a)
     high, low, inside = MOUTH[1](a) * (a < .225), MOUTH[2](a) * (a < .214), glide(.276, .190, a)
@@ -942,8 +942,9 @@ LEVELS = dict(chx=.1040, chy=-.1420, chs=.0500, socket=.0130, brow=.0020, pad=.0
               muy=-.1420, muw=.0320, muu=.0165, mud=.0240, phil=.0013, lipw=.0400, uph=.0140, up=.0026, lo=.0042,
               part=.0020, corner=.0006, chin=.0010, chw=.0300, smile=.0008)
 # The nose, measured on the three sheets from the front and the side: a round button that stands .022 out, turned up a little, cut in sharply
-# underneath, with a small round wing on each side. Its root is at NOSE_ROOT; a doll's `nose` makes the whole of it larger or smaller.
-NOSE_ROOT, BUTTON, WING = -.078, (-.0240, .0220, .0185, .0162, .0172), (.0218, -.0318, .0090, .0066)
+# underneath, with a small round wing on each side. Its root is at NOSE_ROOT; a doll's `nose` makes the whole of it larger or smaller, `tip`
+# brings the button out, `wings` sets the two wings apart: Lina's is full and round, Noor's narrow and pert, Sami's stands out the most.
+NOSE_ROOT, BUTTON, WING = -.078, (-.0208, .0196, .0205, .0190, .0226), (.0196, -.0262, .0090, .0070)
 FOREHEAD = .166
 
 
@@ -978,11 +979,11 @@ def sculpt(d, x, y):
     z = z + q['muz'] * form(x, v, q['muw'], np.where(v > 0, q['muu'], q['mud'])) + q['chin'] * d['chin'] * form(x, y + .200, q['chw'], .014)
     u, v = a / d['nose'], (y - NOSE_ROOT) / d['nose']                                                    # the nose, in its own size
     at, wide, over, under, high = BUTTON
-    z = z + d['nose'] * high * np.exp(-np.hypot(u / wide, (v - at) / np.where(v > at, over, under)) ** np.where(v > at, 2.6, 2.6))
+    z = z + d['nose'] * d['tip'] * high * np.exp(-np.hypot(u / wide, (v - at) / np.where(v > at, over, under)) ** np.where(v > at, 2.6, 2.6))
     z = z + d['nose'] * .0030 * np.exp(-(u / .0190) ** 2 - ((v + .006) / .0170) ** 2)                   # the low bridge runs into it
     out, at, wide, high = WING
-    z = z + d['nose'] * high * np.exp(-np.hypot((u - out) / wide, (v - at) / wide) ** 2.5)
-    z = z - .0034 * form(u - .0118, v + .0385, .0050, .0032) - .0040 * form(x, y + .046, .028, .020)     # nostrils; the dip between the eyes
+    z = z + d['nose'] * high * np.exp(-np.hypot((u - out * d['wings']) / wide, (v - at) / wide) ** 2.5)
+    z = z - .0034 * form(u - .0112, v + .0362, .0046, .0030) - .0040 * form(x, y + .046, .028, .020)     # nostrils; the dip between the eyes
     v = y - (-.1205 + LIPS + q['uph']) / 2                                                      # the groove above the lip
     z = z + q['phil'] * (.7 * form(a - .0085, v, .0050, .0090) - form(x, v, .0050, .0090))
     z = z - q['corner'] * form(a - q['lipw'] - .002, y - LIPS - .0005, .0075, .0075)
@@ -1106,12 +1107,15 @@ LID = [(.90, -.0085, -.0085), (.95, -.0040, -.0040), (.985, -.0010, -.0015), (1.
        (1.50, .0004, .0003), (1.70, .0002, .0002), (1.90, -.0002, -.0002), (2.05, -.0016, -.0016)]    # from the glass outwards: upper lid with the fold above it, lower lid
 
 
+LIFTED = [0]                                # how far the finished face has been raised (raise_face)
+
+
 def in_face(me):
     """Every corner of the finished head in the units of the tables above."""
     co = np.empty(len(me.vertices) * 3, np.float32)
     me.vertices.foreach_get('co', co)
     co = co.reshape(-1, 3) / SIZE
-    return np.stack([co[:, 0] - HEAD_AT[0] + NECK[0], co[:, 2] + NECK[1] - HEAD_AT[1], -co[:, 1] - HEAD_AT[2]], 1) / HEAD
+    return np.stack([co[:, 0] - HEAD_AT[0] + NECK[0], co[:, 2] + NECK[1] - HEAD_AT[1] - LIFTED[0], -co[:, 1] - HEAD_AT[2]], 1) / HEAD
 
 
 def round_the_eyes(p):
@@ -1707,7 +1711,7 @@ def build_hair(name, d, head):
 
 def build_glasses(surface, head):
     """Thin round brass: a torus for each eye, a bridge, two arms over the ears."""
-    z, objects, rest = surface(0, EYE[1] - .012) + .013, [], Part()
+    z, objects, rest = surface(0, EYE[1] + .016) + .0045, [], Part()
     for s in (-1, 1):
         bpy.ops.mesh.primitive_torus_add(major_radius=.0600 * HEAD * SIZE, minor_radius=.0029 * HEAD * SIZE, major_segments=48, minor_segments=8,
                                          rotation=(pi / 2, 0, s * .20))
@@ -2379,6 +2383,22 @@ def stuffs(bakery, d):
         b.inputs['Specular IOR Level'].default_value = .12                      # its window light is painted; the room adds a little life
 
 
+def raise_face(d, head):
+    """On the sheets the face sits higher under the hair: everything up to the brows goes up by `lift`, the crown keeps its place."""
+    LIFTED[0], brow = d['lift'], HEAD_AT[1] + .02
+    crown = max(q for o in head.children if o.name == 'Hair' for q in np.percentile([v.co.z / SIZE for v in o.data.vertices], [99])) + HEAD_AT[1]
+    everything = [head, *head.children_recursive]
+    for o in everything:
+        at = np.array(o['pivot'], float)
+        if o is head or o.name.startswith('Hair'):
+            for v in o.data.vertices:
+                v.co.z += SIZE * d['lift'] * clamp((crown - (v.co.z / SIZE + at[1])) / (crown - brow), 0, 1)
+        else:
+            o['pivot'] = [at[0], at[1] + d['lift'], at[2]]
+    for o in everything[1:]:
+        o.location = blender(np.array(o['pivot'], float) - np.array(o.parent['pivot'], float))
+
+
 def build(name, out):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     del_keys.clear()
@@ -2394,6 +2414,7 @@ def build(name, out):
         build_hair(name, d, head)
         if name == 'sami':
             build_glasses(surface, head)
+        raise_face(d, head)
         for s in (1, -1):
             build_arm(name, d, s, root)
             build_leg(name, d, s, root)
@@ -2561,7 +2582,7 @@ def write_game(name, d, out, bakery):
             p, t, q, c = co[v[first]], t[first], q[first], dye[v[first], :3]
             low, wide = p.min(0), np.maximum(np.ptp(p, 0), 1e-6)
             tall = max(1., float(t.max()))
-            part = dict(node=o.name, stuff=me.materials[m].name.split('.')[0], count=len(p), low=[round(float(i), 6) for i in low],
+            part = dict(node=o.name, stuff=me.materials[m].name.split('.')[0], lift=d['lift'], count=len(p), low=[round(float(i), 6) for i in low],
                         size=[round(float(i), 6) for i in wide], tile=round(tall, 5), index=packed(index, '<u2'), at=packed(np.round((p - low) / wide * 65535), '<u2'),
                         normal=packed(q, 'i1'), dye=packed(np.round(np.clip(c, 0, 1) ** (1 / 2.2) * 255), 'u1'))
             assert len(p) < 65536, (o.name, len(p))

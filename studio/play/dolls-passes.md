@@ -30,6 +30,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 6 | hair laid in strands | the fur edge is gone: fewer and shorter tufts, strands with light and dark bands (contrast .047 to .061, sheet .070), Sami's fringe off his glasses and his bare notch narrower, Lina's stray hooks removed, larger ears turned outwards | .914 / .916 / .907 / .913 |
 | 7 | the faces: nose, brows, lips, glass | the nose is a small soft ball without the grey shelf under it, brows fuller at the nose, a fuller lower lip, glass almost black with a warm foot, skin a step less orange (forehead Lina d9b4a1 to sheet cfaf9a, Noor d9b4a0 to d6b5a0) | .914 / .916 / .907 / .913 |
 | 8 | the noses | the owner: 'Fix the noses make them match the pictures'. Sculpted anew from the three sheets, front and side: a round button that stands out and turns up a little, cut in under the ball, round wings, small warm nostrils, a dip between the eyes, the upper lip set back; Sami's a seventh larger, as drawn | .914 / .916 / .908 / .913 |
+| 9 | The face under the hair, three noses | Lina's and Noor's faces raised to the sheet; the nose rounder, higher, further out, each doll her own; Sami's spectacles seated behind the tip | .914 / .911 / .908 / .911 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·
