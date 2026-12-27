@@ -55,7 +55,7 @@ TAU, sin, cos, pi, exp = math.tau, math.sin, math.cos, math.pi, math.exp
 # a third of her (HEAD = 1.19 gives a 1 : 2.5 toddler). Everything is multiplied by SIZE at the very end.
 SIZE = .90
 WAIST, SEAM_AT, HEM, APRON_HEM, DEEP = .655, .682, .288, .326, .895       # the torso's pivot; where the skirt is gathered, and ends
-SHOULDER, UPPER, FORE = (.135, .815), .158, .152
+SHOULDER, UPPER, FORE = (.135, .815, -.022), .158, .152
 ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.30     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
 HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
@@ -2181,17 +2181,17 @@ def build_overalls(d, torso):
         work.stitches(running(lambda s, t, y=y: belt(s, y + t, .0036), -1.45, 1.45, 46, .0010, C['seam']))
 
     def half(y):
-        return .110 + .046 * power((.794 - y) / (.794 - top), 1.5)
+        return .110 + .046 * power((.804 - y) / (.804 - top), 1.5)
 
     def bib(u, v):
-        y = .794 - (.794 - top + .006) * v
+        y = .804 - (.804 - top + .006) * v
         return on_chest((u * 2 - 1) * half(y), y, .0070 - .0055 * power(abs(u * 2 - 1), 14))
     work.grid(24, 10, bib, 'linen', C['dress'], (.24 / LINEN_TILE, .17 / LINEN_TILE))
-    roll(work, lambda u: on_chest((u * 2 - 1) * .109, .792, .0050), 24, .0034, C['dress'])
+    roll(work, lambda u: on_chest((u * 2 - 1) * .109, .802, .0050), 24, .0034, C['dress'])
     front = lambda x, y, lift=.0082: on_chest(x, y, lift)
-    work.stitches(running(lambda x, t: front(x, .784 + t), -.104, .104, 26, .0010, C['seam']))
+    work.stitches(running(lambda x, t: front(x, .794 + t), -.104, .104, 26, .0010, C['seam']))
     for k in (-1, 1):
-        work.stitches(running(lambda t, o, k=k: front(k * (half(.794 - t) - .011) - o, .794 - t), .012, .165, 21, .0010, C['seam']))
+        work.stitches(running(lambda t, o, k=k: front(k * (half(.804 - t) - .011) - o, .804 - t), .012, .175, 22, .0010, C['seam']))
 
     def lip(x):                                                                 # the pocket's lower edge comes to a blunt point
         return .632 + .026 * power(abs(x) / .077, 1.1)
@@ -2221,9 +2221,9 @@ def build_overalls(d, torso):
     work.stitches([sew(on_seat, x, y, x_, y_, .0012, C['seam']) for (x, y), (x_, y_) in
                    [((.030, .566 - i * .016), (.030, .556 - i * .016)) for i in range(6)] + [((.029, .470), (.022, .458)), ((.018, .454), (.008, .447))]])
     for k in (-1, 1):                                                           # from the button on the bib over the shoulder, across his back, to the other hip
-        rest = [(k * .092, .766, 1, .0030), (k * .094, .792, 1, .0050), (k * .097, .822, 1, .0100), (k * .098, .848, 1, .0110)]
-        over = [(k * .094, .846, -1, .0110), (k * .080, .812, -1, .0110), (k * .044, .766, -1, .0120), (k * .004, .720, -1, .0135 if k > 0 else .0095),
-                (-k * .040, .667, -1, .0120), (-k * .074, .618, -1, .0170), (-k * .090, .585, -1, .0190)]
+        rest = [(k * .099, .776, 1, .0030), (k * .102, .800, 1, .0050), (k * .107, .828, 1, .0100)]
+        over = [(k * .094, .848, -1, .0100), (k * .064, .812, -1, .0095), (k * .030, .771, -1, .0100), (k * .001, .736, -1, .0135 if k > 0 else .0090),
+                (-k * .050, .672, -1, .0120), (-k * .080, .622, -1, .0170), (-k * .092, .585, -1, .0190)]
 
         def outwards(p):                                                        # square to his chest at this place, a little flatter over the shoulder
             def f(q):
@@ -2236,14 +2236,14 @@ def build_overalls(d, torso):
         def lay(x, y, way, lift):
             p = on_chest(x, y) * np.array([1, 1, way])
             return p + outwards(p) * lift
-        line = spline([lay(*q) for q in rest] + [np.array([k * .097, .8690, 0]) + np.array([k * .5, .85, 0]) * .0110] + [lay(*q) for q in over])
+        line = spline([lay(*q) for q in rest] + [np.array([k * .108, .8790, -.004])] + [lay(*q) for q in over])
 
         def strap(v, off, lift=0.):
             p, along = line(v), unit(line(min(1, v + .01)) - line(max(0, v - .01)))
             out = outwards(p)
             side = unit(np.cross(along, out))
             return p + side * off + unit(np.cross(side, along)) * lift
-        broad = lambda v: .0205 * (1 - .9 * ease(.978, 1.004, v))                # the end behind is cut to a blunt point
+        broad = lambda v: .0240 * (1 - .9 * ease(.978, 1.004, v))                # the end behind is cut to a blunt point
         for face, rise in ((1, .0016), (-1, -.0012)):
             n = len(work.f)
             work.grid(52, 4, lambda u, v: strap(u, (v * 2 - 1) * broad(u), rise * (1 - (v * 2 - 1) ** 6)), 'linen', C['dress'] * (1 if face > 0 else .7), (.46 / LINEN_TILE, .043 / LINEN_TILE))
@@ -2252,10 +2252,10 @@ def build_overalls(d, torso):
                 flip = np.dot(np.cross(b - a, c - a), a - np.array([a[0] * .6, .74, 0])) < 0
             if flip == (face > 0):
                 work.f[n:], work.uv[n:] = [f[::-1] for f in work.f[n:]], [q[::-1] for q in work.uv[n:]]
-        for o in (-.0160, .0160):
+        for o in (-.0192, .0192):
             work.stitches([(strap(i / 56, o, .0020), strap((i + .56) / 56, o, .0020), unit(strap(i / 56, 0, 1) - strap(i / 56, 0)), .0010, C['seam']) for i in range(3, 54)])
-        button(work, front(k * .092, .770, .0105), np.array([k * .12, .05, 1]), .0148, C['button'])
-        work.stitches([sew(front, k * .093, .756, k * .094, .744, .0016, C['trim'])])                                   # the loop that holds it
+        button(work, front(k * .099, .781, .0105), np.array([k * .12, .05, 1]), .0168, C['button'])
+        work.stitches([sew(front, k * .100, .765, k * .101, .753, .0016, C['trim'])])                                   # the loop that holds it
         button(work, strap(.945, 0, .0028), strap(.945, 0, 1) - strap(.945, 0), .0148, C['button'])
     neckline(work, .014)
     hang(join('Overalls', [to_object(soft, 'Seat', at, 1), to_object(work, 'Work', at)]), torso)
@@ -2278,11 +2278,12 @@ def build_torso(name, d, root):
                                             cos(u * TAU) * (.0685 + .0075 * v + .0030 * sin(v * pi))]), 'linen', cloth, (3.4, .17), True)
     front = lambda x, y, lift=.0012: on_chest(x, y, lift)
     if boy:                                                                     # a slit at the neck, held by one button
-        work.grid(6, 5, lambda u, v: front((u * 2 - 1) * .0085 * (1 - v) ** .8, .884 - .026 * v, .0016 + .0012 * (1 - v)), 'linen', cloth * .30, (.05, .1))
+        slit = lambda x, y, lift: front(x, y, lift) + np.array([0, 0, .0040 * ease(.868, .888, y)])       # it lies over the band at the neck
+        work.grid(6, 6, lambda u, v: slit((u * 2 - 1) * .0110 * (1 - v) ** .9, .8930 - .032 * v, .0020), 'bisque', C['skin'] * .62)
         for k in (-1, 1):
-            work.grid(8, 3, lambda u, v, k=k: front(k * (.0090 * (1 - u) ** .8 + .0030 * v), .886 - .028 * u, .0018 + .0022 * sin(v * pi)), 'linen', cloth * 1.04, (.1, .03))
-            work.stitches([sew(front, k * .017, .868 - i * .0105, k * .017, .862 - i * .0105, .0009, cloth * .66) for i in range(8)])
-        button(work, front(0, .8460, .0024), np.array([0, .45, 1]), .0110, rgb('b5a58d'))
+            work.grid(10, 4, lambda u, v, k=k: slit(k * (.0104 * (1 - u) ** .9 + .0060 * (v if k < 0 else 1 - v)), .8936 - .034 * u, .0014 + .0030 * sin(v * pi) ** .7), 'linen', cloth * 1.03, (.1, .03))
+            work.stitches([sew(front, k * .0185, .866 - i * .0105, k * .0185, .860 - i * .0105, .0009, cloth * .66) for i in range(8)])
+        button(work, front(0, .8490, .0026), np.array([0, .45, 1]), .0118, rgb('b5a58d'))
         neckline(work, .014)
         return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
 
@@ -2402,7 +2403,7 @@ def build_arm(name, d, s, root):
     """Rotation zero is the relaxed pose: hanging a little out, the elbow a little bent, the hand beside the skirt, its thumb to the front."""
     boy = name == 'sami'
     dye, skin = rgb(d['shirt' if boy else 'dress']), rgb(d['skin'])
-    word, shoulder = 'Left' if s > 0 else 'Right', (s * SHOULDER[0], SHOULDER[1], 0)
+    word, shoulder = 'Left' if s > 0 else 'Right', (s * SHOULDER[0], SHOULDER[1], SHOULDER[2])
     hangs = turn(z=s * ARM_OUT, at=shoulder)
     bends = hangs @ turn(x=ELBOW[0], z=s * ELBOW[1], at=(0, -UPPER, 0))
     fore_long, stout = d.get('fore', FORE), 1.24 if boy else 1.06
@@ -2423,7 +2424,8 @@ def build_arm(name, d, s, root):
         r = .0575 * power(sin(clamp((y + .050) / .065) * pi / 2), .55) + .0010
         r += (.0010 if boy else .0075) * ease(.02, UPPER + .02, y) - (0 if boy else .0290 * ease(long - .050, long, y) ** 1.4)
         r += ruck(a, y) * ease(-.04, .02, y) * (1 if boy else ease(long, long - .03, y)) + .0024 * pleat(a, y)
-        return np.array([sin(a) * r, -y, cos(a) * r * .97 + .006 * ease(UPPER, long, y), 1.])
+        deep = 1.26 + .22 * ease(UPPER, .02, y) if boy else 1.10 + .09 * ease(UPPER, .02, y)        # seen from the side a sleeve is broader than from the front
+        return np.array([sin(a) * r, -y, cos(a) * r * deep + .006 * ease(UPPER, long, y), 1.])
 
     def sleeve(a, y, tuck=0.):                                                  # both halves lie on this one bent surface: at rest no seam shows
         p, k = local(a, y), ease(UPPER - .050, UPPER + .050, y)                 # `tuck`: a hidden end turns in, so that a bent elbow stays round
@@ -2466,7 +2468,7 @@ def build_arm(name, d, s, root):
         def turned(u, v):
             a, (r, y, *_) = u * TAU, edge(v)
             r += .0016 * sin(a * 3 + s) + crumple(a, y, 7 + s, .0012)
-            return np.array([sin(a) * r, y + .0030 * sin(a + s), cos(a) * r * .97 + .004])
+            return np.array([sin(a) * r, y + .0030 * sin(a + s), cos(a) * r * 1.27 + .005])
         cuff.grid(44, 14, turned, 'linen', dye * 1.03, (.40 / LINEN_TILE, .13 / LINEN_TILE), True)
     else:
         roll(cuff, lambda u: lower(u, .985) * np.array([1.05, 1, 1.05]), 36, .0034, dye, 2.0, True)

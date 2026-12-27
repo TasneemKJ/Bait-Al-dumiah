@@ -58,7 +58,7 @@ test('the game moves them at the joints Blender gave them',()=>{const script=rea
  has('HEAD, HEAD_AT = 1.0, (0, 1.119, .028)');assert.deepEqual(M.HEAD_AT,[0,1.119,.028]);
  for(const [id,q] of Object.entries(M.LIFT))assert.ok(new RegExp(`'${id}': dict\\([^)]*?lift=\\${String(q).slice(1)},`,'s').test(script),id+' face lift');
  for(const id of WHO){const {nodes}=dollFile(id);assert.deepEqual(nodes.Head.at,[0,M.NECK,0]);
-  near(nodes.LeftArm.at[0],M.SHOULDER[0],1e-4,'shoulder');const reach=nodes.LeftHand.at.map((x,i)=>x-nodes.LeftForearm.at[i]);near(Math.hypot(...reach),Math.hypot(M.FORES[id]??M.FORE,.01),2e-3,id+' forearm');
+  near(nodes.LeftArm.at[0],M.SHOULDER[0],1e-4,'shoulder');near(nodes.LeftArm.at[2],M.SHOULDER[2],1e-4,'shoulder, how far back');const reach=nodes.LeftHand.at.map((x,i)=>x-nodes.LeftForearm.at[i]);near(Math.hypot(...reach),Math.hypot(M.FORES[id]??M.FORE,.01),2e-3,id+' forearm');
   near(nodes.LeftLeg.at[1],M.HIP,1e-4,'hip');near(nodes.RightShin.at[1],M.KNEE,1e-4,'knee')}
 });
 test('a big head on a small body; eyes low and wide, a small mouth',t=>{const {view}=house(t);

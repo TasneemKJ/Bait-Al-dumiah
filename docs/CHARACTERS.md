@@ -59,7 +59,7 @@ models and paints all three; the differences are data (`DOLLS` in that script). 
 <!-- check: src/render/doll-models.js :: // The dolls are made in Blender (scripts/dolls/build_dolls.py --game) and come as one small JSON each beside a handful -->
 - **Size:** two and a half heads tall, 1.33 in her own units, shown at 0.90. The script and the game share one set of joints
   (`src/render/doll-measures.js`); a test holds the two together.
-<!-- check: src/render/doll-measures.js :: export const SHOULDER=[.135,.815],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist -->
+<!-- check: src/render/doll-measures.js :: export const SHOULDER=[.135,.815,-.022],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist -->
 - **Bisque:** matte unglazed porcelain (roughness 0.8, the owner's number), a faint sheen on the face; blush, lips, lashes and brows painted into the skin in thin layers. Ears have their own surface that does not shine.
 <!-- check: src/render/doll-materials.js ::  bisque:()=>({roughness:.8}), -->
 - **Skin lets light in** (`src/render/translucent.js`, v1.1): red goes furthest, then green, then blue, so the edge between light

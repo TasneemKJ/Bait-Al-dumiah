@@ -18,7 +18,7 @@ function fill(parent,id,node){
 const at=(id,node)=>dollModel(id).nodes[node].at;
 
 function arm(body,id,sign){
- const side=sign>0?'Left':'Right',upper=group(body,'upper-arm',sign*SHOULDER[0],SHOULDER[1],0);
+ const side=sign>0?'Left':'Right',upper=group(body,'upper-arm',sign*SHOULDER[0],SHOULDER[1],SHOULDER[2]);
  fill(upper,id,side+'Arm');const fore=upper.forearm=group(upper,'articulated-forearm',0,-UPPER,0);
  fill(fore,id,side+'Forearm');
  upper.hand=group(fore,'articulated-hand',0,-(FORES[id]??FORE),.010);fill(upper.hand,id,side+'Hand');

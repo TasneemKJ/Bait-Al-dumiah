@@ -1,7 +1,7 @@
 // The build of the dolls, in house units above the soles. scripts/dolls/build_dolls.py cuts and sews them to the same
 // numbers (tests/heirloom-dolls-2026-12-27.test.mjs holds the two together), so the game can move what Blender made.
 export const SMALL=.90;                              // she stands two and a half heads tall (owner, 2026-12-27)
-export const SHOULDER=[.135,.815],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist
+export const SHOULDER=[.135,.815,-.022],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist
 export const FORES={sami:.190}; // on his sheet the hand hangs below the hip
 export const ARM_REST=.54,ELBOW_REST=[-.24,-.32];    // how far a resting arm hangs out; its elbow, forward and inward
 export const HAND_REST=1.30;                         // a resting hand is turned with its thumb to the front
