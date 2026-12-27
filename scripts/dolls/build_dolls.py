@@ -229,7 +229,7 @@ class Part:
             for i in range(w):
                 u, v = i / cols, j / rows
                 self.v.append(at(u, v))
-                self.c.append(dye * (shade(u, v) if shade else 1))
+                self.c.append(dye * (shade(u, v) if shade else 1) * (worn(self.v[-1]) if mat == 'linen' else 1))
         for j in range(rows):
             for i in range(cols):
                 a, b = n0 + j * w + i, n0 + j * w + (i + 1) % w
@@ -443,8 +443,8 @@ def n_colour(three):
     return n.outputs[0]
 
 
-def weave(u, v, threads=44):
-    """Washed linen: fine threads over one and under one, some thicker than others, pale and dark streaks along both ways.
+def weave(u, v, threads=34):
+    """Washed linen: fine threads over one and under one, some thicker than others, each crossing dyed a little unlike the next.
     Whole numbers of waves, so the tile repeats."""
     x, y = u * threads + .16 * n_sin(v * TAU * 3), v * threads + .16 * n_sin(u * TAU * 2 + 1)
     fx, fy = x - n_floor(x), y - n_floor(y)
@@ -456,9 +456,23 @@ def weave(u, v, threads=44):
     def streak(along, across, seed):                                            # a thick thread shows for a while, then goes under
         thread = n_sin(n_floor(across) * 2.39 + seed) * n_sin(n_floor(across) * 5.13 + seed * 2)
         return thread * (.55 + .45 * n_sin(along * TAU * 2 + n_floor(across) * 1.9 + seed))
-    slub = .085 * streak(u, y, 1.) + .060 * streak(v, x, 2.5) + .020 * n_sin(u * TAU * 3 + 2 * n_sin(v * TAU * 2)) * n_sin(v * TAU * 5 + 1)
+    slub = .040 * streak(u * 2, y, 1.) + .032 * streak(v * 3, x, 2.5)
+
+    def streaks(along, across):                                                 # washed-out dashes that run with the threads
+        return sum(n_sin(across * TAU * many + 1.7 * n_sin(along * TAU * long + many) + many * 1.3) * n_sin(along * TAU * (long + 1) + many * 2.1 + 1.2 * n_sin(across * TAU * 5 + long))
+                   for many, long in ((13, 2), (19, 3), (29, 1)))
+    dash = streaks(u, v) * .62 + streaks(v, u) * .45
+    cross = n_sin(n_floor(x) * 12.99 + n_floor(y) * 78.23) * 91.7
+    fleck = cross - n_floor(cross) - .5                                         # no two crossings take the dye alike: this hides the tile
     height = n_max(warp, weft)
-    return height + .5 * slub, .905 + .095 * height + 1.25 * slub
+    return height + .9 * slub + .22 * fleck, .800 + .175 * height + 1.25 * slub + .150 * fleck + .052 * dash
+
+
+def worn(p):
+    """Washed and handled linen is paler here and darker there, in soft patches of every size."""
+    x, y, z = p
+    q = sin(x * 31 + 1.9 * sin(y * 23 + 1) + z * 17) + .8 * sin(y * 47 - 2.1 * sin(x * 29 + z * 19) + 2) + .6 * sin((x + y) * 83 + 1.5 * sin(z * 61 + y * 37)) + .5 * sin(y * 131 + 2 * sin(x * 97))
+    return 1.02 + .042 * q
 
 
 def fibres(wide, high, strands, seed, loops):
@@ -2397,7 +2411,7 @@ def stuffs(bakery, d):
     MATERIALS.clear()
     MATERIALS.update(
         face=finished('face', .44, i['linen'], i['linen-relief']), bisque=finished('bisque', .58), strand=finished('strand', .60),
-        linen=finished('linen', .96, i['linen'], i['linen-relief'], .7),
+        linen=finished('linen', .96, i['linen'], i['linen-relief'], 1.),
         wool=finished('wool', .74, i['wool'], i['wool-relief'], .7, sheen=np.clip(rgb(d['hair']) * .45, 0, 1)),
         lock=finished('lock', .74, i['lock'], i['lock-relief'], 1., alpha='cut', sheen=np.clip(rgb(d['hair']) * .45, 0, 1)),
         wisp=finished('wisp', .85, i['wisp'], alpha='soft'), down=finished('down', .95, i['down'], alpha='soft'), halo=finished('halo', 1, i['halo'], alpha='soft'),
