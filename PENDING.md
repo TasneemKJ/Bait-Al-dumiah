@@ -133,5 +133,19 @@
     a pattern lies level with its face.
   - Cost on this Mac, old and new in turn, 4 times each: no difference to be seen (about 5.7 and 5.4 ms a frame for the whole house); about 0.02 s more, once, at load (in node).
     JavaScript 394 of 500 KiB. A real iPhone: NOT ASSESSED.
+- [x] Roughness map (owner, 2026-12-27: "Apply roughness map"). In the game: a map for the floor and courtyard tiles (smooth face, dry joint), and baked
+  patches of shine on brass, wood, paint, stone and plaster. STYLE.md v1.3. Gate: tests/roughness-2026-12-27.test.mjs, failing on the old code; 11 planted
+  faults caught (one of them by the relief test). Evidence: studio/play/evidence/2026-12-27-roughness-*.
+  - /better: pro = looks first at what the light can show; raw = the game's own lights, camera and tile drawing; methods = shine from the same drawing as colour
+    and relief, baked at load; proof = blind runs with the order swapped, a count of changed pixels, frame cost.
+  - Measured first: every surface made fully dry, or very polished, changes 1 to 2% of the pixels by more than 6 of 255. There is nothing in the scene to reflect.
+  - Devil's advocate: it cannot be seen. True: two blind runs each on a quiet and a bolder version, "no difference I can see" in every pair (7 and 7, 7 and 7;
+    7 and 7, 7.5 and 7.5). Stopped: two tries used (W14). The quiet one is kept; the bolder one put streaks on the wooden base at night.
+  - Fixed on the way: brass was dullest where it was brightest; now tarnish is dark and dull.
+  - Audit (A9): colours, dolls, lights, shapes, words and panels untouched. A window to reflect was tried in a test picture only: the brass gained a little, the floor went pale.
+  - Cost on this Mac, old and new in turn, 3 times each: none to be seen (3.4 ms a frame both). A real iPhone: NOT ASSESSED.
+  - Two readers of the code found no fault in it, and gaps in the test; closed.
+  - Retro: slow = a first fault check that never ran the test (zsh reads $T as one word) and said "caught" six times: a control run on the unbroken code comes first;
+    tokens = reading the render files again; lesson = STYLE.md section 4: ask what the light can show before making a map for it.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

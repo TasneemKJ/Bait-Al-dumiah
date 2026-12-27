@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {reliefFor} from './surface-relief.js';
+import {reliefFor,roughFor} from './surface-relief.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -52,18 +52,20 @@ export const noiseTile=()=>(tiles??=bake())[0],noiseSlopes=()=>(tiles??=bake())[
 export const NOISE_READ=`uniform sampler2D nzMap;vec4 nzT2(vec2 p){return texture2D(nzMap,p)*2.-1.;}
 float nzH(float x){return fract(sin(x*127.1+3.7)*43758.5453);}`;
 
-// v: share of brightness · warm: hue, a little to the warm or the cool side with v · rough: shine · h: height, in
-// house units, of the fine relief (the tooth; on wood, the grain).
+// v: share of brightness · warm: hue, a little to the warm or the cool side with v · h: height, in house
+// units, of the fine relief (the tooth; on wood, the grain) · rough: added to the roughness, + drier, - smoother:
+// wax and tarnish come in patches (n.a), each leaf, board and roof tile has its own, cloth is dry all over.
 // n is the tile on this surface, w the wood's grain, own the shade that belongs to one board, stone or roof tile.
 export const HAND={
- paint:'v=n.r*.080+n.g*.022+own*.085;warm=n.r*.035+own*.03;h=.0016;rough=n.r*.10;',
- wall:'v=n.r*.135+n.g*.040;warm=n.r*.060;h=.0030;',
- wood:'v=w*.24+n.r*.05+own*.12;warm=w*.05+own*.04;h=.0022;rough=w*.16;',
+ paint:'v=n.r*.080+n.g*.022+own*.085;warm=n.r*.035+own*.03;h=.0016;rough=n.a*.26+own*.22;',
+ wall:'v=n.r*.135+n.g*.040;warm=n.r*.060;h=.0030;rough=-.25*max(0.,n.a);',
+ wood:'v=w*.24+n.r*.05+own*.12;warm=w*.05+own*.04;h=.0022;rough=w*.16+n.a*.34+own*.12;',
  tile:`float mine=nzH(dot(floor(vMapUv*uCells),vec2(1.,13.))+uO)-.5;
-  v=mine*.10+n.r*.07+n.g*.02;warm=mine*.05+n.a*.02;h=.0012;rough=n.a*.30;`,
+  v=mine*.10+n.r*.07+n.g*.02;warm=mine*.05+n.a*.02;h=.0012;rough=n.a*.22+mine*.20;`,
  cloth:'v=n.r*.05+n.g*.05;warm=n.r*.02;h=.0030;',
- stone:'v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;',
- brass:'v=n.a*.10;warm=-n.a*.04;rough=n.a*.30+n.g*.05;',
+ stone:`float edge=dot(smoothstep(.80,1.,abs(vPart.xyz)),vec3(1.))-1.;
+  v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;rough=n.a*.20-.28*max(0.,edge);`,
+ brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;',
 };
 // What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean).
 export function surfaceKind(m){
@@ -104,7 +106,7 @@ const RELIEF=`#include <normal_fragment_maps>
 let made=0;
 function dress(m,kind){
  const offset=(made++*3.71)%50,cells=m.map?.repeat.x>1?4:8; // the courtyard's map holds 4 tiles a side, a room's 8
- m.normalMap=reliefFor(m.map);
+ m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
    uO:{value:offset},uCells:{value:cells}});

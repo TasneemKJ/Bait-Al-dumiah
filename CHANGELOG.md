@@ -2,6 +2,7 @@
 Each merged batch adds an entry and a `vX.Y.Z` tag.
 
 ## Unreleased
+- Visual: roughness maps. Tiles are smooth on the face and dry in the joints, tarnished brass is dull, wax wears off the wood in patches. A quiet change: it is hard to see on a phone. Dolls, colours and lights are unchanged.
 - Visual: normal maps. The joints between floor tiles are cut in, each stone of the piers has worn edges, and the fine grain stays calm at a distance. Dolls and painted walls are unchanged.
 - Visual: the house looks made by hand. Wood has grain along each board, every stone and roof tile its own shade, plaster and paint a slight unevenness; thin cloud crosses the night sky. One noise tile, worked out once at load. The dolls are unchanged.
 - iPhone: Game Center. Seven achievements read off the real save (`bait-al-dumiah.v1`): the first pour, three wishes in a day, something in every room, a borrowed thing found before nightfall, three whispers heard, the house's story complete (the game's own ending line) and a hidden one for the rain night; the Days Kept leaderboard counts distinct calendar days the house was opened. Nothing behind a purchase counts. Script and store text in `ios/game-center/progress.js`, tested in `tests/ios-game-center.test.mjs`; the app now asks for `com.apple.developer.game-center` (capability and profile at ship time).

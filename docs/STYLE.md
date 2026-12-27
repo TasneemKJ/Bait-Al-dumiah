@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.2 · 2026-12-27 · changes need the owner
+Locked: v1.3 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -71,7 +71,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - **Made by hand** (`handmade`, `src/render/surface-noise.js`, v1.1): one 512 px tile of repeating noise, worked out once at
   load from a fixed seed, is read by every fixed surface of the house. Wood gets years and fibres along its longest side;
   each board, stone and roof tile keeps a shade of its own; plaster and paint get a slow unevenness; tiles differ one from
-  another; brass is duller where it was touched. The hue moves a little with the shade, to the warm or the cool side, so an uneven place never goes grey. Strengths are in
+  another; brass darkens where it has tarnished. The hue moves a little with the shade, to the warm or the cool side, so an uneven place never goes grey. Strengths are in
   `HAND`, as shares of brightness (plaster 0.135, wood 0.24, stone 0.17 between blocks at most).
 <!-- check: src/render/surface-noise.js :: wall:'v=n.r*.135+n.g*.040;warm=n.r*.060; -->
 <!-- check: src/render/surface-noise.js :: wood:'v=w*.24+n.r*.05+own*.12; -->
@@ -85,8 +85,16 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   own axes, so it grows calm with distance. Each stone of a pier has worn edges (`WORN`). Wood, cloth and
   brass keep their older bump maps under it (`surfaceFinish`).
 <!-- check: src/render/surface-noise.js :: const WORN='nzSlope-=.40*sign(vPart.xyz)*smoothstep(.80,1.,abs(vPart.xyz));'; -->
-  The jasmine on the walls is paint: no relief. The dolls keep their own finishes.
-  Never worked out live for each pixel: on 2026-12-27 that lost the graphics in both night pictures.
+- **Shine** (roughness maps, v1.3) agrees with colour and use. `roughMap` (`src/render/surface-relief.js`) follows the same joints
+  as the relief: the face of a laid tile is trodden smooth, its joint is dry. Elsewhere `rough` in `HAND` adds patches from the
+  baked noise: tarnished brass is dark and dull, wax wears off the wood, a stone is smoothest on its worn edges, each leaf and
+  roof tile has its own, cloth is dry all over.
+<!-- check: src/render/surface-relief.js :: const JOINT=1,FACE=.6; -->
+<!-- check: src/render/surface-noise.js :: brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;', -->
+  There is little to reflect here: one sun, one back light and small lamps, no surroundings. Shine shows on brass, the edges of
+  tables and the base, leaves, roof and near lamps at night; hardly on floors and walls. A bolder set put streaks on the base at night.
+- The jasmine on the walls is paint: no relief. The dolls keep their own finishes.
+  No noise is worked out live for each pixel: on 2026-12-27 that lost the graphics in both night pictures.
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
   shadow, so all soft light in the game has the same falloff.
 <!-- check: src/render/textiles.js :: export function softTexture(){ -->
@@ -151,6 +159,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
 - v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).
 - v1.1 · 2026-12-27: the owner's yes to look A, light, without the mist: surfaces made by hand (§4).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
