@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {dollModel} from './doll-models.js';
 import {dollStuff,isSoft} from './doll-materials.js';
-import {SHOULDER,UPPER,FORE,ARM_REST,LEG_X,HIP,KNEE,WAIST,NECK} from './doll-measures.js';
+import {SHOULDER,UPPER,FORE,FORES,ARM_REST,LEG_X,HIP,KNEE,WAIST,NECK} from './doll-measures.js';
 
 // Hangs the parts Blender made on the joints the game moves. Every part lies about its own pivot, hanging straight.
 const group=(parent,name,x,y,z)=>{const g=new T.Group();g.name=name;g.userData.noBatch=true;g.position.set(x,y,z);
@@ -20,7 +20,8 @@ const at=(id,node)=>dollModel(id).nodes[node].at;
 function arm(body,id,sign){
  const side=sign>0?'Left':'Right',upper=group(body,'upper-arm',sign*SHOULDER[0],SHOULDER[1],0);
  fill(upper,id,side+'Arm');const fore=upper.forearm=group(upper,'articulated-forearm',0,-UPPER,0);
- fill(fore,id,side+'Forearm');upper.hand=group(fore,'articulated-hand',0,-FORE,.010);fill(upper.hand,id,side+'Hand');
+ fill(fore,id,side+'Forearm');
+ upper.hand=group(fore,'articulated-hand',0,-(FORES[id]??FORE),.010);fill(upper.hand,id,side+'Hand');
  upper.rotation.z=sign*ARM_REST;return upper;
 }
 // Only the points that can touch the floor: the walk looks at them in every frame (groundWalkingFeet).

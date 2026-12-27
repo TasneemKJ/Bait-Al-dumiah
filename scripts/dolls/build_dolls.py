@@ -55,7 +55,7 @@ TAU, sin, cos, pi, exp = math.tau, math.sin, math.cos, math.pi, math.exp
 SIZE = .90
 WAIST, SEAM_AT, HEM, APRON_HEM, DEEP = .655, .682, .288, .326, .895       # the torso's pivot; where the skirt is gathered, and ends
 SHOULDER, UPPER, FORE = (.135, .815), .158, .152
-ARM_OUT, ELBOW, HAND_TURN = .6, (-.30, -.38), 1.05     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
+ARM_OUT, ELBOW, HAND_TURN = .54, (-.24, -.32), 1.05     # how far a resting arm hangs out; the elbow's bend, forward and inward; thumb to the front
 LEG_X, KNEE, NECK = .098, .342, (0, .895, 0)
 HEAD, HEAD_AT = 1.0, (0, 1.119, .028)     # the head's scale and middle; the tables below are in its own units
 EYE, BEAD, LIPS = (.0755, -.0570), (.0390, .0335, .0116), -.1570
@@ -84,11 +84,11 @@ DOLLS = {
                  wide=.945, cheeks=.0240, chin=.96, sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='645149', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='efc7b1',
-                 wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18),
+                 wide=.962, cheeks=.0225, chin=1.04, sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
-SOCK, BRASS, DARK = 'd2b9a3', '8f7c5c', '070606'
+SOCK, BRASS, DARK = 'c4a68f', '8f7c5c', '070606'
 
 # The skull from crown to chin: height, half width, depth before, depth behind.
 SKULL = [(.206, 0, 0, 0), (.197, .060, .058, .072), (.172, .106, .100, .120), (.130, .139, .133, .156),
@@ -553,7 +553,7 @@ def hide(u, v):
         Node.tree.links.new(c, n.inputs['Vector'])
         return Node(n.outputs[0])
     pebble, worn = cloud(60, 2), cloud(5, 4)
-    return pebble * .5 + worn, .45 + .85 * n_ease(.34, .68, worn) * (.8 + .4 * pebble)
+    return pebble * .5 + worn, .62 + .52 * n_ease(.34, .68, worn) * (.8 + .4 * pebble)
 
 
 def crochet(u, v):
@@ -2021,28 +2021,66 @@ def build_torso(name, d, root):
     return hang(join('Torso', [to_object(top, 'Bodice', at, 1), to_object(work, 'Work', at)]), root)
 
 
-def build_hand(d, s, wrist, matrix):
-    """Palm, four fingers and a thumb melted into one soft mitten: Remesh, Smooth, Decimate."""
-    lumps = Part()
+def hand_bones(s):
+    """The hand as rounded cones (from, to, first and last radius): wrist and palm, four fingers curling in, the thumb on the inner side."""
+    palm = [((0, .034, 0), (0, -.005, 0), .0150, .0268), ((0, -.005, .001), (s * .002, -.035, .001), .0268, .0285)]
+    fingers = []
+    for i, long in enumerate((.043, .051, .048, .037)):                         # from the one beside the thumb outwards
+        x, lean = s * (i - 1.5) * .0164 + s * .002, s * (i - 1.5) * .0008
+        bend, tip = np.array([x + lean, -.056 - long * .52, -.004]), np.array([x + lean * 1.5, -.056 - long * .98, -.015])
+        fingers.append([((x * .84, -.036, .002), bend, .0100, .0088), (bend, tip, .0088, .0072)])
+    bend = np.array([-s * .0325, -.043, .003])
+    fingers.append([((-s * .013, -.010, .001), bend, .0130, .0098), (bend, (-s * .0430, -.070, -.001), .0098, .0076)])
+    return palm, fingers
 
-    def grain(a, b, r, ry=None):
+
+def hand_skin(p, bones):
+    """How far each point is from the hand's skin: the bones flow into one another, the fingers do not grow together."""
+    def cone(a, b, r0, r1, flat=1.):
+        a, b, q = np.array(a, float), np.array(b, float), p * np.array([1, 1, flat])
+        t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1)
+        return np.linalg.norm(q - a - t[:, None] * (b - a), axis=1) - r0 - (r1 - r0) * t
+
+    def meet(a, b, soft):
+        h = np.maximum(soft - np.abs(a - b), 0) / soft
+        return np.minimum(a, b) - h * h * soft / 4
+    palm, fingers = bones
+    skin = meet(cone(*palm[0]), cone(*palm[1], 1.32), .016)
+    rest = [meet(cone(*f[0]), cone(*f[1]), .006) for f in fingers]
+    apart = rest[0]
+    for f in rest[1:]:
+        apart = meet(apart, f, .0012)
+    return meet(skin, apart, .0100)
+
+
+def build_hand(d, s, wrist, matrix):
+    """Palm, four fingers and a thumb under one soft skin: rough lumps melted together, then every point drawn onto the skin."""
+    lumps, bones = Part(), hand_bones(s)
+    for a, b, r0, r1 in [*bones[0], *(c for f in bones[1] for c in f)]:
         a, b = np.array(a, float), np.array(b, float)
-        lumps.lock(lambda t: a + (b - a) * t, lambda t: r * power(1 - (2 * t - 1) ** 6, .5) + 1e-4,
-                   lambda t: (ry or r) * power(1 - (2 * t - 1) ** 6, .5) + 1e-4, np.ones(3), (0, 0, -5), 12, 10, mat='bisque')
-    grain((0, .026, 0), (0, -.030, 0), .0236, .0228)                            # wrist
-    grain((s * .001, -.006, 0), (s * .004, -.066, 0), .0290, .0205)             # a chubby palm, its back to the front
-    for i, long in enumerate((.038, .046, .045, .036)):                         # four short fingers side by side, curling in
-        x = (i - 1.5) * .0138 + s * .006
-        grain((x * .9, -.030, .001), (x + s * .003, -.060 - long * .55, -.002), .0104, .0114)
-        grain((x + s * .003, -.056 - long * .5, -.001), (x + s * .003, -.058 - long * .95, -.013), .0098, .0104)      # each bends a little at the joint
-    grain((-s * .020, -.018, .004), (-s * .037, -.050, .009), .0118)            # the thumb stands off on the inner side
-    grain((-s * .036, -.047, .009), (-s * .036, -.080, .008), .0098)
-    lumps.move(turn(scale=1.12))
-    lumps.move(matrix)
-    o = to_object(lumps, 'Hand', wrist)
-    apply(o, 'REMESH', mode='VOXEL', voxel_size=.0026 * SIZE)
-    apply(o, 'SMOOTH', factor=.5, iterations=9)
-    apply(o, 'DECIMATE', ratio=.28)
+        out = unit(b - a) * r1 * .8
+
+        def girth(t, r0=r0, r1=r1):                                             # closed at both ends, or the melted lump would have an inside
+            return (r0 + (r1 - r0) * t) * power(1 - max(0, (t - .7) / .3) ** 2, .5) * power(min(1, t / .08), .5) * .97 + 1e-4
+        lumps.lock(lambda t: a + (b + out - a) * t, girth, lambda t: girth(t) * (.78 if r1 > .020 else 1), np.ones(3), (0, 0, -5), 14, 16, mat='bisque')
+    o = to_object(lumps, 'Hand', np.zeros(3))
+    apply(o, 'REMESH', mode='VOXEL', voxel_size=.0021 * SIZE)
+    me = o.data
+    o['pivot'] = [float(q) for q in wrist]
+    raw = np.empty(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('co', raw)
+    raw = raw.reshape(-1, 3).astype(float)
+    p = np.stack([raw[:, 0], raw[:, 2], -raw[:, 1]], 1) / SIZE                  # Blender's axes to the doll's own
+    for _ in range(14):
+        far, e = hand_skin(p, bones), 2e-4
+        slope = np.stack([hand_skin(p + e * np.eye(3)[k], bones) - hand_skin(p - e * np.eye(3)[k], bones) for k in range(3)], 1) / (2 * e)
+        p -= slope / np.maximum((slope ** 2).sum(1), .2)[:, None] * np.clip(far, -.003, .003)[:, None] * .8
+    p = p * 1.12
+    p = p @ np.array(matrix)[:3, :3].T + np.array(matrix)[:3, 3] - np.array(wrist)
+    me.vertices.foreach_set('co', (np.stack([p[:, 0], -p[:, 2], p[:, 1]], 1) * SIZE).astype(np.float32).ravel())
+    me.update()
+    apply(o, 'SMOOTH', factor=.5, iterations=2)
+    apply(o, 'DECIMATE', ratio=.22)
     bpy.ops.object.shade_smooth()
     me = o.data
     for a in [a.name for a in me.attributes if a.name == 'Dye']:
@@ -2063,13 +2101,14 @@ def build_arm(name, d, s, root):
     word, shoulder = 'Left' if s > 0 else 'Right', (s * SHOULDER[0], SHOULDER[1], 0)
     hangs = turn(z=s * ARM_OUT, at=shoulder)
     bends = hangs @ turn(x=ELBOW[0], z=s * ELBOW[1], at=(0, -UPPER, 0))
+    fore_long, stout = d.get('fore', FORE), 1.24 if boy else 1.06
     end = .034 if boy else d['sleeve']                                          # how far down the forearm the sleeve comes
 
     def upper(u, v):
         a, cap = u * TAU, min(1, v / .30)
         r = (.0575 * power(sin(cap * pi / 2), .55) + .0010) * (1 + (-.02 if boy else .09) * v)
         gathered = 0 if boy else .040 * sin(a * 20) * max(0, 1 - v * 3) * min(1, v * 9)
-        return np.array([sin(a), 0, cos(a) * .98]) * (r * (1 + gathered) * (1 - .16 * ease(.70, 1, v)) + crumple(a, .2 * v, 2 + s, .0024) * min(1, v * 4, (1 - v) * 6)) + np.array([0, .050 - .215 * v, 0])
+        return np.array([sin(a), 0, cos(a) * .98]) * (r * (1 + gathered) * (1 - (.07 if boy else .11) * ease(.66, 1, v)) + crumple(a, .2 * v, 2 + s, .0024) * min(1, v * 4, (1 - v) * 6)) + np.array([0, .050 - .215 * v, 0])
 
     def lower(u, v):
         a = u * TAU
@@ -2077,22 +2116,22 @@ def build_arm(name, d, s, root):
             r = .0565
         else:                                                                   # full, then drawn in where the cuff is sewn on
             r = .0626 + .0050 * sin(min(1, v / .8) * pi * .6) - .0255 * ease(.60, 1, v) + .0022 * sin(a * 18) * ease(.55, .95, v)
-        r = r * (.92 + .08 * ease(0, .30, v)) + crumple(a, .2 * v, 5 + s, .0024) * min(1, v * 4)
+        r = r * (.91 + .09 * ease(0, .34, v)) + crumple(a, .2 * v, 5 + s, .0024) * min(1, v * 4)
         return np.array([sin(a) * r, .012 - (end + .012) * v, cos(a) * r * .96 + .006 * v])
     top = Part().grid(48, 9, upper, 'linen', dye, (.34 / LINEN_TILE, .20 / LINEN_TILE), True)
-    top.grid(20, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi), cos(v * pi), cos(u * TAU) * sin(v * pi)]) * (.0535 if boy else .0575) - np.array([0, UPPER, 0]), 'linen', dye, (2, 1), True)
+    top.grid(20, 8, lambda u, v: np.array([sin(u * TAU) * sin(v * pi), cos(v * pi), cos(u * TAU) * sin(v * pi)]) * (.0552 if boy else .0600) - np.array([0, UPPER, 0]), 'linen', dye, (2, 1), True)
     arm = hang(join(word + 'Arm', [to_object(top.move(hangs), 'Sleeve', shoulder, 1)]), root)
     elbow = np.array(bends.translation)
     low = Part().grid(48, 8, lower, 'linen', dye, (.36 / LINEN_TILE, (end + .012) / LINEN_TILE), True).move(bends)
     cuff = Part()
 
     def bare(u, v):                                                             # the forearm: round below the elbow, a soft crease at the wrist
-        a, y = u * TAU, -(end - .016) - (FORE + .006 - end + .016) * v
-        r = .0300 + .0110 * ease(-FORE, -.030, y) - .0030 * ease(-.146, -.160, y)
+        a, y = u * TAU, -(end - .016) - (fore_long + .006 - end + .016) * v
+        r = (.0290 + .0080 * ease(-fore_long, -.030, y)) * (1 + (stout - 1) * ease(-fore_long, -fore_long * .6, y))
         return np.array([sin(a) * r * 1.02, y, cos(a) * r + .006 + .003 * v])
     cuff.grid(24, 9, bare, 'bisque', skin, wrap=True)
     if boy:                                                                     # the linen turned up twice: a broad flat band with a thick edge
-        edge = spline([(.0555, -.020), (.0625, -.0185), (.0640, -.030), (.0655, -.052), (.0660, -.072), (.0630, -.0765), (.0570, -.074), (.0520, -.058)])
+        edge = spline([(.0530, -.020), (.0585, -.0185), (.0600, -.030), (.0612, -.052), (.0614, -.072), (.0590, -.0765), (.0535, -.074), (.0490, -.058)])
 
         def turned(u, v):
             a, (r, y, *_) = u * TAU, edge(v)
@@ -2103,7 +2142,7 @@ def build_arm(name, d, s, root):
         roll(cuff, lambda u: lower(u, .985), 36, .0036, dye * .90, 1.3, True)
         lace(cuff, 44, lambda u, v: np.array([sin(u * TAU) * (.0420 + .0125 * v), -end + .002 - .034 * v + .0018 * sin(u * TAU * 11), cos(u * TAU) * (.0410 + .0120 * v) + .007]),
              11, rgb(d['trim']) * 1.2, 3, True)
-    grip = bends @ turn(x=.12, y=s * HAND_TURN, at=(0, -FORE, .010))
+    grip = bends @ turn(x=.12, y=s * HAND_TURN, at=(0, -fore_long, .010))
     hand = build_hand(d, s, np.array(grip.translation) if GAME else elbow, grip)
     sleeve = [to_object(low, 'Low', elbow, 1), to_object(cuff.move(bends), 'Cuff', elbow)]
     fore = hang(join(word + 'Forearm', sleeve if GAME else sleeve + [hand]), arm)
@@ -2119,55 +2158,70 @@ def build_leg(name, d, s, root):
 
     def foot(a, grow=0.):
         c, k, r = cos(a), sin(a), 1 + grow
-        return math.copysign(abs(k) ** .90, k) * (.0590 + .0030 * c) * r, (.108 if c > 0 else .110) * c * r
+        return math.copysign(abs(k) ** .88, k) * (.0560 + .0035 * c) * r, (.110 if c > 0 else .108) * c * r
 
-    def upper(u, v):
+    def upper(u, v):                                                            # from the sole over a round high toe to the edge of the opening
         a = u * TAU
-        (x, z), opening, toe = foot(a), ease(.42, .96, v), max(0, cos(a))
-        swell = 1 + .055 * sin(min(1, v / .5) * pi)
-        if boy:                                                                 # laced up to the ankle
-            y = .100 * power(sin(v * pi / 2), .8 - .42 * toe) * (1 - .46 * toe * toe * (1 - .92 * ease(.62, .98, v)))
-            return np.array([x * swell * (1 - .28 * opening), y - .062, z * swell * (1 - .09 * toe * ease(.10, .42, v)) * (1 - .44 * ease(.36, .84, v)) - .034 * opening])
-        y = .080 * power(sin(v * pi / 2), .8 - .42 * toe) * (1 - .34 * toe * toe)      # cut low, open over the instep
-        return np.array([x * swell * (1 - .17 * opening), y - .062, z * swell * (1 - .09 * toe * ease(.10, .45, v)) * (1 - .31 * opening) - .014 * opening])
+        (x, z), toe, side = foot(a), max(0, cos(a)), .5 - .5 * cos(a)
+        way, box = v * pi / 2, .72 - .10 * toe
+        out, up = power(cos(way), box) * (1 + .075 * sin(v * pi)), power(sin(way), box)
+        ox, oz = sin(a) * (.0470 if boy else .0500), cos(a) * (.0640 if boy else .0750) - (.034 if boy else .025)
+        low, edge = .060 - .006 * side, (.090 - .004 * side) if boy else .060 + .030 * side ** 1.2
+        return np.array([ox + (x - ox) * out, low * up + (edge - low) * v ** 2 - .062, oz + (z - oz) * out])
 
     def rub(u, v):
         v = 1 - v
         z = upper(u, v)[2]
-        return (1 - .42 * exp(-v / .05)) * (1 + .75 * exp(-((z - .086) / .034) ** 2 - ((v - .42) / .24) ** 2)) * (1 - .35 * exp(-(1 - v) / .05))
-    shoe = Part().grid(36, 14, lambda u, v: upper(u, 1 - v), 'leather', dye, wrap=True, shade=rub)
+        return (1 - .42 * exp(-v / .05)) * (.80 + 1.15 * exp(-((z - .090) / .030) ** 2 - ((v - .46) / .28) ** 2)) * (1 - .35 * exp(-(1 - v) / .05))
+    shoe = Part().grid(36, 16, lambda u, v: upper(u, 1 - v), 'leather', dye, (4, 1), True, shade=rub)
 
     def sole(u, v):
         x, z = foot(u * TAU, .07)
         r = 1 - (v - .8) * 5 if v > .8 else 1
-        return np.array([x * r, -.059 - .018 * min(1, v / .8), z * r])
-    shoe.grid(32, 5, sole, 'leather', dye * .60, wrap=True)
+        return np.array([x * r, -.060 - (.0135 + .0035 * ease(-.030, -.040, z)) * min(1, v / .8), z * r])
+    shoe.grid(32, 5, sole, 'leather', dye * .60, (4, .3), True)
     fine = Part()
 
     def welt(a, t):
         x, z = foot(a, .035)
         return np.array([x, -.0575 + t, z])
     fine.stitches(running(welt, -pi, pi, 46, .0012, rgb('b98f66')))
+
     skin = [upper(i / 72, j / 40) for i in range(72) for j in range(41)]
     flat = np.array(skin)[:, [0, 2]]
 
     def on_shoe(x, z, lift=0.):                                                 # the leather's own height under this place
         return np.array([x, skin[int(((flat - (x, z)) ** 2).sum(1).argmin())][1] + lift, z])
 
+    def seam(a0, v0, a1, v1, bow, count):                                       # fine stitches that lie on the leather
+        def way(t):
+            a, v = a0 + (a1 - a0) * t, v0 + (v1 - v0) * t + bow * sin(t * pi)
+            p, q, r_ = upper(a / TAU, v), upper(a / TAU + .004, v), upper(a / TAU, v + .01)
+            out = unit(np.cross(r_ - p, q - p))
+            return p + (out if out @ (p - np.array([0, -.03, p[2] * .6])) > 0 else -out) * .0007, out
+        for q in range(count):
+            (a, out), (b, _) = way(q / count), way((q + .6) / count)
+            fine.stitches([(a, b, out if out @ (a - np.array([0, -.03, a[2] * .6])) > 0 else -out, .0010, rgb('a98362'))])
+
     def cord(points, r, colour):
         fine.lock(spline(points), lambda t: r, lambda t: r, colour, (0, -.2, 0), 10, 5, mat='leather')
+    for k in (-1, 1):
+        seam(k * 2.62, .12, k * 2.42, .96, .02, 11)                             # the heel piece
+        seam(k * (.62 if boy else .40), .90, k * 1.62, .16, .16, 20)            # the vamp, curving down to the welt
     if not boy:
-        fine.grid(18, 3, lambda u, v: np.array([-cos(u * pi) * .0650, -.012 + .0400 * power(sin(u * pi), .62) - (v - .5) * .007,
-                                                .010 + .020 * sin(u * pi) + (v - .5) * .020]), 'leather', dye * .80, shade=lambda u, v: .75 if v in (0, 1) else 1)
+        fine.grid(18, 3, lambda u, v: np.array([-cos(u * pi) * .0585, -.020 + .0425 * power(sin(u * pi), .58) - (v - .5) * .014,
+                                                .004 + .020 * sin(u * pi) + (v - .5) * .021]), 'leather', dye * .74, shade=lambda u, v: .72 if v in (0, 1) else 1)
+        fine.grid(6, 5, lambda u, v: np.array([s * (.0600 + .0012 * sin(u * pi)), -.012 - .026 * u, .004 + .010 * u + (v - .5) * .0185 * power(1 - max(0, (u - .6) / .4) ** 2, .5)]),
+                  'leather', dye * .80, shade=lambda u, v: .72 if v in (0, 1) else 1)   # the strap's end, through the buckle
         n = len(fine.f)
-        for a, b in (((-.007, -.009), (.007, -.009)), ((.007, -.009), (.007, .009)), ((.007, .009), (-.007, .009)), ((-.007, .009), (-.007, -.009))):     # the buckle
-            fine.stitches([(np.array([s * .0665, -.006 + a[0], .010 + a[1]]), np.array([s * .0665, -.006 + b[0], .010 + b[1]]), np.array([s * 1., .1, 0]), .0017, rgb(BRASS) * .7)])
-        fine.grid(16, 6, lambda u, v: np.array([sin(u * TAU) * .0465 * sin(v * pi / 2), -.030 + .050 * cos(v * pi / 2), cos(u * TAU) * .066 * sin(v * pi / 2) + .004]),
-                  'thread', rgb(SOCK) * .92, wrap=True, shade=lambda u, v: .84 + .16 * cos(u * TAU * 8))
-        fine.face_out(n + 16, np.array([0, -.05, 0]))
+        for a, b in (((-.010, -.0125), (.010, -.0125)), ((.010, -.0125), (.010, .0125)), ((.010, .0125), (-.010, .0125)), ((-.010, .0125), (-.010, -.0125)), ((-.001, -.0125), (-.001, .004))):     # the buckle and its pin
+            fine.stitches([(np.array([s * .0628, -.018 + a[0], .007 + a[1]]), np.array([s * .0628, -.018 + b[0], .007 + b[1]]), np.array([s * 1., .1, 0]), .0017, rgb(BRASS) * .8)])
+        fine.grid(16, 6, lambda u, v: np.array([sin(u * TAU) * .0440 * sin(v * pi / 2), -.030 + .042 * cos(v * pi / 2), cos(u * TAU) * .064 * sin(v * pi / 2) - .002]),
+                  'thread', rgb(SOCK) * .88, wrap=True, shade=lambda u, v: .84 + .16 * cos(u * TAU * 8))
+        fine.face_out(n + 20, np.array([0, -.05, 0]))
     else:
-        for i, z in enumerate((.058, .044, .030)):
-            cord([on_shoe(-.026, z - .004, .001), on_shoe(-.012, z, .0035), on_shoe(.012, z, .0035), on_shoe(.026, z - .004, .001)], .0024, dye * 1.9)
+        for i, z in enumerate((.050, .040)):
+            cord([on_shoe(-.024, z - .004, .001), on_shoe(-.012, z, .003), on_shoe(.012, z, .003), on_shoe(.024, z - .004, .001)], .0022, dye * 1.7)
         for k in (-1, 1):
             cord([on_shoe(0, .026, .005), on_shoe(k * .018, .034, .013), on_shoe(k * .032, .044, .007), on_shoe(k * .017, .040, .005), on_shoe(0, .028, .005)], .0021, dye * 1.9)
             cord([on_shoe(0, .028, .005), on_shoe(k * .014, .050, .004), on_shoe(k * .028, .060, .002)], .0019, dye * 1.9)
@@ -2179,10 +2233,10 @@ def build_leg(name, d, s, root):
     n, high = len(fine.v), .150 if boy else .160
 
     def sock(u, v):                                                             # a ribbed ankle sock, its edge turned over
-        a, rib = u * TAU, .026 * cos(u * TAU * 30)
-        r = (.0500 if not boy else .0480) + .0026 * exp(-((v - .16) / .15) ** 4) - .0030 * v - .004 * exp(-v / .02)
+        a, rib = u * TAU, .015 * cos(u * TAU * 33)
+        r = (.0500 if not boy else .0480) + .0026 * exp(-((v - .16) / .15) ** 4) - .0030 * v - .0070 * ease(.70, 1, v) - .004 * exp(-v / .02) + .0013 * sin(v * 26 + sin(a * 2) * 1.6) * ease(.36, .55, v)   # a little slack at the ankle
         return np.array([sin(a) * r * (1 + rib * min(1, .25 + v * 5)), high - .092 * v, cos(a) * r * (1 + rib * min(1, .25 + v * 5)) * 1.10 - .010])
-    fine.grid(120, 8, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: (.84 + .16 * cos(u * TAU * 30)) * (1 - .22 * exp(-((v - .36) / .05) ** 2)))
+    fine.grid(132, 9, sock, 'thread', rgb(SOCK), wrap=True, shade=lambda u, v: (.80 + .20 * cos(u * TAU * 33)) * (1 - .22 * exp(-((v - .36) / .05) ** 2)))
     if not boy:                                                                 # a bare leg, rounder at the calf
         fine.grid(28, 9, lambda u, v: np.array([sin(u * TAU) * (.0505 + .0085 * sin(min(1, (1 - v) * 1.25) * pi * .62)), .385 - .245 * v,
                                                 cos(u * TAU) * (.0560 + .0110 * sin(min(1, (1 - v) * 1.25) * pi * .62)) - .012 - .003 * sin(v * pi)]), 'bisque', rgb(d['skin']), wrap=True)
@@ -2357,7 +2411,7 @@ def build(name, out):
 
 
 # ------------------------------------------------------------------------------------------------------- for the game itself
-THIN = dict(Head=.22, Hair=.31, PlaitL=.55, PlaitR=.55, Glasses=.6, Torso=.25, Dress=.23, Overalls=.20, Arm=.19, Forearm=.21, Hand=.23, Shin=.22, Leg=.10)
+THIN = dict(Head=.22, Hair=.31, PlaitL=.55, PlaitR=.55, Glasses=.6, Torso=.25, Dress=.23, Overalls=.20, Arm=.19, Forearm=.21, Hand=.17, Shin=.22, Leg=.10)
 SHARED = {'linen': 512, 'linen-relief': 512, 'wool': 512, 'wool-relief': 512, 'leather': 256, 'leather-relief': 256, 'lace': 256,
           'down': 256, 'halo': 256, 'flyaway': 64, 'EyeL': 256, 'EyeR': 256}
 

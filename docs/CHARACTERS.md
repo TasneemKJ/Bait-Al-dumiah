@@ -83,7 +83,7 @@ models and paints all three; the differences are data (`DOLLS` in that script). 
   cross on his back, turned-up legs; laced brown shoes, round dull-brass spectacles, always.
 - **Palette** (sRGB, `DOLLS` in the script): skin `#f3cbb5` (Sami `#efc7b1`). Lina cloth `#c68f83`, hair `#78645f`; Noor cloth
   `#e3d7c7`, hair `#946f60`; Sami dungarees `#7d8d9b`, shirt `#dccfbd`, hair `#645149`. Lace `#f4e9d8`, `#fff8ec`; socks
-  `#d2b9a3`; shoes `#7a5a4b`, Sami's `#664a3e`; brass `#8f7c5c`. The shade in the folds is multiplied in.
+  `#c4a68f`; shoes `#7a5a4b`, Sami's `#664a3e`; brass `#8f7c5c`. The shade in the folds is multiplied in.
 <!-- check: scripts/dolls/build_dolls.py ::     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d', -->
 - **Weight:** about 170,000 triangles for the three together (a test holds each doll's count), 5.1 MB with the pictures.
 - The painted family portrait in the house still shows them in plain colours (`DOLL_SKIN`).

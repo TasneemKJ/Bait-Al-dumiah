@@ -1,5 +1,20 @@
 # TODO
 
+## Eleven effects, one agent each — 2026-12-27
+The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
+In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
+- [ ] "reflection probe"
+- [ ] "contact shadows"
+- [ ] "penumbra"
+- [ ] "displacement mapping"
+- [ ] "area light"
+- [ ] "alpha mask"
+- [ ] "instancing and instance foliage"
+- [ ] "procedural architecture"
+- [ ] "world dressing"
+- [ ] "volumetric clouds"
+- [ ] "global illumination"
+
 ## The dolls match the owner's sheets — 2026-12-27
 - [ ] "Match these dolls /better", then "Iterate 40 times" (owner). Log, measure and themes: `studio/play/dolls-passes.md`.
 

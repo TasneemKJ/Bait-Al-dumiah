@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {UPPER,FORE,ARM_REST,ELBOW_REST,HAND_REST,LEG_X,HIP} from './doll-measures.js';
+import {UPPER,ARM_REST,ELBOW_REST,HAND_REST,LEG_X,HIP} from './doll-measures.js';
 import {wearMood} from './doll-expression.js';
 const rotation=new T.Quaternion();
 const cupForward=new T.Vector3(),cupPoint=new T.Vector3();
@@ -35,18 +35,18 @@ export function express(v,d,still,dt){
  v.expression=mood;wearMood(v,mood,dt,still);
 }
 
-const down=new T.Vector3(0,-1,0),forearmAxis=new T.Vector3(0,-FORE,.01).normalize();
+const down=new T.Vector3(0,-1,0),forearmAxis=new T.Vector3();
 // Solve a two-link arm in body-local coordinates, preserving the wrist hierarchy.
 function aimArm(arm,target,weight=1){
- const shoulder=arm.position,delta=new T.Vector3(...target).sub(shoulder),l1=UPPER,l2=Math.hypot(FORE,
-   .01),distance=T.MathUtils.clamp(delta.length(),.01,l1+l2-.001);
+ const shoulder=arm.position,delta=new T.Vector3(...target).sub(shoulder),l1=UPPER,wrist=arm.hand.position,
+   l2=wrist.length(),distance=T.MathUtils.clamp(delta.length(),.01,l1+l2-.001);
  const direction=delta.normalize(),pole=new T.Vector3(Math.sign(shoulder.x)*.3,-.22,-.01);
  pole.addScaledVector(direction,-pole.dot(direction)).normalize();
  const along=(l1*l1-l2*l2+distance*distance)/(2*distance),height=Math.sqrt(Math.max(0,l1*l1-along*along));
  const elbow=direction.clone().multiplyScalar(along).addScaledVector(pole,height),
    upper=new T.Quaternion().setFromUnitVectors(down,elbow.clone().normalize());
  const lower=direction.clone().multiplyScalar(distance).sub(elbow).normalize().applyQuaternion(upper.clone().invert());
- const bend=new T.Quaternion().setFromUnitVectors(forearmAxis,lower);
+ const bend=new T.Quaternion().setFromUnitVectors(forearmAxis.copy(wrist).normalize(),lower);
  arm.quaternion.slerp(upper,weight);arm.forearm.quaternion.slerp(bend,weight);
 }
 export const CHIN_UP=-.10; // a doll looks a little up, at whoever looks down into her house

@@ -47,11 +47,13 @@ test('three dolls stay light enough for a phone, and nothing in their folder is 
 test('the game moves them at the joints Blender gave them',()=>{const script=read('scripts/dolls/build_dolls.py');
  const n=v=>String(v).replace(/^(-?)0\./,'$1.'),has=line=>assert.ok(script.includes(line),line);
  has(`SHOULDER, UPPER, FORE = (${M.SHOULDER.map(n).join(', ')}), ${n(M.UPPER)}, ${n(M.FORE)}`);
- has(`ARM_OUT, ELBOW, HAND_TURN = ${n(M.ARM_REST)}, (-.30, -.38), ${n(M.HAND_REST)}`);assert.deepEqual(M.ELBOW_REST,[-.30,-.38]);
+ has(`ARM_OUT, ELBOW, HAND_TURN = ${n(M.ARM_REST)}, (-.24, -.32), ${n(M.HAND_REST)}`);assert.deepEqual(M.ELBOW_REST,[-.24,-.32]);
+ has(`fore=${n(M.FORES.sami)}0)`);
  has(`LEG_X, KNEE, NECK = ${n(M.LEG_X)}, ${n(M.KNEE)}, (0, ${n(M.NECK)}, 0)`);has('SIZE = .90');assert.equal(M.SMALL,.9);
  has('HEAD, HEAD_AT = 1.0, (0, 1.119, .028)');assert.deepEqual(M.HEAD_AT,[0,1.119,.028]);
  for(const id of WHO){const {nodes}=dollFile(id);assert.deepEqual(nodes.Head.at,[0,M.NECK,0]);
-  near(nodes.LeftArm.at[0],M.SHOULDER[0],1e-4,'shoulder');near(nodes.LeftLeg.at[1],M.HIP,1e-4,'hip');near(nodes.RightShin.at[1],M.KNEE,1e-4,'knee')}
+  near(nodes.LeftArm.at[0],M.SHOULDER[0],1e-4,'shoulder');const reach=nodes.LeftHand.at.map((x,i)=>x-nodes.LeftForearm.at[i]);near(Math.hypot(...reach),Math.hypot(M.FORES[id]??M.FORE,.01),2e-3,id+' forearm');
+  near(nodes.LeftLeg.at[1],M.HIP,1e-4,'hip');near(nodes.RightShin.at[1],M.KNEE,1e-4,'knee')}
 });
 test('a big head on a small body; eyes low and wide, a small mouth',t=>{const {view}=house(t);
  for(const v of view.dolls){const face=span(points(v.head,/^Head:(face|strand)/)),all=span(points(v.body,/:(wool|leather)$/));
