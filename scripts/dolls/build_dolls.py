@@ -126,18 +126,20 @@ CURLED = {1: [[(.012, .098), (.036, .082), (.058, .062), (.068, .038), (.060, .0
                [(.110, .054), (.130, .036), (.132, .008), (.146, -.012), (.162, -.004)],
                [(.134, .024), (.150, .004), (.148, -.022), (.160, -.042), (.172, -.034)]]}
 # Sami's hair falls from a parting above his left eye: the long side is swept over the brow, the short one down before the ear.
-SAMI_LONG = [[(.085, .200, .070), (.076, .184, .096), (.062, .158, .120), (.044, .124, .138), (.022, .090, .146), (-.004, .062, .150)],
-             [(.082, .222, .056), (.044, .220, .082), (-.002, .182, .120), (-.038, .114, .140), (-.070, .084, .138), (-.100, .046, .132)],
-             [(.078, .242, .040), (.010, .256, .054), (-.062, .222, .086), (-.116, .148, .104), (-.146, .072, .104), (-.158, .010, .088)],
-             [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.162, .152, .050), (-.178, .060, .056), (-.174, .000, .056)],
-             [(.068, .254, -.005), (-.022, .280, -.004), (-.110, .234, .002), (-.174, .138, .004), (-.188, .058, .006), (-.182, .016, .016)],
+SAMI_LONG = [[(.085, .200, .070), (.088, .160, .106), (.080, .122, .128), (.058, .086, .140), (.030, .056, .148), (-.004, .034, .152)],
+             [(.083, .216, .060), (.058, .206, .086), (.024, .168, .122), (-.012, .118, .142), (-.044, .076, .146), (-.084, .038, .140)],
+             [(.078, .240, .042), (.014, .254, .058), (-.054, .218, .092), (-.104, .146, .114), (-.128, .076, .118), (-.142, .008, .108)],
+             [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.158, .150, .058), (-.172, .052, .060), (-.166, -.040, .054)],
+             [(.070, .252, .004), (-.020, .279, .008), (-.106, .238, .018), (-.170, .142, .020), (-.182, .038, .020), (-.176, -.082, .010)],
+             [(.066, .254, -.012), (-.022, .278, -.018), (-.112, .230, -.018), (-.176, .132, -.022), (-.194, .044, -.024), (-.194, -.034, -.024)],
              [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.074), (-.184, .012, -.078), (-.168, -.074, -.080)],
              [(.060, .250, -.050), (-.016, .258, -.082), (-.102, .196, -.120), (-.164, .080, -.134), (-.174, -.044, -.118), (-.146, -.134, -.090)],
              [(.058, .248, -.060), (-.006, .246, -.106), (-.070, .180, -.162), (-.114, .054, -.184), (-.114, -.082, -.158), (-.090, -.192, -.100)],
              [(.052, .242, -.075), (.024, .222, -.140), (.012, .146, -.194), (.006, .014, -.212), (.006, -.108, -.180), (.010, -.200, -.116)]]
-SAMI_SHORT = [[(.089, .198, .070), (.099, .168, .104), (.108, .128, .122), (.120, .088, .126), (.136, .050, .118), (.154, .012, .100)],
-              [(.088, .218, .054), (.122, .204, .066), (.152, .156, .074), (.168, .100, .076), (.175, .056, .068), (.173, .010, .058)],
-              [(.082, .238, .034), (.128, .224, .036), (.170, .166, .034), (.186, .102, .026), (.189, .064, .013), (.181, .020, .016)],
+SAMI_SHORT = [[(.089, .198, .070), (.095, .160, .104), (.102, .118, .120), (.115, .076, .118), (.132, .040, .106), (.150, .008, .080)],
+              [(.088, .214, .056), (.118, .194, .074), (.140, .142, .086), (.156, .084, .082), (.166, .028, .066), (.168, -.026, .048)],
+              [(.084, .230, .040), (.126, .214, .046), (.164, .158, .048), (.178, .086, .044), (.180, .006, .030), (.177, -.080, .010)],
+              [(.080, .242, .022), (.128, .228, .016), (.174, .166, .006), (.190, .092, -.008), (.196, .026, -.020), (.196, -.034, -.024)],
               [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.040), (.184, .076, -.064), (.186, -.004, -.078), (.166, -.070, -.082)],
               [(.066, .250, -.030), (.110, .230, -.066), (.154, .156, -.108), (.174, .050, -.124), (.170, -.054, -.112), (.146, -.134, -.090)],
               [(.060, .248, -.054), (.086, .228, -.104), (.112, .150, -.158), (.122, .026, -.180), (.114, -.090, -.156), (.090, -.192, -.100)],
@@ -1386,7 +1388,15 @@ def tuft(part, p, along, out, dye, r, big=1., stand=1.):
             part.m.append('down')
 
 
-def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62):
+def gathered(k, t, seed, many):
+    """Neighbours close into one lock that ends in a point: where this hair runs, and how far its lock reaches."""
+    g = min(many - 1, math.floor(k * many))
+    r = random.Random(seed * 97 + g)
+    middle, reach = (g + .5 + (r.random() - .5) * .4) / many, .92 + .17 * r.random() + .07 * ease(.25, .5, k)
+    return clamp(k + (middle - k) * .86 * ease(.40, 1.02, t / reach)), reach - (.17 - .06 * ease(.25, .5, k)) * abs(k - middle) * many
+
+
+def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62, many=22):
     """From the parting to where it is gathered: a dark undercoat, side by side locks of single strands, and looser locks over them."""
     combed, r, rng = comb(guides, side), random.Random(seed), np.random.default_rng(seed)
 
@@ -1409,18 +1419,19 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         up = full(p) * (.25 + .75 * ease(0, .13, t))
         return outward(p, (up + .0045) * edge - .006 * (1 - edge))
     n = len(part.f)
-    part.grid(*net, lambda u, v: outward(lie(v, u * (.76 + .12 * ease(.30, .50, v) + .035 * sin(v * 95) if tips else 1)), -.0012), 'wool', dye * .86, (1, 1), shade=lambda u, v: .55 + .45 * ease(0, .07, u))
+    part.grid(*net, lambda u, v: outward(lie(v, u * (.70 + .25 * ease(.24, .44, v) + .025 * sin(v * 95) if tips else 1)), -.0012), 'wool', dye * .86, (1, 1), shade=lambda u, v: .55 + .45 * ease(0, .07, u))
     part.uv[n:] = [[(y * 4, x * 2.2) for x, y in q] for q in part.uv[n:]]       # the fibres run from the parting outwards
     part.face_out(n, MIDDLE)
     for i in range(locks + over):
         top = i >= locks                                                        # the first lie side by side, the others wander over them
         k = r.random() ** .9 * .96 + .02 if top else (i + .5) / locks
         a, b = (.01 + .55 * r.random(), 0) if top else (0, 1 if not tips else .93 + .20 * r.random())
-        b = b or min(1, a + .30 + .35 * r.random())
+        b = gathered(k, 1, seed, many)[1] if tips else b or min(1, a + .30 + .35 * r.random())
         veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), .64 + .86 * r.random() ** 1.3, r.uniform(.0050, .0088)
         ts = np.linspace(a, b, 15)
         bend, turn_ = r.uniform(.006, .015), r.random() * 6
         way = [clamp(k + veer * (t - a) + (.010 * sin(t * 6 + k * 40 + seed) + bend * sin(t * 13 + turn_)) * (.4 if tips else 1) * min(1, t * 4, (1.04 - t) * 5) * min(1, k * 9)) for t in ts]
+        way = [gathered(q, t, seed, many)[0] for q, t in zip(way, ts)] if tips else way
         spine = np.array([lie(q, t) for q, t in zip(way, ts)])
         gap = np.array([np.linalg.norm(lie(clamp(q + .5 / locks), t) - lie(clamp(q - .5 / locks), t)) for q, t in zip(way, ts)])
         x = (ts - a) / (b - a)
@@ -1663,19 +1674,23 @@ def build_hair(name, d, head):
                               (s * .2, sin(a) - cos(a) * .8, cos(a) + sin(a) * .8), (s * .3, sin(a), cos(a)), False))
         else:
             guides = SAMI_SHORT if s > 0 else SAMI_LONG
-            at, lie = dress_hair(hair, guides, 1, dye, 8 + (s > 0), .10, .007, loose, 200, 90, locks=34 if s > 0 else 46, over=0)
+            at, lie = dress_hair(hair, guides, 1, dye, 8 + (s > 0), .10, .007, loose, 200, 60, locks=40 if s > 0 else 54, over=0, many=18 if s > 0 else 22)
             tousle = np.random.default_rng(90 + (s > 0))
-            for i in range(80 if s > 0 else 112):                                                 # tousled locks: they lift, wave and end in a point
-                k, a = (r.random() * .42, .34 + .44 * r.random()) if i < 40 else (r.random(), .20 + .55 * r.random())
-                b, lean, high, tone = min(1.08, a + .30 + .22 * r.random()), (r.random() - .5) * .16, .007 + .015 * r.random(), .72 + .72 * r.random() ** 1.6
-                turn_ = r.choice((-1, 1)) * (.006 + .013 * r.random())
+            many = 18 if s > 0 else 22
+            for i in range(100 if s > 0 else 140):                               # tousled locks: they lift and end in a point with their neighbours
+                k, a = (r.random() * .42, .30 + .34 * r.random()) if i < 44 else (r.random(), .12 + .50 * r.random())
+                seat = gathered(k, 1, 8 + (s > 0), many)[1]                     # flick: a few tips turn away from the head
+                b, lean, high, tone = min(seat, a + .34 + .30 * r.random()), (r.random() - .5) * (.07 if k < .3 else .26), .005 + .013 * r.random(), .70 + .80 * r.random() ** 1.5
+                flick = .026 if math.floor(k * many) % 4 == 3 and b > .85 and k > .2 else 0
+                turn_ = r.choice((-1, 1)) * (.003 + .006 * r.random())
 
-                def path(t, k=k, a=a, b=b, lean=lean, high=high, turn_=turn_):
+                def path(t, k=k, a=a, b=b, lean=lean, high=high, turn_=turn_, flick=flick):
                     q = a + (b - a) * t
-                    return outward(at(clamp(k + lean * t + turn_ * sin(t * 5)), q), full(at(k, min(1, q))) + .004 + high * sin(pi * min(1, .15 + t * .95)) ** 2 + .008 * t * t)
+                    way = gathered(clamp(k + lean * t * (1 - t) + turn_ * sin(t * 5)), q, 8 + (s > 0), many)[0]
+                    return outward(at(way, q), full(at(k, min(1, q))) + .004 + high * sin(pi * min(1, .15 + t * .95)) ** 2 + .004 * t * t + flick * ease(.62, 1, t) ** 2)
                 girth = .0210 + .014 * r.random()
-                strand_lock(hair, path, lambda t, g=girth: g * .62 * power(sin(pi * min(1, .14 + .80 * t)), .8), lambda t, g=girth: g * .42 * power(sin(pi * min(1, .14 + .80 * t)), .8),
-                            MIDDLE, 34, dye * tone, tousle, 14, long=(.6, 1), steps=10)
+                strand_lock(hair, path, lambda t, g=girth: g * .56 * power(sin(pi * min(1, .14 + .85 * t)), .8), lambda t, g=girth: g * .36 * power(sin(pi * min(1, .14 + .85 * t)), .8),
+                            MIDDLE, 34, dye * tone, tousle, 14, long=(.6, 1), steps=10, frizz=.0010, stray=.06)
                 for _ in range(1):
                     t_ = r.random() * .9
                     p = path(t_)
