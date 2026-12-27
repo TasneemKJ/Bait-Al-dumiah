@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v4 · 2026-12-27 · changes need the owner
+Locked: v4.1 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -160,6 +160,26 @@ The owner asked for a reflection probe (2026-12-27): the shiny things of a room 
   addition to the studio map. Texture units on the busiest surface: 9 of 16, counted from source.
 - Planar reflection (`mirror.js`, §4 of STYLE.md) is not changed.
 
+## 6d. Area light from the windows
+Decided 2026-12-27 (owner: "area light"). The glass of each window is a sheet with a size: it lights the sill, the
+counter and the floor in front, wide near the glass and fading into the room (`src/render/window-light.js`).
+- **Shape.** The analytic diffuse light of the glass rectangle (its four edges, Lambert). No texture, no shadow map and no
+  new draw call. Three windows: the kitchen, the studio and the bedroom (the sitting room has none). Each lights only the box
+  of the room it is in, so no light comes through a wall.
+- **Colour.** The backdrop's own sky for the hour (`DAY_TOP` and `SUNSET` in the same file, the sky top by day, the sunset
+  band at golden hour). By night the night sky's top, its hue kept and its brightness given by the gain.
+- **Strength.** `DAY_GAIN` 12 and `NIGHT_GAIN` 4, times each window's share: the kitchen and the studio 1 and 1, the bedroom
+  2.3 by day and 5.5 at night (its bed and curtains take more of the sky). Off where the shadows are off (Low): zero.
+- **Held back beside the glass** (`softNear`): there the sheet fills the view and a white sill burnt out; the far floor keeps its light.
+- **Measured** on the phone picture (393 wide at 2x, 27 December): the counter under the kitchen window +8.2 percent by day and
+  +2.2 by night; the bed's pillows +11.5 by day and +2.5 by night. Frame time on a phone: NOT ASSESSED.
+<!-- check: src/render/window-light.js :: export const softNear=f=>f/(1+6*f); -->
+<!-- check: src/render/window-light.js :: export const DAY_GAIN=12,NIGHT_GAIN=4; -->
+<!-- check: src/render/window-light.js :: const BOX={half:2.36,y0:0,y1:3.2,z0:-1.675,z1:1.7}; -->
+<!-- check: src/render/window-light.js :: {room:'bedroom',x:.5,y:1.315,day:2.3,night:5.5}]; -->
+<!-- check: src/render/window-light.js :: if(!T.ShaderChunk.lights_fragment_end.includes('wlP=transpose('))T.ShaderChunk.lights_fragment_end+=TERM; -->
+<!-- check: src/render/world-lighting.js :: windowLook(nightMix,state.clock,renderer.shadowMap?.enabled); -->
+
 ## 7. Not decided in code
 - A rule for how many glows may share one view, and a measured brightness ceiling for HUD over the scene.
 - The film (`src/render/film-scene.js`) has its own fixed rig (hemisphere, key `0xffdec0` 3.2, rim `0x9ebbd8` 2.8)
@@ -218,3 +238,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v3.1 · 2026-12-27: the owner asked for water caustics: a net of light in the basin (§6b).
 - v3.2 · 2026-12-27: the owner asked for sheer curtains (§5) and a fresnel rim light on the dolls (§6a).
 - v4 · 2026-12-27: the owner asked for a reflection probe: the shiny things of each room reflect that room, by day with the window of the room outside (§6c).
+- v4.1 · 2026-12-27: the owner asked for area light: the sky through each window lights its room by the size of the glass (§6d).

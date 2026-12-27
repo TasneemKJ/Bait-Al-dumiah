@@ -2,6 +2,7 @@ import * as T from 'three';
 import {lightBehind} from './translucent.js';
 import {RIM_DAY,RIM_NOW} from './rim-light.js';
 import {lighting,duskGlow,fog as fogPolicy,practicalLight,rainLook,visitorHush} from './visual-policy.js';
+import {windowLook} from './window-light.js';
 
 export function revealLampDip(age,reducedMotion=false){
  if(reducedMotion||!Number.isFinite(age)||age<0||age>=.7)return 0;
@@ -34,6 +35,7 @@ export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rai
    dusk*(1-nightMix));m.emissiveIntensity=.14+nightMix*.62+dusk*.30});
  if(rainMix>0)wet(rig,rainLook(rainMix));
  lightBehind(house,key);
+ windowLook(nightMix,state.clock,renderer.shadowMap?.enabled);
 }
 // The rain night shifts the house's own palette toward slate blue; the lamps keep their warmth.
 const SLATE=new T.Color();

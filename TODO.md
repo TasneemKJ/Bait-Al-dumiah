@@ -7,7 +7,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [ ] "contact shadows"
 - [ ] "penumbra"
 - [ ] "displacement mapping"
-- [ ] "area light"
+- [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)
 - [ ] "alpha mask"
 - [ ] "instancing and instance foliage"
 - [ ] "procedural architecture"

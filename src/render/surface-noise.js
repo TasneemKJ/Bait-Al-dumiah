@@ -2,6 +2,7 @@ import {letThrough} from './translucent.js';
 import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
 import {SHADE,SHADE_VERTEX,SHADE_READ,SHADE_LIGHT} from './surface-shade.js';
+import {WINDOW_UNIFORMS} from './window-light.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -112,7 +113,7 @@ function dress(m,kind){
  const offset=(made++*3.71)%50,cells=m.map?.repeat.x>1?4:8; // the courtyard's map holds 4 tiles a side, a room's 8
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,SHADE,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
+  Object.assign(s.uniforms,SHADE,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
    uO:{value:offset},uCells:{value:cells}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
  attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;`)
