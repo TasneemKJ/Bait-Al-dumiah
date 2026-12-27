@@ -1,11 +1,11 @@
 import * as T from 'three';
 import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
-import {palette as P,box,ball,cylinder,ring,line,arch,plant,living,batch} from './primitives.js';
+import {palette as P,box,ball,cylinder,ring,line,arch,living,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {lanternGlow} from './visual-policy.js';
 import {thing} from './house-things.js';
-import {leafCard} from './leaf-mask.js';
+import {foliage,seeded,LEAF_GREENS} from './foliage.js';
 
 function rose(p,x,y,z,scale=1){
  const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
@@ -86,6 +86,23 @@ function dressBedroom(g,room,halo){
 
 const ROOM_DRESSING={kitchen:dressKitchen,parlor:dressParlor,studio:dressStudio,bedroom:dressBedroom};
 
+const green=rnd=>LEAF_GREENS[Math.floor(rnd()*LEAF_GREENS.length)];
+// Winding jasmine and roses follow the two outer posts, not the room centres: at each joint a leaf outwards,
+// between two
+// joints a smaller one inwards, and here and there one towards the viewer. Instances (foliage.js).
+function vineOnPosts(root){
+ const vine=foliage(),rnd=seeded(7),at=i=>[4.95+Math.sin(i*.53)*.10,.22+i*.175,1.70+Math.cos(i*.53)*.08];
+ for(const sign of [-1,1])for(let i=0;i<34;i++){
+  const side=([x,y,z])=>[sign*x,y,z],p=side(at(i)),q=side(at(i+.5)),face=()=>[(rnd()-.5)*.8,.15+rnd()*.5,1];
+  if(i)vine.stem(side(at(i-1)),p,.015);
+  const out=.45+rnd()*.55,inn=.55+rnd()*.5;
+  vine.leaf(p,[sign*Math.cos(out),Math.sin(out),.1],face(),.23+.07*rnd(),green(rnd));
+  if(i<33)vine.leaf(q,[-sign*Math.cos(inn),Math.sin(inn),.25],face(),.15+.06*rnd(),green(rnd));
+  if(i%3===1)vine.leaf([p[0],p[1]-.05,p[2]+.03],[sign*(rnd()-.2),-.3-rnd()*.5,.5],face(),.17+.05*rnd(),green(rnd));
+  if(i%4===0)vine.rose(p[0]-sign*.04,p[1],p[2]+.09,1.1);
+ }
+ vine.build(root,'vine');
+}
 export function createCraftDetails(parent){
  const root=new T.Group();parent.add(root);const halos=[];const glow=softTexture();
  const bulb=new T.MeshStandardMaterial({color:0xffebbf,emissive:0xffbd67,emissiveIntensity:1.5,roughness:.2});
@@ -134,14 +151,7 @@ export function createCraftDetails(parent){
  for(let i=0;i<19;i++){const x=-4.46+i*.495,y=6.72-.18*Math.cos(x*.66);
  if(i)line(root,[x-.495,6.72-.18*Math.cos((x-.495)*.66),1.84],[x,y,1.84],.01,P.gold);
  ball(root,x,y-.06,1.84,.035,.058,.035,bulb);if(i%3===0)halo(x,y-.06,1.87,.66,.15)}
- // Winding jasmine and roses follow the two outer posts, not the room centres.
- for(const sign of [-1,1]){
-  for(let i=0;i<34;i++){const y=.22+i*.175,x=sign*(4.95+Math.sin(i*.53)*.10),z=1.70+Math.cos(i*.53)*.08;
-   if(i)line(root,[x,y,z],[sign*(4.95+Math.sin((i-1)*.53)*.10),y-.175,1.70+Math.cos((i-1)*.53)*.08],.015,0x6d8863);
-   const leaf=leafCard(root,x+sign*.10,y+.025,z,.22,i%2?0x78947a:0x95aa83);leaf.rotation.z=sign*.6;
-   if(i%4===0)rose(root,x-sign*.04,y,z+.065,1.1);
-  }
- }
+ vineOnPosts(root);
  batch(root);
  return {update(mix){bulb.emissiveIntensity=1.2+mix*2.1;
  for(const h of halos){h.s.material.opacity=h.opacity*(.3+mix*.7)}},root};
@@ -161,8 +171,27 @@ function lantern(g,x,z,glass,halos){
  hit.name='garden-lantern-touch';hit.position.set(x,.95,z);hit.userData={lampTap:true};g.add(hit);return hit;
 }
 
+// A pot with its soil and rim, as plant() draws it; its stems and leaves are instances, seven fanned out, two
+// leaves each.
+function pottedPlant(p,gf,rnd,x,y,z,s){
+ const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(s);p.add(g);cylinder(g,0,.17,0,.19,.34,0xba827b,.72);
+ ring(g,0,.34,0,.19,.025,P.cream,true);cylinder(g,0,.34,0,.155,.015,0x68534d);
+ for(let i=0;i<7;i++){const a=i*2.4,h=.65+(i%3)*.13,c=Math.cos(a),n=Math.sin(a);
+  const base=[x,y+.32*s,z],tip=[x+c*.22*s,y+h*s,z+n*.22*s];gf.stem(base,tip,.012*s);
+  for(const f of [.55,1])gf.leaf(base.map((v,k)=>v+(tip[k]-v)*f),[c,.55-f*.3,n],[-c*.5,1,.8],(.42+.14*rnd())*s,
+   green(rnd))}
+}
+// A mound of moss with felt leaves lying over it like shingles, the lower ones flatter.
+function shrub(gf,rnd,x,z){for(let k=0;k<18;
+   k++){const a=k*2.4+rnd()*.5,r=Math.sqrt((k+.5)/18),c=Math.cos(a),n=Math.sin(a);
+ gf.leaf([x+c*r*.24,.075-r*r*.05,z+n*r*.2],[c,.95-r*.6,n],[c*.4,1,.6+n*.3],.17+.07*rnd(),green(rnd))}}
+// A tuft: a few narrow blades from one root.
+function tuft(gf,rnd,x,z,h){for(let b=0;b<5;b++)gf.leaf([x+(rnd()-.5)*.07,-.12,z+(rnd()-.5)*.05],
+ [(b-2)*.28+(rnd()-.5)*.2,1,(rnd()-.3)*.5],[0,.2,1],h*(.75+.5*rnd()),green(rnd),h*.2)}
 export function createGarden(parent){
- const g=new T.Group();parent.add(g);const targets=[],halos=[];
+ const g=new T.Group();parent.add(g);const targets=[],halos=[],rnd=seeded(11);
+ // the lanterns' posts stay clear of every leaf
+ const gf=foliage(([x,,z])=>Math.hypot(Math.abs(x)-5.62,z-1.22)<.42);
  const glass=new T.MeshStandardMaterial({color:0xd9b76b,emissive:0xffb55c,emissiveIntensity:0,roughness:.45});
  // A dark walnut plinth with a moss-and-stone garden, instead of a floating slab.
  const wood=craftMaterial(0x745343,'wood');box(g,0,-.49,.08,12.8,.42,5.0,wood,true);
@@ -172,10 +201,15 @@ export function createGarden(parent){
  for(const x of [-6.0,6.0])for(let i=0;i<5;i++)box(g,x,-.12,-1.78+i*.77,.54,.06,.65,0xd5c3a6,true);
  for(let sign of [-1,1]){
   for(let i=0;i<9;i++){const x=sign*(5.17+(i%3)*.36),z=-1.55+Math.floor(i/3)*1.13;
-  ball(g,x,-.035,z,.34,.13,.28,i%2?0x7b977a:0x9ba782);if(i%2===0)plant(g,x,.02,z,.50)}
-  for(let i=0;i<20;i++){const x=sign*(5.10+(i%4)*.27),z=-1.65+Math.floor(i/4)*.68;rose(g,x,.16+(i%3)*.04,z,.7)}
+  ball(g,x,-.035,z,.34,.13,.28,i%2?0x7b977a:0x9ba782);
+  if(i%2===0)pottedPlant(g,gf,rnd,x,.02,z,.50);else shrub(gf,rnd,x,z)}
+  for(let i=0;i<20;i++){const x=sign*(5.10+(i%4)*.27),z=-1.65+Math.floor(i/4)*.68;gf.rose(x,.16+(i%3)*.04,z,.7);
+   if(i%2)tuft(gf,rnd,x+.13,z+.2,.16)}
   targets.push(lantern(g,sign*5.62,1.22,glass,halos));
  }
+ // Low tufts in some of the joints between the front stones.
+ for(let i=0;i<17;i++)if(i%3!==1)tuft(gf,rnd,-5.6+i*.70,2.16+(rnd()-.5)*.3,.11);
+ gf.build(g,'garden');
  // Front feet and miniature brass corner plates anchor the whole toy in space.
  for(const x of [-5.6,5.6])for(const z of [-1.75,1.9])ball(g,x,-.73,z,.19,.22,.18,wood);
  for(const x of [-5.5,5.5]){box(g,x,-.48,2.60,.58,.20,.025,P.gold,true);

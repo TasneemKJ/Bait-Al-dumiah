@@ -9,7 +9,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [ ] "displacement mapping"
 - [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)
 - [x] "alpha mask": felt leaves with a pinked edge on the pots and the vine (STYLE §4; evidence 2026-12-27-alpha-mask.jpg)
-- [ ] "instancing and instance foliage"
+- [x] "instancing and instance foliage": vine, pots, shrubs, roses, tufts (STYLE §4; evidence 2026-12-27-foliage.jpg)
 - [ ] "procedural architecture"
 - [ ] "world dressing"
 - [ ] "volumetric clouds"

@@ -35,10 +35,17 @@ test('the mask is written once, at load, and disposed with its material',t=>{tex
  assert.equal(a,b,'the second plant takes the mask the first one drew');
 });
 test('a leaf is a felt leaf: a pinked edge and no holes, folded along its vein and drooping, so light and shade fall on its two halves',t=>{textureCanvas(t);
- const g=new T.Group(),o=leafCard(g,0,0,0,1,0x91ad82),{data,width:N}=o.material.map.image,A=(i,j)=>data[(j*N+i)*4+3];
+ const g=new T.Group(),o=leafCard(g,0,0,0,1,0x91ad82,.2),{data,width:N}=o.material.map.image,A=(i,j)=>data[(j*N+i)*4+3];
  for(let i=0;i<N;i++){let runs=0,was=0;for(let j=0;j<N;j++){const on=A(i,j)>127?1:0;if(on&&!was)runs++;was=on}assert.ok(runs<=1,'no hole in column '+i)}
  const top=[];for(let i=8;i<N-8;i++){let j=0;while(j<N&&A(i,j)<128)j++;top.push(j)}
  let teeth=0;for(let i=1;i<top.length-1;i++)if(top[i]>top[i-1]&&top[i]>=top[i+1])teeth++;assert.ok(teeth>=4,teeth+' teeth on one edge');
  const p=o.geometry.attributes.position,z=[...Array(p.count)].map((_,i)=>p.getZ(i));
  assert.ok(Math.max(...z)-Math.min(...z)>.15,'it has depth');assert.ok(p.count<=30&&o.geometry.index.count/3<=20,'at most 20 triangles');
+});
+
+test('the scissors cut teeth of one size: a broad leaf has more of them than a small one',t=>{textureCanvas(t);
+ const g=new T.Group(),count=real=>{const {data,width:N}=leafCard(g,0,0,0,1,0x91ad82,real).material.map.image,top=[];
+  for(let i=8;i<N-8;i++){let j=0;while(j<N&&data[(j*N+i)*4+3]<128)j++;top.push(j)}
+  let n=0;for(let i=1;i<top.length-1;i++)if(top[i]>top[i-1]&&top[i]>=top[i+1])n++;return n};
+ const small=count(.2),broad=count(.44);assert.ok(broad>=small*1.7,`${small} teeth and ${broad}`);
 });

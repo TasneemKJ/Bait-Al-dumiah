@@ -74,7 +74,7 @@ export function shadeFrom(house,courtyard){
  SHADE.nzSpan.value.set(...field.size.map(n=>1/(n*STEP)));return field;
 }
 const vec=v=>`vec3(${v.map(n=>n.toFixed(3)).join()})`;
-export const SHADE_VERTEX=`vAt=(modelMatrix*vec4(position,1.)).xyz;vOut=mat3(modelMatrix)*(normal/(nzS*nzS));
+export const SHADE_VERTEX=`vAt=(nzModel*vec4(position,1.)).xyz;vOut=mat3(nzModel)*(normal/(nzS*nzS));
 #ifdef FLIP_SIDED
  vOut=-vOut;
 #endif`;

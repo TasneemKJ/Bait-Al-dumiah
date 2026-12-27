@@ -94,7 +94,11 @@ const SLOPE={wood:`vec2 g=(texture2D(nzSlopes,at).ba*2.-1.)*vec2(.22,.85);nzSlop
 // A stone's edges are worn round: its corners are at -1 and 1 on each axis (label), and the last fifth turns away.
 const WORN='nzSlope-=.40*sign(vPart.xyz)*smoothstep(.80,1.,abs(vPart.xyz));';
 const VERTEX=`#include <project_vertex>
- vec3 nzS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
+ mat4 nzModel=modelMatrix;
+#ifdef USE_INSTANCING
+ nzModel=modelMatrix*instanceMatrix;
+#endif
+ vec3 nzS=vec3(length(nzModel[0].xyz),length(nzModel[1].xyz),length(nzModel[2].xyz));
  vP=position*nzS;vN2=normal/nzS;vPart=aPart;${SHADE_VERTEX}`;
 const colour=kind=>`#include <color_fragment>
  {float v=0.,warm=0.,h=0.,rough=0.,own=nzH(vPart.w+uO)-.5;
@@ -159,7 +163,7 @@ export function handmade(root,clean=[]){
  root.updateMatrixWorld(true);const skip=new Set(clean);
  for(const r of clean)r.traverse(o=>{if(o.material)for(const m of [o.material].flat())worn.add(m)});
  const visit=o=>{if(skip.has(o))return;
-  if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)){
+  if(o.isMesh&&!Array.isArray(o.material)){
    const m=o.material,kind=surfaceKind(m);
    if(kind){if(worn.has(m)&&!copies.has(m))copies.set(m,m.clone());
     const mine=copies.get(m)??m;if(!dressed.has(mine)){dress(mine,kind);dressed.add(mine)}o.material=mine;label(o)}

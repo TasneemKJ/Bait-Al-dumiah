@@ -52,7 +52,7 @@ cylinder(g,0,.17,0,.19,.34,0xba827b,.72);ring(g,0,.34,0,.19,.025,palette.cream,t
 cylinder(g,0,.34,0,.155,.015,0x68534d);
 for(let i=0;i<7;i++){const a=i*2.4;
 const end=[Math.cos(a)*.22,.65+(i%3)*.13,Math.sin(a)*.22];line(g,[0,.32,0],end,.014,0x718b62);
-const leaf=leafCard(g,...end,.44,i%2?0x91ad82:0x698b72);leaf.rotation.set(.45,a,.45)}return g}
+const leaf=leafCard(g,...end,.44,i%2?0x91ad82:0x698b72,.44*scale);leaf.rotation.set(.45,a,.45)}return g}
 export function lamp(p,x,y,z,scale=1){const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
 cylinder(g,0,.035,0,.25,.07,palette.gold);cylinder(g,0,.47,0,.027,.9,palette.gold);const shade=pleatedShade(g,0,.98,0);
 ring(g,0,.79,0,.36,.022,palette.gold,true);ball(g,0,1.2,0,.04,.06,.04,palette.gold);return {group:g,shade}}
