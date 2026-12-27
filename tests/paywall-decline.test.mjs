@@ -33,7 +33,7 @@ const OUTCOMES={
 };
 
 for(const [outcome,answer] of Object.entries(OUTCOMES))test(`declining both sheets (${outcome}) leaves a usable house`,()=>{
- const w=page(),store=createAppStore(w);const saved=createState();saved.buttons=400;
+ const w=page(),store=createAppStore(w);const saved=createState();saved.buttons=400;saved.story.chapter=1;
  const game=bootHome({store,saved:JSON.stringify(saved)});game.button('play').click();let t=live(game,1,0);
  // The Fifth Room: the door asks, the card opens once, the player buys and backs out.
  game.dispatch()('mend-door');assert.deepEqual(game.opens,['store']);
@@ -59,8 +59,8 @@ for(const [outcome,answer] of Object.entries(OUTCOMES))test(`declining both shee
 });
 
 test('an ended canary plan simply leaves; no card opens and play goes on',()=>{
- const w=page(),store=createAppStore(w);
- const game=bootHome({store});game.button('play').click();let t=live(game,1,0);
+ const w=page(),store=createAppStore(w),saved=createState();saved.story.chapter=1;
+ const game=bootHome({store,saved:JSON.stringify(saved)});game.button('play').click();let t=live(game,1,0);
  w.baitApp.update({owned:{canaryMonthly:true}});t=live(game,5,t);
  w.baitApp.update({owned:{canaryMonthly:false}});live(game,250,t);
  assert.deepEqual(game.opens,[]);playable(game,'after the plan ended');

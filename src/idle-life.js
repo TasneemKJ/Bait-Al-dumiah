@@ -13,6 +13,8 @@ export function visitRoom(s,id,held=''){
  const d=s.dolls.find(x=>x.id===id),fav=DOLLS.find(x=>x.id===id)?.favRoom;if(!d)return null;
  // A heart being looked at stays: walking out of the picture is the one thing a player never asked for.
  if(id===held)return null;
+ // Nobody walks off during the first question: Lina left the kitchen while the paper asked for her tea (2026-12-27).
+ if(sim.firstMystery(s))return null;
  // A heart whose thing the midnight visitor took stays home, looking for it.
  if(sim.missing(s)?.doll===id)return null;
  return [fav,'parlor','kitchen'].find(r=>r&&r!==d.room)??null;

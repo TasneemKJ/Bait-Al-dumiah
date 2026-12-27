@@ -74,7 +74,7 @@ test('stories do not mutate care, bond, mastery, needs, wishes or owned decorati
  const s=sim.createState();sim.place(s,'lamp','parlor',0);sim.care(s,'lina','tea');
  const before=structuredClone(s);
  // Compare the same dt cadence: house unease easing is intentionally unchanged.
- for(const [id] of route)assert.equal(storyAction(s,id,dt=>sim.step(before,dt)).ok,true);
+ for(const [id] of route)assert.equal(storyAction(s,id,dt=>{before.story.chapter=s.story.chapter;sim.step(before,dt)}).ok,true);
  for(const key of Object.keys(before))if(!['story','buttons','earnedToday'].includes(key))assert.deepEqual(s[key],before[key],key);
  assert.equal(s.buttons,before.buttons+48);assert.equal(s.earnedToday,before.earnedToday+48);
 });

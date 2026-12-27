@@ -28,9 +28,11 @@ export const spotDef=id=>MISCHIEF_SPOTS.find(p=>p.id===id)??null;
 // A story object that doubles as a hiding place ('prop:moon-bed' -> the quilt).
 // A touch on a nook: search it when the borrowed thing hides there; a nook that is also a story thing (the kettle
 // the opening line names) otherwise opens that thing, so the touch is never only dust (four blind runs, 2026-12).
+// Sami's spools lie over half of his thread board: while a thing is missing they are searched (`searchedFirst`).
 export function nookTouch(s,spotId){
  const spot=spotDef(spotId);if(!spot)return null;
- return spot.opens&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
+ const seeking=spot.searchedFirst&&s.mischief?.item;
+ return spot.opens&&!seeking&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
 export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,

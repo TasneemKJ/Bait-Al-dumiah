@@ -17,7 +17,7 @@ test('care rejects unknown ids, cooldown and full needs without spending',()=>{
 });
 test('a paid care action requires funds',()=>{const s=fresh();s.buttons=0;assert.equal(sim.care(s,'lina','tea').ok,false);assert.equal(s.dolls[0].hunger,40)});
 test('simulation ages needs and respects pause',()=>{
- const s=fresh();const h=s.dolls[0].hunger;sim.step(s,1);assert.ok(s.dolls[0].hunger<h);
+ const s=fresh();s.story.chapter=1;const h=s.dolls[0].hunger;sim.step(s,1);assert.ok(s.dolls[0].hunger<h);
  s.paused=true;const t=s.elapsed;sim.step(s,10);assert.equal(s.elapsed,t);
 });
 test('nonfinite and negative deltas cannot corrupt state',()=>{const s=fresh();for(const dt of [-1,NaN,Infinity])sim.step(s,dt);assert.equal(s.elapsed,0)});

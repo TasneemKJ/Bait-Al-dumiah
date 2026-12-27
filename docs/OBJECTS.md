@@ -61,7 +61,8 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
   hand while carried, then by the pillow. One seam down its front: open below with cream stuffing and two red cross
   stitches `0xa8383a` holding above, then the same seam closed with six.
 - **Sami's thread board** (`thread-board`): five brass-backed pegs, three empty, one toothed mint leaf `0x3f9669` left
-  behind; the three threads hang there again after the story.
+  behind; the three threads hang there again after the story. The whole board answers a touch: its spools are also a hiding
+  place (`spools`), which opens the board unless a thing is missing.
 - **The open tin**: red `0xa8383a`, blue `0x7fa3c8`, ochre `0xe3bd6a`, at least 1.4 to 1 apart in lightness
   (`tests/story-signs-2026-12-22.test.mjs`).
 - **Four flowers** told apart by colour, lightness and petals: mint `0x4f8f6d` 3, rose `0xc4708a` 5, gold `0xe0b04c` 9,
@@ -172,6 +173,7 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.5 · 2026-12-27: owner's yes to the first-minutes fixes; the whole thread board answers (§3).
 - v1.4 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the key lies on the cabinet, no nail (§6), the oven
   says «close» on the first night (§5).
 - v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the first trail, the print (§5) and the tea table (§5b).

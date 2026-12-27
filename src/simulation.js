@@ -4,8 +4,8 @@ import {createTea,stepTea,releaseTea,drinkServedTea} from './sim-tea.js';
 import {stitchActive,stitchSections,createStitch,releaseStitch,hoopStitch} from './sim-stitch.js';
 import {stepChimes,cancelChime,replayChimes} from './sim-chimes.js';
 import {clamp,has,fail} from './sim-util.js';
-import {isNight,houseWaits,lightEdge,wishFor,bondLevel,wishReward,currentStreak,inFavoriteRoom,isContent,
-  secretCozyNeeded,coziness,sharedRoomMates} from './sim-queries.js';
+import {isNight,houseWaits,lightEdge,lightStands,firstMystery,wishFor,bondLevel,wishReward,currentStreak,
+  inFavoriteRoom,isContent,secretCozyNeeded,coziness,sharedRoomMates} from './sim-queries.js';
 import {moveStitch} from './stitch-path.js';
 import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_STEPS,GIFT_COST,
   VISITOR_GIFTS,ACTIVITIES,RESTORATION_COSTS,RESTORATION_MASTERY,WISH_REFRESH_SECONDS,
@@ -80,15 +80,17 @@ export function step(s,dt){
  return}if(!Number.isFinite(dt)||dt<=0)return;
  dt=Math.min(dt,1);s.elapsed+=dt;s.dayTime=Math.min(1e6,s.dayTime+dt);
  // The house waits (2026-12-24): the light runs to the edge of its day or night and stands. Only the lamp goes on.
- const waited=houseWaits(s),ran=Math.max(0,Math.min(dt,lightEdge(s)-s.clock));s.clock+=ran;
+ const waited=houseWaits(s),ran=lightStands(s)?0:Math.max(0,Math.min(dt,lightEdge(s)-s.clock));s.clock+=ran;
  if(!waited&&houseWaits(s)&&!isNight(s)&&!s.hints.evening){s.hints.evening=true;emit(s,{type:'evening-waits'})}
  stepTea(s,dt);stepChimes(s,dt);const stitching=stitchActive(s);
  if(stitching)moveStitch(stitching,stitchSections(stitching),dt);
  stepArc(s);stepMischief(s);stepMusic(s,dt);
  // One gentle pointer the first time night falls, for a player who has not met the visitor yet.
  if(isNight(s)&&!s.hints.night){s.hints.night=true;emit(s,{type:'first-night'})}
- // Day one is front-loaded: after the opening burst, one calm line makes the quiet stretch feel intended.
- if(!s.hints.calm&&s.day===1&&s.clock>=90){s.hints.calm=true;if(s.clock<120&&s.cares>0)emit(s,{type:'calm'})}
+ // Day one is front-loaded: after the opening burst, one calm line makes the quiet stretch feel intended. It says
+ // nothing is urgent, so it is not said while the first mystery is open (2026-12-27).
+ if(!s.hints.calm&&s.day===1&&s.clock>=90&&!firstMystery(s)){s.hints.calm=true;
+  if(s.clock<120&&s.cares>0)emit(s,{type:'calm'})}
  const comfortProtection=Math.min(.65,s.decor.length*.035);
  for(const d of s.dolls){
   d.hunger=clamp(d.hunger-ran*.13);d.energy=clamp(d.energy-ran*.095);

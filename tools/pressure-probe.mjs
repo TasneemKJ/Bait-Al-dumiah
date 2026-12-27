@@ -17,6 +17,8 @@ export function probe(policy, seed = 1, window = WINDOW) {
   let firstStakeLost = null;
   const warn = [];
   for (let t = 1; t <= window; t++) {
+    // Day one's light stands until the first mystery is solved (2026-12-27): the threat is timed from there.
+    if (sim.lightStands(s)) s.story.chapter = 1;
     sim.step(s, 1);
     // The house waits for the lamp (2026-12-24): every policy lights it when the light stops, so a night lasts what it did.
     if (sim.houseWaits(s)) { sim.changeLight(s); sim.step(s, 1e-3); }

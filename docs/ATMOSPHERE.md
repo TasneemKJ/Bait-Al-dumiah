@@ -45,7 +45,8 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 - **Hearth flames**: three flat flame shapes (`0xe38f54` outside, `0xf6d297` inside) flicker in height by 5.5
   percent; frozen at their rest shape under reduced motion; they shrink with the visitor hush.
 - **Idle life** (`src/idle-life.js`): after 25 s with no input one doll goes to sit in another room for 16 s, then
-  40 s of rest before the next (`IDLE`); a curtain stirs as she goes. Cosmetic only: "no buttons, comfort, bond or
+  40 s of rest before the next (`IDLE`); a curtain stirs as she goes. Nobody goes while the first mystery
+  is open. Cosmetic only: "no buttons, comfort, bond or
   save change. Held still under reduced motion." With the canary, it also sings that doll's unsaid line by day.
 <!-- check: src/idle-life.js :: export const IDLE=Object.freeze({after:25,stay:16,rest:40,lines:3}); -->
 
@@ -107,6 +108,7 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.4 · 2026-12-27: owner's yes to the first-minutes fixes; no idle visit while the first mystery is open (§4).
 - v1.3 · 2026-12-27: thin cloud at night (§2), part of the owner's yes to look A.
 - v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the room stays in play, and the night opens it (§2).
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the visitor's footprints lie in the hiding room, floury and pale.

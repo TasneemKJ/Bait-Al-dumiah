@@ -6,19 +6,20 @@ export const COUNTERS=5,ASKED=1.5;
 export const readSeconds=text=>Math.min(PAPER.max,PAPER.min+(text?.length??0)*.05);
 export function createQuiet(){
  let copy=null,open=true,byHand=false,openedAt=0,touchedAt=0,reminded=null,seen=null;
- let countersUntil=-Infinity,last=0,held=false,askedAt=-Infinity;
+ let countersUntil=-Infinity,last=0,held=false,opening=false,askedAt=-Infinity;
  const show=(now,hand)=>{open=true;byHand=hand;openedAt=now};
  return {
   touch(now){touchedAt=askedAt=now},
   // The player opens or folds the paper.
   set(now,on){touchedAt=now;if(on)show(now,true);else{open=false;byHand=false}},
-  // A touch on the house puts the paper away, once it has been up long enough to be seen.
-  away(now){touchedAt=now;if(open&&(byHand||now-openedAt>=PAPER.hush)){open=false;byHand=false}},
+  // A touch on the house puts the paper away, once it has been up long enough to be seen. The first goal stays: Play
+  // and Skip are touches too, and it was gone before the house was ever seen (blind play, 2026-12-27).
+  away(now){touchedAt=now;if(open&&!opening&&(byHand||now-openedAt>=PAPER.hush)){open=false;byHand=false}},
   // The paper is speaking by itself: news waits until it is read. An answer to a touch takes its place at once.
   speaking:()=>open&&!byHand&&!held,
-  hush(){if(open&&!byHand)open=false},
+  hush(){if(open&&!byHand&&!opening)open=false},
   tick(now,{text,counters,first=false,busy=false}){
-   if(busy)openedAt+=Math.max(0,now-last);last=now;held=first||busy;
+   if(busy)openedAt+=Math.max(0,now-last);last=now;held=first||busy;opening=first;
    // Words the player asked for stay until they turn to the house: a help folded itself under the finger that was
    // about to press «show me the place» (two of three players, 2026-12-24).
    if(text!==copy){copy=text;show(now,now-askedAt<ASKED);reminded=null}

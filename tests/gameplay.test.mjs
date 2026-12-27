@@ -52,7 +52,7 @@ test('care in a favourite room brings the resident closer faster',()=>{
  assert.equal(sim.moveDoll(fresh(),'lina','parlor').favorite,true);
 });
 test('a favourite room slows fading comfort without ever raising it',()=>{
- const a=fresh(),b=fresh();sim.moveDoll(b,'lina','parlor');wait(a,50);wait(b,50);
+ const a=fresh(),b=fresh();a.story.chapter=b.story.chapter=1;sim.moveDoll(b,'lina','parlor');wait(a,50);wait(b,50);
  assert.ok(b.dolls[0].comfort>a.dolls[0].comfort);assert.ok(b.dolls[0].comfort<=70);
 });
 test('granting all three wishes pays a full-house bonus and builds a daily streak',()=>{

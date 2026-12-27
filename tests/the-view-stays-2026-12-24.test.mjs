@@ -80,6 +80,6 @@ test('a thing given to a doll is answered: the one who can use it takes it, the 
 });
 test('a doll the player is looking at does not wander off to another room',async()=>{
  const {visitRoom}=await import('../src/idle-life.js');const {createState}=await import('../src/sim-state.js');
- const s=createState(),id=s.dolls[0].id;assert.ok(visitRoom(s,id),'unwatched, she visits');
+ const s=createState(),id=s.dolls[0].id;s.story.chapter=1;assert.ok(visitRoom(s,id),'unwatched, she visits');
  assert.equal(visitRoom(s,id,id),null,'watched, she stays');
 });

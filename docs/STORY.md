@@ -34,7 +34,8 @@ the three dolls slowly makes room for them.
 1. **Intro** (12 s, three beats of 4 s, `INTRO_BEATS`): "A little house, waiting with its lamps lit." · "Three
    little souls live behind these walls." · "Start in the kitchen. Lina has the kettle on." (`src/i18n.js`).
 <!-- check: src/i18n.js ::  introApproach:'A little house, waiting with its lamps lit.',introReveal:'Three little souls live behind these walls.', -->
-2. **Day one:** care, a first wish, a calm line once the house settles (`calmDayOne`), first night and the visitor.
+2. **Day one:** care, a first wish, the first mystery in one standing morning, then a calm line
+   (`calmDayOne`), first night and the visitor.
 3. **Every night:** one whisper if the house is cozy enough (§5), the visitor borrows one thing (from day 2), the
    music boxes wait for midnight.
 4. **Visit 5:** the rain night; the dolls keep together in the parlor. **Visit 7:** Noor's day (`ARC`, WORLD.md §4).
@@ -155,6 +156,7 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
   and are corrected in the next store draft.
 
 ## Changelog
+- v1.3 · 2026-12-27: owner's yes to the first-minutes fixes; nothing interrupts the first mystery (§3).
 - v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the brass key is a question too (§5): its lock was named one step before.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the three stories are worked out from signs (§5).

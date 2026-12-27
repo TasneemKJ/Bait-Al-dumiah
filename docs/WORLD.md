@@ -51,6 +51,10 @@ and water").
 <!-- check: src/sim-queries.js :: export const houseWaits=s=>s.clock>=lightEdge(s); -->
 <!-- check: src/sim-queries.js :: export const isNight=s=>s.clock>=120; -->
 <!-- check: src/sim-queries.js :: export const hour=s=>(8+s.clock/10)%24; -->
+- **Day one:** the light stands at 40 (mid-morning) until the first mystery is solved (`lightStands`), so evening never comes in
+  the middle of the first question; about 80 s after it is solved the first evening waits. The lamp still ends the day at
+  any time. «Nothing is urgent» (`calmDayOne`) is not said before that either.
+<!-- check: src/sim-queries.js :: export const lightStands=s=>s.day===1&&!isNight(s)&&firstMystery(s); -->
 - The player ends the evening and the night with the lamp (`changeLight`: at night it starts a new day; by day it
   jumps to clock 120). With a thing still missing, the lamp says so first and is touched again (`lampAsk`). The light control is the `light-button` in the shell.
 <!-- check: src/simulation.js :: export function changeLight(s){if(isNight(s)){s.clock=0;newDay(s)}else{s.clock=120}return {ok:true}} -->
@@ -111,6 +115,7 @@ Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, 
   are true of the code only if the fifth room is read as story, not place.
 
 ## Changelog
+- v2.3 · 2026-12-27: owner's yes to the first-minutes fixes; day one's light stands until the first mystery is solved (§3).
 - v2.2 · 2026-12-27: grain on the table's planks, fibres in the paper (§5), part of the owner's yes to look A.
 - v2.1 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the table and the paper stay in play (§5).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

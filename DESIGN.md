@@ -90,7 +90,7 @@ The first-night pointer and the quiet day-one line reach the existing paced noti
 The existing once-only first-night event reaches the localized notice queue, pointing to Greet the visitor without opening a sheet, acting on the visitor, or changing rewards.
 
 ## Quiet first day, 2026-10-08
-After the already-authored first care and ninety-second day-one threshold, the existing calm sentence reaches the queued notice. This repairs presentation of the existing paced beat; time, needs, income and later days keep their current rules.
+After the already-authored first care and ninety-second day-one threshold, the existing calm sentence reaches the queued notice. This repairs presentation of the existing paced beat; time, needs, income and later days keep their current rules. Since 2026-12-27 it waits until the first mystery is solved.
 
 ## Player-owned welcome camera, 2026-10-08
 A scene pointer or keyboard action cancels the pending automatic welcome glance, just as HUD input does. The doll wave and welcome line remain, with no additional controls.
@@ -238,8 +238,8 @@ house did nothing. Now the little visitor has a face the player acts against, ev
   lifts the thing out, carries it home in an arc and its owner waves: +10 comfort and +4 closeness, never buttons.
 - **Pacing:** the visitor's own night count, so an old save starts gently. Night 1 is taught: the teaspoon, behind the
   kettle, with a glint and "Touch the kitchen". Nights 2-3: the owner's room. 4-5: the owner's floor. Then anywhere.
-- **Home by dawn** (2026-12-09, studio kit/PRESSURE.md): a new house opens at mid-morning, so the first night
-  comes at about 80 s. A thing taken on a lived night (60 s or more of it) must be home by dawn; 25 s before dawn its
+- **Home by dawn** (2026-12-09, studio kit/PRESSURE.md): a new house opens at mid-morning, and its light stands
+  there until the first mystery is solved (2026-12-27); the first night comes about 80 s after that, or at the lamp's touch. A thing taken on a lived night (60 s or more of it) must be home by dawn; 25 s before dawn its
   owner says so on the scene, once. Careless searching is heard: a wrong nook past the night's allowance (first night
   1, room 2, floor 3, house 5, each enough for a player reading the clues) and the visitor carries it off; the last
   allowed one warns. A hurried dawn after a short night keeps the old deadline (the next nightfall), so the light

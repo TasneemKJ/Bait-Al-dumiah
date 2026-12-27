@@ -15,7 +15,7 @@ const wait=(s,n)=>{for(let i=0;i<n;i++)live(s,1)};
 const fresh=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=50;return s};
 const toClock=(s,c)=>wait(s,Math.ceil((c-s.clock+240)%240));
 
-test('the first threat comes inside the first 90 seconds of a new house',()=>{
+test('the first threat comes inside 90 seconds once the first mystery is solved (2026-12-27; before that the light stands)',()=>{
  const s=fresh();let at=null;
  for(let t=1;t<=90&&at===null;t++){live(s,1);if(s.events.some(e=>e.type==='mischief-take'))at=t}
  assert.ok(at!==null&&at<=90,`taken at ${at}`);

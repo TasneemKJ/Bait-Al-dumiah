@@ -432,3 +432,12 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
   - /better: pro = say the stake before the deadline, not after; raw = the critic frames + sim timings; method = sim gate + debug-build look; proof = the next 3 critics' quit reasons.
   - Retro: slow = my first look jumped past dusk into the loss; cost = small; lesson = jump by the state's clock (in the look script).
 - [x] 2026-12-09 stake wording fix (advisor review): «يوم غدٍ» said on night 1 read as day 2, but the quiet day is the day after the next night (day 3). Now «إن لم يعد ما أُخذ قبل حلول الليل القادم، تصمت لينا يوماً كاملاً بعده.» (en: "for the day after"). Gate case added to tests/mischief-stake-2026-12-09.test.mjs (fails on old copy). Strip refreshed. Retro: a time word in a line must be checked against the rule's timeline; the gate now does.
+
+### Study: first five minutes, fresh save, 2026-12-27
+- [x] Blind play plus replays, nothing changed in the game: `studio/play/first-five-minutes-2026-12-27.md`, sheet in `studio/play/evidence/2026-12-27-first-five-minutes.jpg`.
+- [x] The three fixes, at the owner's yes: goal card stays open until the first care; the whole thread board answers; nothing interrupts the first mystery. Gate `tests/first-minutes-2026-12-27.test.mjs`; before and after in `studio/play/evidence/2026-12-27-first-minutes-fixed.jpg`.
+- [ ] Told, not built: the yarn basket has the same hidden hiding place over it as the board had; tapping Lina repeats the card's own sentence; «nothing is urgent» still comes during the second mystery; the other rows of the study.
+- [ ] After the fixes: a second blind player on a fresh save (NOT ASSESSED).
+- NOT ASSESSED: 3:10 to 5:00 by a blind player, sound, a real person, a real iPhone, English.
+- Retro: tap tests that kept one save running gave wrong answers (the bed "ignored" the bear after it had already been given); a fresh save for each tap fixed it. Most tokens: replays. Lesson lives here and in the note's evidence column.
+- Retro of the build: the first replay found a second way the goal folded that the tests had missed; two reviewers found the calm line silenced wider than asked, taken back. The house's 50 older tests that wait for night cost the most.

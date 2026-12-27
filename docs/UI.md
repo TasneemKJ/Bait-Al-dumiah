@@ -37,7 +37,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   393 x 852 phone before this rule: panels on 20% of the screen by day and 30% at night, with nothing being done.
 - **The paper** opens by itself when its line is new, long enough to read twice (5 to 11 s), then folds. A touch opens it
   again; a touch on the house folds it. A player who touches nothing for 25 s is shown it once more. In a new house the
-  first step stays open.
+  first step stays open until the first care: Play, Skip, a touch on the house and an answer to a touch do not
+  fold it, only the player's own touch on it does.
+<!-- check: src/quiet-hud.js :: held=first||busy;opening=first; -->
 <!-- check: src/quiet-hud.js :: export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5}); -->
 - **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
   its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
@@ -170,5 +172,6 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
+- v1.7 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

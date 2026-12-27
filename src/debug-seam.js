@@ -25,7 +25,9 @@ export function installDebug(app){
     // The canary (drawn only for a subscriber): where it keeps watch, and a song on demand to see its notes.
     canary:()=>({watch:sim.canaryWatch(app.state),forecast:sim.forecast(app.state),point:app.world?.canaryPoint?.()}),
     canarySing:()=>app.world?.canarySing?.(app.state.elapsed,sim.isNight(app.state)),
-    advance:seconds=>{for(let i=0;i<Math.min(2000,seconds);i++){sim.step(app.state,1);if(sim.houseWaits(app.state)){
-     sim.changeLight(app.state);sim.step(app.state,1e-3)}}return sim.missing(app.state)}};
+    // Simulated time passes even where day one's light stands for the first mystery; that mystery stays as it was.
+    advance:seconds=>{const {story}=app.state;for(let i=0;i<Math.min(2000,seconds);i++){
+     const stands=sim.lightStands(app.state);if(stands)story.chapter=1;sim.step(app.state,1);if(stands)story.chapter=0;
+     if(sim.houseWaits(app.state)){sim.changeLight(app.state);sim.step(app.state,1e-3)}}return sim.missing(app.state)}};
  }
 }
