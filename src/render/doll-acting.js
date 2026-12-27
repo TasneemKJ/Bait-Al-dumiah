@@ -75,7 +75,7 @@ export function carePose(v,d,t,still){
     1,0),-sign*Math.PI/2))});
  }
  if(d.action==='rest'){
-  aimArm(v.arms[1],[.129,.933,.142]);aimArm(v.arms[0],[-.080,.705,.163]);
+  aimArm(v.arms[1],[.121,.935,.140]);aimArm(v.arms[0],[-.080,.705,.163]);
   const wrist=v.arms[1],parent=wrist.quaternion.clone().multiply(wrist.forearm.quaternion);
   wrist.hand.quaternion.copy(parent.invert()).multiply(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,
     0,1),new T.Vector3(0,1,.10).normalize()));
