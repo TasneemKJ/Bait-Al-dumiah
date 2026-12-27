@@ -80,10 +80,10 @@ LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='745c54', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
-                 petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a4745a', skin='f0ceb7',
+                 petal='d98a88', heart='ecc9a4', leaf='a69a7c', brow='a4745a', skin='f0ceb7',
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='936f5d', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
-                 petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='aa7a60', skin='f0ceb7',
+                 petal='e3abaa', heart='ecd3a6', leaf='998d55', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='5f4c45', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='85594a', skin='ecc9b0',
@@ -230,7 +230,8 @@ class Part:
             for i in range(w):
                 u, v = i / cols, j / rows
                 self.v.append(at(u, v))
-                self.c.append(dye * (shade(u, v) if shade else 1) * (worn(self.v[-1]) if mat == 'linen' else 1))
+                k = shade(u, v) if shade else 1
+                self.c.append(dye * k if mat != 'linen' else dye * k ** (1 + (.45 if dye[1] < dye[0] * .7 else 1.6) * (1 - np.asarray(dye) / max(dye))) * worn(self.v[-1]))
         for j in range(rows):
             for i in range(cols):
                 a, b = n0 + j * w + i, n0 + j * w + (i + 1) % w
@@ -301,6 +302,15 @@ class Part:
         for a, b, out, wide, dye in sewn:
             along, n0 = b - a, len(self.v)
             side, mid = unit(np.cross(out, along)), (a + b) / 2
+            if GAME and np.linalg.norm(along) < wide * 2.2:                     # a knot
+                for p, k in ((a - side * wide, .70), (b - side * wide, .70), (b + side * wide, .70), (a + side * wide, .70), (mid + out * wide * 1.1, 1.1)):
+                    self.v.append(p)
+                    self.c.append(dye * k)
+                for k in range(4):
+                    self.f.append((n0 + k, n0 + (k + 1) % 4, n0 + 4))
+                    self.uv.append([(0, 0)] * 3)
+                    self.m.append('thread')
+                continue
             if GAME:                                                            # a small ridge, open below
                 for t, r in ((-.5, .35), (0, 1), (.5, .35)):
                     for k in (-1, 0, 1):
@@ -343,10 +353,33 @@ def sew(at, s0, t0, s1, t1, wide, dye):
     return at(s0, t0), at(s1, t1), unit(out), wide, dye
 
 
+CROSS = [False, .0046]                      # Noor's flowers are sewn in crosses on the threads of the cloth, Lina's in long flat threads
+
+
+def knot(at, s, t, dye, size=None):
+    w = (size or CROSS[1]) * .52
+    return sew(at, s - w * .85, t, s + w * .85, t, w, dye)
+
+
 def flower(at, s, t, r, petals, wide, dye, heart):
-    ring = [(i + .5) / petals * TAU for i in range(petals)]
-    return [sew(at, s + cos(a) * r * .26, t + sin(a) * r * .26, s + cos(a) * r, t + sin(a) * r, wide, dye) for a in ring] + \
-        [sew(at, s - r * .13, t, s + r * .13, t, wide * 1.1, heart)]
+    if CROSS[0]:
+        out, size = [knot(at, s, t, heart, r * .24)], max(.0056, r * .305)
+        if petals < 7:                                                          # a small one: a ring of five round its heart
+            return out + [knot(at, s + cos(i / 5 * TAU) * r * .56, t + sin(i / 5 * TAU) * r * .56, dye * (.86 + .08 * (i % 3)), max(.0060, r * .72)) for i in range(5)]
+        for i in range(petals):                                                 # a petal is a round cluster of six, palest towards the heart
+            a = i / petals * TAU + pi / 2
+            for far, side, tone in ((.40, 0, 1.22), (.62, -.115, 1.05), (.62, .115, 1.0), (.84, -.125, .92), (.84, .125, .86), (.99, 0, .95)):
+                out.append(knot(at, s + (cos(a) * far - sin(a) * side) * r, t + (sin(a) * far + cos(a) * side) * r, dye * tone, size))
+        return out
+    out, thin = [], wide * .44
+    for i in range(petals):                                                     # a petal is three threads side by side, pale where they meet
+        a, open_, tall = (i + .5) / petals * TAU, .74 * pi / petals, 1 - .10 * (i % 2)
+        for k, long in ((-1, .88), (1, .88)):
+            out.append(sew(at, s + cos(a + k * open_ * .8) * r * .24, t + sin(a + k * open_ * .8) * r * .24,
+                           s + cos(a + k * open_ * .62) * r * long * tall, t + sin(a + k * open_ * .62) * r * long * tall, thin, dye * (.90 + .10 * (k > 0))))
+        for near, far, tone in ((.52, 1.04 * tall, dye * 1.08), (.18, .66, dye * .55 + heart * .50)):
+            out.append(sew(at, s + cos(a) * r * near, t + sin(a) * r * near, s + cos(a) * r * far, t + sin(a) * r * far, thin * .92, tone))
+    return out + [sew(at, s - r * .10, t, s + r * .10, t, thin * 1.1, heart)]
 
 
 def leaves(at, s, t, angle, long, wide, dye):
@@ -359,16 +392,23 @@ def spray(at, path, buds, leaf, petal, heart, wide=.0016):
     long = sum(math.dist(a, b) for a, b in zip(path, path[1:]))
     n = max(2, round(long / .013))
     dots = [way(i / n)[:2] for i in range(n + 1)]
-    out += [sew(at, *a, *b, wide, leaf) for a, b in zip(dots, dots[1:])]
+    out += [knot(at, *way(i / (n * 3))[:2], leaf * (.8 + .12 * (i % 3)), .0040) for i in range(n * 3 + 1)] if CROSS[0] else \
+        [sew(at, *a, *b, wide, leaf * .9) for a, b in zip(dots, dots[1:])]
     for i in range(1, n):
         if any(math.dist(dots[i], (x, y)) < r * 1.1 for x, y, r, _ in buds):
             continue
         dx, dy = dots[i] - dots[i - 1]
         a = math.atan2(dy, dx) + (.95 if i % 2 else -.95)
         x, y = dots[i]
-        side = (-sin(a) * .0026, cos(a) * .0026)                               # a leaf is two stitches side by side
-        out += [sew(at, x + k * side[0], y + k * side[1], x + cos(a) * .0190 + k * side[0] * .4, y + sin(a) * .0190 + k * side[1] * .4, .0040, leaf)
-                for k in (-1, 1)]
+        if CROSS[0]:                                                            # a leaf in crosses, broad in the middle
+            for j, broad in enumerate((1, 2, 2, 1)):
+                for k in range(broad):
+                    q, h = .0045 + j * .0044, (k - (broad - 1) / 2) * .0044
+                    out.append(knot(at, x + cos(a) * q - sin(a) * h, y + sin(a) * q + cos(a) * h, leaf * (.82 + .15 * ((j + k + i) % 3))))
+            continue
+        side = (-sin(a) * .0025, cos(a) * .0025)                               # a leaf is three flat threads, the middle one longest and palest
+        out += [sew(at, x + k * side[0] * .7, y + k * side[1] * .7, x + cos(a) * (.0200 - .003 * abs(k)) + k * side[0] * .5, y + sin(a) * (.0200 - .003 * abs(k)) + k * side[1] * .5,
+                    .0025, leaf * (.92 if k else 1.16)) for k in (-1, 1, 0)]
     for x, y, r, petals in buds:
         out += flower(at, x, y, r, petals, min(.0072, r * 2.9 / petals * .92), petal, heart)
     return out
@@ -1864,7 +1904,7 @@ def fold(d, a, v):
 
 def valley(deep, v):
     """Between two pleats the cloth is dark, most where they are drawn together."""
-    return 1 - (.42 - .10 * v) * power(.55 - .75 * deep, 1.4) * np.array([.91, .99, 1.12])
+    return 1 - (.42 - .10 * v) * power(.55 - .75 * deep, 1.4)
 
 
 def flare(v):
@@ -1936,7 +1976,7 @@ def build_dress(d, torso):
     for k in (-.945, .945):
         work.stitches(running(lambda t, o, k=k: apron(k + o / .26, SEAM_AT - t, .0008), .014, SEAM_AT - APRON_HEM - .018, 22, .0012, C['trim'] if noor else C['seam']))
     ink = (C['leaf'], C['petal'], C['heart'])
-    work.stitches(flower(sewn, 0, .398, .031, 8, .0088, C['petal'], C['heart']) + flower(sewn, 0, .398, .016, 6, .0036, C['petal'] * 1.25, C['heart']))
+    work.stitches(flower(sewn, 0, .398, .031, 8, .0088, C['petal'], C['heart']))
     for k in (-1, 1):
         work.stitches(spray(sewn, [(k * x, y) for x, y in ((.030, .396), (.062, .388), (.098, .396), (.134, .402), (.150, .432), (.146, .468), (.148, .500))],
                             [(k * .076, .3935, .0150, 6), (k * .136, .404, .0225, 7), (k * .150, .4500 if not noor else .4900, .0140, 6)] +
@@ -2079,11 +2119,11 @@ def build_torso(name, d, root):
         else:
             work.stitches(braid(lambda t, o: front(k * (.0900 + .0040 * (t - .686) / .17) - o, t, .0016), .690, .858, 20, .0044, .0017, C['seam']))
     ink = (C['leaf'], C['petal'], C['heart'])
-    work.stitches(flower(front, 0, .784, .0280, 8, .0080, C['petal'], C['heart']) + flower(front, 0, .784, .0140, 6, .0032, C['petal'] * 1.25, C['heart']))
+    work.stitches(flower(front, 0, .784, .0280, 8, .0080, C['petal'], C['heart']))
     for k in (-1, 1):
         if name == 'noor':
-            work.stitches(spray(front, [(k * .022, .790), (k * .046, .803), (k * .064, .820), (k * .072, .834)], [(k * .073, .836, .0095, 5), (k * .066, .806, .0080, 5)], *ink))
-            work.stitches(spray(front, [(k * .010, .762), (k * .028, .752), (k * .046, .754)], [], *ink))
+            work.stitches(spray(front, [(k * .024, .776), (k * .040, .788), (k * .055, .802), (k * .066, .817)], [(k * .068, .820, .0105, 5), (k * .072, .792, .0095, 5)], *ink))
+            work.stitches(spray(front, [(k * .008, .760), (k * .022, .752), (k * .040, .757)], [], *ink))
         else:
             work.stitches(flower(front, k * .046, .784, .0145, 5, .0054, C['petal'], C['heart']))
             work.stitches(spray(front, [(k * .014, .806), (k * .032, .819), (k * .050, .828)], [], *ink) + spray(front, [(k * .010, .762), (k * .027, .752), (k * .042, .752)], [], *ink))
@@ -2472,6 +2512,7 @@ def build(name, out):
     del_keys.clear()
     folder, d = tempfile.mkdtemp(prefix='dolls-'), DOLLS[name]
     EYE[1] = -.0570 + d.get('high', 0)
+    CROSS[0] = d is DOLLS['noor']
     LIDS[:] = lid_table(d['eye'][0])                                            # her own opening, for form, paint and glass alike
     try:
         bakery = Bakery(folder)
