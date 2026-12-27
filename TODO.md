@@ -14,7 +14,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [x] "world dressing": things the dolls left in their rooms (WORLD §2; evidence 2026-12-27-world-dressing.jpg)
 - [x] "volumetric clouds": wool clouds in the night sky, marched once (ATMOSPHERE §2; evidence 2026-12-27-night-clouds.jpg)
 - [ ] Found on the way: coloured specks in the glow beside the moon when the lens is on (there before the clouds). Not fixed yet.
-- [x] "global illumination": a lit thing gives some of its colour to what stands beside it, in its own room only (LIGHTS §6e; evidence 2026-12-27-global-illumination.jpg). The dolls take none. Frame time on a phone NOT ASSESSED. Gemini attack: with the next batch.
+- [x] "global illumination": a lit thing gives some of its colour to what stands beside it, in its own room only (LIGHTS §6e; evidence 2026-12-27-global-illumination.jpg). The dolls take none. Frame time on a phone NOT ASSESSED. Attacked 28 December: the judge sees no difference by day, 2026-12-28-global-illumination-attack.md; stronger only at the owner's word.
 
 ## The dolls match the owner's sheets — 2026-12-27
 - [x] "Match these dolls /better", then "Iterate 40 times" (owner). All 40 done, 28 December. Log, measure and themes: `studio/play/dolls-passes.md`.
