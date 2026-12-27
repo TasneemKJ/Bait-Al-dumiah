@@ -79,18 +79,18 @@ SPAN = .56                                  # the painted face covers this much,
 LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
-    'lina': dict(dress='c68f83', trim='f4e9d8', hair='745c54', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
+    'lina': dict(dress='c68f83', trim='f4e9d8', hair='6b5a54', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a69a7c', brow='a4745a', skin='f0ceb7',
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
-    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='936f5d', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
+    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='907262', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='998d55', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
-    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='5f4c45', shoe='664a3e', seam='b3b6b2',
+    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='584b46', shoe='664a3e', seam='b3b6b2',
                  mark='95a6b4', button='4c3b33', brow='85594a', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
-HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
+HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
 SOCK, BRASS, DARK = 'c4a68f', '8f7c5c', '070606'
 
 # The skull from crown to chin: height, half width, depth before, depth behind.
@@ -133,18 +133,18 @@ SAMI_LONG = [[(.085, .200, .070), (.088, .160, .106), (.080, .122, .128), (.058,
              [(.074, .250, .020), (-.014, .276, .028), (-.098, .240, .044), (-.158, .150, .058), (-.172, .052, .060), (-.166, -.040, .054)],
              [(.070, .252, .004), (-.020, .279, .008), (-.106, .238, .018), (-.170, .142, .020), (-.182, .038, .020), (-.176, -.082, .010)],
              [(.066, .254, -.012), (-.022, .278, -.018), (-.112, .230, -.018), (-.176, .132, -.022), (-.194, .044, -.024), (-.194, -.034, -.024)],
-             [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.074), (-.184, .012, -.078), (-.168, -.074, -.080)],
-             [(.060, .250, -.050), (-.016, .258, -.082), (-.102, .196, -.120), (-.164, .080, -.134), (-.174, -.044, -.118), (-.146, -.134, -.090)],
-             [(.058, .248, -.060), (-.006, .246, -.106), (-.070, .180, -.162), (-.114, .054, -.184), (-.114, -.082, -.158), (-.090, -.192, -.100)],
-             [(.052, .242, -.075), (.024, .222, -.140), (.012, .146, -.194), (.006, .014, -.212), (.006, -.108, -.180), (.010, -.200, -.116)]]
+             [(.062, .254, -.035), (-.022, .268, -.050), (-.110, .214, -.068), (-.172, .112, -.074), (-.184, .012, -.072), (-.174, -.088, -.060)],
+             [(.060, .250, -.050), (-.016, .258, -.082), (-.102, .196, -.120), (-.164, .080, -.134), (-.178, -.044, -.096), (-.156, -.146, -.066)],
+             [(.058, .248, -.060), (-.006, .246, -.106), (-.070, .180, -.162), (-.114, .054, -.184), (-.122, -.082, -.146), (-.108, -.194, -.086)],
+             [(.052, .242, -.075), (.024, .222, -.140), (.012, .146, -.194), (.006, .014, -.212), (.006, -.108, -.180), (.010, -.186, -.112)]]
 SAMI_SHORT = [[(.089, .198, .070), (.095, .160, .104), (.102, .118, .120), (.115, .076, .118), (.132, .040, .106), (.150, .008, .080)],
               [(.088, .214, .056), (.118, .194, .074), (.140, .142, .086), (.156, .084, .082), (.166, .028, .066), (.168, -.026, .048)],
               [(.084, .230, .040), (.126, .214, .046), (.164, .158, .048), (.178, .086, .044), (.180, .006, .030), (.177, -.080, .010)],
               [(.080, .242, .022), (.128, .228, .016), (.174, .166, .006), (.190, .092, -.008), (.196, .026, -.020), (.196, -.034, -.024)],
-              [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.040), (.184, .076, -.064), (.186, -.004, -.078), (.166, -.070, -.082)],
-              [(.066, .250, -.030), (.110, .230, -.066), (.154, .156, -.108), (.174, .050, -.124), (.170, -.054, -.112), (.146, -.134, -.090)],
-              [(.060, .248, -.054), (.086, .228, -.104), (.112, .150, -.158), (.122, .026, -.180), (.114, -.090, -.156), (.090, -.192, -.100)],
-              [(.052, .242, -.075), (.040, .222, -.138), (.012, .146, -.194), (-.006, .014, -.212), (-.008, -.108, -.180), (-.010, -.200, -.116)]]
+              [(.074, .250, .000), (.126, .230, -.018), (.172, .162, -.040), (.184, .076, -.064), (.186, -.004, -.072), (.172, -.088, -.060)],
+              [(.066, .250, -.030), (.110, .230, -.066), (.154, .156, -.108), (.174, .050, -.124), (.176, -.054, -.092), (.156, -.146, -.066)],
+              [(.060, .248, -.054), (.086, .228, -.104), (.112, .150, -.158), (.122, .026, -.180), (.122, -.090, -.146), (.108, -.194, -.086)],
+              [(.052, .242, -.075), (.040, .222, -.138), (.012, .146, -.194), (-.006, .014, -.212), (-.008, -.108, -.180), (-.010, -.186, -.112)]]
 CURLS = [(.014, .128, .156, .038), (.042, .122, .154, .044), (.070, .108, .146, .046), (.098, .086, .130, .054), (.122, .060, .108, .070),
          (.144, .030, .084, .092), (.162, .002, .056, .108), (.176, -.018, .030, .112), (.186, -.030, .004, .100)]
 
@@ -1447,8 +1447,8 @@ def gathered(k, t, seed, many):
     """Neighbours close into one lock that ends in a point: where this hair runs, and how far its lock reaches."""
     g = min(many - 1, math.floor(k * many))
     r = random.Random(seed * 97 + g)
-    middle, reach = (g + .5 + (r.random() - .5) * .4) / many, .92 + .17 * r.random() + .07 * ease(.25, .5, k)
-    return clamp(k + (middle - k) * .86 * ease(.40, 1.02, t / reach)), reach - (.17 - .06 * ease(.25, .5, k)) * abs(k - middle) * many
+    middle, reach = (g + .5 + (r.random() - .5) * .4) / many, .92 + .17 * r.random() * (1 - .25 * ease(.3, .6, k)) - .02 * ease(.3, .6, k)
+    return clamp(k + (middle - k) * (.86 - .50 * ease(.3, .6, k)) * ease(.40, 1.02, t / reach)), reach - (.17 - .06 * ease(.25, .5, k)) * abs(k - middle) * many
 
 
 def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62, many=22):
@@ -1474,7 +1474,7 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         up = full(p) * (.25 + .75 * ease(0, .13, t))
         return outward(p, (up + .0045) * edge - .006 * (1 - edge))
     n = len(part.f)
-    part.grid(*net, lambda u, v: outward(lie(v, u * (.70 + .25 * ease(.24, .44, v) + .025 * sin(v * 95) if tips else 1)), -.0012), 'wool', dye * .86, (1, 1), shade=lambda u, v: .55 + .45 * ease(0, .07, u))
+    part.grid(*net, lambda u, v: outward(lie(v, u * (.70 + .25 * ease(.24, .44, v) + .012 * sin(v * 61) * sin(v * 23) if tips else 1)), -.0012), 'wool', dye * .86, (1, 1), shade=lambda u, v: .55 + .45 * ease(0, .07, u))
     part.uv[n:] = [[(y * 4, x * 2.2) for x, y in q] for q in part.uv[n:]]       # the fibres run from the parting outwards
     part.face_out(n, MIDDLE)
     for i in range(locks + over):
@@ -1751,23 +1751,25 @@ def build_hair(name, d, head):
         else:
             guides = SAMI_SHORT if s > 0 else SAMI_LONG
             at, lie = dress_hair(hair, guides, 1, dye, 8 + (s > 0), .10, .007, loose, 200, 60, locks=40 if s > 0 else 54, over=0, many=18 if s > 0 else 22)
-            tousle = np.random.default_rng(90 + (s > 0))
-            many = 18 if s > 0 else 22
-            for i in range(100 if s > 0 else 140):                               # tousled locks: they lift and end in a point with their neighbours
-                k, a = (r.random() * .42, .30 + .34 * r.random()) if i < 44 else (r.random(), .12 + .50 * r.random())
-                seat = gathered(k, 1, 8 + (s > 0), many)[1]                     # flick: a few tips turn away from the head
-                b, lean, high, tone = min(seat, a + .34 + .30 * r.random()), (r.random() - .5) * (.07 if k < .3 else .26), .005 + .013 * r.random(), .70 + .80 * r.random() ** 1.5
-                flick = .026 if math.floor(k * many) % 4 == 3 and b > .85 and k > .2 else 0
-                turn_ = r.choice((-1, 1)) * (.003 + .006 * r.random())
+            tousle, many = np.random.default_rng(90 + (s > 0)), 18 if s > 0 else 22
+            rows_, wide_ = 9, 24 if s > 0 else 31
+            for i in range(rows_ * wide_):                                      # a layered cut: short locks from the crown down, each over the tips of the row below
+                row, k = rows_ - 1 - i // wide_, clamp((i % wide_ + r.random()) / wide_)
+                a = clamp((row + r.uniform(-.35, .45)) / rows_ * .84, .01, .84)
+                back = ease(.16, .42, k)                                        # the fringe is swept, the rest is tousled
+                b = min(gathered(k, 1, 8 + (s > 0), many)[1] + .02, a + r.uniform(.22, .36) + .20 * (1 - back))
+                lean = (.05 + .34 * back) * sin(k * 15 + a * 8 + s) + r.gauss(0, .05 + .08 * back)       # neighbours lie much the same way
+                bend, high = r.gauss(0, .10 + .12 * back), r.uniform(.002, .006) + r.random() ** 6 * .012
+                tone, girth = r.uniform(.86, 1.16), r.uniform(.0120, .0200)
 
-                def path(t, k=k, a=a, b=b, lean=lean, high=high, turn_=turn_, flick=flick):
+                def path(t, k=k, a=a, b=b, lean=lean, bend=bend, high=high):
                     q = a + (b - a) * t
-                    way = gathered(clamp(k + lean * t * (1 - t) + turn_ * sin(t * 5)), q, 8 + (s > 0), many)[0]
-                    return outward(at(way, q), full(at(k, min(1, q))) + .004 + high * sin(pi * min(1, .15 + t * .95)) ** 2 + .004 * t * t + flick * ease(.62, 1, t) ** 2)
-                girth = .0210 + .014 * r.random()
-                strand_lock(hair, path, lambda t, g=girth: g * .56 * power(sin(pi * min(1, .14 + .85 * t)), .8), lambda t, g=girth: g * .36 * power(sin(pi * min(1, .14 + .85 * t)), .8),
-                            MIDDLE, 34, dye * tone, tousle, 14, long=(.6, 1), steps=10, frizz=.0010, stray=.06)
-                for _ in range(1):
+                    way = clamp(gathered(k, q, 8 + (s > 0), many)[0] + (lean * t + bend * t * t) * (b - a), .004, .996)
+                    p = at(k, min(1, q))                                        # fuller at the temples, close above the ears
+                    return outward(at(way, q), full(p) + .003 + .007 * ease(.10, .15, abs(p[0])) * ease(-.04, .03, p[1]) + high * ease(0, .75, t) - .006 * (1 - ease(0, .2, t)))
+                strand_lock(hair, path, lambda t, g=girth: g * (.60 + .40 * sin(pi * min(1, t * 1.6))) * (1 - (.90 - .26 * back) * t ** 2.4), lambda t, g=girth: g * .26 * (1 - .7 * t ** 2.4),
+                            MIDDLE, 34, dye * tone, tousle, 12, long=(.42, 1), steps=10, frizz=.0022, stray=.22, tones=(.55, 1.5), shade=np.linspace(.58, 1.12, 12))
+                if i % 2:
                     t_ = r.random() * .9
                     p = path(t_)
                     tuft(hair, p, unit(path(t_ + .05) - p), unit(p - MIDDLE), dye, r)
