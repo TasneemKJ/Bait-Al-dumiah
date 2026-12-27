@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {NOISE_READ} from './surface-noise.js';
+import {REACH} from './mirror.js';
 // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a
 // papered wall, lit by a warm lamp pool behind the roof. Everything is drawn in the backdrop shader in the
 // house's own palette (cream paper, rose, gold; plum and lamplight at night), in screen pixels so the paper
@@ -7,10 +8,14 @@ import {NOISE_READ} from './surface-noise.js';
 // prototype floating in a pink void"): `open` eases to 1 on Play, paper and planks then grow and move with the house
 // (`unit`, `origin`: the title's own scale and place), dusk colours the paper, and at night it opens into the sky.
 // Room colours are written as sRGB and linearised (pow 2.2) before the shader's colour-space step.
+const WAX=.55; // how much of a true mirror the wax is
 export const HOME_GLSL=NOISE_READ+`
+#define WAX ${WAX.toFixed(3)}
+#define REACH ${REACH.toFixed(3)}
 uniform float home; uniform float open; uniform float unit; uniform vec2 origin; uniform float deep;
 uniform float horizon; uniform vec2 focus; uniform vec2 res; uniform float dpr;
 uniform vec4 plinth; uniform vec4 porch;
+uniform sampler2D mirror; uniform vec2 band; uniform float sheen; uniform float foot;
 // The noise tile with its step from one pixel to the next said outright: wall and table are chosen pixel by pixel,
 // where a GPU may not work the step out by itself, and the planks narrow towards the horizon.
 vec4 nzStep(vec2 p,vec2 perUnit){float s=1./(dpr*unit);
@@ -44,7 +49,30 @@ float contact(vec2 uv,vec4 e,float night){
  float b=max(below,0.);
  return side*step(-1.,below)*(mix(.62,.72,night)*exp(-b/2.5)+mix(.30,.38,night)*exp(-b/16.));
 }
-vec3 homeTable(vec2 px,vec2 uv,float night){
+// The wax holds the house (mirror.js): sharp where it touches the wood, softer with height above it. No two
+// boards lie quite level, so the picture steps a little from one to the next; the grain draws it out and a joint
+// swallows it. lie: how this place of the wood leans, and its grain; gap: how far it is a joint. Where the
+// house does not stand in it the table is the plain wood it was.
+vec3 waxed(vec3 wood,vec2 uv,vec3 lie,float gap){
+ float t=clamp((uv.x-porch.x)/max(porch.z-porch.x,1e-4),0.,1.);
+ float rise=max(0.,(mix(porch.y,porch.w,t)-uv.y)*res.y/foot); // how high the thing seen here stands, in house units
+ float soft=.022+rise*.10;vec2 one=foot/res;          // one house unit on the screen
+ vec2 p=vec2(1.-uv.x,uv.y)+lie.xy*min(rise,1.5)*one;
+ float lod=log2(max(1.,soft*one.x*float(textureSize(mirror,0).x)));vec4 seen=vec4(0.);
+ for(int i=-2;i<=2;i++){float o=float(i);
+  seen+=textureLod(mirror,vec2(p.x,(p.y+o*soft*1.1*one.y-band.x)/(band.y-band.x)),lod)*exp(-o*o*.35);}
+ seen/=1.+2.*exp(-.35)+2.*exp(-1.4);
+ #ifdef TONE_MAPPING
+ seen.rgb=toneMapping(seen.rgb);
+ #endif
+ // a joint is a groove: dark, and without wax
+ float held=1.-smoothstep(REACH*.3,REACH,rise); // the higher it stands, the less of it the wax holds
+ float wax=sheen*WAX*held*(1.-gap)*clamp(1.+lie.z*1.1,.45,1.4);
+ // Where nothing stands in it, full is 0 and the wood is what it was. A glow may count more than once: 1 at most.
+ float full=min(seen.a,1.);
+ return wood*(1.-gap*.38*held*full)*(1.-wax*full)+seen.rgb*wax;
+}
+vec3 homeTable(vec2 px,vec2 uv,float night,out vec3 lie,out float gap){
  float depth=clamp((horizon-uv.y)*res.y/max(deep*unit,1.),0.,1.);
  vec3 c=mix(mix(vec3(.55,.38,.33),vec3(.25,.17,.17),night),mix(vec3(.36,.24,.22),vec3(.12,.08,.09),night),depth);
  float plank=log(1.+depth*9.)*6.;float seam=1.-smoothstep(0.,.06,abs(fract(plank)-.5)*2.-.9);
@@ -52,6 +80,7 @@ vec3 homeTable(vec2 px,vec2 uv,float night){
  float own=nzH(floor(plank))-.5,narrow=54./((1.+depth*9.)*max(deep,1.)); // planks passed per unit of height
  float w=nzStep(vec2(px.x*.00105+own*5.3,plank*.42+own*3.1),vec2(.00105,narrow*.42)).b;
  float cloud=nzStep(vec2(px.x*.0007,plank*.09),vec2(.0007,narrow*.09)).r;
+ gap=1.-seam;lie=vec3(own*.030+w*.035,own*.06+w*.05,w);
  c*=1.-seam*.18;c*=1.+w*.25+own*.10+cloud*.09;c*=vec3(1.+w*.04,1.,1.-w*.04);
  vec2 d=(uv-vec2(focus.x,horizon))*vec2(res.x/res.y*.6,2.4);
  c+=exp(-dot(d,d)*3.)*mix(vec3(.05,.035,.025),vec3(.16,.09,.04),night);
@@ -66,17 +95,20 @@ vec3 homeRoom(vec3 play,float night,float dusk){
  if(home<=0.)return play;
  vec2 uv=gl_FragCoord.xy/(res*dpr),px=gl_FragCoord.xy/dpr;
  vec2 paper=(px-focus*res)/unit+origin;bool wall=uv.y>horizon;
- vec3 room=wall?homeWall(paper,uv,night):homeTable(paper,uv,night);
+ vec3 lie=vec3(0.);float gap=0.;
+ vec3 room=wall?homeWall(paper,uv,night):homeTable(paper,uv,night,lie,gap);
  room=pow(max(room,vec3(0.)),vec3(2.2));
  // Evening: mauve above, apricot along the table's far edge; night opens into the sky behind.
  vec3 evening=pow(mix(vec3(.86,.55,.38),vec3(.52,.37,.47),smoothstep(horizon,1.,uv.y)),vec3(2.2));
  if(wall)room=mix(mix(room,evening,open*dusk*.78*(1.-night)),play,open*night);
  else room*=mix(vec3(1.),vec3(1.22,.80,.62),open*dusk*(1.-night));
+ if(!wall&&sheen>0.)room=waxed(room,uv,lie,gap);
  return mix(play,room,home);
 }`;
 export function homeUniforms(){return {home:{value:0},open:{value:0},unit:{value:1},deep:{value:280},
  origin:{value:new T.Vector2(195,460)},horizon:{value:.3},focus:{value:new T.Vector2(.5,.55)},
  res:{value:new T.Vector2(390,844)},dpr:{value:1},
+ mirror:{value:null},band:{value:new T.Vector2(0,1)},sheen:{value:0},foot:{value:40},
  plinth:{value:new T.Vector4(0,-1,0,-1)},porch:{value:new T.Vector4(0,-1,0,-1)}}}
 const back=new T.Vector3(),middle=new T.Vector3(),size=new T.Vector2(),fl=new T.Vector3(),fr=new T.Vector3();
 // The plinth's front bottom corners in the house's own frame (ornaments.js createGarden: 12.8 wide, bottom y -.70,
@@ -93,7 +125,7 @@ export function updateHomeUniforms(u,{mix=0,open=0,camera,renderer,house=null}={
  back.set(0,-.7,-3.4).project(camera);middle.set(0,6.2,0).project(camera);
  u.horizon.value=open>0?T.MathUtils.clamp(back.y*.5+.5,-3,3):T.MathUtils.clamp(back.y*.5+.5,.04,.9);
  u.focus.value.set(middle.x*.5+.5,middle.y*.5+.5);
- const scale=pixelsPerUnit(camera,u.res.value.y);
+ const scale=pixelsPerUnit(camera,u.res.value.y);u.foot.value=scale;
  if(!(open>0)||!u.unit.base){u.unit.base=scale;u.origin.value.copy(u.focus.value).multiply(u.res.value);
   u.deep.value=Math.max(60,u.horizon.value*u.res.value.y)}
  u.unit.value=scale/u.unit.base;

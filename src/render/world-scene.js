@@ -25,6 +25,7 @@ import {createHouseThings} from './house-things.js';
 import {handmade} from './surface-noise.js';
 import {shadeFrom} from './surface-shade.js';
 import {softShadows} from './soft-shadow.js';
+import {createMirrors,handMarks} from './mirror.js';
 
 // Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
 export function buildScene(canvas){
@@ -62,7 +63,9 @@ export function buildScene(canvas){
  shadeFrom(house,courtyard);
  // Last, when every fixed thing is in its place: the house is dressed, its people are not.
  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]);
- return {renderer,scene,camera,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
+ const mirrors=createMirrors({scene,house:house.root,water:courtyard.water,
+  hidden:[courtyard.ripple,roomFrame.root,preview.root,...handMarks(house.root)]});
+ return {mirrors,renderer,scene,camera,depthFog,controls,things,hemi,key,fill,house,residents,ghost,
    courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};

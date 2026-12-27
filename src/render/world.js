@@ -162,6 +162,6 @@ export function createWorld(canvas,{onPick,onError}){
   render(state,dt,selected){renderFrame(w,state,dt,selected)},
   dispose(){st.disposed=true;portraitCache.dispose();
   controls.removeEventListener('start',cancelCameraMove);controls.dispose();
-  unbindPointers();disposeScene(scene);renderer.dispose()}
+  unbindPointers();parts.mirrors.dispose();disposeScene(scene);renderer.dispose()}
  };
 }

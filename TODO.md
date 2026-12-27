@@ -441,3 +441,12 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
 - NOT ASSESSED: 3:10 to 5:00 by a blind player, sound, a real person, a real iPhone, English.
 - Retro: tap tests that kept one save running gave wrong answers (the bed "ignored" the bear after it had already been given); a fresh save for each tap fixed it. Most tokens: replays. Lesson lives here and in the note's evidence column.
 - Retro of the build: the first replay found a second way the goal folded that the tests had missed; two reviewers found the calm line silenced wider than asked, taken back. The house's 50 older tests that wait for night cost the most.
+
+### Planar reflection, 2026-12-27 (owner's ask)
+- [x] The waxed table holds the house and the basin's water holds the pier and the spout: `src/render/mirror.js`, gate `tests/planar-reflection-2026-12-27.test.mjs`, moment `table-mirror`, STYLE.md §4.
+  - /better: pro = find what is really flat and shiny, leave the rest matte; raw = the frame (the table is painted in the backdrop shader, the view has no perspective); method = a second eye turned over, near plane leaned on the mirror, blur by height; right = a red post on the table, frame cost before and after, a judge told nothing.
+  - Attack: a mirror doubles the drawing. So: half of all parts are left out (smaller than the blur), nothing above the ground floor, rest every third frame, off in Low.
+  - Cost on this Mac (393x852 at 3x): 11.4 ms a frame before; 14.3 at rest and 17.5 while the camera moves. A real iPhone: NOT ASSESSED.
+  - Two readers: five points fixed (bare wood tinted, hand marks in the mirror, a drawing on every dusk frame, both mirrors in one frame, wiring without tests); a sixth, a late camera, did not reach the game and has its test.
+- [ ] Told, not built: the wall mirror in the parlor is a flat grey disc; the lanterns throw little light of their own.
+- Retro: a guess about what costs time was wrong once, counting each drawing found it. Most tokens: the look, in three strengths. Lesson lives here: weigh a reflection by what stands in it, or bare ground changes colour too.

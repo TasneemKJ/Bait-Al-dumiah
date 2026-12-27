@@ -11,7 +11,7 @@ import {BEHIND} from './translucent.js';
 // invisible larger disk that takes the touch.
 export function createSlotMarkers(root){
  const targets=[];
- const group=new T.Group();root.add(group);
+ const group=new T.Group();group.name='slot-marks';root.add(group);
  for(const room of ROOMS)for(let i=0;i<SLOTS.length;i++){
   const slot=SLOTS[i],material=new T.MeshBasicMaterial({map:softTexture(),color:0xffe0a0,
     transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending});

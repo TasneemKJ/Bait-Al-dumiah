@@ -85,7 +85,7 @@ export function createAtmosphere(scene){
    color:0xf6d6a1,opacity:.75,transparent:true,depthWrite:false,
    blending:T.AdditiveBlending}));m.name='lantern-firefly';m.scale.set(.07,.07,1);scene.add(m);moths.push(m)}
  let footShade=null;
- return {update(state,mix,level='high',home={}){
+ return {table:backdrop.material.uniforms,update(state,mix,level='high',home={}){
   updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value,
    paper=room*(1-(home.open??0)); // the paper wall hides the sky on the title only
   if(home.house&&!footShade)footShade=houseFootShade(home.house);

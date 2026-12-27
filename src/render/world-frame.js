@@ -3,7 +3,7 @@ import * as T from 'three';
 import {isNight,stitchStatus,musicStatus,storyStatus} from '../simulation.js';
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
-import {detail,pixelGovernor} from './visual-policy.js';
+import {detail,pixelGovernor,duskGlow} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {panRules} from './look-close.js';
 import {setShadows} from './soft-shadow.js';
@@ -128,5 +128,7 @@ export function renderFrame(w,state,dt,selected){
  w.canary.update(state,state.settings.reducedMotion||state.paused);
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;
- updateAndClampPhonePan(w);openFront(w,dt);renderer.render(scene,camera);
+ updateAndClampPhonePan(w);w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
+  on:state.settings.quality!=='low',light:st.nightMix+duskGlow(state.clock)});
+ openFront(w,dt);renderer.render(scene,camera);
 }

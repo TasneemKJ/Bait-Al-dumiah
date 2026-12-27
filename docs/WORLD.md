@@ -1,6 +1,6 @@
 # Bait Al-dumiah world bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.2 · 2026-12-27 · changes need the owner
+Locked: v2.4 · 2026-12-27 · changes need the owner
 
 Where the game happens: the house, its rooms, its clock and its calendar. Hidden `check:` tags hold the exact text
 in the named file; they were checked against HEAD with a tag checker when this was written (there is no bibles test
@@ -78,6 +78,7 @@ pool behind the roof", drawn in one backdrop shader in the house palette (`src/r
 and the paper stay in play (2026-12-24: an outside judge saw "a pink void" there): paper and planks grow with the house,
 the evening colours the wall mauve above and apricot at the table, and at night the wall opens into the sky with its moon.
 The room never steps the simulation (`ARCHITECTURE.md` "Cold-entry boundary").
+The wood is waxed: the house stands mirrored in it, and at night its lamps and windows glow there (STYLE.md §4).
 The planks have a grain of their own, one shade each, and the paper its fibres (STYLE.md §4, one noise tile).
 <!-- check: src/render/home-backdrop.js ::  c*=1.+w*.25+own*.10+cloud*.09;c*=vec3(1.+w*.04,1.,1.-w*.04); -->
 <!-- check: src/render/home-backdrop.js :: // Home's room around the dollhouse (2026-11-24 redesign): the miniature stands on a rosewood table against a -->
@@ -115,6 +116,7 @@ Gate: `npm test` (`tests/simulation.test.mjs`, `tests/canary-silence.test.mjs`, 
   are true of the code only if the fifth room is read as story, not place.
 
 ## Changelog
+- v2.4 · 2026-12-27: the owner asked for planar reflection; the table is waxed and holds the house (§5).
 - v2.3 · 2026-12-27: owner's yes to the first-minutes fixes; day one's light stands until the first mystery is solved (§3).
 - v2.2 · 2026-12-27: grain on the table's planks, fibres in the paper (§5), part of the owner's yes to look A.
 - v2.1 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the table and the paper stay in play (§5).

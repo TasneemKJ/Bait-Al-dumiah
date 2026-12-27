@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.5 · 2026-12-27 · changes need the owner
+Locked: v1.6 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -91,10 +91,18 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   roof tile has its own, cloth is dry all over.
 <!-- check: src/render/surface-relief.js :: const JOINT=1,FACE=.6; -->
 <!-- check: src/render/surface-noise.js :: brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;', -->
-  There is little to reflect here: one sun, one back light and small lamps, no surroundings. Shine shows on brass, the edges of
+  There is little for a shine to pick up here: one sun, one back light and small lamps, no surroundings. Shine shows on brass, the edges of
   tables and the base, leaves, roof and near lamps at night; hardly on floors and walls. A bolder set put streaks on the base at night.
 - The jasmine on the walls is paint: no relief. The dolls keep their own finishes.
   No noise is worked out live for each pixel: on 2026-12-27 that lost the graphics in both night pictures.
+- **Mirrors** (planar reflection, `src/render/mirror.js`, v1.6): only two things lie flat and shine, the waxed table under the
+  house and the water of the basin. Each looks into a small picture of the house, taken by a second eye turned over at its level.
+  The wax is satin, no glass: clearest where the house touches it, softer with height, broken by the grain, gone above the
+  ground floor. Where the house does not stand in it the table keeps its plain colour, and the paper cards on it stay easy to read. The lower the eye, the stronger it shows. Boards step a little from one to the next;
+  a joint is a dark groove without wax. By day it is a sheen, at night the lamp, the windows and the lanterns stand in it.
+  Floors, tiles, the wall mirror and brass get none. The player's own Low has none and keeps the table as it was.
+<!-- check: src/render/home-backdrop.js :: const WAX=.55; // how much of a true mirror the wax is -->
+<!-- check: src/render/mirror.js :: export const REACH=5.2;                 // the wax holds what stands this high at most: the ground floor, no roof -->
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
   shadow, so all soft light in the game has the same falloff.
 <!-- check: src/render/textiles.js :: export function softTexture(){ -->
@@ -162,6 +170,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
 - v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).
 - v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).
 - v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
