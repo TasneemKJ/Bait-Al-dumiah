@@ -36,6 +36,7 @@ three dolls < 175,000 triangles, house < 400,000, folder < 7,000 KB.
 | 12 | brows, lashes, Sami's glasses | Sami's eyes 3 px higher where the sheet has them, his brows out from behind the rims and above them, the rims a twentieth smaller, a fifth thinner and level with the eyes; all brows fuller, rosier, in single hairs, Noor's higher; lashes shorter and brown | .914 / .911 / .908 / .911 |
 | 13 | ears and skin | the ears have a rolled edge, a second fold, a deep hollow open to the face and a plain lobe; the skin went from pink to the sheet's cream (within 7 levels between the brows), less shade over the lids, the rose with a softer edge | .913 / .911 / .908 / .911 |
 | 14 | Sami's haircut | rebuilt on the sheet's points: the bare triangle starts lower, the fringe is swept over the brow, the side falls to a point before the ear with a sideburn, neighbouring hairs close into about twenty pointed locks a side, the back tousled | .913 / .911 / .908 / .911 |
+| 15 | hair colour and loose hairs | crowns were 60 in 100 as bright as the sheets: the top is now worn lighter (Sami 85 against 84, Noor 149 against 131, Lina 100 against 132), less red in Sami's and Noor's hair, 150 loose hairs arching over each head | .913 / .911 / .908 / .911 |
 
 ## Themes to come
 2 the side view (head, skirt, plaits, legs) · 3 arms and hands · 4 shoes and socks · 5 Sami's hair · 6 Lina's hair · 7 Noor's hair ·

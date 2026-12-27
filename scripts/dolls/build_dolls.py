@@ -78,13 +78,13 @@ SPAN = .56                                  # the painted face covers this much,
 LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
-    'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
+    'lina': dict(dress='c68f83', trim='f4e9d8', hair='745c54', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a4745a', skin='f0ceb7',
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
-    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
+    'noor': dict(dress='e3d7c7', trim='fff8ec', hair='936f5d', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='aa7a60', skin='f0ceb7',
                  wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, eye=(.945, .0228), brows=(-.022, 1.26), mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
-    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
+    'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='5f4c45', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='85594a', skin='ecc9b0',
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
@@ -1564,15 +1564,15 @@ def flyaways(part, roots, dye, seed):
     for at, along, off, wisp in roots[::3] if GAME else roots:
         a, b = unit(np.array(along, float)), unit(np.array(off, float))
         side = np.cross(a, b)
-        long = .006 + .010 * r.random() if wisp is None else .045 + .040 * r.random() if wisp else .012 + .034 * r.random() ** 2
+        long = .045 + .060 * r.random() if wisp == 'crown' else .006 + .010 * r.random() if wisp is None else .045 + .040 * r.random() if wisp else .012 + .034 * r.random() ** 2
         bend, rise, sway = 1.2 + 2 * r.random(), .35 + .75 * r.random(), (r.random() - .5) * 1.8
-        n0, tone, steps = len(part.v), dye * (.85 + .55 * r.random()), 9 if wisp else 3 if wisp is None else 7
+        n0, tone, steps = len(part.v), dye * (.85 + .55 * r.random()) * (1.25 if wisp == 'crown' else 1), 6 if wisp == 'crown' else 9 if wisp else 3 if wisp is None else 7
         for j in range(steps + 1):
             t = j / steps
             q = t * bend * (2.1 if wisp else 1)
-            p = np.asarray(at) + a * long * (.62 * t + .20 * sin(q) if wisp else sin(q)) + \
-                b * long * (1 - cos(q)) * rise * (.22 if wisp else 1) + side * long * sway * t * t
-            w = (.00055 if wisp else .00038) * (1 - .5 * t)
+            p = np.asarray(at) + a * long * (t if wisp == 'crown' else .62 * t + .20 * sin(q) if wisp else sin(q)) + \
+                b * long * (1 - cos(q)) * rise * (.22 if wisp else 1) + side * long * sway * t * t + (b * long * .30 * sin(t * pi * .8) if wisp == 'crown' else 0)
+            w = (.00046 if wisp == 'crown' else .00055 if wisp else .00038) * (1 - .5 * t)
             across = unit(np.cross(a * cos(q) + b * sin(q), (0, 0, 1)) + np.array([1e-6, 0, 0]))
             part.v += [p - across * w, p + across * w]
             part.c += [tone, tone]
@@ -1732,7 +1732,17 @@ def build_hair(name, d, head):
                       np.array([0, 1., 0]) if i % 2 else np.cross(out, (0, 1, 0)), r.uniform(.035, .055), r.uniform(.016, .028), dye, r)
             kids.append((tail.move(HEAD_MATRIX), 'PlaitL' if s > 0 else 'PlaitR', in_head(start)))
     halo(hair, dye, 40 + len(name))
+    crown = random.Random(60 + len(name))
+    for i in range(150):                                                        # hairs that have come loose and stand in the light over the crown
+        a, up = crown.random() * TAU, crown.uniform(.25, 1)
+        out = unit(np.array([cos(a) * math.sqrt(1 - up * up), up, sin(a) * math.sqrt(1 - up * up)]))
+        hit = SKIN['tree'].ray_cast(Vector(MIDDLE + out * .6), Vector(-out))[0]
+        loose.append((outward(np.array(hit), full(np.array(hit)) + .008), np.cross(out, unit(np.array([crown.gauss(0, 1), crown.gauss(0, 1), crown.gauss(0, 1)]))), out, 'crown'))
     flyaways(hair, loose, dye, 5)
+    for i, p in enumerate(hair.v):                                              # sun and hands have worn the top lighter than the nape
+        k = ease(.06, .25, p[1])
+        c = np.asarray(hair.c[i], float) * (1 + 1.35 * k)
+        hair.c[i] = np.clip(c + (c.mean() - c) * .05 * k, 0, 1)
     o = wool_object(hair.move(HEAD_MATRIX), 'Hair', HEAD_AT, head)
     for part, kid, pivot in kids:
         wool_object(part, kid, pivot, o)
