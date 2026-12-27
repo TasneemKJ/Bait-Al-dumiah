@@ -23,7 +23,8 @@ import {createMischief} from './mischief.js';
 import {createMusicBoxes} from './music-boxes.js';
 import {createHouseThings} from './house-things.js';
 import {handmade} from './surface-noise.js';
-import {shadeFrom} from './surface-shade.js';
+import {shadeFrom,HOUSE} from './surface-shade.js';
+import {bounceFrom} from './bounce-light.js';
 import {softShadows} from './soft-shadow.js';
 import {createMirrors,handMarks} from './mirror.js';
 import {createCaustics} from './caustics.js';
@@ -78,7 +79,7 @@ export function buildScene(canvas){
  const decorSync=createDecorSync(house.root),slots=createSlotMarkers(house.root),canary=createCanary(house.root),
    firstWeek=createFirstWeek(house.root),mischief=createMischief(house.root),musicBoxes=createMusicBoxes(house.root);
  const things=createHouseThings(house.root);
- shadeFrom(house,courtyard);
+ shadeFrom(house,courtyard);bounceFrom({house,courtyard,key,...HOUSE});
  // Last, when every fixed thing is in its place: the house is dressed, its people are not.
  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]);
  const mirrors=createMirrors({scene,house:house.root,water:courtyard.water,

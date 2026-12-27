@@ -7,7 +7,7 @@ import * as T from 'three';
 const STEP=.10,REACH=.72; // the size of a cell, and the furthest distance worth knowing, in house units
 export const NEAR=[[.14,.45],[.34,.40],[.70,.30]]; // how far out it looks, and how much each look counts
 export const DARK=[.40,.32,.36];                   // light left in a fully closed place, a share: plum, never black
-const HOUSE={low:[-5.6,-.85,-2.3],high:[5.6,9.1,3.95]}; // its outermost cells are kept clear
+export const HOUSE={low:[-5.6,-.85,-2.3],high:[5.6,9.1,3.95]}; // its outermost cells are kept clear
 const corner=[new T.Vector3(),new T.Vector3(),new T.Vector3()],inverse=new T.Matrix4(),place=new T.Matrix4();
 
 // Every solid triangle under the roots. A group inside them marked noBatch (moves, or is taken away) is passed over.

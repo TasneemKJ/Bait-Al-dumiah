@@ -4,9 +4,9 @@
 The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
 In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
 - [x] "reflection probe": the shiny things of a room reflect that room, by day with a window (LIGHTS §6c; evidence 2026-12-27-reflection-probe.jpg)
-- [x] "contact shadows": a thin dark line where each thing meets the floor (SHADOWS §3a; evidence 2026-12-27-contact-shadows.jpg). Floors only, not cups on tables. Gemini attack owed (quota used up).
-- [x] "penumbra": a doll throws a soft shadow from the lamps at night and from the window by day (SHADOWS §2b; evidence 2026-12-27-penumbra.jpg). Dolls only, not furniture. Gemini attack owed (quota used up).
-- [x] "displacement mapping": paving stones, rugs and quilt have real height (STYLE §4; evidence 2026-12-27-displacement.jpg). Gemini attack owed (quota used up).
+- [x] "contact shadows": a thin dark line where each thing meets the floor (SHADOWS §3a; evidence 2026-12-27-contact-shadows.jpg). Floors only, not cups on tables. Attacked: 2026-12-27-house-and-dolls-attack.md.
+- [x] "penumbra": a doll throws a soft shadow from the lamps at night and from the window by day (SHADOWS §2b; evidence 2026-12-27-penumbra.jpg). Dolls only, not furniture. Attacked: 2026-12-27-house-and-dolls-attack.md.
+- [x] "displacement mapping": paving stones, rugs and quilt have real height (STYLE §4; evidence 2026-12-27-displacement.jpg). Attacked: 2026-12-27-house-and-dolls-attack.md.
 - [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)
 - [x] "alpha mask": felt leaves with a pinked edge on the pots and the vine (STYLE §4; evidence 2026-12-27-alpha-mask.jpg)
 - [x] "instancing and instance foliage": vine, pots, shrubs, roses, tufts (STYLE §4; evidence 2026-12-27-foliage.jpg)
@@ -14,7 +14,7 @@ In the order they start: alpha mask before the foliage that needs it, instancing
 - [x] "world dressing": things the dolls left in their rooms (WORLD §2; evidence 2026-12-27-world-dressing.jpg)
 - [x] "volumetric clouds": wool clouds in the night sky, marched once (ATMOSPHERE §2; evidence 2026-12-27-night-clouds.jpg)
 - [ ] Found on the way: coloured specks in the glow beside the moon when the lens is on (there before the clouds). Not fixed yet.
-- [ ] "global illumination"
+- [x] "global illumination": a lit thing gives some of its colour to what stands beside it, in its own room only (LIGHTS §6e; evidence 2026-12-27-global-illumination.jpg). The dolls take none. Frame time on a phone NOT ASSESSED. Gemini attack: with the next batch.
 
 ## The dolls match the owner's sheets — 2026-12-27
 - [ ] "Match these dolls /better", then "Iterate 40 times" (owner). Log, measure and themes: `studio/play/dolls-passes.md`.

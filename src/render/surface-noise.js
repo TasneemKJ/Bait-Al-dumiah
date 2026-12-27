@@ -1,3 +1,4 @@
+import {BOUNCED,BOUNCE_READ,BOUNCE_LIGHT} from './bounce-light.js';
 import {letThrough} from './translucent.js';
 import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
@@ -117,7 +118,7 @@ function dress(m,kind){
  const offset=(made++*3.71)%50,cells=m.map?.repeat.x>1?4:8; // the courtyard's map holds 4 tiles a side, a room's 8
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,SHADE,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
+  Object.assign(s.uniforms,SHADE,BOUNCED,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
    uO:{value:offset},uCells:{value:cells}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
  attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;`)
@@ -125,11 +126,12 @@ function dress(m,kind){
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
  varying vec3 vP;varying vec3 vN2;varying vec4 vPart;uniform float uO,uCells;
  uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}
- ${SHADE_READ}`)
+ ${SHADE_READ}
+ ${BOUNCE_READ}`)
    .replace('#include <color_fragment>',colour(kind))
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF)
-   .replace('#include <aomap_fragment>',SHADE_LIGHT);
+   .replace('#include <aomap_fragment>',SHADE_LIGHT+BOUNCE_LIGHT);
  };
  m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m.userData.through?letThrough(m):m;
 }

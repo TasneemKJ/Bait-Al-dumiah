@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v4.1 · 2026-12-27 · changes need the owner
+Locked: v4.2 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -180,6 +180,15 @@ counter and the floor in front, wide near the glass and fading into the room (`s
 <!-- check: src/render/window-light.js :: if(!T.ShaderChunk.lights_fragment_end.includes('wlP=transpose('))T.ShaderChunk.lights_fragment_end+=TERM; -->
 <!-- check: src/render/world-lighting.js :: windowLook(nightMix,state.clock,renderer.shadowMap?.enabled); -->
 
+## 6e. Light that bounces (v4.2, the owner's "global illumination")
+- A lit thing gives some of its colour to what stands beside it: the rug to the table's legs, the cupboards to the counter, the bed
+  to the floor. Worked out once, at load (`src/render/bounce-light.js`), from the finished house: the studio lamp and the windows by
+  day, the room lamps by night. While playing it costs two reads of one small texture for each dressed surface, no pass and no draw call.
+<!-- check: src/render/bounce-light.js :: export const BOUNCE={step:.2,far:1.2,level:.12,out:.16,most:.045,day:26,night:16}; -->
+- Only how a place differs from its room's own mean is laid on, so a room is as bright and as warm as before (within 1 in 100). The
+  strongest spots are held back (`most`). Colour stays in its own room: none goes through a wall or a floor.
+- The dolls neither give nor take it. "Gentle on battery" goes without.
+
 ## 7. Not decided in code
 - A rule for how many glows may share one view, and a measured brightness ceiling for HUD over the scene.
 - The film (`src/render/film-scene.js`) has its own fixed rig (hemisphere, key `0xffdec0` 3.2, rim `0x9ebbd8` 2.8)
@@ -239,3 +248,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v3.2 · 2026-12-27: the owner asked for sheer curtains (§5) and a fresnel rim light on the dolls (§6a).
 - v4 · 2026-12-27: the owner asked for a reflection probe: the shiny things of each room reflect that room, by day with the window of the room outside (§6c).
 - v4.1 · 2026-12-27: the owner asked for area light: the sky through each window lights its room by the size of the glass (§6d).
+- v4.2 · 2026-12-27: the owner asked for global illumination: a lit thing gives some of its colour to what stands beside it (§6e).
