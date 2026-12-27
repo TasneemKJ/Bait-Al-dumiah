@@ -79,7 +79,7 @@ SPAN = .56                                  # the painted face covers this much,
 LINEN_TILE, WOOL_TILE = .110, .16
 
 DOLLS = {
-    'lina': dict(dress='c68f83', trim='f4e9d8', hair='6b5a54', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
+    'lina': dict(dress='c68f83', trim='f4e9d8', hair='6b5a54', tie='ccae99', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a69a7c', brow='a4745a', skin='f0ceb7',
                  wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, eye=(.925, .0226), brows=(0, 1.32), mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='907262', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
@@ -90,7 +90,7 @@ DOLLS = {
                  wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, eye=(1.0, .0240), high=.0070, brows=(-.058, 1.50), mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
-HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
+HAIRS, STEPS = dict(lina=(.138, 2.45), noor=(.092, 2.65), sami=(.125, 2.55)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
 SOCK, BRASS, DARK = 'c4a68f', '8f7c5c', '070606'
 
 # The skull from crown to chin: height, half width, depth before, depth behind.
@@ -99,10 +99,10 @@ SKULL = [(.206, 0, 0, 0), (.197, .060, .058, .072), (.172, .106, .100, .120), (.
          (-.148, .1560, .160, .126), (-.183, .1335, .150, .096), (-.2075, .0960, .126, .066), (-.2205, .0480, .082, .040),
          (-.2260, 0, 0, 0)]
 # Hair guides, front to nape, each from the parting to where the hair is gathered (the other side is mirrored).
-LINA = [[(-.004, .124, .140), (.046, .100, .136), (.086, .066, .120), (.124, .038, .092), (.152, .006, .050), (.180, -.030, -.020), (.190, -.076, -.080)],
+LINA = [[(-.004, .124, .140), (.046, .100, .136), (.088, .062, .119), (.128, .024, .090), (.158, -.016, .050), (.184, -.050, -.010), (.192, -.098, -.056)],
         [(-.004, .218, .096), (.080, .206, .093), (.158, .162, .074), (.207, .072, .026), (.222, -.004, -.026), (.202, -.082, -.070)],
         [(-.004, .263, .020), (.090, .253, .008), (.174, .191, -.014), (.220, .094, -.038), (.228, .000, -.060), (.204, -.082, -.076)],
-        [(-.004, .188, -.148), (.085, .172, -.152), (.162, .117, -.142), (.206, .036, -.120), (.216, -.030, -.100), (.203, -.086, -.082)],
+        [(-.004, .188, -.148), (.085, .172, -.152), (.162, .117, -.142), (.206, .036, -.120), (.216, -.036, -.094), (.203, -.094, -.074)],
         [(-.004, .060, -.218), (.070, .034, -.216), (.136, -.012, -.188), (.180, -.050, -.146), (.200, -.076, -.108), (.202, -.090, -.086)],
         [(-.004, -.060, -.196), (.062, -.082, -.186), (.118, -.102, -.160), (.162, -.110, -.124), (.188, -.106, -.100), (.199, -.096, -.086)],
         [(-.004, -.164, -.122), (.052, -.170, -.118), (.100, -.160, -.110), (.144, -.140, -.106), (.176, -.120, -.092), (.194, -.102, -.084)]]
@@ -1451,7 +1451,7 @@ def gathered(k, t, seed, many):
     return clamp(k + (middle - k) * (.86 - .50 * ease(.3, .6, k)) * ease(.40, 1.02, t / reach)), reach - (.17 - .06 * ease(.25, .5, k)) * abs(k - middle) * many
 
 
-def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62, many=22):
+def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fibres=60, tufts=900, net=(26, 90), locks=46, over=62, many=22, edge=0.):
     """From the parting to where it is gathered: a dark undercoat, side by side locks of single strands, and looser locks over them."""
     combed, r, rng = comb(guides, side), random.Random(seed), np.random.default_rng(seed)
 
@@ -1459,6 +1459,8 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         if t > 1:                                                               # tips run on past the edge
             return clear(at(k, 1) + (at(k, 1) - at(k, .94)) * (t - 1) / .06)
         p = combed(clamp(k), t)
+        if edge and k < .22:                                                    # the hairline is no line: it swells and draws back
+            p = p + unit(combed(0, t) - combed(.12, t)) * edge * (sin(t * 21 + seed) + .5 * sin(t * 37)) * (1 - ease(.02, .22, k)) * ease(0, .12, t) * (1 - ease(.75, .95, t))
         if k < .16 and not tips:                                                # the edge lies on the forehead, it does not stand off
             q = on_skin(p)
             return q if k <= .04 else p + (q - p) * (1 - ease(.04, .16, k))
@@ -1482,7 +1484,7 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         k = r.random() ** .9 * .96 + .02 if top else (i + .5) / locks
         a, b = (.01 + .55 * r.random(), 0) if top else (0, 1 if not tips else .93 + .20 * r.random())
         b = gathered(k, 1, seed, many)[1] if tips else b or min(1, a + .30 + .35 * r.random())
-        veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), .64 + .86 * r.random() ** 1.3, r.uniform(.0050, .0088)
+        veer, tone, high = r.uniform(-.055, .055) if top else r.uniform(-.012, .012), (.64 + .86 * r.random() ** 1.3) if tips else r.uniform(.80, 1.24), r.uniform(.0050, .0088)
         ts = np.linspace(a, b, 15)
         bend, turn_ = r.uniform(.006, .015), r.random() * 6
         way = [clamp(k + veer * (t - a) + (.010 * sin(t * 6 + k * 40 + seed) + bend * sin(t * 13 + turn_)) * (.4 if tips else 1) * min(1, t * 4, (1.04 - t) * 5) * min(1, k * 9)) for t in ts]
@@ -1498,7 +1500,7 @@ def dress_hair(part, guides, side, dye, seed, tips=0., wave=.014, loose=None, fi
         outs = spine - MIDDLE
         lift = (.0022 * np.sin(pi * x) if top else 0 * x) + .0006
         strands(part, spine + rows(outs) * lift[:, None], outs, wide, deep, 27 if top else 32, dye * tone, rng,
-                shade=.50 + .50 * np.clip(ts * 11, 0, 1), long=(.45, 1) if top else (.35, .8), steps=10)
+                shade=.50 + .50 * np.clip(ts * 11, 0, 1), long=(.45, 1) if top else (.35, .8), steps=10, **({} if tips else dict(frizz=.0034, stray=.20, tones=(.52, 1.56))))
     for i in range(0 if tips else 34):                                          # single hairs soften the line where the hair begins
         a, drop, long = .03 + .88 * r.random(), .004 + .014 * r.random(), .12 + .18 * r.random()
         ts = np.linspace(0, 1, 12)
@@ -1531,7 +1533,7 @@ def plait(part, centre, frame, radius, dye, turns, taper, seed):
         wide, deep = lambda t: radius * .62 * (1 - (1 - taper) * t) * swell(t), lambda t: radius * .52 * (1 - (1 - taper) * t) * swell(t)
         part.lock(path, lambda t: wide(t) * .94, lambda t: deep(t) * .94, dye * tone * .85,
                   centre, round(turns * 18), 10, crossing, .35, tile=.15, rough=.06)
-        strand_lock(part, path, wide, deep, centre, round(turns * 135), dye * tone, rng, round(turns * 26), span=(0, 2), long=(.18, .30), steps=12, stray=.03, frizz=.0012, tones=(.86, 1.16),
+        strand_lock(part, path, wide, deep, centre, round(turns * 135), dye * tone, rng, round(turns * 26), span=(0, 2), long=(.18, .30), steps=12, stray=.10, frizz=.0022, tones=(.62, 1.42),
                     shade=[.10 + .95 * crossing(t) ** 1.6 for t in np.linspace(0, 1, round(turns * 26))])
         for j in range(round(turns * 34)):                                      # soft hairs off each strand
             t = r.random()
@@ -1643,15 +1645,15 @@ def cloth_tie(part, at, dye):
     part.grid(18, 3, lambda u, v: at + np.array([sin(u * TAU) * (.0300 + .003 * sin(v * pi)), .004 - (v - .5) * .015,
               cos(u * TAU) * (.0290 + .003 * sin(v * pi))]), 'linen', dye, (1.4, .15), True)
     knot = at + np.array([0, .005, .036])
-    broad = unit(np.array([0, .90, .44])) * .0165
+    broad = unit(np.array([0, .90, .44])) * .0185
     for s in (-1, 1):
         def loop(u, v):                                                         # the ribbon runs out, turns and comes back: a teardrop
-            return knot + np.array([s * .044 * sin(v * pi) ** .8, .013 * sin(v * TAU) + .010 * sin(v * pi), .002 + .010 * sin(v * pi)]) + broad * (u - .5) * (.55 + .45 * sin(v * pi))
+            return knot + np.array([s * .048 * sin(v * pi) ** .8, .014 * sin(v * TAU) + .013 * sin(v * pi), .002 + .010 * sin(v * pi)]) + broad * (u - .5) * (.55 + .45 * sin(v * pi))
         part.grid(3, 18, loop, 'linen', dye, (.12, .9))
 
         def end(u, v):
-            wide = np.array([.86, .5 * s, 0]) * .0135 * (.55 + .45 * min(1, v * 3))
-            return knot + np.array([s * (.004 + .034 * v + .005 * sin(v * 5)), -.004 - .058 * v - .008 * v * abs(u - .5) * 2, .004 + .006 * sin(v * 4)]) + wide * (u - .5)
+            wide = np.array([.86, .5 * s, 0]) * .0175 * (.55 + .45 * min(1, v * 3))
+            return knot + np.array([s * (.004 + .040 * v + .006 * sin(v * 5)), -.004 - .070 * v - .008 * v * abs(u - .5) * 2, .004 + .006 * sin(v * 4)]) + wide * (u - .5)
         part.grid(3, 10, end, 'linen', dye * .95, (.12, .5))
     part.lock(lambda t: knot + np.array([0, .0075 - .015 * t, .004]), lambda t: .0075, lambda t: .0055, dye * 1.05, tuple(at), 4, 8, mat='linen', tile=.03)
 
@@ -1712,7 +1714,15 @@ def build_hair(name, d, head):
         if name == 'lina':
             close = [[(x * (1 - .10 * ease(.08, .20, x)), y * (1 - min(.09, .022 * max(0, i - 1))) if y > 0 else y, z) for x, y, z in g] for i, g in enumerate(LINA)]
             close = [drawn(g, -.018, .030, -.026) for g in close]
-            dress_hair(hair, close, s, dye, 1 + (s > 0), loose=loose, fibres=170)
+            dress_hair(hair, close, s, dye, 1 + (s > 0), loose=loose, fibres=170, edge=.0060)
+            brow, curl = comb(close, s), np.random.default_rng(140 + (s > 0))
+            for i in range(11):                                                 # wisps that have slipped out along the hairline and curl on the skin
+                a, drop, turns, girth = .08 + .078 * i + r.uniform(-.02, .02), r.uniform(.016, .034), r.uniform(1.0, 1.7), r.uniform(.0030, .0048)
+
+                def wisp(t, a=a, drop=drop, turns=turns):
+                    p = brow(0, a + .13 * t + .018 * sin(t * turns * TAU)) + np.array([0, -drop * t ** 1.3 + .006 * cos(t * turns * TAU), 0])
+                    return outward(on_skin(p), .0015 + .0050 * (1 - t) + .003 * sin(t * pi))
+                strand_lock(hair, wisp, lambda t, g=girth: g * (1 - .72 * t), lambda t, g=girth: g * .5 * (1 - .6 * t), MIDDLE, 18, dye * r.uniform(.95, 1.25), curl, 14, long=(.55, 1), steps=12, frizz=.0008, stray=.10)
         elif name == 'noor':
             dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_TOP], s, dye, 3 + (s > 0), loose=loose, fibres=130, tufts=620, net=(24, 70), locks=36, over=40)
             dress_hair(hair, [drawn(g, -.008, -.012, -.018) for g in NOOR_LOW], s, dye, 5 + (s > 0), loose=loose, fibres=70, tufts=450, net=(22, 70), locks=34, over=30)
@@ -1787,15 +1797,17 @@ def build_hair(name, d, head):
             u, v = unit(np.array([1, s * .18, -s * .30])), unit(np.array([s * .30, .10, 1]))
             plait(tail, centre, lambda t: (u, v), .0460, dye, 2.35, .82, 7 if s > 0 else 13)
             end = centre(1)
-            for i in range(34):                                                 # the loose end below the tie
-                a, k, long, tone = r.random() * TAU, math.sqrt(r.random()), .126 * (.84 + .24 * r.random()), .8 + .4 * r.random()
-                x, z, bend = cos(a) * k, sin(a) * k, (r.random() - .5) * .02
+            for i in range(30):                                                 # the loose end below the tie: a soft bell
+                a, k, long, tone = r.random() * TAU, math.sqrt((i + .5) / 30), .118 * (.86 + .20 * r.random()), r.uniform(.84, 1.2)
+                x, z, bend = cos(a) * k, sin(a) * k, r.uniform(-.012, .012)
                 hang_ = (lambda t, x=x, z=z, long=long, bend=bend: end + np.array([
-                    x * .012 + s * .10 * long * t + x * .062 * sin(t * 2.2) + bend * sin(t * 4), .012 - long * t,
-                    z * .012 + .06 * long * t + z * .056 * sin(t * 2.2) + bend * cos(t * 3)]))
-                tail.lock(hang_, lambda t: .0075 * (1 - .7 * t ** 4), lambda t: .0070 * (1 - .7 * t ** 4), dye * tone * .5, end - np.array([0, .05, .012]), 6, 5)
-                strand_lock(tail, hang_, lambda t: .0075 * (.6 + .5 * t), lambda t: .0065 * (.6 + .5 * t), tuple(end - np.array([0, .05, .012])), 16, dye * tone,
-                            np.random.default_rng(i + 50 * (s > 0)), 9, span=(0, 2), long=(.7, 1), steps=8, shade=np.linspace(.55, 1, 9))
+                    x * .012 + s * .05 * long * t + x * .066 * ease(0, .8, t) + bend * sin(t * 5), .012 - long * t * (1 - .10 * k * k),
+                    z * .012 + .05 * long * t + z * .058 * ease(0, .8, t) + bend * cos(t * 4)]))
+                core = tuple(end - np.array([0, .05, .012]))
+                stout = 1.45 if GAME else 1                                     # few hairs in the game: the wool under them does more
+                tail.lock(lambda t: hang_(t * (.92 if GAME else .80)), lambda t: .0080 * stout * (1 - .8 * t ** 3), lambda t: .0070 * stout * (1 - .8 * t ** 3), dye * tone * (.80 if GAME else .55), core, *((4, 4) if GAME else (6, 5)))
+                strand_lock(tail, hang_, lambda t: .0090 + .0110 * t, lambda t: .0080 + .0090 * t, core, 30, dye * tone,
+                            np.random.default_rng(i + 50 * (s > 0)), 9, span=(0, 2), long=(.62, 1), steps=8, frizz=.0026, stray=.16, tones=(.62, 1.44), shade=np.linspace(.60, 1, 9))
             cloth_tie(tail, end + np.array([0, .004, 0]), rgb(d['tie']))
             wild = []
             for i in range(110):
