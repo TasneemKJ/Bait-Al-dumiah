@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.2 · 2026-12-27 · changes need the owner
+Locked: v3.3 · 2026-12-27 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -8,7 +8,8 @@ comes from. Hidden `check:` tags hold exact text in that file. The lights that c
 [ATMOSPHERE.md](ATMOSPHERE.md) for its timing, here for its look.
 
 ## 1. The rule
-Four layers of shade: soft blob shadows that are always there, ambient occlusion in the house's corners and under its fixed
+Five layers of shade: soft blob shadows that are always there, a thin contact shadow where a thing meets the floor (every
+tier, §3a), ambient occlusion in the house's corners and under its fixed
 things (every tier, §3b), soft shadows from the key light (every tier but the player's own Low, §2), and one CSS vignette over
 the whole screen. Nothing is pure black: shadow colours are plum and ink.
 
@@ -44,6 +45,16 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 - The film has its own contact helper (`contact()` in `src/render/film-scene.js`) for cups, the tea pot and dolls.
 - Placed keepsakes, the canary and story props: no blob of their own; on the low tier they read only through the
   room's plinth shade. OBJECTS.md lists them.
+
+## 3a. Contact shadow at the feet (every tier, v3.3)
+- The thin dark line all round a leg, a basket or a chest where it meets the floor (`createGroundContact`,
+  `src/render/ground-contact.js`). Each room is looked at once from under its own floor; what stands lower than 0.16 darkens the
+  boards round it, the more the nearer, and it is gone a hand's width away. Plum `0x3a2430`, never black.
+<!-- check: src/render/ground-contact.js :: export const CONTACT={reach:.16,fall:.045,wide:[4.72,3.44],floor:.1185,spread:.085,dark:.96,color:0x3a2430, -->
+- What casts it: everything with a body that stands still, the player's own things too. It is made again when something is put
+  down, turned or taken away, one room a frame. Glass, strings and glows cast none; the dolls bring their own (§3).
+- It never lies on the foot itself (a flat brass foot is lower than the carpet), nor beyond the sill.
+- Floors only. A cup on a table has none of this kind.
 
 ## 3b. Ambient occlusion (every tier, v2)
 - At load, once, the fixed house is measured (`shadeFrom`, `src/render/surface-shade.js`): a block of cells 0.10 apart holds how
@@ -105,6 +116,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.3 · 2026-12-27: contact shadows at the feet of all that stands on a floor (§3a; owner: "contact shadows").
 - v3.2 · 2026-12-27: the shadow of the owner's studio light (§2); loose hairs cast none.
 - v3.1 · 2026-12-27: the owner asked for a soft contact shadow under the dolls' feet (§3).
 - v3 · 2026-12-27: the owner asked for soft directional shadows (§1, §2). Phones have them too; the invisible ground plane is

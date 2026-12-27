@@ -4,7 +4,7 @@
 The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
 In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
 - [x] "reflection probe": the shiny things of a room reflect that room, by day with a window (LIGHTS §6c; evidence 2026-12-27-reflection-probe.jpg)
-- [ ] "contact shadows"
+- [x] "contact shadows": a thin dark line where each thing meets the floor (SHADOWS §3a; evidence 2026-12-27-contact-shadows.jpg). Floors only, not cups on tables. Gemini attack owed (quota used up).
 - [ ] "penumbra"
 - [ ] "displacement mapping"
 - [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)

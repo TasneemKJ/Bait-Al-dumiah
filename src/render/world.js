@@ -153,8 +153,7 @@ export function createWorld(canvas,{onPick,onError}){
     objectPositions(){return objects.project(camera,canvas.clientWidth,canvas.clientHeight)},
   setPresentation(value,viewport){if(!working())presentation.update(value,viewport)},...homeStageApi(w),
   visualStatus(){return visualStatus(w)},getPortraits(){return portraitCache.getAll()},
-  ...cameraApi(w),
-  ...placingApi(w,slots,preview),
+  ...cameraApi(w),...placingApi(w,slots,preview),
   setPreview(pose){st.previewPose=pose},picture:(s,use)=>takePicture(w,s,use),stirCurtain:parts.roomEffects.stir,
   ...mischiefApi(parts,canvas,camera,house,objects),
   ...canaryApi(parts.canary,canvas,camera,house),setVisit:parts.residents.setVisit,
@@ -162,6 +161,7 @@ export function createWorld(canvas,{onPick,onError}){
   render(state,dt,selected){renderFrame(w,state,dt,selected)},
   dispose(){st.disposed=true;portraitCache.dispose();controls.dispose();
   controls.removeEventListener('start',cancelCameraMove);unbindPointers();parts.mirrors.dispose();
-  parts.caustics.dispose();parts.lens.dispose();scene.environment?.dispose();disposeScene(scene);renderer.dispose()}
+  parts.caustics.dispose();parts.contact.dispose();parts.lens.dispose();scene.environment?.dispose();
+  disposeScene(scene);renderer.dispose()}
  };
 }

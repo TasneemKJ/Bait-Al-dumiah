@@ -43,7 +43,7 @@ export function tileView(atlas,room,set){
  atlas.scissorTest=true;return atlas;
 }
 // What the house holds, counted without the people and the things drawn on top: a change of it means a new picture.
-function countHouse(root,skip){
+export function countHouse(root,skip){
  let n=0;const walk=o=>{if(skip.has(o)||!o.visible)return;n++;for(const c of o.children)walk(c)};walk(root);return n;
 }
 

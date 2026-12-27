@@ -31,6 +31,7 @@ import {createLens} from './miniature-lens.js';
 import {warmStudio} from './warm-studio.js';
 import {createReflectionProbes} from './reflection-probe.js';
 import {reflectRooms,withoutRooms} from './reflection-room.js';
+import {createGroundContact} from './ground-contact.js';
 
 // The studio lamp (owner, 2026-12-27): where it aims, and from where; wide, its shadow map holding the house alone.
 export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
@@ -85,15 +86,15 @@ export function buildScene(canvas){
  // Every shiny surface of the house reads the picture of its own room (reflection-probe.js); the dolls are not in it.
  // Every material of the house, the ones made later included: each is given the room pictures once (reflectRooms).
  const reflectHouse=()=>house.root.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())reflectRooms(m)});
+ // The people and the marks drawn on top are in neither the reflections nor the contact shadows.
+ const away=()=>[...residents.dolls.map(d=>d.root),ghost.root,roomFrame.root,preview.root,courtyard.ripple,
+  house.root.getObjectByName('slot-marks'),...handMarks(house.root)];
  const probes=createReflectionProbes({renderer,scene,house:house.root,windows:house.windows,
-    prepare:reflectHouse,
-   hidden:()=>[...residents.dolls.map(d=>d.root),ghost.root,roomFrame.root,preview.root,courtyard.ripple,
-   house.root.getObjectByName('slot-marks'),...handMarks(house.root)]});
-reflectHouse();
- scene.userData.probes=probes;
- return {probes,mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,house,residents,
-   ghost,
-   courtyard,lanterns,portraitCache,details,atmosphere,
+  prepare:reflectHouse,hidden:away});
+ reflectHouse();scene.userData.probes=probes;
+ const contact=createGroundContact({renderer,scene,house:house.root,hidden:away});
+ return {contact,probes,mirrors,caustics,renderer,scene,camera,lens,depthFog,controls,things,hemi,key,fill,
+   house,residents,ghost,courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};
 }
