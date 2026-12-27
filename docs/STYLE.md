@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.3 · 2026-12-27 · changes need the owner
+Locked: v1.4 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -98,6 +98,13 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
   shadow, so all soft light in the game has the same falloff.
 <!-- check: src/render/textiles.js :: export function softTexture(){ -->
+- **Light goes in** (subsurface scattering, `src/render/translucent.js`, v1.4) only where a real one lets it: the dolls' skin
+  (CHARACTERS.md §3), leaves and petals, the cloth of lampshades and curtains (LIGHTS.md §5). A leaf or petal is a thin
+  sheet: its sunny side is unchanged and a share of the light shows on its far side, yellow-green or rose. Wood, stone,
+  brass, glaze, worn clothes, valances and carved eaves let nothing in. A new leaf is made with `living(colour)`.
+<!-- check: src/render/translucent.js :: export const LEAF=[.30,.42,.06]; -->
+<!-- check: src/render/translucent.js :: export const PETAL=[.45,.20,.22]; -->
+<!-- check: src/render/primitives.js :: export const living=(color,through='leaf')=>mat(color,{userData:{through}}); -->
 - The doll surfaces (bisque sheen, clearcoat irises, hair grain) are owned by CHARACTERS.md.
 
 ## 5. Shape language
@@ -155,6 +162,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).
 - v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
 - v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).
 - v1.1 · 2026-12-27: the owner's yes to look A, light, without the mist: surfaces made by hand (§4).

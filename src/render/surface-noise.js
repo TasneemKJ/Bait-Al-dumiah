@@ -1,3 +1,4 @@
+import {letThrough} from './translucent.js';
 import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
 import {SHADE,SHADE_VERTEX,SHADE_READ,SHADE_LIGHT} from './surface-shade.js';
@@ -123,7 +124,7 @@ function dress(m,kind){
  roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF)
    .replace('#include <aomap_fragment>',SHADE_LIGHT);
  };
- m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m;
+ m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m.userData.through?letThrough(m):m;
 }
 // Each part of a batch (or a mesh alone) is told its longest side and a number of its own. A stone needs no longest
 // side: a block is told how far each corner is from its middle (-1 to 1), any other stone nought.

@@ -2,6 +2,7 @@ import * as T from 'three';
 import {surfaceFinish} from './atelier-surfaces.js';
 import {gridSurface} from './doll-couture.js';
 import {mat} from './primitives.js';
+import {letThrough} from './translucent.js';
 
 // Painted toy faces, not miniature realistic human faces. The house carries
 // the unsettling tone; residents use round cheeks and quiet, friendly marks.
@@ -15,6 +16,7 @@ const bisque = new T.MeshPhysicalMaterial({
  bumpMap: surfaceFinish('ceramic'), bumpScale: .00025,
  emissive: 0x8a4930, emissiveIntensity: .035,
 });
+letThrough(bisque,'limb');
 export const bisqueMaterial = () => bisque;
 
 export function createNeckJoint(parent) {
@@ -49,7 +51,8 @@ export function paintedFace(id) {
 }
 function faceMaterial(base, id) {
  if (!faceMaterials.has(id)) {
-  const m = base.clone(); m.color.set(0xffffff); m.map = paintedFace(id); faceMaterials.set(id, m);
+  const m = base.clone(); m.color.set(0xffffff); m.map = paintedFace(id);
+  faceMaterials.set(id, letThrough(m, 'face'));
  }
  return faceMaterials.get(id);
 }

@@ -176,6 +176,19 @@
   - Audit (A9): dolls, colours, lights and shapes untouched. Words: the one Settings line, English and Arabic, because this change made it untrue.
   - Retro: slow = the shadow filter was built before a real close-up was looked at, so grain and the apron came late; tokens = the judge's long answers; lesson = a setting
     is tried while the game runs, not only at the start, and a skip tool holds the clock still: run it before believing "no change".
+- [x] Subsurface scattering (owner, 2026-12-27: "Lets apply subsurface scattering /better"). In the game: light goes into skin, leaves and petals and through lampshades and
+  curtains; nothing else. STYLE.md v1.4, LIGHTS.md v2, CHARACTERS.md v1.1. Gate: tests/light-through-2026-12-27.test.mjs, 10 tests; 16 planted faults caught (one only after a
+  check was added), with clean control runs. Evidence: studio/play/evidence/2026-12-27-subsurface-*.
+  - /better: pro = only where light truly gets through, a warm edge, never wax; raw = the game's own lights and how light wanders inside a solid ball; methods = a softer light
+    curve per colour for skin, light from behind for cloth and leaves, one drawing pass; proof = that ball as reference, blind runs with a control pair, frame cost.
+  - Judge: skin, curtains and rooms 15 of 15 for the new, control called the same 3 of 3; the lamp 3 of 3. The first strength was too timid to be seen and was raised once.
+    Afterwards the day curtain was found brighter than its window (188 against 158) and turned down (173); that last level was measured, not judged again.
+  - Devil's advocate: "it will make them waxy": asked in every blind run; no side was called waxier than the other. "It will slow phones": on this Mac, old and new in turn,
+    3.98 to 4.12 ms a frame before, 3.98 to 4.36 with. A real iPhone: NOT ASSESSED.
+  - Two readers of the code found what my tests had missed, fixed: the window's light never reached the curtains, the big plants lost the effect, restored lamps stayed dark.
+  - Audit (A9): colours, lights, shapes, words and saves untouched. One older test now asks what it meant (no hand-made noise on a doll) and not "no change at all".
+  - Retro: slow = leaves were first treated as solid balls and lost all three blind pairs; tokens = the judge's long answers; lesson = a test builds the real house, not a stand-in
+    of my own shape, and a helper that only reads is told to delete nothing but its own files (one emptied my scratch folder).
 - [ ] Told to the owner, not built: the lamps cast no shadow, so at night light lies under the table; the sun patches on the floor do not come from the side the sun is on.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.

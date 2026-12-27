@@ -2,6 +2,7 @@
 Each merged batch adds an entry and a `vX.Y.Z` tag.
 
 ## Unreleased
+- Visual: subsurface scattering. Lampshades are lit from inside at night, curtains brighten where they hang before the window, leaves and petals show a little light on their far side, and the shade on the dolls' faces has a soft warm edge. Wood, stone, brass, clothes and all colours are unchanged.
 - Visual: soft directional shadows, on phones too. Sunlight throws a shadow that is crisp where a thing stands and softer the further it falls. "Gentle on battery" still goes without, and its line in Settings now says so.
 - Visual: ambient occlusion. Soft shade gathers in the corners of the rooms, under tables, sofa and bed, behind the piers and round the courtyard's basin, on phones too. Worked out once, at load. The dolls and movable things are unchanged.
 - Visual: roughness maps. Tiles are smooth on the face and dry in the joints, tarnished brass is dull, wax wears off the wood in patches. A quiet change: it is hard to see on a phone. Dolls, colours and lights are unchanged.

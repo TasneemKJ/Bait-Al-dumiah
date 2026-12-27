@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {lightBehind} from './translucent.js';
 import {lighting,duskGlow,fog as fogPolicy,practicalLight,rainLook,visitorHush} from './visual-policy.js';
 
 export function revealLampDip(age,reducedMotion=false){
@@ -30,6 +31,7 @@ export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rai
  house.windows.forEach(m=>{m.emissive.set(0x8baaca).lerp(new T.Color(0xffc27d),
    dusk*(1-nightMix));m.emissiveIntensity=.14+nightMix*.62+dusk*.30});
  if(rainMix>0)wet(rig,rainLook(rainMix));
+ lightBehind(house,key);
 }
 // The rain night shifts the house's own palette toward slate blue; the lamps keep their warmth.
 const SLATE=new T.Color();

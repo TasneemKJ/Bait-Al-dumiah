@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v2 · 2026-12-27 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -62,6 +62,13 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
   patches at the kitchen, studio and bedroom windows. Opacity at most 0.16 (`sunbeamLook`): cream by day, apricot at
   dusk, moon blue `0x9cb8ec` at night, dimmed 65 percent in rain.
 - **Placed keepsake lamps** carry their own light, 0.25 plus 2.15 times night (`decor-sync.js`).
+- **Light through cloth** (`src/render/translucent.js`, v2). A lampshade is lit by the bulb inside it: brightest beside the bulb,
+  dimmer and warmer towards the hems. It follows the room lamps (night, dips, focus); a placed keepsake lamp that is put out
+  has a dark shade. A curtain is lit by the window: its edge before the glass is brighter than its far edge, by day a little,
+  less in rain. Never brighter by much than the glass itself.
+<!-- check: src/render/translucent.js :: export const GLOW=.20; -->
+<!-- check: src/render/translucent.js :: export const SKY=.34; -->
+<!-- check: src/render/world-lighting.js ::  lightBehind(house,key); -->
 - **The closed door** lets warm light `0xf0ae5d` under it at night, and by day too once mended (`doorGlow`,
   `src/render/levantine-setting.js`).
 - **The two garden lanterns are the house's lamp** (`lantern`, `src/render/ornaments.js`; glass `0xd9b76b`, light `0xffb55c`,
@@ -120,3 +127,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 ## Changelog
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-24: owner-delegated unlock (2026-12-21); the garden lanterns are the lamp (§5), the golden hour is an evening (§4).
+- v2 · 2026-12-27: the owner asked for subsurface scattering: light through lampshades and curtains (§5).

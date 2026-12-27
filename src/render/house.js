@@ -20,7 +20,7 @@ function unifyPaintedColors(root){
   if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.vertexColors||m.map||
     m.bumpMap||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap||
     m.aoMap||m.lightMap||m.displacementMap||m.envMap||m.metalness!==0||m.roughness!==.82||
-      m.transparent||m.opacity!==1||m.side!==T.FrontSide||
+      m.transparent||m.opacity!==1||m.side!==T.FrontSide||m.userData.through||
     m.emissive.getHex()!==0||m.flatShading||m.alphaTest||m.wireframe)return;
   const g=o.geometry.clone(),count=g.attributes.position.count,c=m.color,data=new Float32Array(count*3);
   for(let i=0;i<count;i++)data.set([c.r,c.g,c.b],i*3);

@@ -1,14 +1,15 @@
 import * as T from 'three';
 import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
-import {palette as P,box,ball,cylinder,ring,line,arch,plant,batch} from './primitives.js';
+import {palette as P,box,ball,cylinder,ring,line,arch,plant,living,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {lanternGlow} from './visual-policy.js';
 import {thing} from './house-things.js';
 
 function rose(p,x,y,z,scale=1){
  const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
- for(let j=0;j<5;j++){const a=j*1.257;ball(g,Math.cos(a)*.038,Math.sin(a)*.038,0,.045,.046,.025,0xd5a0a1)}
+ for(let j=0;j<5;j++){const a=j*1.257;
+  ball(g,Math.cos(a)*.038,Math.sin(a)*.038,0,.045,.046,.025,living(0xd5a0a1,'petal'))}
  ball(g,0,0,.021,.029,.029,.016,0xb77a88);return g;
 }
 function rosette(p,x,y,z,r=.1){
@@ -135,7 +136,7 @@ export function createCraftDetails(parent){
  for(const sign of [-1,1]){
   for(let i=0;i<34;i++){const y=.22+i*.175,x=sign*(4.95+Math.sin(i*.53)*.10),z=1.70+Math.cos(i*.53)*.08;
    if(i)line(root,[x,y,z],[sign*(4.95+Math.sin((i-1)*.53)*.10),y-.175,1.70+Math.cos((i-1)*.53)*.08],.015,0x6d8863);
-   const leaf=ball(root,x+sign*.10,y+.025,z,.11,.045,.04,i%2?0x78947a:0x95aa83);leaf.rotation.z=sign*.6;
+   const leaf=ball(root,x+sign*.10,y+.025,z,.11,.045,.04,living(i%2?0x78947a:0x95aa83));leaf.rotation.z=sign*.6;
    if(i%4===0)rose(root,x-sign*.04,y,z+.065,1.1);
   }
  }

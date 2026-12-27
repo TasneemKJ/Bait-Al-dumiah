@@ -5,6 +5,7 @@ import {makeFurniture} from './house.js';
 import {softTexture} from './textiles.js';
 import {poolOpacity} from './lamp-pool.js';
 import {handmade} from './surface-noise.js';
+import {BEHIND} from './translucent.js';
 
 // Slot markers shown while placing or moving a keepsake: a visible ring and an
 // invisible larger disk that takes the touch.
@@ -33,6 +34,11 @@ export function createSlotMarkers(root){
  };
 }
 
+// A lamp the player owns can be put out, so its shade has a light of its own.
+function ownShade(lamp){
+ const shade=lamp.getObjectByName('pleated-lampshade'),m=shade.material=shade.material.clone();
+ m.userData.lamp={value:new T.Vector3()};return m;
+}
 // Mirrors state.decor as furniture meshes: adds new pieces, animates used ones, disposes removed ones.
 export function createDecorSync(root){
  const decor=new Map();
@@ -44,7 +50,7 @@ export function createDecorSync(root){
    obj.position.set(room.x+slot.x,room.y+.13,slot.z);obj.userData.bornAt=state.elapsed>0?state.elapsed:-1;
    if(d.item==='lamp'){const light=new T.PointLight(0xffc07a,0,3.4,2);
    light.name='owned-keepsake-light';light.position.set(0,1.05,0);light.castShadow=false;obj.add(light);
-   obj.userData.ownedLight=light}handmade(obj);root.add(obj);decor.set(d.id,obj)}
+   obj.userData.ownedLight=light;obj.userData.shade=ownShade(obj)}handmade(obj);root.add(obj);decor.set(d.id,obj)}
   },
   place(state,{reducedMotion,nightMix,hiddenId}){
    for(const d of state.decor){const obj=decor.get(d.id),
@@ -55,12 +61,14 @@ export function createDecorSync(root){
    obj.scale.setScalar((d.item==='plant'&&d.tendedDay===state.day?1.08:1)*settle);
    obj.rotation.y=(d.rotation??0)*Math.PI/2+(d.item==='musicbox'&&recent?(reducedMotion ? .14 : phase*2.4):0);
    obj.rotation.z=d.item==='mobile'&&recent?(reducedMotion ? .06 : Math.sin(phase*5)*.12):0;
-   if(obj.userData.ownedLight){obj.userData.ownedLight.intensity=d.active?(.25+nightMix*2.15):0;
+   if(obj.userData.ownedLight){
+   obj.userData.shade.userData.lamp.value.copy(BEHIND.lamp.value).multiplyScalar(Number(d.active));
+   obj.userData.ownedLight.intensity=d.active?(.25+nightMix*2.15):0;
    if(obj.userData.pool)obj.userData.pool.material.opacity=poolOpacity(d.active?.2+nightMix*.8:0)}
    obj.visible=d.id!==hiddenId}
   },
   prune(state){
-   for(const [id,obj] of decor)if(!state.decor.some(d=>d.id===id)){obj.removeFromParent();
+   for(const [id,obj] of decor)if(!state.decor.some(d=>d.id===id)){obj.removeFromParent();obj.userData.shade?.dispose();
    obj.traverse(o=>{const own=o.material?.map&&!o.material.userData.shared;
    if(own){o.material.map.dispose();o.material.dispose()}
    if(own||o.geometry?.attributes.aPart)o.geometry?.dispose()});decor.delete(id)}

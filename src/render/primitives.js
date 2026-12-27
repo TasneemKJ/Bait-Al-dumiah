@@ -40,6 +40,8 @@ o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),bb.sub(aa).normalize());ret
 export function arch(p,x,y,z,w,h,c,depth=.06){const r=w/2,s=new T.Shape();s.moveTo(-r,0);s.lineTo(r,0);s.lineTo(r,h-r);
 s.absarc(0,h-r,r,0,Math.PI,false);s.lineTo(-r,0);
 const g=new T.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:20});return mesh(p,g,c,x,y,z)}
+// A leaf or a petal: light goes into it (translucent.js).
+export const living=(color,through='leaf')=>mat(color,{userData:{through}});
 export function texture(kind,colors){return paintedTexture(kind,colors)}
 export function texturedPlane(p,x,y,z,w,h,tex,
   flat=false){const o=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map:tex,roughness:1,
@@ -49,7 +51,7 @@ cylinder(g,0,.17,0,.19,.34,0xba827b,.72);ring(g,0,.34,0,.19,.025,palette.cream,t
 cylinder(g,0,.34,0,.155,.015,0x68534d);
 for(let i=0;i<7;i++){const a=i*2.4;
 const end=[Math.cos(a)*.22,.65+(i%3)*.13,Math.sin(a)*.22];line(g,[0,.32,0],end,.014,0x718b62);
-const leaf=ball(g,...end,.13,.065,.22,i%2?0x91ad82:0x698b72,.22*scale);leaf.rotation.set(.45,a,.45)}return g}
+const leaf=ball(g,...end,.13,.065,.22,living(i%2?0x91ad82:0x698b72),.22*scale);leaf.rotation.set(.45,a,.45)}return g}
 export function lamp(p,x,y,z,scale=1){const g=new T.Group();g.position.set(x,y,z);g.scale.setScalar(scale);p.add(g);
 cylinder(g,0,.035,0,.25,.07,palette.gold);cylinder(g,0,.47,0,.027,.9,palette.gold);const shade=pleatedShade(g,0,.98,0);
 ring(g,0,.79,0,.36,.022,palette.gold,true);ball(g,0,1.2,0,.04,.06,.04,palette.gold);return {group:g,shade}}

@@ -11,7 +11,8 @@ const stage=t=>{textureCanvas(t);const make=document.createElement;document.crea
 const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const compiled=m=>{const s={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};
  m.onBeforeCompile(s);return s};
-const isPatched=m=>Object.hasOwn(m,'onBeforeCompile');
+// skin lets light in (translucent.js); what a doll must never wear is the hand-made noise
+const isPatched=m=>m.customProgramCacheKey().includes('handmade-');
 
 test('the tile is made once, joins at its edges, and sits around the middle so no surface gets darker',()=>{
  const t=noiseTile();assert.equal(noiseTile(),t);assert.equal(t.generateMipmaps,true);assert.equal(t.wrapS,T.RepeatWrapping);

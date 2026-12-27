@@ -1,6 +1,6 @@
 # Bait Al-dumiah characters bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-27 · changes need the owner
 
 Who lives in the house, how each one is built and what each one is called in both languages. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold the exact text in that file;
@@ -60,6 +60,10 @@ separate models. There are no image files for the cast.
 <!-- check: src/render/dolls.js ::  if(def.id==='sami')garments=createOveralls(body,def);else{garments=createApron(body,def); -->
 - **Legs:** articulated, with sock, knee, ankle band and foot; Sami adds a tailored trouser leg.
 <!-- check: src/render/dolls.js :: // One articulated leg: sock, knee, ankle band, foot and, for Sami, a tailored trouser leg. -->
+- **Skin lets light in** (`src/render/translucent.js`, v1.1): red goes furthest, then green, then blue, so the edge between light
+  and shade on a face is soft and warm; a finger, an ear or a nose is softer than a head. Skin colour and face paint are unchanged,
+  and as much light leaves the skin as before: never a glow, never wax.
+<!-- check: src/render/translucent.js :: export const SKIN=[.15,.065,.03]; -->
 - **Head:** a sculpted bisque head scaled `(.80,.88,.86)`, portrait eyes, brows in the hair colour, nose, ears and
   mouth from `src/render/doll-face.js`; hair from `src/render/doll-hair.js`. Sami alone wears spectacles
   (`createSpectacles`, `src/render/doll-spectacles.js`).
@@ -133,4 +137,5 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 <!-- check: src/locale-store.js ::   canaryNote:'A canary by the sitting room window. It sings by day, and softly into the night. On a night the '+ -->
 
 ## Changelog
+- v1.1 · 2026-12-27: the owner asked for subsurface scattering: light goes into the dolls' skin (§ body).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
