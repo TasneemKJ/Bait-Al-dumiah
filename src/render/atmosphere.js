@@ -4,6 +4,7 @@ import {nightSky,duskGlow} from './visual-policy.js';
 import {HOME_GLSL,homeUniforms,updateHomeUniforms} from './home-backdrop.js';
 import {noiseTile} from './surface-noise.js';
 import {UNFILM} from './film-curve.js';
+import {createClouds} from './cloud-layer.js';
 const vertex=`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
 const fragment=`varying vec2 vUv;${HOME_GLSL}${UNFILM}
  uniform float night; uniform float dusk; uniform float drift;
@@ -50,7 +51,7 @@ export function houseFootShade(root){
 const skyUniforms=sky=>({night:{value:0},dusk:{value:0},drift:{value:0},film:{value:0},nzMap:{value:noiseTile()},
  nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
  nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()});
-export function createAtmosphere(scene){
+export function createAtmosphere(scene,renderer){
  const backdrop=new T.Mesh(new T.PlaneGeometry(160,90),
    new T.ShaderMaterial({vertexShader:vertex,
    fragmentShader:fragment,uniforms:skyUniforms(nightSky()),depthWrite:false}));
@@ -85,7 +86,7 @@ export function createAtmosphere(scene){
  const moths=[];for(let i=0;i<5;i++){const m=new T.Sprite(new T.SpriteMaterial({map:soft,
    color:0xf6d6a1,opacity:.75,transparent:true,depthWrite:false,
    blending:T.AdditiveBlending}));m.name='lantern-firefly';m.scale.set(.07,.07,1);scene.add(m);moths.push(m)}
- let footShade=null;
+ let footShade=null;const clouds=renderer?createClouds(scene,renderer,backdrop.material.uniforms.film):null;
  return {table:backdrop.material.uniforms,update(state,mix,level='high',home={}){
   updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value,
    paper=room*(1-(home.open??0)); // the paper wall hides the sky on the title only
@@ -96,6 +97,7 @@ export function createAtmosphere(scene){
   stars.material.opacity=mix*.78*(1-paper);moon.visible=mix>.05&&paper<1;
   moon.children[0].material.opacity=1-paper;moon.children[1].material.opacity=.18*(1-paper);moon.scale.setScalar(.9);
   const still=state.settings.reducedMotion||state.paused,t=state.elapsed;
+  clouds?.update(mix*(1-paper),t,still);
   dust.visible=!state.settings.reducedMotion;
   dustNear.visible=!state.settings.reducedMotion&&level!=='low';
   dust.material.opacity=.36+dusk*.12*(1-mix);dustNear.material.opacity=.26+dusk*.10*(1-mix);

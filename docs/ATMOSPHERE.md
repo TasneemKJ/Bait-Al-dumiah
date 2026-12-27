@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.4 · 2026-12-27 · changes need the owner
+Locked: v1.5 · 2026-12-27 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -26,6 +26,12 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 - Thin cloud crosses the night sky, two slow readings of the house's one noise tile; it holds still under reduced motion and
   pause. No mist lies on the ground: the owner left it out (2026-12-27).
 <!-- check: src/render/atmosphere.js ::  c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060); -->
+
+- **Clouds with depth** (owner, 2026-12-27: "volumetric clouds"; `src/render/cloud-layer.js`): seven heaps of carded wool in the night
+  sky, lit from the moon's side, dark under their flat base. The volume is ray-marched once at load, a strip a frame, into one
+  picture; after that two readings of it drift past, the far one at half the pace, 5 units in 100 seconds. Behind the moon and the
+  house, before the stars. Night only: by day the house stands before the paper wall. Still under reduced motion and pause.
+<!-- check: src/render/cloud-layer.js :: export const NIGHT_WOOL={lit:0x8583ab,shade:0x35314f,edge:0xd9c9c4}; -->
 
 ## 3. Dust, moths and air
 - Two dust layers: 56 far motes (`atmosphere-dust-far`) at about 0.36 opacity and 28 near motes
@@ -108,6 +114,7 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.5 · 2026-12-27: the owner asked for volumetric clouds (§2).
 - v1.4 · 2026-12-27: owner's yes to the first-minutes fixes; no idle visit while the first mystery is open (§4).
 - v1.3 · 2026-12-27: thin cloud at night (§2), part of the owner's yes to look A.
 - v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the room stays in play, and the night opens it (§2).

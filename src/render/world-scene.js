@@ -66,7 +66,7 @@ export function buildScene(canvas){
    doll=>withoutRooms(()=>renderPortrait(renderer,doll,scene.environment)));
  createKeepsakeDetails(house.root);const details=createCraftDetails(house.root);
  const lanterns=createGarden(house.root);
- const atmosphere=createAtmosphere(scene),lens=createLens(renderer,scene,camera,atmosphere.table);
+ const atmosphere=createAtmosphere(scene,renderer),lens=createLens(renderer,scene,camera,atmosphere.table);
  const roomEffects=createRoomEffects(house.root),
    roomFrame=createRoomFrame(house.root),
    preview=createPlacementPreview(house.root);
