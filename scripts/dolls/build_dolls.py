@@ -66,9 +66,10 @@ PLEATS, GATHERS = 16, 22
 OPENING = [(.226, -.016), (.198, .043), (.152, .086), (.102, .114), (.050, .130), (0, .134), (-.050, .127), (-.100, .106), (-.142, .068),
            (-.174, .014), (-.197, -.040), (-.209, -.084), (-.192, -.109), (-.150, -.131), (-.100, -.150), (-.050, -.161), (0, -.165),
            (.050, -.162), (.100, -.149), (.150, -.119), (.195, -.072), (.220, -.040)]
-# The mouth, measured the same way: the line where the lips meet runs on past them and ends a hair higher, a smile not yet begun; the upper lip has two peaks,
-# the lower one is short and full. Half of it, from the middle to the corner: distance out, height.
-SEAM = [(0, 0), (.035, .008), (.075, .015), (.115, .011), (.155, .003), (.190, -.002), (.225, .001), (.262, .008)]
+# The mouth, measured the same way: the line where the lips meet dips a hair in the middle, falls a little towards the corners and runs on past the lips,
+# dark to its end; the upper lip has two peaks, the lower one is short and full. Half of it, from the middle to the corner: distance out, height.
+# A doll's `mouth` = how much lower the line sits, how much wider the lips are, how much taller the upper lip is.
+SEAM = [(0, 0), (.035, .008), (.075, .013), (.115, .006), (.155, -.006), (.190, -.016), (.225, -.021), (.255, -.019), (.285, -.013)]
 UPPER_LIP = [(0, .078), (.030, .085), (.060, .085), (.100, .073), (.135, .052), (.170, .029), (.203, .010), (.225, 0)]
 LOWER_LIP = [(0, .120), (.055, .121), (.100, .109), (.140, .080), (.175, .042), (.200, .012), (.214, 0)]
 BROW = [(.305, -.340), (.370, -.349), (.450, -.348), (.550, -.329), (.650, -.291), (.745, -.234)]        # from the nose outwards; down is plus here
@@ -78,13 +79,13 @@ LINEN_TILE, WOOL_TILE = .110, .16
 DOLLS = {
     'lina': dict(dress='c68f83', trim='f4e9d8', hair='78645f', tie='b39a86', shoe='7a5a4b', seam='c58a7d',
                  petal='d98a88', heart='ecc9a4', leaf='a5a06c', brow='a06f4e', skin='efcbb7',
-                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
+                 wide=.950, cheeks=.0225, chin=1.0, nose=1.0, tip=1.0, wings=1.0, lift=.022, mouth=(0, 1.0, 1.14), sway=(.55, .4), sleeve=.128, narrow=.05, lean=.014),
     'noor': dict(dress='e3d7c7', trim='fff8ec', hair='97725e', tie='e3cba6', shoe='7a5a4b', seam='c6b69e',
                  petal='e3abaa', heart='ecd3a6', leaf='a39b69', brow='a87650', skin='efcbb7',
-                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, sway=(.70, 2.1), sleeve=.096, lean=.006),
+                 wide=.945, cheeks=.0240, chin=.96, nose=1.0, tip=1.10, wings=.93, lift=.017, mouth=(.0046, 1.0, 1.24), sway=(.70, 2.1), sleeve=.096, lean=.006),
     'sami': dict(dress='7d8d9b', shirt='dccfbd', trim='c3bba9', hair='65524a', shoe='664a3e', seam='d6d1c4',
                  mark='bccad4', button='5b4030', brow='7a5440', skin='ebc7b3',
-                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, sway=(.55, .4), ears=1.18, fore=.190),
+                 wide=.962, cheeks=.0225, chin=1.04, nose=1.12, tip=1.14, wings=1.0, lift=.004, mouth=(.0056, 1.14, 1.10), sway=(.55, .4), ears=1.18, fore=.190),
 }
 GAME = None                                 # set by --game: whose light doll is being made
 HAIRS, STEPS = dict(lina=(.145, 2.4), noor=(.092, 2.65), sami=(.200, 2.05)), 5    # the game's hair: this share of the single hairs, so much thicker, fewer joints
@@ -640,17 +641,20 @@ def face_paint(d, n=2048):
     over(.30 * np.exp(-((wing - 1.05) / .16) ** 2) * glide(.10, .15, p), 'cf7d5e')
     over(.72 * np.exp(-(((p - .072) / .023) ** 2 + ((w - .362 + .45 * (p - .072)) / .012) ** 2) ** 1.2), '8a3c28')
     # lips: the upper one darker, for it lies in its own shade; no outline
-    ax, lift = a, y / RULER - LIPS / RULER - MOUTH[0](a)
-    high, low, inside = MOUTH[1](a) * (a < .225), MOUTH[2](a) * (a < .214), glide(.276, .190, a)
+    drop, broad, tall = d['mouth']
+    m = a / broad
+    lift = (y - LIPS + drop) / RULER - MOUTH[0](m)
+    high, low, inside = MOUTH[1](m) * tall * (m < .225), MOUTH[2](m) * (m < .214), glide(.290, .240, m)
     top, under = (glide(-.030, .034, high - lift) * (lift > 0) * (high > 0)), glide(-.036, .040, low + lift) * (lift <= 0) * (low > 0)
-    over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.19, .09, a), 'fbe3d6')
-    over(.80 * top * glide(0, .034, high), 'c05340')
-    over(.80 * under * glide(0, .044, low), 'ee8a74')
-    over(.35 * under * np.exp(-(a / .10) ** 2 - ((lift + .040) / .022) ** 2), 'f8b09c')
-    over(.30 * np.exp(-((lift + low + .020) / .018) ** 2) * glide(.15, .06, a), 'a9694f')
-    over(.26 * np.exp(-((lift - .010) / .018) ** 2) * glide(.20, .12, a), '9c5a4c')
-    over(.72 * inside * np.exp(-(lift / .0090) ** 2), '7c4238')
-    over(.08 * np.exp(-((a - .264) / .030) ** 2 - ((lift - .002) / .024) ** 2), '94523d')                  # the small pit at each corner
+    over(.22 * np.exp(-((lift - high - .014) / .010) ** 2) * glide(.19, .09, m), 'fbe3d6')
+    over(.80 * top * glide(0, .034, high), 'c4604e')
+    over(.80 * under * glide(0, .044, low), 'ea8873')
+    over(.50 * under * np.exp(-((lift + .012) / .020) ** 2), '96453a')                                      # it comes up out of the dark
+    over(.34 * under * np.exp(-((m - .05) / .09) ** 2 - ((lift + .058) / .022) ** 2), 'f4b3a5')
+    over(.46 * np.exp(-((lift + low + .026) / .026) ** 2) * glide(.19, .06, m), 'a0644c')
+    over(.26 * np.exp(-((lift - .010) / .018) ** 2) * glide(.20, .12, m), '9c5a4c')
+    over(.86 * inside * np.exp(-(lift / .0112) ** 2), '5e2a22')
+    over(.24 * np.exp(-((m - .280) / .030) ** 2 - ((lift - .002) / .026) ** 2), '94523d')                  # the small pit at each corner
     # brows: a breath of colour, then hair by hair, upright by the nose and lying down outwards
     spine = spline([(q, w) for q, w in BROW])
     way = np.array([spine(q) for q in np.linspace(0, 1, 60)])
@@ -984,16 +988,17 @@ def sculpt(d, x, y):
     out, at, wide, high = WING
     z = z + d['nose'] * high * np.exp(-np.hypot((u - out * d['wings']) / wide, (v - at) / wide) ** 2.5)
     z = z - .0034 * form(u - .0112, v + .0362, .0046, .0030) - .0040 * form(x, y + .046, .028, .020)     # nostrils; the dip between the eyes
+    drop, broad, tall = d['mouth']
     v = y - (-.1205 + LIPS + q['uph']) / 2                                                      # the groove above the lip
     z = z + q['phil'] * (.7 * form(a - .0085, v, .0050, .0090) - form(x, v, .0050, .0090))
-    z = z - q['corner'] * form(a - q['lipw'] - .002, y - LIPS - .0005, .0075, .0075)
+    z = z - q['corner'] * form(a - .0465 * broad, y - LIPS + drop + .0015, .0075, .0075)
     z = z - q['smile'] * form(a - .031 - .018 * np.clip((-.112 - y) / .05, 0, 1), y + .134, .0090, .024)
-    a = a / RULER                                                                                         # two lips with a cupid's bow
-    v, high, low = (y - LIPS) / RULER - MOUTH[0](a), np.where(a < .225, MOUTH[1](a), 0), np.where(a < .214, MOUTH[2](a), 0)
+    a = a / RULER / broad                                                                                 # two lips with a cupid's bow
+    v, high, low = (y - LIPS + drop) / RULER - MOUTH[0](a), np.where(a < .225, MOUTH[1](a) * tall, 0), np.where(a < .214, MOUTH[2](a), 0)
     r = np.clip(np.where(v > 0, v / np.maximum(high, 1e-4), -v / np.maximum(low, 1e-4)), 0, 1)
     full = np.where(v > 0, q['up'] * glide(0, .070, high), q['lo'] * glide(0, .085, low))
-    lip = (1 - r * r) ** 1.5 * np.sqrt(np.clip(r * 1.2 + .10, 0, 1)) * full * 1.35
-    return z + lip - q['part'] * np.exp(-(v / .0135) ** 2) * glide(.262, .195, a)
+    lip = (1 - r * r) ** 1.5 * np.where(v > 0, np.sqrt(np.clip(r * 1.2 + .10, 0, 1)), glide(-.10, .75, r)) * full * 1.35
+    return z + lip - q['part'] * np.exp(-(v / .0150) ** 2) * glide(.285, .215, a)
 
 
 def build_skull(d):
