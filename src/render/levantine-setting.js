@@ -24,7 +24,7 @@ function floorMap(){
  x.lineWidth=3;x.beginPath();x.moveTo(a+32,y+8);x.lineTo(a+56,y+32);x.lineTo(a+32,y+56);
  x.lineTo(a+8,y+32);x.closePath();x.stroke();x.fillStyle='#b28b54';x.fillRect(a+28,y+28,8,8)}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
- map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(7,1.5);return map;
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(7,1.5);map.name='courtyard-stone';return map;
 }
 function passingShadow(){
  const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');

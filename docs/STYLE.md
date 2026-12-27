@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.1 · 2026-12-27 · changes need the owner
+Locked: v1.2 · 2026-12-27 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -77,6 +77,15 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/surface-noise.js :: wood:'v=w*.24+n.r*.05+own*.12; -->
   The dolls and the visitor stay clean, and so do glaze, glass, glows and anything see-through (`surfaceKind` answers null).
 <!-- check: src/render/world-scene.js ::  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]); -->
+- **Relief** (normal maps, v1.2): what is really cut or worn stands up in the light; a pattern lies level with its face.
+  `reliefMap` (`src/render/surface-relief.js`) works out the joints of a room's tiles and of the courtyard's, once, from the
+  measures of the painters. Cement tiles and rugs carry their pattern as colour: no carved stars, no raised borders.
+<!-- check: src/render/surface-relief.js :: const SIZE=128,UNITS=64,DEPTH=1.8; -->
+  The fine relief of wood, plaster, paint, cloth, stone and brass is a normal map as well (`noiseSlopes`), read along the surface's
+  own axes, so it grows calm with distance. Each stone of a pier has worn edges (`WORN`). Wood, cloth and
+  brass keep their older bump maps under it (`surfaceFinish`).
+<!-- check: src/render/surface-noise.js :: const WORN='nzSlope-=.40*sign(vPart.xyz)*smoothstep(.80,1.,abs(vPart.xyz));'; -->
+  The jasmine on the walls is paint: no relief. The dolls keep their own finishes.
   Never worked out live for each pixel: on 2026-12-27 that lost the graphics in both night pictures.
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
   shadow, so all soft light in the game has the same falloff.
@@ -142,5 +151,6 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).
 - v1.1 · 2026-12-27: the owner's yes to look A, light, without the mist: surfaces made by hand (§4).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

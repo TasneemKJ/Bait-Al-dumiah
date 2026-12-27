@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {reliefFor} from './surface-relief.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -6,7 +7,8 @@ import * as T from 'three';
 export const NOISE_SIZE=512;
 const byte=v=>Math.max(0,Math.min(255,Math.round(128+127*v))),wrap=(v,n)=>((v%n)+n)%n;
 const quintic=t=>t*t*t*(t*(t*6-15)+10);
-let tile=null;
+const GAIN=3; // slopes are small: stored three times as steep, read back at their own size
+let tiles=null;
 
 // Gradient noise that repeats after (px, py) cells, from a fixed seed: the house is the same on every phone.
 function repeatingNoise(){
@@ -21,35 +23,46 @@ function repeatingNoise(){
   const low=a+u*(b-a),high=c+u*(d-c);return 1.45*(low+v*(high-low));
  };
 }
-export function noiseTile(){
- if(tile)return tile;
- const noise=repeatingNoise(),data=new Uint8Array(NOISE_SIZE*NOISE_SIZE*4);
+function dataTile(name,data){
+ const t=new T.DataTexture(data,NOISE_SIZE,NOISE_SIZE,T.RGBAFormat);t.name=name;t.wrapS=t.wrapT=T.RepeatWrapping;
+ t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;
+ t.needsUpdate=true;t.userData.shared=true;return t;
+}
+// Two tiles from one working-out: the noise itself, and the slopes of its tooth and its wood (the fine normal map).
+function bake(){
+ const noise=repeatingNoise(),N=NOISE_SIZE,data=new Uint8Array(N*N*4),slopes=new Uint8Array(N*N*4);
+ const tooth=new Float32Array(N*N),wood=new Float32Array(N*N);
  const layers=(x,y,px,py,n,layer)=>{let sum=0,part=.56,step=1;
   for(let i=0;i<n;i++){sum+=part*noise(x*step,y*step,px*step,py*step,layer+i*17);part*=.5;step*=2}return sum};
- for(let y=0;y<NOISE_SIZE;y++)for(let x=0;x<NOISE_SIZE;x++){
-  const u=x/NOISE_SIZE,v=y/NOISE_SIZE,i=(y*NOISE_SIZE+x)*4;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const u=x/N,v=y/N,k=y*N+x,i=k*4;
   const wx=layers(u*4,v*4,4,4,2,3),wy=layers(u*4,v*4,4,4,2,90),bend=layers(u*3,v*4,3,4,2,40);
-  data[i]=byte(1.3*layers(u*4+wx*1.3,v*4+wy*1.3,4,4,4,11));data[i+1]=byte(1.2*layers(u*32,v*32,32,32,3,60));
-  data[i+2]=byte(.9*noise(u*3,v*14+bend*5,3,14,120)+.45*noise(u*10,v*72+bend*20,10,72,150));
+  tooth[k]=1.2*layers(u*32,v*32,32,32,3,60);
+  wood[k]=.9*noise(u*3,v*14+bend*5,3,14,120)+.45*noise(u*10,v*72+bend*20,10,72,150);
+  data[i]=byte(1.3*layers(u*4+wx*1.3,v*4+wy*1.3,4,4,4,11));data[i+1]=byte(tooth[k]);data[i+2]=byte(wood[k]);
   data[i+3]=byte(1.3*layers(u*7+wy*.9,v*7+wx*.9,7,7,3,200));
  }
- tile=new T.DataTexture(data,NOISE_SIZE,NOISE_SIZE,T.RGBAFormat);tile.name='handmade-noise';
- tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.magFilter=T.LinearFilter;tile.minFilter=T.LinearMipmapLinearFilter;
- tile.generateMipmaps=true;tile.anisotropy=4;tile.needsUpdate=true;tile.userData.shared=true;return tile;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const i=(y*N+x)*4,l=y*N+wrap(x-1,N),r=y*N+wrap(x+1,N),d=wrap(y-1,N)*N+x,t=wrap(y+1,N)*N+x;
+  [tooth,wood].forEach((h,k)=>{slopes[i+k*2]=byte((h[r]-h[l])*.5*GAIN);slopes[i+k*2+1]=byte((h[t]-h[d])*.5*GAIN)});
+ }
+ return [dataTile('handmade-noise',data),dataTile('handmade-slopes',slopes)];
 }
+export const noiseTile=()=>(tiles??=bake())[0],noiseSlopes=()=>(tiles??=bake())[1];
 export const NOISE_READ=`uniform sampler2D nzMap;vec4 nzT2(vec2 p){return texture2D(nzMap,p)*2.-1.;}
 float nzH(float x){return fract(sin(x*127.1+3.7)*43758.5453);}`;
 
-// v: share of brightness · warm: hue, a little to the warm or the cool side with v · h: height · rough: shine.
+// v: share of brightness · warm: hue, a little to the warm or the cool side with v · rough: shine · h: height, in
+// house units, of the fine relief (the tooth; on wood, the grain).
 // n is the tile on this surface, w the wood's grain, own the shade that belongs to one board, stone or roof tile.
 export const HAND={
- paint:'v=n.r*.080+n.g*.022+own*.085;warm=n.r*.035+own*.03;h=n.g*.0016;rough=n.r*.10;',
- wall:'v=n.r*.135+n.g*.040;warm=n.r*.060;h=n.g*.0030+n.r*.004;',
- wood:'v=w*.24+n.r*.05+own*.12;warm=w*.05+own*.04;h=w*.0022;rough=w*.16;',
+ paint:'v=n.r*.080+n.g*.022+own*.085;warm=n.r*.035+own*.03;h=.0016;rough=n.r*.10;',
+ wall:'v=n.r*.135+n.g*.040;warm=n.r*.060;h=.0030;',
+ wood:'v=w*.24+n.r*.05+own*.12;warm=w*.05+own*.04;h=.0022;rough=w*.16;',
  tile:`float mine=nzH(dot(floor(vMapUv*uCells),vec2(1.,13.))+uO)-.5;
-  v=mine*.10+n.r*.07+n.g*.02;warm=mine*.05+n.a*.02;h=n.g*.0012;rough=n.a*.30;`,
- cloth:'v=n.r*.05+n.g*.05;warm=n.r*.02;h=n.g*.0030;',
- stone:'v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=n.g*.0040;',
+  v=mine*.10+n.r*.07+n.g*.02;warm=mine*.05+n.a*.02;h=.0012;rough=n.a*.30;`,
+ cloth:'v=n.r*.05+n.g*.05;warm=n.r*.02;h=.0030;',
+ stone:'v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;',
  brass:'v=n.a*.10;warm=-n.a*.04;rough=n.a*.30+n.g*.05;',
 };
 // What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean).
@@ -64,7 +77,15 @@ export function surfaceKind(m){
 }
 const WOOD=`vec3 dir=dot(vPart.xyz,vPart.xyz)>.1?normalize(vPart.xyz):vec3(1.,0.,0.),side=cross(dir,nn);
  float sl=length(side);side=sl>.2?side/sl:normalize(cross(dir,vec3(.3,.5,.8)));
- float w=nzT2(vec2(dot(vP,dir)*.22+own*7.,dot(vP,side)*.85+own*3.)).b;`;
+ vec2 at=vec2(dot(vP,dir)*.22+own*7.,dot(vP,side)*.85+own*3.);float w=nzT2(at).b;`;
+const per=(NOISE_SIZE/GAIN).toFixed(4);
+// The slope of the fine relief, along the surface's own axes, from the tile of slopes.
+const SLOPE={wood:`vec2 g=(texture2D(nzSlopes,at).ba*2.-1.)*vec2(.22,.85);nzSlope=(dir*g.x+side*g.y)*h*${per};`,
+ other:`vec2 gx=texture2D(nzSlopes,q.zy).rg*2.-1.,gy=texture2D(nzSlopes,q.xz).rg*2.-1.;
+ vec2 gz=texture2D(nzSlopes,q.xy).rg*2.-1.;
+ nzSlope=(bl.x*vec3(0.,gx.y,gx.x)+bl.y*vec3(gy.x,0.,gy.y)+bl.z*vec3(gz,0.))*.25*h*${per};`};
+// A stone's edges are worn round: its corners are at -1 and 1 on each axis (label), and the last fifth turns away.
+const WORN='nzSlope-=.40*sign(vPart.xyz)*smoothstep(.80,1.,abs(vPart.xyz));';
 const VERTEX=`#include <project_vertex>
  vec3 nzS=vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));
  vP=position*nzS;vN2=normal/nzS;vPart=aPart;`;
@@ -74,28 +95,34 @@ const colour=kind=>`#include <color_fragment>
  vec3 q=vP*.25+vec3(uO*.137,uO*.071,uO*.093)+own*.7;
  vec4 n=nzT2(q.zy)*bl.x+nzT2(q.xz)*bl.y+nzT2(q.xy)*bl.z;
  ${kind==='wood'?WOOD:''}${HAND[kind]}
- diffuseColor.rgb*=max(.3,1.+v);diffuseColor.rgb*=vec3(1.+warm,1.,1.-warm);nzHt=h;nzR=rough;}`;
+ diffuseColor.rgb*=max(.3,1.+v);diffuseColor.rgb*=vec3(1.+warm,1.,1.-warm);nzR=rough;
+ ${SLOPE[kind]??SLOPE.other}${kind==='stone'?WORN:''}}`;
+// Slopes turn into view space as normals do; the part along the normal itself is left out.
 const RELIEF=`#include <normal_fragment_maps>
- {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1);
- vec3 slope=sign(det)*(dFdx(nzHt)*r1+dFdy(nzHt)*r2);normal=normalize(abs(det)*normal-slope);}`;
+ {vec3 sl=normalMatrix*(nzSlope/vec3(length(normalMatrix[0]),length(normalMatrix[1]),length(normalMatrix[2])));
+ normal=normalize(normal-sl+dot(sl,normal)*normal);}`;
 let made=0;
 function dress(m,kind){
  const offset=(made++*3.71)%50,cells=m.map?.repeat.x>1?4:8; // the courtyard's map holds 4 tiles a side, a room's 8
+ m.normalMap=reliefFor(m.map);
  m.onBeforeCompile=s=>{
-  Object.assign(s.uniforms,{nzMap:{value:noiseTile()},uO:{value:offset},uCells:{value:cells}});
+  Object.assign(s.uniforms,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
+   uO:{value:offset},uCells:{value:cells}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
  attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;`)
    .replace('#include <project_vertex>',VERTEX);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vP;varying vec3 vN2;varying vec4 vPart;uniform float uO,uCells;float nzHt=0.,nzR=0.;${NOISE_READ}`)
+ varying vec3 vP;varying vec3 vN2;varying vec4 vPart;uniform float uO,uCells;
+ uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}`)
    .replace('#include <color_fragment>',colour(kind))
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF);
  };
  m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m;
 }
-// Each part of a batch (or a mesh alone) is told its longest side and a number of its own.
-const size=new T.Vector3(),axes=[new T.Vector3(),new T.Vector3(),new T.Vector3()];let parts=0;
+// Each part of a batch (or a mesh alone) is told its longest side and a number of its own. A stone needs no longest
+// side: a block is told how far each corner is from its middle (-1 to 1), any other stone nought.
+const size=new T.Vector3(),axes=[new T.Vector3(),new T.Vector3(),new T.Vector3()],NONE=new T.Vector3();let parts=0;
 function longestSide(geometry,matrix){
  geometry.computeBoundingBox();geometry.boundingBox.getSize(size);matrix.extractBasis(...axes);
  const long=axes.map((a,i)=>a.length()*size.getComponent(i));
@@ -104,11 +131,14 @@ function longestSide(geometry,matrix){
 function label(o){
  if(o.geometry.attributes.aPart)return;
  const data=new Float32Array(o.geometry.attributes.position.count*4);
- const write=(from,count,side)=>{const id=++parts%997;
-  for(let i=from;i<from+count;i++){side.toArray(data,i*4);data[i*4+3]=id}};
+ const stone=surfaceKind(o.material)==='stone',corner=new T.Vector3();
+ const write=(from,count,side,part)=>{const id=++parts%997,p=part?.geometry.attributes.position;
+  const block=stone&&part?.geometry.type==='BoxGeometry'&&Math.max(...part.scale.toArray())<.6;
+  for(let i=from;i<from+count;i++){if(stone)side=block?corner.fromBufferAttribute(p,i-from).multiplyScalar(2):NONE;
+   side.toArray(data,i*4);data[i*4+3]=id}};
  if(o.bakedParts){const inverse=o.matrixWorld.clone().invert(),m=new T.Matrix4();
   for(const p of o.bakedParts)write(p.vertexStart,p.vertexCount,
-   longestSide(p.source.geometry,m.multiplyMatrices(inverse,p.source.matrixWorld)))}
+   longestSide(p.source.geometry,m.multiplyMatrices(inverse,p.source.matrixWorld)),p.source)}
  else{o.geometry=o.geometry.clone();
   write(0,data.length/4,longestSide(o.geometry,new T.Matrix4().makeScale(...o.scale.toArray())))}
  o.geometry.setAttribute('aPart',new T.BufferAttribute(data,4));

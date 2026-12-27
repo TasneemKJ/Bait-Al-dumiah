@@ -52,7 +52,7 @@ test('the shader reads the tile and works nothing out itself; every hook is stil
  for(const m of [craftMaterial(palette.wood,'wood'),mat(palette.cream),mat(palette.gold)]){
   const o=new T.Mesh(new T.BoxGeometry(),m);handmade(new T.Group().add(o));const s=compiled(o.material);
   assert.ok(s.uniforms.nzMap.value===noiseTile());for(const w of ['aPart','vPart=','vP='])assert.ok(s.vertexShader.includes(w),w);
-  for(const w of ['nzT2(','nzHt=','roughnessFactor+nzR','dFdx(nzHt)'])assert.ok(s.fragmentShader.includes(w),w)}
+  for(const w of ['nzT2(','nzSlope=','roughnessFactor+nzR','normalMatrix*'])assert.ok(s.fragmentShader.includes(w),w)}
  assert.doesNotMatch(source('src/render/surface-noise.js'),/fbm|for\(int/);
 });
 test('a keepsake placed later is made by the same hand; the title, the table and the sky use the same tile',()=>{

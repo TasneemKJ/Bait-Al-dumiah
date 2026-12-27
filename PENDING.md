@@ -121,4 +121,17 @@
   - Cost on this Mac, old beside new, middle of 7: 11 to 19% more time a frame (whole house 4.3 to 4.8 ms, on a second run 5.8 to 6.9). JavaScript 393 of 500 KiB. A real iPhone: NOT ASSESSED.
   - Audit (A9): the dolls, panels, light and words are untouched. One thing differs from the sample: the courtyard's tiles were tinted by halves there, and are whole here.
   - Retro: slow = long lines and one long function met the limits one at a time; tokens = the render files again; lesson = `awk 'length>120'` before the suite.
+- [x] Normal mapping (owner, 2026-12-27: "Lets do/apply normal mapping"). In the game: the joints of the floor tiles, worn edges on each stone of
+  the piers, and the fine grain of wood, plaster, paint, cloth, stone and brass, now from baked maps instead of the screen. STYLE.md v1.2.
+  Gate: tests/relief-2026-12-27.test.mjs, failing on the old code. Evidence: studio/play/evidence/2026-12-27-normal-maps-*.
+  - /better: pro = relief only where a thing is really cut, light that rakes; raw = the game's own pattern drawings and lights; methods = heights from
+    the pattern, normal maps baked at load, slopes resolved along the surface; proof = blind runs with the order swapped, frame cost.
+  - Devil's advocate, and it won: carved stars and raised rugs lost to the old game twice (7 to 7.5, 6.5 to 8.5: "stamped plastic"). They are out.
+    The version kept won twice (8 to 7, 8.5 to 7.5). At phone size it is noticed in the tea scene only.
+  - Audit (A9): colours, dolls, light, shapes, panels and the painted walls' pattern untouched. The plaster lost a very faint broad unevenness in its shading.
+  - Retro: slow = I built relief for painted patterns before asking what a real cement tile is; tokens = reading the material files; lesson = STYLE.md section 4:
+    a pattern lies level with its face.
+  - Cost on this Mac, old and new in turn, 4 times each: no difference to be seen (about 5.7 and 5.4 ms a frame for the whole house); about 0.02 s more, once, at load (in node).
+    JavaScript 394 of 500 KiB. A real iPhone: NOT ASSESSED.
+- [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.
