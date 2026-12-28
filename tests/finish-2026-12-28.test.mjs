@@ -14,7 +14,7 @@ const source=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const text=HAND.quilt??'',number=r=>+(text.match(r)?.[1]??NaN);
 
 test('a finish is named on the material and read before any map',t=>{stage(t);
- assert.deepEqual(Object.keys(FINISH),['quilt']);
+ assert.deepEqual(Object.keys(FINISH),['quilt','velvet','linen','knit','pile','textile']);
  assert.equal(surfaceKind(finished(0xc88fa4,'quilt')),'quilt');
  assert.equal(surfaceKind(finished(0xc88fa4,'marble')),'paint','an unknown name falls back to what the map says');
  assert.equal(surfaceKind(mat(palette.cream)),'paint');

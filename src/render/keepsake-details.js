@@ -95,13 +95,13 @@ export function cushionEmbroidery(){
  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;
  line(sewn,[.012,.067,.008],[.012+Math.sin(a)*.048,.067+Math.cos(a)*.048,.008],.008,0xb58191)}
  for(let i=0;i<3;i++)line(sewn,[0,-.045+i*.037,.004],[i%2?.035:-.035,-.025+i*.037,.004],.007,0x91a286);
- for(const x of [-.15,.15])for(const y of [-.145,
-   .145]){const tassel=group('cushion-tassel');tassel.position.set(x,y,0);g.add(tassel);
+ for(const x of [-.195,.195])for(const y of [-.215,
+   .215]){const tassel=group('cushion-tassel');tassel.position.set(x,y,-.090);g.add(tassel);
  ball(tassel,0,0,0,.014,.014,.01,P.gold);
  for(let j=-1;j<=1;j++)line(tassel,[0,-.008,0],[j*.010,-.05,.004],.003,0xc49a83)}
- g.rotation.z=.20;return g;
+ g.rotation.set(-.29,.14,.07,'YXZ');return g; // as the cushion leans (sofa.js)
 }
-pieces.push({room:'parlor',at:[-.34,.85,-.701],build:cushionEmbroidery});
+pieces.push({room:'parlor',at:[-.327,.945,-.678],build:cushionEmbroidery});
 export function lavenderVase(){
  const g=group('lavender-vase');ball(g,0,.10,0,.10,.10,.095,glaze(0xdfc9b6));
  cylinder(g,0,.20,0,.055,.10,glaze(0xdfc9b6));

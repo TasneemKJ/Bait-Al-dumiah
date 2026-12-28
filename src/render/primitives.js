@@ -16,8 +16,8 @@ if(color===palette.gold)extra={metalness:.55,roughness:.33,bumpMap:surfaceFinish
 if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color,roughness:.82,
   ...extra}));return materials.get(key)}
 // A thing made of a named finish: its name is written on the material and surface-noise.js reads it before any map.
-// The base roughness keeps the gloss at 0.35 or more (roughness at most .65).
-export const FINISH={quilt:.6};
+// The base roughness of the quilt keeps its gloss at 0.35 or more (roughness at most .65); the four cloths are dry.
+export const FINISH={quilt:.6,velvet:.93,linen:.93,knit:.95,pile:.95,textile:.94};
 export function finished(color,finish){const key=`finish:${finish}:${color}`;
  if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color,roughness:FINISH[finish],
   userData:{finish}}));

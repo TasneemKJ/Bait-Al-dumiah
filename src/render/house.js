@@ -1,4 +1,7 @@
 import {rugRelief} from './displacement.js';
+import {sofa,pillow} from './sofa.js';
+import {CLOTH,isCloth} from './textile.js';
+import {fringe} from './soft-shapes.js';
 import {dressWorld} from './world-dressing.js';
 import {layRoof,layRidge} from './architecture.js';
 import * as T from 'three';
@@ -27,7 +30,10 @@ function unifyPaintedColors(root){
     m.emissive.getHex()!==0||m.flatShading||m.alphaTest||m.wireframe))return;
   const g=o.geometry.clone(),count=g.attributes.position.count,c=m.color,data=new Float32Array(count*3);
   for(let i=0;i<count;i++)data.set([c.r,c.g,c.b],i*3);
-  g.setAttribute('color',new T.BufferAttribute(data,3));o.geometry=g;o.material=finish?finishPaint(finish):housePaint;
+  g.setAttribute('color',new T.BufferAttribute(data,3));o.geometry=g;
+  if(isCloth(finish))g.setAttribute('uv',new T.BufferAttribute(
+   new Float32Array(count*2).fill(CLOTH[finish]),2)); // all cloths in one batch
+  o.material=finish?finishPaint(isCloth(finish)?'textile':finish):housePaint;
  });
 }
 function window(p,x,y,theme,lights){
@@ -85,13 +91,8 @@ function kitchen(p){
 }
 function parlor(p){
  doily(p,.15,.511,.45,.66);
- box(p,.42,.36,-.63,2.45,.39,.91,0xc88fa4,true);box(p,.42,.78,-1.04,2.45,.79,.22,0xd5a2b4,true);
- for(const x of [-.70,1.54])box(p,x,.6,-.55,.25,.61,1.02,0xc88fa4,true);
- for(let i=0;i<3;i++){box(p,-.24+i*.64,.59,-.55,.61,.16,.65,0xe4b8c4,true);
- ball(p,-.26+i*.66,.92,-.918,.032,.032,.02,P.cream)}
+ sofa(p);
  for(const x of [-.64,1.5])for(const z of [-.88,-.24])cylinder(p,x,.12,z,.045,.24,P.gold);
- box(p,-.34,.85,-.77,.4,.37,.12,0xf1dec8,true).rotation.z=.2;
- box(p,1.17,.85,-.75,.40,.37,.12,0x91b8aa,true).rotation.z=-.2;
  const table=cylinder(p,.15,.47,.45,.53,.07,P.wood);table.scale.z=.64;for(let i=0;i<3;i++){const a=i*2.1;
  line(p,[.15+Math.cos(a)*.4,.04,.45+Math.sin(a)*.27],[.15+Math.cos(a)*.25,.45,
    .45+Math.sin(a)*.18],.035,P.wood)}cup(p,-.18,.51,.38);
@@ -124,7 +125,7 @@ function studio(p){
 function bedroom(p){
  box(p,-.48,.35,-.42,1.79,.40,2.12,P.wood,true);
  arch(p,-.48,.28,-1.51,1.96,1.45,finished(0xc496a0,'quilt'),.12);arch(p,-.48,.31,-1.37,1.69,1.25,0xebc9c7,.03);
- box(p,-.48,.63,-.42,1.73,.25,2.06,finished(P.cream,'quilt'),true);box(p,-.48,.8,-1.03,1.38,.18,.56,0xf8e8d8,true);
+ box(p,-.48,.63,-.42,1.73,.25,2.06,finished(P.cream,'quilt'),true);pillow(p,-.48,.82,-1.03,1.42,.24,.60,0xf8e8d8);
  box(p,-.48,.78,-.01,1.78,.15,1.23,finished(0xabafc5,'quilt'),true);
  for(let i=0;i<6;i++)box(p,-1.25+i*.3,.868,-.02,.04,.006,1.13,0xe8d4d5);
  box(p,-.48,.70,.65,1.86,.75,.13,finished(0xc496a0,'quilt'),true);
@@ -167,7 +168,9 @@ function buildRoom(root,staticRoot,room,lights){
    '#90aba0']:['#dfc6b5','#b0938e']),true);
  if(room.id!=='kitchen'){const rug=texturedPlane(g,0,.111,.15,3.6,2.6,texture('rug',room.id==='parlor'?['#be8297',
    '#f0d7b7']:room.id==='studio'?['#a798bb','#e5d1ba']:['#a6afbb','#e9d0bc']),true);
-  rug.geometry.dispose();rug.geometry=rugRelief(3.6,2.6);rug.castShadow=true}
+  rug.geometry.dispose();rug.geometry=rugRelief(3.6,2.6);rug.castShadow=true;
+  for(const s of [-1,1]){const o=new T.Mesh(fringe(s,{x:1.79,from:-1.12,to:1.42,y:.121}),mat(0xeadbc0));
+    o.castShadow=o.receiveShadow=true;o.name='rug-fringe';g.add(o)}}
  if(room.id==='kitchen')originalTeaSet=kitchen(g);if(room.id==='parlor')parlor(g);
  if(room.id==='studio')studioChair=studio(g);if(room.id==='bedroom')bedroom(g);
  dressWorld(g,room);

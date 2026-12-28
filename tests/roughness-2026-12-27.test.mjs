@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from 'three';
+import {TEXTILE} from '../src/render/textile.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 import {reliefMap,roughMap} from '../src/render/surface-relief.js';
 import {HAND,handmade} from '../src/render/surface-noise.js';
@@ -56,7 +57,7 @@ test('shine agrees with colour and wear',()=>{
  assert.ok(run('tile',{mine:.5}).rough-run('tile',{mine:-.5}).rough>.1,'one floor tile differs from the next');
  assert.ok(run('wall',{n:{a:.6}}).rough<-.1,'limewash is rubbed smooth here and there');
  assert.ok(run('paint',{own:.5}).rough-run('paint',{own:-.5}).rough>.1,'one leaf or roof tile differs from the next');
- assert.equal(run('cloth',{n:{r:.5,g:.5,a:.5}}).rough,0,'cloth stays dry');
+ assert.match(TEXTILE,/rough=\.05;/);assert.doesNotMatch(TEXTILE,/rough[+-]=/,'cloth stays dry, all over');
  for(const kind of Object.keys(HAND)){const all=[-.6,0,.6].map(a=>run(kind,{n:{a}}).rough);
   assert.ok(Math.abs(all[0]+all[1]+all[2])<.25,kind+': on the whole nearly as shiny as it was')}
 });

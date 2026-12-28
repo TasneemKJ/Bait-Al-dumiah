@@ -1,7 +1,9 @@
 import * as T from 'three';
 import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
-import {palette as P,box,ball,cylinder,ring,line,arch,living,batch,repeat} from './primitives.js';
+import {palette as P,box,ball,cylinder,ring,line,arch,living,batch,repeat,finished} from './primitives.js';
+import {overSeat,pillow} from './sofa.js';
+import {strip,woolBall} from './soft-shapes.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {lanternGlow} from './visual-policy.js';
 import {thing} from './house-things.js';
@@ -57,10 +59,14 @@ function dressParlor(g,room,halo,bulb){
   const mirror=cylinder(g,x,1.93,-1.45,.285,.016,0xa9b4b2);mirror.rotation.x=Math.PI/2;
   vase(g,x+.26,1.29,-1.26,0x9eaba1);cylinder(g,x+.46,1.40,-1.29,.048,.27,0xf3d9b6);
   ball(g,x+.46,1.58,-1.29,.023,.051,.023,bulb);
-  const throwMat=craftMaterial(0x78998c);box(g,1.20,.70,-.56,.53,.023,.76,throwMat,true);
-  box(g,1.20,.50,-.16,.53,.40,.035,throwMat,true);
-  for(let i=0;i<8;i++)line(g,[.98+i*.062,.32,-.13],[.98+i*.062,.25,-.13],.009,0xe2d2b3);
-  for(let j=0;j<3;j++)for(let i=0;i<6;i++)ball(g,-.53+i*.37,.79+j*.16,-.918,.018,.018,.015,P.gold);
+  // The knitted throw follows the seat it lies on and hangs over its front, with a fringe of the same wool.
+  const wool=finished(0x78998c,'knit'),blanket=new T.Mesh(strip(overSeat(1.12,-.60,.31),{x:1.12,wide:.44,
+    thick:.034}),wool);
+  blanket.castShadow=blanket.receiveShadow=true;blanket.name='knitted-throw';g.add(blanket);
+  for(let i=0;i<13;i++)line(g,[.915+i*.034,.315,-.095],[.915+i*.034+(i%3-1)*.007,.235-(i%2)*.012,-.093],.010,
+    i%4?0x78998c:0xe2d2b3);
+  for(const x of [-.41,.41,1.23])for(const s of [-1,1])for(const y of [.80,1.02])ball(g,x+s*.25,y,-.915,.018,.018,
+    .015,P.gold);
 }
 
 function dressStudio(g,room,halo){
@@ -69,18 +75,18 @@ function dressStudio(g,room,halo){
     0xd6bb8f][i%3]);flag.rotation.z=(i-3)*.03}
   box(g,-1.62,.29,-.37,.50,.40,.40,0xb59a81,true);ring(g,-1.62,.5,-.37,.2,.023,P.cream,true);
   for(let i=0;i<3;i++){const x=-1.74+i*.12;thing(g,'yarn-basket',[x,.49,-.37],p=>
-   ball(p,x,.53,-.37,.094,.084,.09,[0xbd829e,0xa2b7ad,0xe2c392][i]))}
+   woolBall(p,x,.53,-.37,.092,[0xbd829e,0xa2b7ad,0xe2c392][i],{small:true}))}
   thing(g,'studio-flowers',[1.54,.75,-.40],p=>vase(p,1.54,.75,-.40,0xc391a8));
   for(let i=0;i<6;i++)box(g,-.96+i*.06,.833,-.48,.044,.008,.10,[0xc48b9c,0xc49b76,0x859f97][i%3]);
 }
 
 function dressBedroom(g,room,halo){
-  const quilt=craftMaterial(0xa17f9e);box(g,-.48,.865,-.04,1.72,.032,1.09,quilt,true);
+  const quilt=finished(0xa17f9e,'knit');box(g,-.48,.865,-.04,1.72,.032,1.09,quilt,true);
   for(let j=0;j<4;j++)for(let i=0;i<6;i++){const x=-1.17+i*.275,z=-.44+j*.27;ball(g,x,.889,z,.017,.009,.017,P.cream);}
   for(const x of [-1.43,.47]){cylinder(g,x,.95,.67,.035,1.48,P.wood);
   ball(g,x,1.71,.67,.082,.10,.082,P.gold);rose(g,x,1.56,.70,1)}
   for(let i=0;i<6;i++)rose(g,-1.12+i*.26,1.28+Math.sin(i*.6)*.16,-1.30,.75);
-  const pillow=craftMaterial(0xe9c9bb);box(g,-.86,.94,-1.08,.56,.13,.37,pillow,true).rotation.z=.08;
+  pillow(g,-.86,.96,-1.06,.60,.20,.40,0xe9c9bb).rotation.z=.08;
   for(const x of [-.96,-.72])ball(g,x,.945,-.897,.015,.015,.015,P.gold);
 }
 
@@ -165,7 +171,8 @@ function lantern(g,x,z,glass,halos){
  line(g,[x,-.15,z],[x,1.14,z],.034,P.gold);cylinder(g,x,-.12,z,.10,.05,P.gold);
  box(g,x,1.16,z,.34,.05,.34,P.gold,true);box(g,x,1.364,z,.23,.35,.23,glass,true);
  for(const dx of [-.14,.14])for(const dz of [-.14,.14])line(g,[x+dx,1.17,z+dz],[x+dx,1.56,z+dz],.014,P.gold);
- box(g,x,1.57,z,.41,.05,.41,P.dark,true);box(g,x,1.62,z,.25,.06,.25,P.dark,true);ball(g,x,1.69,z,.045,.06,.045,P.gold);
+ box(g,x,1.57,z,.41,.05,.41,P.dark,true);box(g,x,1.62,z,.25,.06,.25,P.dark,true);ball(g,x,1.69,z,.045,.06,.045,
+   P.gold);
  const halo=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:0xffc27d,transparent:true,opacity:0,
   depthWrite:false,blending:T.AdditiveBlending}));halo.position.set(x,1.36,z+.2);halo.scale.set(1.7,1.7,1);
  halo.visible=false;g.add(halo);halos.push(halo);

@@ -4,6 +4,7 @@ import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
 import {SHADE,SHADE_VERTEX,SHADE_READ,SHADE_LIGHT} from './surface-shade.js';
 import {WINDOW_UNIFORMS} from './window-light.js';
+import {CLOTH,TEXTILE,isCloth} from './textile.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -66,7 +67,6 @@ export const HAND={
  wood:'v=w*.24+n.r*.05+own*.12;warm=w*.05+own*.04;h=.0022;rough=w*.16+n.a*.34+own*.12;',
  tile:`float mine=nzH(dot(floor(vMapUv*uCells),vec2(1.,13.))+uO)-.5;
   v=mine*.10+n.r*.07+n.g*.02;warm=mine*.05+n.a*.02;h=.0012;rough=n.a*.22+mine*.20;`,
- cloth:'v=n.r*.05+n.g*.05;warm=n.r*.02;h=.0030;',
  stone:`float edge=dot(smoothstep(.80,1.,abs(vPart.xyz)),vec3(1.))-1.;
   v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;rough=n.a*.20-.28*max(0.,edge);`,
  brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;',
@@ -78,11 +78,12 @@ export const HAND={
 export function surfaceKind(m){
  if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.emissive.getHex()!==0)return null;
  if(m.transparent&&!m.userData.through)return null;
- if(HAND[m.userData.finish])return m.userData.finish; // named by the house (primitives.js finished), before any map
+ const finish=m.userData.finish; // named by the house (primitives.js finished), before any map
+ if(HAND[finish]||isCloth(finish))return finish;
  const name=m.map?.name??'',pattern=m.map?.userData.pattern??'';
  if(name.startsWith('waxed-walnut'))return 'wood';
  if(pattern.startsWith('limewash'))return 'wall';if(pattern.startsWith('eight-point'))return 'tile';
- if(pattern.startsWith('stepped'))return 'cloth';if(m.metalness>.4)return 'brass';
+ if(pattern.startsWith('stepped'))return 'pile';if(m.metalness>.4)return 'brass';
  if(m.map)return m.bumpMap?'cloth':m.map.repeat.x>1?'tile':null;
  return m.vertexColors&&m.roughness>.9?'stone':'paint';
 }
@@ -108,15 +109,16 @@ const VERTEX=`#include <project_vertex>
  nzModel=modelMatrix*instanceMatrix;
 #endif
  vec3 nzS=vec3(length(nzModel[0].xyz),length(nzModel[1].xyz),length(nzModel[2].xyz));
- vP=position*nzS;vN2=normal/nzS;vPart=aPart;${SHADE_VERTEX}`;
+ vP=position*nzS;vN2=normal/nzS;vPart=aPart;cloth=uCloth>.5?uCloth:uv.x;${SHADE_VERTEX}`;
 const colour=kind=>`#include <color_fragment>
  {float v=0.,warm=0.,h=0.,rough=0.,own=nzH(vPart.w+uO)-.5;
  vec3 nn=normalize(vN2),bl=pow(abs(nn),vec3(6.));bl/=bl.x+bl.y+bl.z;
  vec3 q=vP*.25+vec3(uO*.137,uO*.071,uO*.093)+own*.7;
  vec4 n=nzT2(q.zy)*bl.x+nzT2(q.xz)*bl.y+nzT2(q.xy)*bl.z;
- ${{wood:WOOD,quilt:QUILT}[kind]??''}${HAND[kind]}
+ vec3 thread=vec3(0.);
+ ${isCloth(kind)?TEXTILE+'thread=a1*sl.x+a2*sl.y;':({wood:WOOD,quilt:QUILT}[kind]??'')+HAND[kind]}
  diffuseColor.rgb*=max(.3,1.+v);diffuseColor.rgb*=vec3(1.+warm,1.,1.-warm);nzR=rough;
- ${SLOPE[kind]??SLOPE.other}${kind==='stone'?WORN:''}}`;
+ ${SLOPE[kind]??SLOPE.other}${kind==='stone'?WORN:''}nzSlope+=thread;}`;
 // Slopes turn into view space as normals do; the part along the normal itself is left out.
 const RELIEF=`#include <normal_fragment_maps>
  {vec3 sl=normalMatrix*(nzSlope/vec3(length(normalMatrix[0]),length(normalMatrix[1]),length(normalMatrix[2])));
@@ -127,12 +129,13 @@ function dress(m,kind){
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,SHADE,BOUNCED,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
-   uO:{value:offset},uCells:{value:cells}});
+   uO:{value:offset},uCells:{value:cells},uCloth:{value:CLOTH[kind]??0}});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
- attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;`)
+ attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;
+ uniform float uCloth;varying float cloth;`)
    .replace('#include <project_vertex>',VERTEX);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vP;varying vec3 vN2;varying vec4 vPart;uniform float uO,uCells;
+ varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying float cloth;uniform float uO,uCells;
  uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}
  ${SHADE_READ}
  ${BOUNCE_READ}`)
@@ -141,7 +144,8 @@ function dress(m,kind){
  roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF)
    .replace('#include <aomap_fragment>',SHADE_LIGHT+BOUNCE_LIGHT);
  };
- m.customProgramCacheKey=()=>'handmade-'+kind;m.needsUpdate=true;return m.userData.through?letThrough(m):m;
+ const program=isCloth(kind)?'textile':kind;m.customProgramCacheKey=()=>'handmade-'+program;m.needsUpdate=true;
+ return m.userData.through?letThrough(m):m;
 }
 // Each part of a batch (or a mesh alone) is told its longest side and a number of its own. A stone needs no longest
 // side: a block is told how far each corner is from its middle (-1 to 1), any other stone nought.

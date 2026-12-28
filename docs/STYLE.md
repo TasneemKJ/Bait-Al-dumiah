@@ -83,7 +83,14 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/surface-noise.js :: wood:'v=w*.24+n.r*.05+own*.12; -->
   A thing with a plain colour reads as painted wood unless it names its finish (`finished`, `src/render/primitives.js`). The bed is
   quilted cloth: diamonds a third of a unit across, each full, its seam at most 0.15 darker.
-<!-- check: src/render/primitives.js :: export const FINISH={quilt:.6}; -->
+<!-- check: src/render/primitives.js :: export const FINISH={quilt:.6,velvet:.93,linen:.93,knit:.95,pile:.95,textile:.94}; -->
+- **Four cloths** (`src/render/textile.js`; study `studio/fabrics-2026-12-28.md`), all dry, none finer than .04 of a house unit
+  (8 dots on a phone), each gone before it is too small to draw. *Ribbed velvet*: sofa and mint cushion; ribs .048 wide, dark
+  face-on, pale at the turn, stroked in patches. *Linen*: the cream cushion, pillows, curtains, towels, folded cloth; fine
+  threads, some thicker for a short way, never a check. *Knit*: scarf, throw, bed cover; V stitches .062 by .050, dark between.
+  *Pile*: rugs; rows of knots with a furrow between. The edge tells the cloth as much as the face: cords on seams, fringes on
+  rugs and throws, hairs on wool (`src/render/soft-shapes.js`). They keep the colours their things had.
+<!-- check: src/render/textile.js :: export const CLOTH={textile:0,velvet:1,linen:2,cloth:2,knit:3,pile:4}; -->
   The dolls and the visitor stay clean, and so do glaze, glass, glows and anything see-through (`surfaceKind` answers null).
 <!-- check: src/render/world-scene.js ::  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]); -->
 - **Relief** (normal maps, v1.2): what is really cut or worn stands up in the light; a pattern lies level with its face.
@@ -195,7 +202,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 ### Recipe: Add a new material or finish
 1. Use `mat(color)` with a `palette` colour first; only add a hex when no palette colour fits, and say why in a
    comment.
-2. For cloth or wood use `craftMaterial(color, 'fabric'|'wood')`; for brass pass `palette.gold` so it gets the
+2. For cloth name what it is: `finished(color, 'velvet'|'linen'|'knit')`; for wood use `craftMaterial(color, 'wood')`; for brass pass `palette.gold` so it gets the
    brass finish; for glaze use the ceramic finish (`surfaceFinish('ceramic')`).
 3. If it needs a pattern, add a painter to `PAINTERS` in `src/render/textiles.js`, paint at 512 px, bake grain once,
    tag `tex.userData.pattern` with a plain name.
@@ -231,6 +238,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
 - v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
 - v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).
 - 2026-12-28: the owner asked for texturing and surfacing of all things: the bed is quilted cloth (§4).
+- 2026-12-28: the owner does not feel "fabrics, wool, cushions": four cloths, fringes and wool hairs (§4).
 - v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).
 - v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
 - v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).

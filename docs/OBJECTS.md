@@ -47,6 +47,11 @@ lullaby), parlor-sofa (parlor, play), five story signs (noor-bear, thread-board,
 flower-cloth, family-portrait) and five story props: mint-tin, wash-basin (kitchen), music-cabinet,
 jasmine-window, doorstep (parlor). Each has a room-local position and a pick box size.
 <!-- check: src/content.js ::  {id:'moon-mobile',room:'bedroom',position:[-1.70,2.36,-.60],size:[.90,1.00,.30],icon:'music',activity:'lullaby'}, -->
+- **The sofa** (`src/render/sofa.js`, v1.5): three stuffed back pads with a button drawn in, three full seats with a corded
+  seam, two arms that roll outwards with a corded front, short brass feet; a cream linen cushion with Noor's flower and a mint
+  one, each dented as by a hand. At most 14,000 triangles. What lies on it takes its height from `seatHeight` and its fall over
+  the edge from `overSeat`: the ball of wool with two needles, the half-knitted scarf, the knitted throw.
+<!-- check: src/render/sofa.js :: export function overSeat(x,from,low){ -->
 - Selection is two touches: the first selects, the second acts (`README.md` Controls; UI.md owns the ribbon).
 - The story props are drawn in `src/render/story-props.js` ("Authored story landmarks are a view of the save, never
   an inventory or clock"): the music cabinet with its door, mechanism and little dancer; the doorstep with a rose
@@ -218,3 +223,4 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).
 - v1.2 · 2026-12-22: the visitor's slates and trail, and one high, middle and low hiding place per room (§5).
 - v1.4 · 2026-12-28: under the owner's goal "make bait al dumia ready to sell"; the first prints and the oven answer a touch (§5).
+- v1.5 · 2026-12-28: the owner: "the sofa and cushions ... look like rectangles and squares": the sofa is shaped anew (§3).
