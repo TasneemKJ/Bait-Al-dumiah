@@ -43,5 +43,10 @@ Goes on: 4 of 5 find the thing on nights 2 and 3 by joining clues, and 4 of 5 wa
 This is the last change (W14): "maybe" again means it stops. Nothing of it is in the game; it opens only in the test build.
 No event is added to the stories, nobody new, no new model.
 
+## The call, 28 December, evening: it stops
+Three played: all three found all three things by joining clues (the first limit held), one yes and two maybe to a fourth night. Four yeses of five could no longer be reached, so the other two were not sent.
+By the limit written before the round it does not go into the game. What it taught: the thinking is right (two said "deduction"), the wish for more is not there, and two of the three name the reason: the visitor is
+nobody, and a spoon that comes home changes nothing. A better puzzle does not mend that; a reason to care would, and that is story, which is the owner's. Answers: `studio/play/evidence/2026-12-28-rough-heard/players-2.md`.
+
 ## NOT ASSESSED
 Real people (the five are simulated players); whether a thing out of place is seen on a phone; the Arabic with a blind reader; the sound of the lines.
