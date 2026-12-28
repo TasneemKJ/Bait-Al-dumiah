@@ -25,7 +25,7 @@ const TOPS=[{id:'mantel',y:1.285,x:[-1.80,-1.16],z:[-1.48,-1.12]},
 const SOLID=[{x:[-.90,1.72],z:[-1.6,0]},{x:[-.40,.70],z:[.09,.81]},{x:[-1.92,-.74],z:[-1.6,-.98],tall:true},
  {x:[1.62,2.4],z:[-1.6,-.20],tall:true},{x:[1.24,2.08],z:[-.04,.56]},{x:[-2.4,-1.95],z:[-1.6,-1.2]}];
 const TRAY={x:[-2.02,.62],z:[1.16,1.64]};SOLID.push(TRAY);
-const LIFT=46,NEAR=24; // the thing hangs this far above the finger, in pixels; a miss this small still counts
+const HANG=.42,NEAR=24; // the thing hangs this far above the finger's place, in room units; a miss this small still counts
 const css=`.own{position:fixed;z-index:4;inset-inline:16px;bottom:max(104px,calc(env(safe-area-inset-bottom) + 104px));max-width:350px;margin:0 auto;
  padding:9px 14px;box-sizing:border-box;background:#fff4e2f2;color:#4a3340;border-radius:12px;text-align:center;text-wrap:balance;pointer-events:none;
  font:16px/1.4 Georgia,"Times New Roman",serif;transition:opacity .4s}.own[dir=rtl]{font-family:Tahoma,Arial,sans-serif}.own[hidden]{display:none}`;
@@ -138,8 +138,9 @@ export function installDebug(app){
   if(h.drag){if(h.point)follow(h,1);globalThis.ownHeld=null;settled=performance.now()+260;h.th.moves++;moved++;hintUntil=0;knock(h.th.top==='sofa'?.006:.022);note('move',h.th.id,h.th.top,h.th.x.toFixed(2),h.th.z.toFixed(2),'time '+h.th.moves);return}
   if(e.type!=='pointerup')return;if(h.th&&!dip)return tap(h.th);if(dip)paint(e.clientX,e.clientY)};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
- // The foot of the thing goes from where it was taken to a hand above the finger, so the finger never covers it.
- function follow(h,k=ease((performance.now()-h.at)/220)){const x=h.point[0]+h.off[0]*(1-k),y=h.point[1]+h.off[1]*(1-k)-LIFT*k+14*k;
+ // The thing lands exactly under the finger, and hangs above it meanwhile, so the finger never covers it. (A landing
+ // place above the finger put a radio meant for the table on the sofa, again and again: blind buyer, 29 December.)
+ function follow(h,k=ease((performance.now()-h.at)/220)){const x=h.point[0]+h.off[0]*(1-k),y=h.point[1]+h.off[1]*(1-k);
   const s=spot(h.th,x,y);if(s)stand(h.th,s)}
  globalThis.ownLamp={parlor:1};
  globalThis.ownAside=(room,x)=>{if(room!=='parlor'||!b)return x;const wall=b.things.filter(t=>t.top==='floor'&&held?.th!==t&&Math.abs(t.z-.88)<(t.wide??t.r)+.24).map(t=>[t.x-(t.wide??t.r)-.26,t.x+(t.wide??t.r)+.26]);
@@ -160,7 +161,7 @@ export function installDebug(app){
   // a doll or a gift may have come to where a thing stands: the thing gives way
   if(!held&&now>(frame.look??0)){frame.look=now+700;for(const t of b.things){const top=TOPS.find(q=>q.id===t.top);if(app.state.decor.some(d=>d.room==='parlor')&&!clear(t,top,t.x,t.z)&&t.top==='floor'){const f=free(t,top,t.x,t.z);if(f)stand(t,{x:f[0],z:f[1]})}}}
   const k=1-Math.exp(-dt*16);
-  for(const t of b.things){const mine=held?.drag&&held.th===t;t.up+=((mine?.13:0)-t.up)*(1-Math.exp(-dt*(mine?14:20)));
+  for(const t of b.things){const mine=held?.drag&&held.th===t;t.up+=((mine?HANG:0)-t.up)*(1-Math.exp(-dt*(mine?14:20)));
    t.px+=(t.x-t.px)*k;t.py+=(t.y-t.py)*k;t.pz+=(t.z-t.pz)*k;t.g.position.set(t.px,t.py+t.up,t.pz);t.g.rotation.y+=(t.turn-t.g.rotation.y)*(1-Math.exp(-dt*9));
    t.shade.position.set(t.px,t.py+.012,t.pz);t.shade.scale.setScalar(t.r*3.1);t.shade.material.opacity=.55*Math.min(1,t.up/.1);t.shade.visible=t.up>.004}
   const L=b.things[0];L.glow=(L.glow??1)+((L.lit?1:0)-(L.glow??1))*(1-Math.exp(-dt*11));globalThis.ownLamp.parlor=.04+.96*L.glow;
