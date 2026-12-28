@@ -11,23 +11,23 @@ import {craftMaterial} from './textiles.js';
 import {thing} from './house-things.js';
 import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,arch,mat,glaze,texture,texturedPlane,plant,
-  lamp,cup,books,batch} from './primitives.js';
+  lamp,cup,books,batch,finished,finishPaint} from './primitives.js';
 const originalTeaPaint=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});
 const housePaint=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});housePaint.name='house-painted-matte';
 function unifyPaintedColors(root){
  root.traverse(o=>{
   if(!o.isMesh)return;for(let n=o;n&&n!==root;n=n.parent)if(n.userData.noBatch)return;
-  const m=o.material;
-  // Only the primitive factory's ordinary opaque matte finish is equivalent.
-  // Textiles, porcelain, brass, window emissives and moving roots stay intact.
-  if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.vertexColors||m.map||
+  const m=o.material,finish=m?.vertexColors?null:m?.userData.finish;
+  // Only the primitive factory's ordinary opaque matte finish is equivalent, or a named finish (finishPaint keeps
+  // its colour on the vertices). Textiles, porcelain, brass, window emissives and moving roots stay intact.
+  if(!finish&&(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.vertexColors||m.map||
     m.bumpMap||m.normalMap||m.roughnessMap||m.metalnessMap||m.alphaMap||
     m.aoMap||m.lightMap||m.displacementMap||m.envMap||m.metalness!==0||m.roughness!==.82||
       m.transparent||m.opacity!==1||m.side!==T.FrontSide||m.userData.through||
-    m.emissive.getHex()!==0||m.flatShading||m.alphaTest||m.wireframe)return;
+    m.emissive.getHex()!==0||m.flatShading||m.alphaTest||m.wireframe))return;
   const g=o.geometry.clone(),count=g.attributes.position.count,c=m.color,data=new Float32Array(count*3);
   for(let i=0;i<count;i++)data.set([c.r,c.g,c.b],i*3);
-  g.setAttribute('color',new T.BufferAttribute(data,3));o.geometry=g;o.material=housePaint;
+  g.setAttribute('color',new T.BufferAttribute(data,3));o.geometry=g;o.material=finish?finishPaint(finish):housePaint;
  });
 }
 function window(p,x,y,theme,lights){
@@ -123,11 +123,11 @@ function studio(p){
 }
 function bedroom(p){
  box(p,-.48,.35,-.42,1.79,.40,2.12,P.wood,true);
- arch(p,-.48,.28,-1.51,1.96,1.45,0xc496a0,.12);arch(p,-.48,.31,-1.37,1.69,1.25,0xebc9c7,.03);
- box(p,-.48,.63,-.42,1.73,.25,2.06,P.cream,true);box(p,-.48,.8,-1.03,1.38,.18,.56,0xf8e8d8,true);
- box(p,-.48,.78,-.01,1.78,.15,1.23,0xabafc5,true);
+ arch(p,-.48,.28,-1.51,1.96,1.45,finished(0xc496a0,'quilt'),.12);arch(p,-.48,.31,-1.37,1.69,1.25,0xebc9c7,.03);
+ box(p,-.48,.63,-.42,1.73,.25,2.06,finished(P.cream,'quilt'),true);box(p,-.48,.8,-1.03,1.38,.18,.56,0xf8e8d8,true);
+ box(p,-.48,.78,-.01,1.78,.15,1.23,finished(0xabafc5,'quilt'),true);
  for(let i=0;i<6;i++)box(p,-1.25+i*.3,.868,-.02,.04,.006,1.13,0xe8d4d5);
- box(p,-.48,.70,.65,1.86,.75,.13,0xc496a0,true);
+ box(p,-.48,.70,.65,1.86,.75,.13,finished(0xc496a0,'quilt'),true);
  box(p,1.28,.35,-.97,.74,.70,.67,P.cream,true);box(p,1.28,.41,-.613,.62,.26,.035,0xe0c9bc);
  ball(p,1.28,.41,-.58,.035,.035,.025,P.gold);lamp(p,1.28,.702,-.98,.58);
  window(p,.5,1.23,0xc5a989,[]);

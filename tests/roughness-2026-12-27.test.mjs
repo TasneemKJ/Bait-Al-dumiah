@@ -22,7 +22,7 @@ const run=(kind,{n,w=0,own=0,mine=0,at=[0,0,0]}={})=>{
  const js=HAND[kind].replace(/float mine=.*?;/s,'').replace(/float edge=/,'const edge=')
   .replace('dot(smoothstep(.80,1.,abs(vPart.xyz)),vec3(1.))','corners(.80,1.)');
  const corners=(a,b)=>at.reduce((sum,c)=>{const t=Math.max(0,Math.min(1,(Math.abs(c)-a)/(b-a)));return sum+t*t*(3-2*t)},0);
- return new Function('n','w','own','mine','corners',`let v=0,warm=0,h=0,rough=0;const max=Math.max;${js}
+ return new Function('n','w','own','mine','corners',`let v=0,warm=0,h=0,rough=0,lift=0,seam=0;const max=Math.max;${js}
   return {v,rough}`)({r:0,g:0,a:0,...n},w,own,mine,corners)};
 
 test('a tile is smooth on its face and dry in its joints, on the same grid as its relief',()=>{

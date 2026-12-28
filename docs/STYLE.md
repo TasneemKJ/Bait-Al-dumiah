@@ -81,6 +81,9 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   `HAND`, as shares of brightness (plaster 0.135, wood 0.24, stone 0.17 between blocks at most).
 <!-- check: src/render/surface-noise.js :: wall:'v=n.r*.135+n.g*.040;warm=n.r*.060; -->
 <!-- check: src/render/surface-noise.js :: wood:'v=w*.24+n.r*.05+own*.12; -->
+  A thing with a plain colour reads as painted wood unless it names its finish (`finished`, `src/render/primitives.js`). The bed is
+  quilted cloth: diamonds a third of a unit across, each full, its seam at most 0.15 darker.
+<!-- check: src/render/primitives.js :: export const FINISH={quilt:.6}; -->
   The dolls and the visitor stay clean, and so do glaze, glass, glows and anything see-through (`surfaceKind` answers null).
 <!-- check: src/render/world-scene.js ::  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]); -->
 - **Relief** (normal maps, v1.2): what is really cut or worn stands up in the light; a pattern lies level with its face.
@@ -227,6 +230,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
 - v1.7 · 2026-12-27: the owner asked for the dolls of their pictures and to finish them: the dolls come from Blender (§2).
 - v1.6 · 2026-12-27: the owner asked for planar reflection: the waxed table and the water of the basin (§4).
 - v1.5 · 2026-12-27: the owner asked for matte bisque dolls with dark bead eyes; the facts are in CHARACTERS.md (§4).
+- 2026-12-28: the owner asked for texturing and surfacing of all things: the bed is quilted cloth (§4).
 - v1.4 · 2026-12-27: the owner asked for subsurface scattering: leaves, petals, shades, curtains and skin (§4).
 - v1.3 · 2026-12-27: the owner asked for a roughness map: shine for tile faces and joints, brass, wax, stone edges (§4).
 - v1.2 · 2026-12-27: the owner asked for normal mapping: relief for tile joints, stones and the fine grain (§4).

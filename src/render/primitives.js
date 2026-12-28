@@ -15,6 +15,19 @@ if(color===palette.gold)extra={metalness:.55,roughness:.33,bumpMap:surfaceFinish
     Object.fromEntries(Object.entries(extra).map(([key,value])=>[key,value?.isTexture?value.uuid:value]))]);
 if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color,roughness:.82,
   ...extra}));return materials.get(key)}
+// A thing made of a named finish: its name is written on the material and surface-noise.js reads it before any map.
+// The base roughness keeps the gloss at 0.35 or more (roughness at most .65).
+export const FINISH={quilt:.6};
+export function finished(color,finish){const key=`finish:${finish}:${color}`;
+ if(!materials.has(key))materials.set(key,new T.MeshStandardMaterial({color,roughness:FINISH[finish],
+  userData:{finish}}));
+ return materials.get(key)}
+// The house's batch of one finish: every colour of that finish rides on its vertices, so the parts merge (house.js).
+export function finishPaint(finish){const key=`finish-paint:${finish}`;
+ if(!materials.has(key)){
+  const m=new T.MeshStandardMaterial({vertexColors:true,roughness:FINISH[finish],userData:{finish}});
+  m.name=`finish-${finish}`;materials.set(key,m)}
+ return materials.get(key)}
 function geometry(key,create){if(!geometries.has(key))geometries.set(key,create());return geometries.get(key)}
 function mesh(parent,g,m,x,y,z,sx=1,sy=1,sz=1){const o=new T.Mesh(g,typeof m==='number'?
   mat(m):m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);

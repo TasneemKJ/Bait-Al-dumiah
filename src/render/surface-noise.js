@@ -70,12 +70,15 @@ export const HAND={
  stone:`float edge=dot(smoothstep(.80,1.,abs(vPart.xyz)),vec3(1.))-1.;
   v=own*.17+n.r*.09+n.g*.045;warm=own*.07;h=.0040;rough=n.a*.20-.28*max(0.,edge);`,
  brass:'v=n.a*.10;warm=-n.a*.04;rough=-.06-n.a*.42+own*.14;',
+ // A named finish (primitives.js FINISH): cloth stitched in diamonds, each one full, its seam drawn in.
+ quilt:'v=lift*.05-.10*seam;warm=.02*seam;h=.0016;rough=n.a*.03;',
 };
 // What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean);
 // a sheer curtain is see-through and cloth all the same.
 export function surfaceKind(m){
  if(!m?.isMeshStandardMaterial||m.isMeshPhysicalMaterial||m.emissive.getHex()!==0)return null;
  if(m.transparent&&!m.userData.through)return null;
+ if(HAND[m.userData.finish])return m.userData.finish; // named by the house (primitives.js finished), before any map
  const name=m.map?.name??'',pattern=m.map?.userData.pattern??'';
  if(name.startsWith('waxed-walnut'))return 'wood';
  if(pattern.startsWith('limewash'))return 'wall';if(pattern.startsWith('eight-point'))return 'tile';
@@ -86,6 +89,11 @@ export function surfaceKind(m){
 const WOOD=`vec3 dir=dot(vPart.xyz,vPart.xyz)>.1?normalize(vPart.xyz):vec3(1.,0.,0.),side=cross(dir,nn);
  float sl=length(side);side=sl>.2?side/sl:normalize(cross(dir,vec3(.3,.5,.8)));
  vec2 at=vec2(dot(vP,dir)*.22+own*7.,dot(vP,side)*.85+own*3.);float w=nzT2(at).b;`;
+// A quilt's diamonds, a third of a unit across: how far up in its own diamond a point lies, and how near a seam.
+// Both are gone where a diamond is too small to draw.
+const QUILT=`vec2 on=bl.x>.5?vP.zy:bl.y>.5?vP.xz:vP.xy,cell=fract(vec2(on.x+on.y,on.x-on.y)*3.2)-.5;
+ float near=1.-smoothstep(.10,.30,length(fwidth(on))*3.2),lift=(cell.x-cell.y)*near;
+ float seam=near*(1.-smoothstep(0.,.20,.5-max(abs(cell.x),abs(cell.y))));`;
 const per=(NOISE_SIZE/GAIN).toFixed(4);
 // The slope of the fine relief, along the surface's own axes, from the tile of slopes.
 const SLOPE={wood:`vec2 g=(texture2D(nzSlopes,at).ba*2.-1.)*vec2(.22,.85);nzSlope=(dir*g.x+side*g.y)*h*${per};`,
@@ -106,7 +114,7 @@ const colour=kind=>`#include <color_fragment>
  vec3 nn=normalize(vN2),bl=pow(abs(nn),vec3(6.));bl/=bl.x+bl.y+bl.z;
  vec3 q=vP*.25+vec3(uO*.137,uO*.071,uO*.093)+own*.7;
  vec4 n=nzT2(q.zy)*bl.x+nzT2(q.xz)*bl.y+nzT2(q.xy)*bl.z;
- ${kind==='wood'?WOOD:''}${HAND[kind]}
+ ${{wood:WOOD,quilt:QUILT}[kind]??''}${HAND[kind]}
  diffuseColor.rgb*=max(.3,1.+v);diffuseColor.rgb*=vec3(1.+warm,1.,1.-warm);nzR=rough;
  ${SLOPE[kind]??SLOPE.other}${kind==='stone'?WORN:''}}`;
 // Slopes turn into view space as normals do; the part along the normal itself is left out.
