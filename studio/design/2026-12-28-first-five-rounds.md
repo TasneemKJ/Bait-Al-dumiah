@@ -45,3 +45,9 @@ What it says: heavy moments in the same stretch are fewer than half, the list is
 
 NOT ASSESSED: the outside judge (Gemini had no quota left on 28 December), a real person, a real iPhone, sound. The bear under its blanket came after the last play: no stranger has seen it.
 Every moment with its time and fix: `studio/play/evidence/2026-12-28-first-five/every-moment.md`. Tests: `tests/first-five-2026-12-28.test.mjs`.
+
+## The closing checks (28 December, build of `cde126f`)
+- `npm run verify`: 1,273 passed, 0 failed; 428.4 of 500 KiB. All 23 named moments reached. Random hands: four runs of 203 actions, upright and sideways, nothing broke. The title is ready in 2.1 s (2.0 before the rounds).
+- Looked at in Arabic: 360x640, 412x915, 844x390, five moments each. In English only the tune (320x568, 360x640, 667x375, 844x390) and the tea table (360x640, 412x915, 844x390); the other moments open in English without a fault, their pictures were not looked at.
+- This found what no stranger had met: the tune's fourth bead hidden on short phones, its line missing sideways, the bell lying on the held tag. All three were in the published game too; all three are repaired.
+- NOT ASSESSED: the look lock (this game has no look approved by the owner yet), and the two browser journeys (`npm run test:browser`): both stop at the same place on the published version, so the scripts are older than the game. They need rewriting; told, not done.
