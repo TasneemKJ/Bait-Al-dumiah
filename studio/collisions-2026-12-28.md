@@ -212,3 +212,9 @@ Units: house units. "Seen" = the camera sees the place (ray not blocked by anoth
 ## Notes
 - Joints were sorted by rule (roof and ridge, wall frame, stone piers, wall trim): each is a pattern call, not a look. A look at the joints is still owed.
 - Open faults are fixed next, largest and nearest the middle of a room first: foliage through walls and pots, the cup and table row in the parlor, the eave scallops.
+
+## Seen by eye (2026-12-28)
+- Bear arms: gap .032 at the shoulder top, now .002 (src/render/story-props.js bearBody, arm at x*1.10). Gate: tests/bear-arms-2026-12-28.test.mjs.
+- Brass ball beside the bear: NOT traced yet (not a knitting ball: world-dressing.js:35 is a linen ball, not brass).
+- Dark pointed thing over the family portrait: NOT traced yet.
+- Floats, states, sheet: NOT ASSESSED in this pass.

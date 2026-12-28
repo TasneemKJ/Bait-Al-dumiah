@@ -101,7 +101,7 @@ export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.56,.915,-.46],BEAR_LIES=-1.4
 function bearBody(bear){
  const cloth=craftMaterial(0xc19778,'fabric');
  ball(bear,0,.16,0,.115,.15,.085,cloth);
- for(const x of [-.10,.10]){ball(bear,x,.045,.035,.063,.046,.063,cloth);ball(bear,x*1.40,.19,.01,.038,.075,.04,cloth)}
+ for(const x of [-.10,.10]){ball(bear,x,.045,.035,.063,.046,.063,cloth);ball(bear,x*1.10,.19,.01,.038,.075,.04,cloth)}
 }
 // Its head, turned at the neck: asleep the chin is on the chest, so the closed eyes are seen from the foot of the bed.
 export const CHIN_DOWN=.50;
