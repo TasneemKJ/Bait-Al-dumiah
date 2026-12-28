@@ -1,0 +1,61 @@
+# The unfinished cloth: one chapter, on paper (29 December 2026)
+Nothing here is in the game or in a test build. The owner reads it first (RULES A2). Why: the game is too short to sell (G12), and the one buyer who pays $2.99 pays for clues that join across rooms.
+It stands on the truth the owner chose on 28 December: hide and seek that never ended (`2026-12-28-the-fourth-chair.md`).
+
+## What the last chapter taught, and what this one does about it
+| "Supper was called" stopped because | Here |
+|---|---|
+| one easy deduction, no wrong tries | two questions; the first needs four signs from four rooms, and the likeliest misreading leaves two places instead of one |
+| 3 to 5 minutes | no errands added to stretch it; minutes are measured, not promised |
+| the end showed a chair and explained nothing | something is done for the fourth one, and it answers |
+| "the visitor is nobody, a spoon that comes home changes nothing" (the night puzzle) | the thefts get their reason |
+
+## The story
+Noor's quilt was torn. In the morning it is mended, and none of the three did it. The player finds who sits up at night to sew, and where: under the supper table, behind the cloth. A cushion, a small lantern, and the borrowed
+things in use: the thimble, the spool, the hairpin holding a fold. On the cushion lies a table cloth with a mark in each corner. Three are done. The fourth, the moon, is only drawn: each mark was sewn for the one who sits opposite, so this one was never the
+hider's to sew. It is Noor's. She sews it, by the player's hand.
+In the morning the cloth lies on the table, four places laid, and the borrowed things stand in a row. In the gold moon there is one blue stitch that was not there, leaning the other way.
+Nobody is seen, nobody says a feeling, nobody explains the stitch.
+
+## The two questions
+**1. Where does the one who mended it sit?** Four lamps burned down in the night.
+- Bedroom: the patch. Its stitches lean right, and the knots show.
+- Sewing room: Sami's sampler, a row by each doll. On the front, no knots, all lean right. Turn it over: knots, and they lean left. (So the patch is seen from the back: a left hand.)
+- Sami: "Never on the side of the hand that sews. You would work in its shadow." (So a left hand has its lamp on its right.)
+- Lina: "The sofa creaks. Nobody sat there."
+- The places: the sofa (faces us, lamp to our left), the bed's edge (faces us, lamp to our right), the machine's chair (its back to us, lamp to our left), the cushion under the table (faces us, lantern to our left).
+One answer: the table. Taking the patch for its front leaves two places, bed and machine. Without Lina two are left, without Sami three.
+**2. Which thread for the moon?** On the cloth the heart is sewn in green, the button in red, the star in blue. Lina wears red and Sami green, Noor's ribbon is gold. Four spools. One answer: gold. Blue, the colour one expects, is the wrong one that looks right.
+
+## Limits, written before anybody reads it
+Three new solvers (Sonnet), text only, told nothing about the story behind it.
+- To the owner as "ready for a rough version": at least 2 of 3 answer both questions with the right reasons, at most 1 calls either one read off or guessed, and at least 2 of 3 clearly want the next chapter.
+- Otherwise it goes to them as it is, with what failed. One redraw at most (W14).
+- Text solvers show whether the logic holds. They do not show whether a stitch can be read on a phone, how long it takes, or what a person feels: NOT ASSESSED.
+- Changed before any answer was read: the first form asked the solvers to write out their reasoning, and the model's safety check refused it (nothing was answered). The form now asks only for answers and opinions.
+  So "with the right reasons" is NOT ASSESSED in this round; the limit counts right answers that were not guessed.
+
+## The result on paper, the same day
+Full answers: `studio/play/evidence/2026-12-29-unfinished-cloth/solvers.json`. Simulated solvers, text only.
+
+| | Limit | Result |
+|---|---|---|
+| Both answers right | 2 of 3 | 2 of 3 (the third: sofa and blue, the two wrong answers that look right) |
+| Called read off or guessed | at most 1 | 0 ("worked out", six times of six; one of them adds "it drifts into homework") |
+| Clearly want the next chapter | 2 of 3 | 3 of 3 (before: "Supper was called" 1 of 5, the night puzzle 1 of 3; those were played, this was read) |
+
+Held, so it may go to the owner as ready for a rough version. Best, in their words: "each one sews another's mark in their own colour is a real click", "the single blue stitch pays off both puzzles at once".
+**Gemini** as a story writer and a puzzle designer (https://gemini.google.com/app/582b62724ee46c09), each charge answered:
+- "Question 1 breaks: a left hand must lean left on the back." Wrong. The three rows, right hands, lean left on the back; a left hand leans right there, as the patch does.
+- "Lina's sofa line is a duct-tape clue." Accepted, two solvers say the same. Instead of a line: Lina's knitting lies on the sofa's seat as she left it (it lies there in the game today). Seen, not told.
+- "Friend opposite needs a seating order." Accepted: the family portrait shows who sits opposite whom, the empty chair opposite Noor.
+- "Slant, knots and one stitch cannot be read on a phone." Accepted as the biggest risk: the patch and the sampler fill the screen side by side, stitches as thick as yarn. Read by strangers from a picture before anything else is built.
+- "No reward: four places and a stitch are a teaser." Against three of three solvers; kept open for the players.
+Not tested after these three changes. Four places can be tried one by one: a wrong place must cost something or say why; to be solved in the rough version.
+
+## What this does for selling, honestly
+One chapter does not make the game long enough. The middle of similar games is 2 hours (`studio/sell/length-and-content-2026-12-28.md`); this is one part of about ten. Its use is to find out whether a kind of chapter exists that people want more of.
+If the owner says yes: a picture of the patch and the sampler first, then the rough version in a test build, then five new players by the limits of `2026-12-28-first-chapter-rough.md`. If it stops as well, the honest road is a small price for the small game.
+
+## Ours, not the owner's yet
+The quilt, the left hand, the place under the table, the cloth with four marks, that each sews for the one opposite, that Noor sat opposite the fourth one, the blue stitch, and that the thefts are for sewing.
