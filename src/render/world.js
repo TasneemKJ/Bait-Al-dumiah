@@ -22,7 +22,7 @@ import {lookApi,letSettle,settling} from './look-close.js';
 // The camera pose for what the player is looking at: a ritual table, a resident, a room or the whole house.
 function focusPoseFor(st,canvas,residents,house,presentation,objects){
  const w=canvas.clientWidth,h=canvas.clientHeight;
- if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h);
+ if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h,st.fewCups);
  if(st.stitchActive)return stitchFraming(w,h,st.mending);
  const near=st.lean&&objects.closeUp(st.lean);
  if(near)return {...leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size),

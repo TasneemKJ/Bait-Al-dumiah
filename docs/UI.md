@@ -149,6 +149,9 @@ question is read alone (2026-12-28); «nothing is urgent» is said only when no 
 - When the finger lifts, the strip says how the cups stand: still low, more than half, nearly there, that one is right, or it ran over. While it pours, the rule stays.
 <!-- check: src/tea-view.js :: export const shortOf=c=>c.target-c.fill<=ONE_TAP?'teaNear':c.fill/c.target<.55?'teaLow':'teaMore'; -->
 <!-- check: src/tea-view.js :: const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed; -->
+- A table of one or two cups is looked at from nearer on a phone (2026-12-28), so the line inside is large enough to pour to; three cups
+  need the whole width.
+<!-- check: src/render/tea-camera.js :: export const NEAR_TABLE=1.28; -->
 - **A tea she wished for is seen drunk** (2026-12-28): the tray goes, the view is hers while she drinks, then the whole house comes
   back with the next question. No choice is offered at the table on the way. A tea for practice stays there, to pour again.
 <!-- check: src/tea-to-her.js :: export const TRAY_SECONDS=1.1; -->

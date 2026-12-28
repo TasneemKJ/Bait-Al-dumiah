@@ -112,6 +112,9 @@ export function helpShows(s){
 export const opening=s=>{const {chapter,index,step}=storyStatus(s);
  return chapter&&s.cares&&index===0&&step===0&&!s.story.help&&!s.story.seen?.length?'noor':null};
 export const seekingThread=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===0&&step===0};
+export const seekingTune=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===2};
+// The thing that is not the one sought but looks like it, and says so.
+export const answersNow=s=>seekingTune(s)?'embroidery-hoop':null;
 export const seekingKey=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===0};
 export function askStoryHelp(s){
  if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};

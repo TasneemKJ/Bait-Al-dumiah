@@ -26,6 +26,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 37: the folded paper «to Sami's machine» goes to the machine at the first touch; before, it only opened itself and the player walked there by hand.
 - [x] Round 38: the sleeping bear hung 6 to 10 cm over the bed with its stitches across its mouth; it lies on quilt and pillow now, chin down, stitches on its belly. Closing its paper no longer jumps to a cabinet: the paper has a button that names it.
 - [x] Round 39: the resting key says «More» and the bell carries the name of who calls; both were bare drawings, and the key was taken for the lost one.
+- [x] Round 40: at the tune, the card keeps naming the string and the cloth and says they are in other rooms; Sami's own hoop, which looks like the cloth, answers that it is not; the cups are larger on a phone; the mended bear's close look no longer asks for a tap it does not wait for.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

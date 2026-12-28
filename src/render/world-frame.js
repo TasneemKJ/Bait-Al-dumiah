@@ -1,6 +1,6 @@
 import {openNear} from './lean-camera.js';
 import * as T from 'three';
-import {isNight,stitchStatus,musicStatus,storyStatus} from '../simulation.js';
+import {isNight,stitchStatus,musicStatus,storyStatus,answersNow} from '../simulation.js';
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor,duskGlow,lensKeeper} from './visual-policy.js';
@@ -54,7 +54,8 @@ function updateAndClampPhonePan(w){
 }
 
 // The small things a touch has rocked, and whether the hand is full (world-pointers.js reaches further then).
-function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boolean(storyStatus(state).held)}
+function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boolean(storyStatus(state).held);
+ w.st.answers=answersNow(state)}
 
 // One animation frame: sync every layer with the state, then draw. `w` holds the scene parts and the world's
 // mutable view state.
@@ -97,7 +98,7 @@ export function renderFrame(w,state,dt,selected){
    preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,
      cameraMove,working,setWorkActivity}=w;
  if(st.disposed||st.lost)return;st.reducedMotion=state.settings.reducedMotion;
- setWorkActivity(state.activities.active?.id);
+ const work=state.activities.active;setWorkActivity(work?.id,work?.cups?.length<3?'near':work?.mode);
  st.stitchSections=st.stitchActive?(stitchStatus(state)?.sections??[]):[];
  // The camera is presentation, not time: a glide finishes even while a sheet pauses the game (round 7: a glide
  // caught by a sheet used to stay frozen, and the house kept reporting itself as moving).

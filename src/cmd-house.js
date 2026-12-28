@@ -128,7 +128,9 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
    app.world?.nudgeThing?.(id);app.audio.effect(x.sound);
    // While a thread is looked for, the two places that hold thread say what is in them (blind play, 2026-12-28).
-   if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id))app.answer(app.ui.t('seek-'+id));return;},
+   // Sami's hoop has three stems too: told of an embroidered cloth, a player stood before it and got nothing.
+   if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id)||sim.answersNow(app.state)===id)
+    app.answer(app.ui.t('seek-'+id));return;},
 'greet-doll':(app,value,origin)=>{app.world?.greet?.(value);app.audio.effect('mobile');
    app.ui.setSelected?.(value);
    // Touched herself, she says what she would like; when she has had it, the wave is enough.

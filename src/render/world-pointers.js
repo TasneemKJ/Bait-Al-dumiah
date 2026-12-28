@@ -103,6 +103,7 @@ export function placingPick({focused,room,near}){
  if(focused&&near?.room===focused)return {slot:near};
  return room&&room!==focused?{roomTap:room}:null;
 }
+export const withFullHand=(targets,{holding,answers})=>holding?targets.filter(o=>o.userData.thing===answers):targets;
 export function bindScenePointers(w,{onPick,onError}){
  const {st,canvas,camera,controls,ray,mouse,residents,objects,ghost,slots,tapGesture,scenePointers,mischief,house,
    musicBoxes,courtyard,lanterns,things}=w;
@@ -125,7 +126,8 @@ export function bindScenePointers(w,{onPick,onError}){
     ...(whole&&!st.music?.open?[]:musicBoxes.targets),
     ...(courtyard?[courtyard.doorHit,courtyard.fountainHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
   // With a full hand the finger is meant for a doll or a place, so it reaches further and passes over the small things.
-  const small=st.holding?[]:things?.targets??[];
+  // The one that has something to say about what is sought still answers (blind play, 2026-12-28).
+  const small=withFullHand(things?.targets??[],st);
   const exact=firstHit(ray.intersectObjects([...targets,...(lanterns?.targets??[])],false))??
    firstHit(ray.intersectObjects(small,false));
   const hit=exact??nearestTarget([...targets,...small],camera,rect,e.clientX,e.clientY,st.holding?HAND_SLOP:36);

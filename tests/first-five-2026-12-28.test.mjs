@@ -12,7 +12,7 @@ import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea
 import {createStoryProps,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
 import {belly} from '../src/render/thread-props.js';import {createHouse} from '../src/render/house.js';import {sceneObjectAction} from '../src/object-ui.js';
 import {THINGS} from '../src/render/world-dressing.js';
-import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
+import {nextDoor,withFullHand} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
 import {stirred,STIR} from '../src/render/levantine-setting.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
@@ -331,4 +331,18 @@ test('round 39: the key says what it opens and the bell says who calls',()=>{
  const tag={textContent:''},made={style:{},classList:{toggle(){}},addEventListener(){},querySelector:()=>tag,setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]}};
  const s=sim.createState(),bell=createPorterBell({ownerDocument:{createElement:()=>made},append(){}},()=>s,{t:k=>translate('en',k),onTap(){},now:()=>0});
  bell.tick(false);assert.equal(tag.textContent,translate('en',bell.call.doll));assert.ok(made['aria-label'].startsWith(tag.textContent));
+});
+
+// Round 40. The string and the cloth were named once and forgotten by the card; Sami's own hoop looked like the cloth and was silent.
+test('round 40: until both are seen the card names what is still to be found, and Sami\'s hoop says it is not it',()=>{
+ for(const l of ['ar','en']){const t=k=>translate(l,k),s=sim.createState();s.cares=1;s.story.chapter=1;s.story.step=2;sim.lookAtSign(s,'prop:sewing-machine');
+  const card=()=>storyObjective(s,t).copy,string=l==='ar'?/خيط معلّق/:/string/,cloth=l==='ar'?/قماش مطرّز/:/cloth/;
+  assert.match(card(),string);assert.match(card(),cloth);sim.lookAtSign(s,'prop:flower-string');assert.match(card(),cloth);assert.doesNotMatch(card(),string);
+  const said=[],app={state:s,ui:{t},answer:x=>said.push(x),audio:{effect(){}},world:{nudgeThing(){}}};
+  houseCommands['touch-thing'](app,'embroidery-hoop');assert.deepEqual(said,[t('seek-embroidery-hoop')]);
+  s.story.step=1;houseCommands['touch-thing'](app,'embroidery-hoop');assert.equal(said.length,1);
+  const small=['embroidery-hoop','yarn-basket'].map(thing=>({userData:{thing}}));s.story.step=2;
+  assert.deepEqual(withFullHand(small,{holding:true,answers:sim.answersNow(s)}).map(o=>o.userData.thing),['embroidery-hoop']);
+  assert.equal(withFullHand(small,{holding:true,answers:null}).length,0);assert.equal(withFullHand(small,{holding:false}).length,2);
+  assert.doesNotMatch(t('stitchMendFinishedShort'),/انقر|[Tt]ouch/,'it leaves by itself, so it asks for nothing')}
 });

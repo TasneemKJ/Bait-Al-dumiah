@@ -9,7 +9,7 @@ export function applyWorkActivity(w,id,mode){
  const next=PHYSICAL_ACTIVITIES.includes(id)?id:null;if(next===current)return;
  const room={tea:'kitchen',stitch:'studio',lullaby:'bedroom'}[next??current]??'bedroom';
  st.teaActive=next==='tea';st.stitchActive=next==='stitch';st.chimeActive=next==='lullaby';st.chimeSelection=-1;
- st.mending=mode==='mend';
+ st.mending=mode==='mend';st.fewCups=mode==='near';
  if(!next)presentation.reset(); // The returned house starts with its folded idle edge.
  tapGesture.cancel();cameraMove.cancel();objects.clear();st.focusedRoom=room;st.focusedDoll=null;
  st.lean=null;letSettle(st);
