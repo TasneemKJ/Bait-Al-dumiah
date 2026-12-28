@@ -1,0 +1,18 @@
+Six puzzles are drawn on six pictures in this folder, 1.png to 6.png. They are six chapters of one story: "Three dolls live here. In their portrait a fourth chair is empty. Who is it for?"
+Imagine them inside a beautiful small 3D dollhouse on your phone, where you turn, carry, light and look with your finger. Here they are only plain drawings.
+Rules: open only these six pictures, one at a time, in order, with the Read tool. Work each out by looking and thinking. No scripts, no image tools, no other files, no other agents.
+For each picture write, before opening the next:
+- answer (exact), and in one or two sentences how you got it
+- sure, half sure or guess; about how many minutes a person like you would need with it on a phone
+- one word for it; easy, fair or hard
+- did you have to put two things together, or could you read the answer off?
+- anything unclear or unfair, exactly what
+- one line: what do you now believe about the fourth one?
+After all six:
+- rank them, best first, with one reason each
+- which two feel like the same trick, if any; did anything you learned in one help you in a later one?
+- do you want to know the end? yes, maybe or no, and why
+- would you play a seventh? yes, maybe or no
+- what would you pay for a game of about ten such puzzles with a story, once: nothing, 0.99, 1.99, 2.99, 4.99
+- the one change that would raise that price
+Report at most 45 lines. Be honest and harsh; nobody is helped by politeness.

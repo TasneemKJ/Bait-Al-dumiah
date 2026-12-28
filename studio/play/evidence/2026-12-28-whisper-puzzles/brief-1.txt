@@ -1,0 +1,16 @@
+Six puzzles are drawn on six pictures in this folder: 1-discs.png, 2-flour.png, 3-draught.png, 4-stitches.png, 5-mirror.png, 6-windows.png.
+Imagine them inside a beautiful small 3D dollhouse on your phone, where you turn, carry, light and look with your finger. Here they are only plain drawings.
+Rules: open only these six pictures, one at a time, in the order you were given, with the Read tool. Work each out by looking and thinking. No scripts, no image tools, no other files, no other agents.
+For each picture write, before opening the next:
+- answer (exact), and in one or two sentences how you got it
+- sure, half sure or guess; about how many minutes a person like you would need with it on a phone
+- one word for it; easy, fair or hard
+- did you have to put two things together, or could you read the answer off?
+- anything unclear or unfair, exactly what
+After all six:
+- rank them, best first, with one reason each
+- which two feel like the same trick, if any
+- they belong to one question that runs through them all: "Three dolls live here. In their portrait a fourth chair is empty. Who is it for?" After these six, what do you believe about the fourth one? Do you want to know the end? yes, maybe or no, and why
+- would you play a seventh? yes, maybe or no
+- what would you pay for a game of about ten such puzzles with a story, once: nothing, 0.99, 1.99, 2.99, 4.99
+Report at most 45 lines. Be honest and harsh; nobody is helped by politeness.
