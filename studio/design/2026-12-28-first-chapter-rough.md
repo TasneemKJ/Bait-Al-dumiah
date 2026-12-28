@@ -58,3 +58,24 @@ Not changed, and told: the empty chair, the steaming cup and the latch were call
 ## Step 2, the rough version
 `studio/rough/supper/` (build.mjs, supper.js, play.mjs). `play.mjs` plays it from a new save with a real finger, wrong first and then right, in both languages: played to the end, no errors. Pictures: `studio/play/evidence/2026-12-28-supper-rough/`.
 Seen in the first pictures and corrected: the memories covered the dolls and had no name; the things under the table were too small; the latch was lost in the dark.
+
+## Step 3, five players and the call (28 December)
+A trial player first (not counted): its faults were corrected, commit d21a566. A first five were refused by their tool because the build was older than the commit; nothing was played and none of it counts.
+Five new simulated players, full answers `studio/play/evidence/2026-12-28-supper-rough/five-players.json`, logs `studio/play/2026-12-28-18-53`, `18-57`, `19-01`, `19-04`, `19-09`.
+
+| | Limit | Result |
+|---|---|---|
+| Reach the end by joining clues | 4 of 5 | 5 of 5, each right at the first real try; two had knocked once before moving anyone |
+| Clear yes to the next chapter | 3 of 5 | 3 yes, 2 maybe; but the three said "a thin one", "would drop to maybe if", "on trust" |
+| Can say what happened to the fourth, or ask | 3 of 5 | 5 of 5 |
+| Called homework, reading, guessing | 3 stops it | 1 of 5 ("a logic worksheet", of two lines) |
+
+THE CALL: BETWEEN. By the count of answers it goes on, at the lowest number that passes; the limit says a clear yes, and none of the three is clear. The doubt is not rounded up.
+Earlier today "What the dolls heard" had 0 of 5 yes in its first round. Different build, same kind of players: a sign, not a proof.
+Best moment: the place under the table (first or second for all five), and the three memories closing into a plan of the house.
+Price, asked and not counted: 3 to 4, 2, 2 to 3, 3 to 4 dollars for ten chapters, and one nothing.
+Length: 2.5 to 4.5 minutes each. An AI's minutes, not a person's; people NOT ASSESSED. Sound NOT ASSESSED by these players: they hear nothing.
+
+The one thing in the way, named by all five: the end gives nothing. They took the latch for something they had opened, and then it went black.
+Next, by how many said it: a drag that misses a doll turns the house (4), the prints look like paper discs (5), the look of the dolls is too small to read (3), one deduction only and then follow the light (5), the picture with the empty chair is named and cannot be found (2).
+What is behind the door is the owner's story. Nothing is changed until they answer.
