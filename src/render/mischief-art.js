@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {palette as P,ball,cylinder,line,ring,mat,batch} from './primitives.js';
+import {palette as P,ball,cylinder,line,ring,mat,batch,repeat} from './primitives.js';
 
 // The small things the midnight visitor borrows, and the places they live, in the house's own primitives
 // and glazes. Each thing is a little exaggerated so it reads on a phone, like the dolls' teacups.
@@ -133,16 +133,17 @@ export function handprint(parent){
    o.position.set(x,y,z);o.scale.set(w+grow,h+grow,1);o.rotation.z=turn;g.add(o)}};
  dab(0,0,.062,.056);for(const [x,y,turn] of [[-.055,.070,.3],[-.019,.092,.1],[.020,.092,-.1],[.056,.068,-.3]])
   dab(x,y,.0165,.032,turn);
- dab(-.078,.006,.030,.016,.5);g.rotation.z=-.18;return g;
+ dab(-.078,.006,.030,.016,.5);repeat(g);g.rotation.z=-.18;return g;
 }
 // The visitor's slate: a small chalkboard by each keeping place, part of the room by day. At night the visitor leaves
 // its mark on it: a ladder of three rungs with a star on one, for a high, a middle or a low hiding place.
 export const RUNGS=Object.freeze({high:.085,middle:0,low:-.085});
+const BLOCK=new T.BoxGeometry(1,1,1); // every side and board of every slate, stretched to its size
 export function slate(parent,[x,y,z]){
  const g=new T.Group();g.name='visitor-slate';g.position.set(x,y,z);parent.add(g);
  const wood=mat(0x8f6c58),chalk=mat(0xf6efe2,{emissive:0xf6efe2,emissiveIntensity:.45});
  const box=(m,bx,by,bz,w,h,d)=>{
-  const o=new T.Mesh(new T.BoxGeometry(w,h,d),m);o.position.set(bx,by,bz);g.add(o);return o};
+  const o=new T.Mesh(BLOCK,m);o.position.set(bx,by,bz);o.scale.set(w,h,d);g.add(o);return o};
  box(mat(0x3f4a48),0,0,0,.27,.35,.012);
  for(const s of [-1,1]){box(wood,s*.145,0,.004,.026,.40,.026);box(wood,0,s*.187,.004,.316,.026,.026)}
  const ladder=new T.Group(),marks={};g.add(ladder);
@@ -150,6 +151,7 @@ export function slate(parent,[x,y,z]){
  for(const s of [-1,1])stroke([s*.052-.004*s,.150],[s*.066,-.152]);
  for(const [id,at] of Object.entries(RUNGS)){stroke([-.058,at-.034],[.060,at-.030]);
   marks[id]=star(g,0,at+.012,chalk)}
+ repeat(ladder);ladder.visible=false;
  return {root:g,write(mark){ladder.visible=Boolean(mark);
   for(const [id,o] of Object.entries(marks))o.visible=id===mark}};
 }

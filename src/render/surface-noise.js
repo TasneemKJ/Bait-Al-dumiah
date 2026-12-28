@@ -143,8 +143,16 @@ function longestSide(geometry,matrix){
  const long=axes.map((a,i)=>a.length()*size.getComponent(i));
  return axes[long.indexOf(Math.max(...long))].normalize();
 }
+// A set made of equal things (batching.js) keeps the two for each of its copies.
+function labelCopies(set){
+ const data=new Float32Array(set.count*4),m=new T.Matrix4(),scale=new T.Vector3();set.geometry=set.geometry.clone();
+ for(let i=0;i<set.count;i++){set.getMatrixAt(i,m);scale.setFromMatrixScale(m);
+  longestSide(set.geometry,m.makeScale(...scale.toArray())).toArray(data,i*4);data[i*4+3]=++parts%997}
+ set.geometry.setAttribute('aPart',new T.InstancedBufferAttribute(data,4));
+}
 function label(o){
  if(o.geometry.attributes.aPart)return;
+ if(o.userData.each)return labelCopies(o);
  const data=new Float32Array(o.geometry.attributes.position.count*4);
  const stone=surfaceKind(o.material)==='stone',corner=new T.Vector3();
  const write=(from,count,side,part)=>{const id=++parts%997,p=part?.geometry.attributes.position;

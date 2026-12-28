@@ -175,7 +175,11 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 <!-- check: src/render/visual-policy.js :: export const ASK_FRAMES=[.031,.060],HELD_FAST=.035,HELD_SLOW=.040,HELD_CRAWL=.048,HELD_FLOOR=2/3; -->
 - Low tier also drops the near dust layer and two of the five moths (ATMOSPHERE.md).
 - Budgets (`ARCHITECTURE.md` rule 5): dist at most 7.5 MB, under 400k triangles and 388 draw calls on the phone
-  profile. Static parts are merged into one draw per material (`batch`, `compactStatic`).
+  profile. Static parts are merged into one draw per material (`batch`, `compactStatic`); so is each placed keepsake.
+- **Copies of one shape are one draw** (owner, 2026-12-28: "do instancing professionally"; `instanceRepeats`): the 48 nails of the
+  floor edges, the bars of the cage, the frames and boards of the slates and their chalk marks, the dabs of a hand print. Each copy
+  keeps its place, shadow and own shade. Not instanced: what moves by itself, is see-through, or stands mirrored.
+<!-- check: src/render/ornaments.js ::  repeat(nails); -->
 
 ## Recipes
 
@@ -208,6 +212,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v2.3 · 2026-12-28: the owner asked for instancing: repeated shapes are one draw, the picture stays (§ budgets).
 - v2.2 · 2026-12-27: the owner asked for displacement mapping: paving, rugs and quilt have real height (§4).
 - v2.1 · 2026-12-27: the owner asked for procedural architecture: roof and posts laid by rules (Roof).
 - v2.0 · 2026-12-27: the owner asked for instanced foliage: a fuller vine, shrubs, pots and tufts (§4).

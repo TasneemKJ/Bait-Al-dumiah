@@ -60,13 +60,14 @@ function watch(lag=0){
  return now=>{const moved=now.length!==seen.length||now.some((v,i)=>Math.abs(v-seen[i])>1e-5);
   seen=now;age=moved?lag:(age+1)%REST;return moved||age===0};
 }
-// How far a thing reaches, in world units; measured once.
+// How far a thing reaches, in world units; measured once. Of a set of equal copies: how far one of them does.
 const reach=new WeakMap();
 function radius(o){
  if(!reach.has(o)){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
-  reach.set(o,o.geometry.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis())}
+  reach.set(o,(o.userData.each??o.geometry.boundingSphere.radius)*o.matrixWorld.getMaxScaleOnAxis())}
  return reach.get(o);
 }
+export const isSmall=o=>radius(o)<SMALL; // too small for the table's mirror
 export function createMirrors({scene,house,water,hidden=[]}){
  const table={eye:new T.OrthographicCamera(),due:watch(),target:null},
   pool={eye:new T.OrthographicCamera(),due:watch(1),target:null},size=new T.Vector2(),
@@ -75,7 +76,7 @@ export function createMirrors({scene,house,water,hidden=[]}){
  // Only the house and the lamps are in the picture: no sky, no marks for the hand, not the water in itself.
  function draw(renderer,m){
   const away=[...scene.children.filter(o=>o!==house&&!o.isLight),...hidden,water].filter(o=>o?.visible);
-  house.traverseVisible(o=>{if(o.isMesh&&!o.children.length&&o!==water&&radius(o)<SMALL)away.push(o)});
+  house.traverseVisible(o=>{if(o.isMesh&&!o.children.length&&o!==water&&isSmall(o))away.push(o)});
   const was=renderer.getRenderTarget(),map=renderer.shadowMap,due=map.needsUpdate;for(const o of away)o.visible=false;
   // The shadows are never taken here, where things are missing; the frame itself takes them.
   map.needsUpdate=false;renderer.setRenderTarget(m.target);renderer.render(scene,m.eye);

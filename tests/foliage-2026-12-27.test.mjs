@@ -11,7 +11,7 @@ const {handmade}=await import('../src/render/surface-noise.js');
 
 function build(t){textureCanvas(t);const scene=new T.Group(),house=createHouse(scene);
  createCraftDetails(house.root);createGarden(house.root);handmade(house.root);return house.root}
-const instanced=root=>{const out=[];root.traverse(o=>{if(o.isInstancedMesh)out.push(o)});return out};
+const instanced=root=>{const out=[];root.traverse(o=>{if(o.isInstancedMesh&&o.userData.foliage)out.push(o)});return out};
 const count=list=>list.reduce((s,o)=>s+o.count,0);
 const place=(o,i)=>{const e=o.instanceMatrix.array,k=i*16;return [e[k+12],e[k+13],e[k+14]]};
 

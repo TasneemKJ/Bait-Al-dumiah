@@ -5,6 +5,7 @@ import {makeFurniture} from './house.js';
 import {softTexture} from './textiles.js';
 import {poolOpacity} from './lamp-pool.js';
 import {handmade} from './surface-noise.js';
+import {compactStatic} from './batching.js';
 import {BEHIND} from './translucent.js';
 
 // Slot markers shown while placing or moving a keepsake: a visible ring and an
@@ -40,6 +41,7 @@ function ownShade(lamp){
  m.userData.lamp={value:new T.Vector3()};return m;
 }
 // Mirrors state.decor as furniture meshes: adds new pieces, animates used ones, disposes removed ones.
+// A keepsake moves as one, so it is joined: one draw for each of its paints (a plant's 17 pieces are 6).
 export function createDecorSync(root){
  const decor=new Map();
  return {
@@ -50,7 +52,8 @@ export function createDecorSync(root){
    obj.position.set(room.x+slot.x,room.y+.13,slot.z);obj.userData.bornAt=state.elapsed>0?state.elapsed:-1;
    if(d.item==='lamp'){const light=new T.PointLight(0xffc07a,0,3.4,2);
    light.name='owned-keepsake-light';light.position.set(0,1.05,0);light.castShadow=false;obj.add(light);
-   obj.userData.ownedLight=light;obj.userData.shade=ownShade(obj)}handmade(obj);root.add(obj);decor.set(d.id,obj)}
+   obj.userData.ownedLight=light;obj.userData.shade=ownShade(obj)}
+   compactStatic(obj);handmade(obj);root.add(obj);decor.set(d.id,obj)}
   },
   place(state,{reducedMotion,nightMix,hiddenId}){
    for(const d of state.decor){const obj=decor.get(d.id),
@@ -71,7 +74,7 @@ export function createDecorSync(root){
    for(const [id,obj] of decor)if(!state.decor.some(d=>d.id===id)){obj.removeFromParent();obj.userData.shade?.dispose();
    obj.traverse(o=>{const own=o.material?.map&&!o.material.userData.shared;
    if(own){o.material.map.dispose();o.material.dispose()}
-   if(own||o.geometry?.attributes.aPart)o.geometry?.dispose()});decor.delete(id)}
+   if(own||o.bakedParts||o.geometry?.attributes.aPart)o.geometry?.dispose()});decor.delete(id)}
   },
  };
 }

@@ -1,5 +1,17 @@
 # TODO
 
+## Instancing — 2026-12-28
+The owner's words: "For bait, do instancing professionally /better".
+- 5w2h. What: each repeated shape is drawn once with all its places. Why: fewer drawing orders for the phone. Who: nobody should see it. Where: the front nails, the cage, the slates, the hand prints; placed keepsakes are joined. When: 28 December. How: measured per pass first, then one helper in `batching.js`. How much: the picture stays as it was.
+- IDEAL. Identify: repeats are 131 of 724 orders in the starting house, 425 of 1,133 in a full one. Define: orders a frame and the picture, seven views. Explore: instance, join, or leave, counted for each kind. Act: five kinds. Look back: below.
+- /better: a pro measures by pass and instances only what repeats and costs; raw material: every order of a frame, with its shape and paint; method: Three's instanced mesh, one number for each copy; shown right by: the picture dot for dot, and times in turns against main.
+- Devil's advocate: "the Mac was not waiting on orders, so nothing is gained." True there, and said below; it stays because it costs the picture nothing.
+- [x] Orders a frame, second drawings included: starting house by day 682 to 596, by night 724 to 638; kitchen by day 558 to 470, by night 542 to 481; Lina close 406 to 365; a full late house 1,133 to 824 (worst frame 1,582 to 1,129), its kitchen 1,001 to about 700. Triangles about the same.
+- [x] Picture: the five starting views differ by at most 9 of 255 in 0.03 to 0.08 percent of the dots (Lina's hair flickers by itself). In a full house a placed bear is now whole in the table's soft reflection; its small parts were left out before.
+- [x] Time on this Mac, in turns, 17 rounds: no measurable gain (house by night 18.7 to 18.4 ms, full house 25.9 to 26.2; both inside the noise). NOT ASSESSED: a real iPhone.
+- [x] Left alone on purpose: music boxes (their lids move, one stands mirrored), dolls, sheer curtains, the cups being filled, the doilies (earned one at a time), and all that is there once (about 590 orders).
+- Retro. Slow: a made-up late house without the lamp's on or off turned the picture black. Costly: one odd run of pictures looked like a fault until it was repeated. Lesson: a test state goes through the game's own save reader, and a difference is taken twice before it is chased; `studio/perf/visual-bench` now has the late house and the version `old`.
+
 ## What was left of the first five minutes — 2026-12-28
 The owner's words: "Do what u recommend /better", to four questions and the hardest spots.
 - 5w2h. What: the tune at Sami's machine, Lina's answer, two lines. Why: strangers wanted to stop or were told nothing. Who: the same kind of strangers check it. Where: Arabic at 393 by 852, then four sizes, two languages. How: words that match the picture. How much: no new event, no new system.

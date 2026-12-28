@@ -1,6 +1,6 @@
 import {surfaceFinish,ceramicColor} from './atelier-surfaces.js';
 import * as T from 'three';
-import {compactStatic} from './batching.js';
+import {compactStatic,instanceRepeats} from './batching.js';
 import {pleatedShade} from './fabric-shapes.js';
 import {paintedTexture,craftMaterial} from './textiles.js';
 import {leafCard} from './leaf-mask.js';
@@ -68,7 +68,7 @@ export function books(p,x,y,z){for(let i=0;i<5;i++){const b=box(p,x+i*.11,y+.18+
   z,.08,.36+(i%2)*.06,.24,[0xb7858a,0x829c99,0xd9bd8b,
   0xa198b4,0x709687][i]);b.rotation.z=(i===4?-.12:0);box(p,x+i*.11,y+.29,z+.124,.055,.013,.01,palette.gold)}}
 // Batch inside each animated root, never across articulated parts.
-export const batch=compactStatic;
+export const batch=compactStatic,repeat=instanceRepeats;
 export function disposeTree(root,{shared=false}={}){const gs=new Set(),ms=new Set();
 root.traverse(o=>{if(o.geometry)gs.add(o.geometry);
 if(o.material){for(const m of Array.isArray(o.material)?

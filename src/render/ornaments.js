@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
-import {palette as P,box,ball,cylinder,ring,line,arch,living,batch} from './primitives.js';
+import {palette as P,box,ball,cylinder,ring,line,arch,living,batch,repeat} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {lanternGlow} from './visual-policy.js';
 import {thing} from './house-things.js';
@@ -137,6 +137,7 @@ export function createCraftDetails(parent){
  const nails=new T.Group();nails.name='front-nails';nails.userData.noBatch=true;root.add(nails);
  for(const room of ROOMS)for(let j=0;j<12;j++)
   ball(nails,room.x-2.19+j*.4,room.y-.017,1.845,.025,.025,.018,P.gold);
+ repeat(nails);
  // Carved scalloped eaves and corbels: the silhouette reads as a handmade miniature.
  for(const sign of [-1,1]){
   for(let i=0;i<17;i++){const x=sign*(.23+i*.29),y=8.14-Math.abs(x)*.367;eaveScallop(root,x,y-.04,1.975,-sign*.35)}

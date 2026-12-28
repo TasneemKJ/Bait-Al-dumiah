@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {ROOMS} from '../content.js';
 import {isNight,canaryWatch,CANARY_DUSK,CANARY_SLEEP} from '../simulation.js';
-import {palette as P,ball,cylinder,ring,line,mat} from './primitives.js';
+import {palette as P,ball,cylinder,ring,line,mat,repeat} from './primitives.js';
 
 // The canary (the app's subscription): a brass cage hanging by the liwan window. It sings by day, more at
 // dusk and softly in the first half of the night, when it now and then ruffles or tilts its head at the
@@ -63,7 +63,7 @@ export function createCanary(parent){
  const room=ROOMS.find(r=>r.id==='parlor'),root=new T.Group();root.name='canary';root.userData.noBatch=true;
  // By the jasmine window, clear of the lamp; a little larger to read on a phone.
  root.position.set(room.x+.38,room.y+1.72,-1.0);root.scale.setScalar(1.3);root.visible=false;parent.add(root);
- buildCage(root);const {bird,head,body}=buildBird(root),notes=buildNotes(root);
+ buildCage(root);repeat(root);const {bird,head,body}=buildBird(root),notes=buildNotes(root);
  const cover=ball(root,0,.17,0,.215,.25,.215,CLOTH);cover.material=mat(CLOTH,{roughness:.95});
  root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.raycast=()=>{}}});
  let present=false,songAt=-Infinity,soft=false;
