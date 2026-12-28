@@ -1,5 +1,10 @@
 # TODO
 
+## Speed on the phone — 2026-12-28
+
+- [x] Owner: "Bait is too slow on my phone do a study on performance": `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off.
+- [ ] Owner, the same day: "Do" remove the freeze; a lighter look on phones (the middle picture); remember the sharpness that worked; later: less memory, a faster start, a test that stops new effects from slowing the game.
+
 ## Instancing — 2026-12-28
 The owner's words: "For bait, do instancing professionally /better".
 - 5w2h. What: each repeated shape is drawn once with all its places. Why: fewer drawing orders for the phone. Who: nobody should see it. Where: the front nails, the cage, the slates, the hand prints; placed keepsakes are joined. When: 28 December. How: measured per pass first, then one helper in `batching.js`. How much: the picture stays as it was.

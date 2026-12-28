@@ -41,3 +41,15 @@ CUT.counted=[['batching.js','export function compactStatic(root){','export funct
 const V='room-frame.js';
 CUT.noveil=[[V,'const goal=focus&&id!==focus?.33:0;','const goal=0;']];
 CUT.noveillens=[...CUT.noveil,...CUT.lens];
+// Bundles for a phone (phone-speed-2026-12-28.md)
+CUT.dpr15=[];DENSITY.dpr15=1.5;
+CUT.p1=[...CUT.softshadow,...CUT.bloom,...CUT.penumbra];            // plain shadow edges, no glow, no separate doll shadow
+CUT.p2=[...CUT.p1];DENSITY.p2=2;
+CUT.p3=[...CUT.p1,...CUT.lens,...CUT.mirror];DENSITY.p3=2;
+CUT.p4=[...CUT.lens];DENSITY.p4=2;
+CUT.floor=[...CUT.everything];DENSITY.floor=1;
+CUT.p5=[...CUT.p3,...CUT.arealight,...CUT.probes];DENSITY.p5=2;
+CUT.p6=[...CUT.p1,...CUT.mirror];DENSITY.p6=2;
+CUT.p7=[...CUT.p1,...CUT.lens];DENSITY.p7=2;
+CUT.stay=[[L,'if(!on){if(composer)drop();renderer.render(scene,camera);return}','for(const p of composer?.passes??[])if(p.isGlow)p.enabled=on;soft=on?soft:0;'],[L,'glow.depth=()=>drawn;','glow.depth=()=>drawn;glow.isGlow=true;']];
+CUT.p8=[...CUT.p1,...CUT.mirror,...CUT.stay,[F,'lens.draw({on:st.lens,','lens.draw({on:false,']];DENSITY.p8=2;
