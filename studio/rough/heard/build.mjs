@@ -35,6 +35,8 @@ const OVER={
  'src/story-ui.js':[["const status=storyStatus(s);if(status.finished)return null;","const status=storyStatus(s);if(status.finished||status.chapter.id==='lost-song')return null;"]],
  // The objective header shows no chapter name and no count in this test (the card keeps the night's words).
  'src/hud-sync.js':[["`${n(story.index+1)} / ${n(3)}`","''"],["headingText=t(story.finished?","headingText=''&&t(story.finished?"]],
+ // Night 1: a touch on either half of the bedroom's curtain counts.
+ 'src/content.js':[["at:[1.03,1.95,-1.28],size:[.32,1.1,.22]","at:[.52,1.95,-1.28],size:[1.36,1.1,.22]"]],
  // The locked music boxes on the floors are not drawn or touched in this test.
  'src/render/music-boxes.js':[["const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),","const boxes=MUSIC_BOXES.map(def=>{const b=buildBox(root,def);b.g.traverse(o=>o.layers.disableAll());return b}),"]],
 };

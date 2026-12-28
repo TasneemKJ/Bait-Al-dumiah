@@ -7,18 +7,18 @@ What the five asked for in their own words: "a doll who is mistaken" (three of t
 ## The three nights
 | | Room | Place inside it | Answer |
 |---|---|---|---|
-| 1. What they heard | Sami: "Ten. Steps in the room beside mine." Lina: "Eleven. Steps over my head." Noor: "Twelve. No steps in my room. Glass rang." | what it sounded like | kitchen, the jars |
+| 1. What they heard | Lina: "Ten. Steps in my room." Noor: "Eleven. Steps under my floor." Sami: "Twelve. No steps under my floor. A curtain moved." | what moved (three rooms have curtains) | bedroom, the curtain |
 | 2. One of them dreamed it | Noor: "Eleven. Steps in my room." Lina: "Twelve. Steps over my head. Something climbed." Sami: "Twelve. Steps under my floor. Something crawled." | whom you believe | sewing room, the spools on the wall |
-| 3. Nobody woke | things out of place: the kitchen's cup in the sewing room, a big spool in the bedroom, Noor's bear in the sitting room | the last thing stands where it was put down | sitting room, the hearth |
+| 3. Nobody woke | things out of place: Noor's bear in the sewing room, a big spool in the kitchen, a kitchen cup in the sitting room | the last thing stands where it was put down | sitting room, the hearth |
 
 - Night 2: from the bedroom nobody reaches the kitchen in one bell, so Sami dreamed. The one who trusts Sami looks low in the kitchen (the oven).
-- Night 3: each thing says "from there to here". Three arrows make one road: kitchen, sewing room, bedroom, sitting room. The cup and the spool stand by other hiding places (yarn basket, hatbox): the careless player opens the first strange thing they see.
+- Night 3: each thing says "from there to here". Three arrows make one road: bedroom, sewing room, kitchen, sitting room. The bear and the spool stand by other hiding places (yarn basket, oven): the careless player opens the first strange thing they see, the bear.
 
 ## Words on the card
 1. "At each bell the visitor moved one room: beside, above or below. At twelve it hid the thing. Touch each doll to hear her." (as round one, without the slate)
 2. "Two of them heard it. One only dreamed it." · «سمعه اثنان منهم. والثالث كان يحلم.»
 3. "Nobody woke. It went through every room, and left in each new room a thing from the one before." · «لم يستيقظ أحد. مرّ الزائر بكل الغرف، وترك في كل غرفة جديدة شيئاً من الغرفة السابقة.»
-Lines: Glass rang · رنّ زجاج. Something climbed · صعد شيء. Something crawled · زحف شيء.
+Lines: A curtain moved · تحرّكت ستارة. Something climbed · صعد شيء. Something crawled · زحف شيء.
 
 ## Counted
 bells.mjs and dream-and-chain.mjs, studio/play/evidence/2026-12-28-rough-heard/.
@@ -31,6 +31,12 @@ bells.mjs and dream-and-chain.mjs, studio/play/evidence/2026-12-28-rough-heard/.
 - Night 1 "may it go back?": accepted, night 1 uses a road that does not turn back.
 - Night 2 "a card that lets you throw out any clue": wrong, only one can be thrown out and leave a road (counted). It also called "under my floor" unclear: five of five understood it in round one.
 - "Fourth night: no, without a new rule": left to the five players.
+
+## Night 1 repaired after the first player (28 December, evening)
+It first said "Glass rang", for the kitchen's jars. The first player worked out the kitchen in a minute and never found them: the jars do not look like glass, and their shelf
+is hidden behind the ceiling beam (before today's changes too, looked at in a picture). A fault of the clue, not a second change: that player does not count, five others do.
+The second player played the same build, reached the end and does not count either: night 3 was luck (the bear was both the easiest to see and the answer), so the road was turned round; a touch on a strange
+thing now looks at the place it stands by; and in a room the lines clear away after seven seconds (they lay over the things), in the whole house they stay.
 
 ## Limits, unchanged
 Goes on: 4 of 5 find the thing on nights 2 and 3 by joining clues, and 4 of 5 want a fourth night. Dies: 3 of 5 say reading, homework or guessing, or fewer than 3 solve night 3.

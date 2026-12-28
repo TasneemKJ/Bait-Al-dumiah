@@ -1,6 +1,6 @@
 // ROUGH, for a test only: what the dolls heard, second round (studio/design/2026-12-28-heard-second-round.md).
 // build.mjs puts this in place of the empty debug seam of a test build; nothing in src/ knows about it, so no
-// player's copy can hold it. Night 1 is the jars, night 2 the spools, night 3 the hearth (no doll speaks).
+// player's copy can hold it. Night 1 is the curtain, night 2 the spools, night 3 the hearth (no doll speaks).
 import * as T from 'three';
 import {ROOMS} from '../../../src/content.js';
 import {cup,cylinder,palette} from '../../../src/render/primitives.js';
@@ -8,22 +8,22 @@ import {makeFurniture} from '../../../src/render/house.js';
 
 const HEARD={ // [bell, steps heard or not, where, sound sentence]
  en:{10:'Ten.',11:'Eleven.',12:'Twelve.',yes:'Steps',no:'No steps',here:'in my room.',beside:'in the room beside mine.',
-  above:'over my head.',below:'under my floor.',glass:'Glass rang.',climbed:'Something climbed.',
+  above:'over my head.',below:'under my floor.',curtain:'A curtain moved.',climbed:'Something climbed.',
   crawled:'Something crawled.',nights:['','The second night','The third night'],end:'The end of this test.'},
  ar:{10:'العاشرة.',11:'الحادية عشرة.',12:'الثانية عشرة.',yes:'خطوات',no:'لا خطوات',here:'في غرفتي.',
-  beside:'في الغرفة المجاورة.',above:'فوق رأسي.',below:'تحت أرض غرفتي.',glass:'رنّ زجاج.',climbed:'صعد شيء.',
+  beside:'في الغرفة المجاورة.',above:'فوق رأسي.',below:'تحت أرض غرفتي.',curtain:'تحرّكت ستارة.',climbed:'صعد شيء.',
   crawled:'زحف شيء.',nights:['','الليلة الثانية','الليلة الثالثة'],end:'انتهت هذه التجربة.'}};
 export const NIGHTS=[
- {item:'teaspoon',spot:'jars',sami:[10,1,'beside'],lina:[11,1,'above'],noor:[12,0,'here','glass']},
+ {item:'teaspoon',spot:'curtain',lina:[10,1,'here'],noor:[11,1,'below'],sami:[12,0,'below','curtain']},
  {item:'ribbon',spot:'spools',noor:[11,1,'here'],lina:[12,1,'above','climbed'],sami:[12,1,'below','crawled']},
  {item:'strainer',spot:'hearth'},
 ];
-// Night 3: three things out of place, each one from the room before on the road (kitchen, sewing room, bedroom,
+// Night 3: three things out of place, each one from the room before on the road (bedroom, sewing room, kitchen,
 // sitting room). Room-local x, floor y, z; standing on the floor, clear of the dolls' places.
 const STRANGE=[
- {room:'studio',at:[-1.02,.12,-.02],lift:0,scale:2.4,make:g=>cup(g,0,0,0)},
- {room:'bedroom',at:[-1.12,.12,1.0],lift:0,scale:1,make:g=>spool(g)},
- {room:'parlor',at:[-1.62,.12,.30],lift:0,scale:1.15,make:g=>g.add(makeFurniture('bear'))},
+ {room:'studio',at:[-1.42,.12,.45],by:'yarn',scale:1.15,make:g=>g.add(makeFurniture('bear'))},
+ {room:'kitchen',at:[1.62,.12,.35],by:'oven',scale:1.15,make:g=>spool(g)},
+ {room:'parlor',at:[-1.62,.12,.30],by:'hearth',scale:3,make:g=>cup(g,0,0,0)},
 ];
 const SIDE={lina:1,noor:-1,sami:1},DOLLS=['lina','noor','sami'];
 const css=`.heard{position:absolute;left:0;top:0;z-index:4;width:max-content;max-width:132px;display:flex;gap:6px;
@@ -42,11 +42,11 @@ function spool(g){cylinder(g,0,.03,0,.17,.06,palette.wood);cylinder(g,0,.21,0,.1
  for(let i=0;i<5;i++)cylinder(g,0,.09+i*.06,0,.132,.022,0xb04a44);cylinder(g,0,.39,0,.17,.06,palette.wood)}
 function strangeThings(){const root=new T.Group();root.name='heard-strange-things';root.visible=false;
  for(const s of STRANGE){const r=ROOMS.find(x=>x.id===s.room),g=new T.Group();
-  g.position.set(r.x+s.at[0],r.y+s.at[1]+s.lift,s.at[2]);g.scale.setScalar(s.scale);g.name='heard-'+s.room;
+  g.position.set(r.x+s.at[0],r.y+s.at[1],s.at[2]);g.scale.setScalar(s.scale);g.name='heard-'+s.room;g.userData.by=s.by;
   s.make(g);root.add(g)}
  return root}
 export function installDebug(app){
- let night=0,over=-1,turning=-1,end=false,strange=null;const slips={},told=new Set(),log=window.heardLog=[];
+ let heardAt={},night=0,over=-1,turning=-1,end=false,strange=null;const slips={},told=new Set(),log=window.heardLog=[];
  window.heardApp=app;
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
  const dark=document.createElement('div');dark.className='heard-night';document.body.append(dark);
@@ -57,13 +57,13 @@ export function installDebug(app){
   log.push([night+1,'doll',id]);
   // The third night: the dolls sleep. The touch is taken and nothing more happens.
   if(night===2)return true;
-  told.add(id);
+  told.add(id);heardAt[id]=performance.now();
   const where=NIGHTS[night][id][2];if(where==='beside')app.world?.glanceAt?.(id,SIDE[id]);
   app.audio.effect('search-dust');app.ui.hushPaper?.();return true}
  function lay(){const vw=innerWidth;
   for(const id of DOLLS){let s=slips[id];
    if(!s){s=slips[id]=document.createElement('p');s.className='heard';s.setAttribute('role','status');s.hidden=true;app.host.append(s)}
-   const p=told.has(id)&&on()&&!app.ui.panel?app.world?.project(id,1.55):null;
+   const p=told.has(id)&&on()&&!app.ui.panel&&(!app.host.dataset.focusRoom||performance.now()-heardAt[id]<7000)?app.world?.project(id,1.55):null;
    const seen=p&&p.x>0&&p.x<vw&&p.y>0&&p.y<innerHeight;s.hidden=!seen;if(!seen)continue;
    const now=text(id);if(s.dataset.says!==now){s.dataset.says=now;s.dir=app.state.settings.locale==='ar'?'rtl':'ltr';
     s.innerHTML=face(NIGHTS[night][id][0])+'<span></span>';s.lastChild.textContent=now}
@@ -84,12 +84,13 @@ export function installDebug(app){
    dark.textContent=last?words().end:words().nights[night+1];if(!last)set(night+1)}
   if(turning>=0){const t=(now-turning)/1000;dark.style.opacity=end?Math.min(1,t/.5):t<2?1:Math.max(0,1-(t-2)/.8);
    if(!end&&t>2.8)turning=-1}}
- // A thing out of place is only looked at: a touch on it reaches nothing behind it. The last one, the bear, sits
- // where the lost thing was put down: a touch on it looks there.
+ // A thing out of place stands by a hiding place, and a touch on it looks there (from the whole house it opens the
+ // room, as every touch does).
  for(const type of ['pointerdown','pointerup','click'])addEventListener(type,e=>{
   if(night!==2||!strange||e.target.tagName!=='CANVAS')return;
   for(const g of strange.children){const v=g.getWorldPosition(new T.Vector3());v.y+=.2;v.project(app.world.camera);
    if(Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY)<20){e.stopImmediatePropagation();
-     if(type==='click'){log.push([3,'strange',g.name]);if(g.name==='heard-parlor')app.mischief?.search('hearth')}return}}},true);
+     if(type==='click'){log.push([3,'strange',g.name]);const room=g.name.slice(6);
+      if(app.host.dataset.focusRoom===room)app.mischief?.search(g.userData.by);else app.dispatch('focus-room',room)}return}}},true);
  app.heard={touch};requestAnimationFrame(frame);
 }
