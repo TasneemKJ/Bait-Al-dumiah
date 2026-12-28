@@ -31,8 +31,8 @@ function spool(parent,x,y,z,color,r=.062,h=.17){
 const PEGS=[-.48,-.24,0,.24,.48],ROW=.09;
 export function buildBoard(board,group,finish,staticParts){
  box(board,0,0,0,1.30,.62,.04,0xd2bba0);for(const y of [-.32,.32])box(board,0,y,.01,1.36,.05,.07,P.wood);
- for(const x of PEGS){cylinder(board,x,ROW+.10,.03,.040,.02,P.gold).rotation.x=Math.PI/2;
-  cylinder(board,x,ROW+.10,.09,.016,.14,P.wood).rotation.x=Math.PI/2}
+ for(const x of PEGS){cylinder(board,x,ROW+.10,.032,.040,.02,P.gold).rotation.x=Math.PI/2;
+  cylinder(board,x,ROW+.10,.094,.016,.14,P.wood).rotation.x=Math.PI/2}
  spool(board,PEGS[3],ROW,.12,P.mint,.068,.19);spool(board,PEGS[4],ROW,.12,P.cream,.068,.19);staticParts(board);
  const leaf=group(board,'story-left-leaf');mintLeaf(leaf,PEGS[1],-.03,.17,.33,.12);finish(leaf);
  const back=group(board,'story-threads-back');

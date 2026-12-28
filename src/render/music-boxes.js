@@ -31,7 +31,7 @@ function buildBox(root,def){
  cylinder(dancer,0,.035,0,.045,.07,palette.cream,1.6);ball(dancer,0,.09,0,.022,.024,.022,0xf2dcd0);
  cylinder(dancer,0,.0,0,.006,.04,BRASS);
  // The winding stem on the side the key fits into.
- const stem=new T.Vector3(.2,.11,0);cylinder(body,.185,.11,0,.018,.03,BRASS).rotation.z=Math.PI/2;
+ const stem=new T.Vector3(.2,.11,0);cylinder(body,.188,.11,0,.018,.03,BRASS).rotation.z=Math.PI/2;
  for(const part of [body,lid,dancer]){part.traverse(o=>{if(o.isMesh)o.castShadow=false});compactStatic(part)}
  body.children[0]&&(body.children[0].castShadow=true);
  const glint=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:GLINT,transparent:true,opacity:0,

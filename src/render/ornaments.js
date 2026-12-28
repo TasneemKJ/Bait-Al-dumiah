@@ -41,7 +41,7 @@ function dressKitchen(g,room,halo){
   rose(g,.60,1.96,-1.38,1.4);line(g,[.60,1.78,-1.38],[.60,1.94,-1.38],.012,0x7a956f);
   for(let i=0;i<5;i++){const x=.02+i*.20;line(g,[x,2.9,-1.41],[x,2.71,-1.40],.007,P.gold);
   for(let j=0;j<4;j++)ball(g,x+Math.sin(j)*.035,2.67-j*.04,-1.38,.055,.045,.025,0x749277)}
-  const runner=craftMaterial(0x9bac99);box(g,-.53,.765,.13,.38,.01,.69,runner);
+  const runner=craftMaterial(0x9bac99);box(g,-.53,.7665,.13,.38,.01,.69,runner);
   for(let i=0;i<9;i++)line(g,[-.69+i*.04,.759,.49],[-.69+i*.04,.69,.49],.005,P.cream);
   cylinder(g,2.03,.23,-.05,.23,.37,0xb29570,.85);for(let i=0;i<6;i++){const a=i*1.04;
   ball(g,2.03+Math.cos(a)*.13,.43,-.05+Math.sin(a)*.11,.075,.07,.07,i%2?0xd3a44d:0x99865c)}
@@ -121,10 +121,10 @@ export function createCraftDetails(parent){
   const g=new T.Group();g.position.set(room.x,room.y,0);root.add(g);borderShade(g);
   // Recessed wainscoting, miniature moulding and nail-head trim.
   for(let i=0;i<6;i++){const x=-1.94+i*.77;
-  for(const side of [-1,1])box(g,x+side*.30,.47,-1.555,.02,.55,.024,P.cream);
+  for(const side of [-1,1])box(g,x+side*.30,.472,-1.555,.02,.55,.024,P.cream);
   for(const y of [.20,.75])box(g,x,y,-1.555,.62,.018,.024,P.cream)}
-  box(g,0,1.01,-1.54,4.68,.023,.025,P.gold);box(g,0,3.00,-1.48,4.72,.04,.10,P.gold);
-  for(const x of [-2.3,2.3]){box(g,x,1.57,-1.54,.10,2.95,.12,P.cream);rosette(g,x,2.83,-1.45,.065)}
+  box(g,0,1.01,-1.54,4.68,.023,.025,P.gold);box(g,0,3.00,-1.48,4.60,.04,.10,P.gold);
+  for(const x of [-2.296,2.296]){box(g,x,1.57,-1.54,.10,2.95,.12,P.cream);rosette(g,x,2.83,-1.45,.065)}
   sconce(g,room.id==='parlor'?-1.82:1.94,2.35,-1.43,room);
   // Contact shadows remain available even in battery-friendly shadowless mode.
   const shadow=new T.Mesh(new T.PlaneGeometry(3.7,2.75),new T.MeshBasicMaterial({map:glow,
@@ -163,7 +163,7 @@ export function createCraftDetails(parent){
 // lamp, so it is the thing to touch when the evening or the morning is let in.
 function lantern(g,x,z,glass,halos){
  line(g,[x,-.12,z],[x,1.14,z],.034,P.gold);cylinder(g,x,.0,z,.10,.05,P.gold);
- box(g,x,1.16,z,.34,.05,.34,P.gold,true);box(g,x,1.36,z,.23,.35,.23,glass,true);
+ box(g,x,1.16,z,.34,.05,.34,P.gold,true);box(g,x,1.364,z,.23,.35,.23,glass,true);
  for(const dx of [-.14,.14])for(const dz of [-.14,.14])line(g,[x+dx,1.17,z+dz],[x+dx,1.56,z+dz],.014,P.gold);
  box(g,x,1.57,z,.41,.05,.41,P.dark,true);box(g,x,1.62,z,.25,.06,.25,P.dark,true);ball(g,x,1.69,z,.045,.06,.045,P.gold);
  const halo=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:0xffc27d,transparent:true,opacity:0,

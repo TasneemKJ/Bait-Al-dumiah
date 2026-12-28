@@ -54,7 +54,7 @@ function buildCabinet(root,staticParts){
  box(cabinet,0,.14,0,.75,.10,.50,P.wood);box(cabinet,0,.90,-.20,.72,.09,.08,P.wood);
  for(const x of [-.33,.33])box(cabinet,x,.54,0,.09,.72,.46,P.wood);
  box(cabinet,0,.54,-.22,.68,.68,.07,P.wood);box(cabinet,0,.84,0,.77,.075,.50,P.wood);
- box(cabinet,0,.265,0,.63,.06,.42,P.cream);box(cabinet,0,.27,.21,.57,.022,.022,P.gold);
+ box(cabinet,0,.265,0,.63,.06,.42,P.cream);box(cabinet,0,.27,.21,.578,.022,.022,P.gold);
  staticParts(cabinet);
  const door=group(cabinet,'story-music-cabinet-door');door.position.set(-.325,.20,.25);
  box(door,.325,.30,0,.65,.60,.045,P.wood);box(door,.325,.30,.028,.48,.40,.025,P.wood);

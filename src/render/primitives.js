@@ -63,7 +63,7 @@ if(!materials.has(key))materials.set(key,new T.MeshPhysicalMaterial({color:0xfff
     roughnessMap:surfaceFinish('ceramic'),bumpScale:.0006}));return materials.get(key)}
 export function cup(p,x,y,z,color=palette.cream){color=typeof color==='number'?
   glaze(color):color;cylinder(p,x,y+.065,z,.075,.13,color,.8);
-cylinder(p,x,y+.132,z,.061,.004,0x775040);ring(p,x+.078,y+.07,z,.05,.012,color);cylinder(p,x,y+.009,z,.11,.012,color)}
+cylinder(p,x,y+.134,z,.061,.004,0x775040);ring(p,x+.078,y+.07,z,.05,.012,color);cylinder(p,x,y+.009,z,.11,.012,color)}
 export function books(p,x,y,z){for(let i=0;i<5;i++){const b=box(p,x+i*.11,y+.18+(i%2)*.03,
   z,.08,.36+(i%2)*.06,.24,[0xb7858a,0x829c99,0xd9bd8b,
   0xa198b4,0x709687][i]);b.rotation.z=(i===4?-.12:0);box(p,x+i*.11,y+.29,z+.124,.055,.013,.01,palette.gold)}}
