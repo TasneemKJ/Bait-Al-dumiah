@@ -23,7 +23,7 @@ import {lookApi,letSettle,settling} from './look-close.js';
 function focusPoseFor(st,canvas,residents,house,presentation,objects){
  const w=canvas.clientWidth,h=canvas.clientHeight;
  if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h);
- if(st.stitchActive)return stitchFraming(w,h);
+ if(st.stitchActive)return stitchFraming(w,h,st.mending);
  const near=st.lean&&objects.closeUp(st.lean);
  if(near)return {...leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size),
   ...(near.eye&&{eyeOffset:near.eye})};
@@ -125,8 +125,8 @@ export function createWorld(canvas,{onPick,onError}){
  home();
  const ray=new T.Raycaster(),mouse=new T.Vector2();
  const tapGesture=createTapGesture();
- const setWorkActivity=id=>applyWorkActivity(w,id);
- const workSwitch=(id,flag)=>active=>{if(active)setWorkActivity(id);else if(st[flag])setWorkActivity(null)};
+ const setWorkActivity=(id,mode)=>applyWorkActivity(w,id,mode);
+ const workSwitch=(id,flag)=>active=>{if(active)setWorkActivity(id,active);else if(st[flag])setWorkActivity(null)};
  const setTeaActive=workSwitch('tea','teaActive'),setStitchActive=workSwitch('stitch','stitchActive');
  const setChimeActive=workSwitch('lullaby','chimeActive');
  const picking=createWorkPicking({canvas,camera,house,ray,mouse,teaTable,sewingPlay,

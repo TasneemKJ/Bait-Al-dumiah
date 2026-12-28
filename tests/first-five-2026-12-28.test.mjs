@@ -4,11 +4,12 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey} from '../src/tea-ui.js';
-import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
+import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
-import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
+import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
+import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -240,4 +241,22 @@ test('round 32: the bead is a bead one can see, and a needle that left the line 
  const a=s.activities.active;a.section=1;a.distance=.2;a.passFrom={section:1,distance:.2};a.pressed=true;a.loose=true;
  activitiesCommands['stitch-release'](app,{stroke:{dx:-.3,dy:.4}});assert.deepEqual(said,['stitchLeftLine']);
  for(const l of ['ar','en'])assert.match(translate(l,'stitchLeftLine'),/خرزة|bead/);
+});
+
+// Round 33. The bear's seam was 115 points long on a phone, under a board nobody needs for it.
+test('round 33: the bear\'s seam is seen near, with the hoop, the lifted grip and the spool whole on every phone',()=>{
+ const room=ROOMS.find(r=>r.id===STITCH_TABLE.room),k=STITCH_TABLE.clothScale,at=(x,y,z)=>new T.Vector3(room.x+STITCH_TABLE.x+x,
+  room.y+.26+STITCH_TABLE.y+y,STITCH_TABLE.z+z),seam=STITCH_PATTERNS.find(p=>p.id==='bear-seam').sections.flat();
+ for(const [w,h] of [[320,568],[360,640],[390,844],[412,915],[844,390],[1024,1366]]){
+  const p=stitchFraming(w,h,true),c=new T.OrthographicCamera(-p.height*p.aspect/2,p.height*p.aspect/2,p.height/2,-p.height/2,.1,100);
+  c.zoom=p.zoom;c.position.fromArray(p.target).add(new T.Vector3(...p.eyeOffset));c.lookAt(...p.target);c.updateProjectionMatrix();c.updateMatrixWorld();
+  const px=v=>{v.project(c);return [(v.x+1)*w/2,(1-v.y)*h/2]},one=h*p.zoom/p.height,name=`${w}x${h}`;
+  const inside=(v,r)=>{const [x,y]=px(v);assert.ok(x-r>=0&&x+r<=w&&y-r>=p.safeArea.top&&y+r<=h-p.safeArea.bottom,`${name} ${x},${y},${r}`)};
+  for(const [x,z] of seam)for(const lift of [0,.1])inside(at(x*k,lift+STITCH_TABLE.gripHeight,z*k),STITCH_TABLE.gripDiameter/2*one);
+  for(let i=0;i<12;i++)inside(at(Math.cos(i*Math.PI/6)*.46,0,Math.sin(i*Math.PI/6)*.46),0);
+  const [sx,,sz]=MEND_VIEW.spool;for(const d of [-1,1])inside(at(sx+d*STITCH_TABLE.spoolDiameter/2,0,sz),0);
+  assert.ok(Math.hypot(sx,sz)-STITCH_TABLE.spoolDiameter/2>=STITCH_TABLE.hoopRadius-.004,'the spool stands beside the hoop');
+  assert.ok(p.height<=stitchFraming(w,h).height+1e-9);
+  if(w<700&&h>w){const l=px(at(-.58*k,0,0))[0],r=px(at(.58*k,0,0))[0];assert.ok(r-l>=w*.38,`${name}: ${Math.round(r-l)} points of seam`)}
+ }
 });

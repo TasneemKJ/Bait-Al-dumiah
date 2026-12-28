@@ -4,6 +4,7 @@ import {ROOMS,STITCH_TABLE} from '../content.js';
 import {stitchStatus} from '../simulation.js';
 import {mat,palette as P,texture,batch} from './primitives.js';
 import {buildMendedBear} from './story-props.js';
+import {MEND_VIEW} from './stitch-camera.js';
 
 const silver=new T.MeshStandardMaterial({color:0xa9b6b5,metalness:.45,roughness:.32});
 function mesh(parent,geometry,material,position=[0,0,0],name=''){
@@ -62,6 +63,12 @@ function buildSpool(root,table){
  const reelMaterial=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:.76});
  const spoolBody=mesh(spool,reelGeometry,reelMaterial,[0,.13,0],'stitch-repair-grip');spoolBody.userData.stitch='spool';
  return spoolBody;
+}
+
+// Beside the bear's hoop it stands near enough to be in the picture.
+function dressForMending(mend,spool,thread){
+ spool.parent.position.fromArray(mend?MEND_VIEW.spool:STITCH_TABLE.spoolOffset);
+ thread.color.set(mend?0xb44946:0xa74345);
 }
 
 // The finished tableau shown beside the board once a design is complete.
@@ -239,7 +246,7 @@ export function createSewingPlay(parent){
   trail.visible=trail.geometry.attributes.position.count>0;finishedThread.visible=trail.visible;
   const lifted=stitch.pressed?0:.10;showGrabCue(cueObj,stitch);
   needle.position.set(stitch.needle.x*table.clothScale,lifted,stitch.needle.y*table.clothScale);
-  mendPatch.visible=stitch.mode==='mend';threadMaterial.color.set(stitch.mode==='mend'?0xb44946:0xa74345);
+  mendPatch.visible=stitch.mode==='mend';dressForMending(mendPatch.visible,spoolBody,threadMaterial);
   const complete=stitch.completedSections>=stitch.sections.length;
   guide.visible=needle.visible=!showBear(stitch);
   finish.visible=stitch.mode!=='mend'&&(complete||stitch.phase==='finished');looseLoop.visible=stitch.loose;

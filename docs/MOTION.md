@@ -28,6 +28,8 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
 <!-- check: src/render/camera-motion.js :: export const ROOM_RESPONSE=.45; -->
 - **Work cameras** for tea, sewing and chimes are fixed framings (`teaFraming`, `stitchFraming`, `chimeFraming`);
   entering or leaving a ritual cuts to them and locks orbiting (`applyWorkActivity`, `src/render/world-work.js`).
+  The bear's seam has a nearer one (2026-12-28): only its hoop and the red spool, set beside it, so the line is long enough for a finger.
+<!-- check: src/render/stitch-camera.js :: export const MEND_VIEW=Object.freeze({width:1.24,x:.10,spool:[.50,0,.39]}); -->
 - **Portrait framing** for a selected doll keeps her inside the free playfield, not the whole screen
   (`src/render/doll-camera.js`).
 - **Intro camera**: four keys (low and far, the whole house, the upper rooms, the kitchen as play frames it) along
@@ -153,6 +155,7 @@ motion on in Settings.
   one frame per shot (`still:settings.reducedMotion`, `src/film-ui.js`), which agrees.
 
 ## Changelog
+- v1.5 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a nearer view of the bear's seam (§2).
 - v1.4 · 2026-12-27: the owner asked for dolls that swing when dragged (§3c).
 - v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touched thing, and the pot at rest (§3b).
 - v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
