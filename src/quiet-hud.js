@@ -18,6 +18,8 @@ export function createQuiet(){
   // The paper is speaking by itself: news waits until it is read. An answer to a touch takes its place at once.
   speaking:()=>open&&!byHand&&!held,
   hush(){if(open&&!byHand&&!opening)open=false},
+  // It says its words once more by itself, when an answer that stood before them has been read.
+  tell(now){show(now,false)},
   tick(now,{text,counters,first=false,busy=false}){
    if(busy)openedAt+=Math.max(0,now-last);last=now;held=first||busy;opening=first;
    // Words the player asked for stay until they turn to the house: a help folded itself under the finger that was

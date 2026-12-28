@@ -2,7 +2,8 @@ import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,MISCHIEF_ITEMS,MISCHIEF_SPOTS} from '../content.js';
 import {missing,goneItem,quietDoll} from '../simulation.js';
 import {softTexture} from './textiles.js';
-import {buildItem,keepingPlaces,hatbox,footprints,firstTrail,handprint,slate,bake,STANDS} from './mischief-art.js';
+import {buildItem,keepingPlaces,hatbox,footprints,firstTrail,trailSteps,FIRST_TRAIL,handprint,slate,bake,
+ STANDS} from './mischief-art.js';
 import {instanceRepeats} from './batching.js';
 
 // The midnight visitor in the house (src/sim-mischief.js). Every borrowed thing lives at its keeping place;
@@ -67,13 +68,20 @@ function createTargets(root){
 const spotPoint=(id,props)=>{const p=MISCHIEF_SPOTS.find(s=>s.id===id);if(!p)return null;
  if(p.prop){const at=props?.(p.prop);return at?at.clone():local(p.room,[0,.9,-.4])}return local(p.room,p.at)};
 
+// Touched, the first night's prints are laid again one after another, as they were made: from the door to the stove.
+export const WALK_SECONDS=1.8;
+const STEPS=trailSteps(FIRST_TRAIL).length;
+function layPrints(trail,share){const steps=Math.max(1,Math.ceil(share*STEPS));
+ trail.traverse(o=>{if(!o.isMesh)return;const all=(o.geometry.index??o.geometry.attributes.position).count;
+  o.geometry.setDrawRange(0,share>=1?Infinity:all/STEPS*steps)})}
 // The two signs of the night: the trail lies in the hiding room, the mark on the slate of the owner's room.
 function createSigns(root){
- const trail=footprints(root),first=firstTrail(root),slates={};
+ const trail=footprints(root),first=firstTrail(root),slates={};let laid=1;
  const boards=new T.Group();boards.name='visitor-slates';root.add(boards);
  for(const p of SLATES)slates[p.room]=slate(boards,local(p.room,p.position).toArray());
  instanceRepeats(boards); // the three frames and boards; each keeps its own chalk mark
- return m=>{
+ return (m,share)=>{
+  if(share!==laid){laid=share;layPrints(first,share)}
   trail.visible=Boolean(m)&&m.scope!=='first';first.visible=m?.scope==='first';
   if(first.visible){const f=roomAt(m.room);first.position.set(f.x,f.y+.135,0)}
   if(m){const floor=roomAt(m.room);trail.position.set(floor.x+TRAIL_AT[0],floor.y+.135,TRAIL_AT[1])}
@@ -102,7 +110,7 @@ export function createMischief(parent){
  const places=MISCHIEF_ITEMS.map(def=>place(root,def)),targets=createTargets(root),puffs=createPuffs(root);
  const signs=createSigns(root),hands=createHands(root,id=>spotPoint(id,propPoint));
  const glint=sprite(root,LAVENDER,.7,true),homeGlow=sprite(root,GOLD,0,true);
- let flight=null,clock=0,propPoint=null;
+ let flight=null,clock=0,propPoint=null,walked=-Infinity;
  function sign(p,state,now,still){
   const m=missing(state),taken=m?.item===p.def.id,gone=goneItem(state)===p.def.id,flying=flight?.place===p;
   if(gone&&p.goneAt===null)p.goneAt=now;if(!gone)p.goneAt=null;
@@ -138,13 +146,14 @@ export function createMischief(parent){
   // The breath leaves the place's open front: from its centre it hid inside the furniture and never showed.
   puff(spotId,near){const at=spotPoint(spotId,propPoint),size=MISCHIEF_SPOTS.find(p=>p.id===spotId)?.size;
    if(!at)return;if(size)at.z+=size[2]/2;puffs.start(at,near,clock)},
+  walk(){walked=clock},
   get flying(){return Boolean(flight)},get puffing(){return puffs.active},
   update(state,dt,{residents,hidden=false}={}){
    const still=state.settings.reducedMotion;if(!state.paused)clock+=Math.min(dt,.1);
    root.visible=!hidden;const now=clock;
    for(const p of places)sign(p,state,now,still);fly(now,still);puffs.update(now,still);
    const m=missing(state),at=m?.glint?spotPoint(m.spot,propPoint):null;
-   signs(flight?null:m);hands(flight?null:m);glint.visible=Boolean(at)&&!hidden;
+   signs(flight?null:m,Math.min(1,(now-walked)/WALK_SECONDS));hands(flight?null:m);glint.visible=Boolean(at)&&!hidden;
    if(at){glint.position.copy(at);glint.position.y+=.32;glint.scale.setScalar(.22);
     glint.material.opacity=still?.65:.45+.25*Math.sin(now*2.2)}
    if(residents)lookFor(residents,state,m,places,now,still,dt);

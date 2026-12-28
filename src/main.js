@@ -29,13 +29,14 @@ import {inNativeApp} from './native-app.js';
 import {installStore} from './cmd-store.js';
 import {installTouchFeedback} from './app-touch.js';
 import {useAppWording} from './locale-data.js';
-import {installMischief} from './mischief-ui.js';
+import {installMischief,printsAnswer} from './mischief-ui.js';
+import {startFailed,started} from './start-trouble.js';
 import * as sim from './simulation.js';
 
 // In the iPhone app, lines about a browser read as the app (src/locale-data.js `<key>App`).
 useAppWording(inNativeApp());
 
-let storage;try{storage=localStorage}catch{}
+let storage,tries;try{storage=localStorage;tries=sessionStorage}catch{}
 const session=createHomeSession({storage,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
   deviceLocale:navigator.languages?.[0]??navigator.language});
 // The one shared context: services and DOM roots are fixed, the rest is filled in as the pieces are built.
@@ -83,8 +84,8 @@ function pickFromScene(data){
    dispatch('turn-key',{doll:data.musicBox,turns:.25});
   if(app.keyHeld&&(data.roomTap||data.roomTouch))dispatch('move-key',data.roomTap||data.roomTouch);
   if(data.roomTap){dispatch('focus-room',data.roomTap);if(ui.placement)ui.aimRoom(data.roomTap);return}
-  // A bare wall or floor: the doll who lives in the room turns and waves (no sheet, nothing to read).
-  // An empty room answers with its window.
+  // A bare wall or floor: the first night's prints, else the doll of the room waves, else its window stirs.
+  if(data.roomTouch&&printsAnswer(app.state,data.roomTouch))return dispatch('follow-prints');
   if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);
    if(d)dispatch('greet-doll',d.id);else app.world?.stirCurtain?.(app.state.elapsed);return}
   if(data.thing)return dispatch('touch-thing',data.thing);
@@ -134,10 +135,11 @@ function buildViews(){
     onTap:call=>dispatch('answer-bell',call)});
   try{
     app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError,
-     onReady(){app.homeUI.ready();document.querySelector('#loading')?.remove()},
+     onReady(){started(tries);app.homeUI.ready();document.querySelector('#loading')?.remove()},
      quality:getState().settings.quality,sharpness:createSharpness(storage)});
     app.world.setEnabled(false);app.world.setHomeStage?.({rtl:getState().settings.locale==='ar'});
-  }catch(error){console.error('Dollhouse renderer could not start:',error);app.showError('webgl')}
+  }catch(error){console.error('Dollhouse renderer could not start:',error);app.fatal=true;
+   startFailed(error,{tries,store:storage,reload:()=>location.reload(),show:why=>app.showError('webgl',why)})}
   const world=()=>app.world;
   const sound=createIntroSound(app.audio);
   app.intro=createIntroUI(document.querySelector('#app'),{getState,onStart:()=>sound.start(),

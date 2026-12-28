@@ -75,6 +75,7 @@ function mischiefApi({mischief},canvas,camera,house,objects){
  // A story object that doubles as a hiding place (the quilt) answers from its own touch volume.
  mischief.setPropPoint(id=>objects.targets.find(o=>o.userData.object==='prop:'+id)?.position.clone()??null);
  return {mischiefFound(item,spot){mischief.found(item,spot)},mischiefPuff(spot,near){mischief.puff(spot,near)},
+  walkPrints(){mischief.walk()},
   mischiefPoint(kind,id){return screenPoint(canvas,camera,house,mischief.point(kind,id))},
   mischiefSpots(){return mischief.targets.map(t=>({key:t.userData.nook,room:t.userData.room,
    ...screenPoint(canvas,camera,house,t.position.clone())}))}};

@@ -1,5 +1,18 @@
 # TODO
 
+## Ready to sell — 2026-12-28
+The owner's words: "make bait al dumia ready to sell, do studies before doing/changing anything". Studies: `studio/sell/`. Order: `studio/sell/plan-2026-12-28.md`.
+- [x] Step 1a, the page "3D could not start" met by 2 of 3 buyers at the first open: one more try by itself, the reason kept and written small on the page (`src/start-trouble.js`). The cause itself is NOT FOUND; the next time it happens the page says it.
+- [ ] Step 1b, the same on a real iPhone. Needs the owner.
+- [x] Step 2, the first night, where 3 of 3 buyers wanted to stop: the prints answer a touch, the oven answers in words, the find is told in the next frame before the next errand, and nothing says "nobody needs you" during the search.
+  - IDEAL: the silence was not the puzzle but the answers: they came late, or were Lina waving. 5w2h: `mischief-ui.js`, `mischief.js`, `app-feedback.js`, one new line in two languages, no rule changed. Better: a pro answers every touch at the place of the question; raw material: the three tap logs; method: a test per fault, all six red on 60c9753; right when the same buyers find it. Attack: "you gave the answer away": the pressure probe is the same to the digit and later nights say no more than before; whether the first is now too easy is for the buyers.
+- [ ] Step 2b, the same three buyers again, with pictures one second after a touch.
+- [ ] Step 3, one new puzzle as good as the flower tune, rough, five blind players; stop if it cannot be made. The idea goes to the owner before it is built.
+- [ ] Step 4, how people find the game (251 page views in four weeks). Drafts only; the store is the owner's.
+- [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
+- [ ] Missing studies: five similar games at the price, the release checklist (iPad, accessibility, rights of the painted references).
+- [ ] The half-done edits of the first five minutes are set aside in `git stash` and wait for the owner's word.
+
 ## Speed on the phone — 2026-12-28
 
 - [x] Owner: "Bait is too slow on my phone do a study on performance": `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off.

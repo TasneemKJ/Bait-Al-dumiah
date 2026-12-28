@@ -102,7 +102,10 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
 - **The first night's trail** walks from the left of the kitchen to the front of the stove, where the thing lies: one
   sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24). The oven under
-  the kettle is no wrong guess that night: it answers with the cold breath, the thing is close (`atTheStove`).
+  the kettle is no wrong guess that night: it answers with the cold breath, the thing is close (`atTheStove`), and
+  with "Not in the oven. Look above it." A touch on that floor lays the prints again one by one, from the door to the
+  stove; whole steps, never faded or slid (2026-12-28).
+<!-- check: src/render/mischief.js :: export const WALK_SECONDS=1.8; -->
 <!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]); -->
 - **A print** is a small shoe in flour `0xfff4dc` with an edge `0x6f5a58`: a sole and, behind it, a heel, leaning 0.38 rad
   toward the eye. Never toes: from the low camera they looked like fish.
@@ -214,3 +217,4 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).
 - v1.2 · 2026-12-22: the visitor's slates and trail, and one high, middle and low hiding place per room (§5).
+- v1.4 · 2026-12-28: under the owner's goal "make bait al dumia ready to sell"; the first prints and the oven answer a touch (§5).

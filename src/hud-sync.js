@@ -82,6 +82,7 @@ export function createPaper(host,getState,{setClue,busy}){
  const touched=e=>{if(e.target?.closest?.('.objective,dialog'))quiet.touch(clock());else quiet.away(clock())};
  doc?.addEventListener?.('pointerdown',touched,true);
  return {speaking:()=>quiet.speaking(),hush:()=>quiet.hush(),turn(open){quiet.set(clock(),open);setClue(open)},
+  tell(){quiet.tell(clock());setClue(true)},
   tick(){const s=getState(),sip=Boolean(teaDrunkBy(s));
    host.dataset.sipping=String(sip);
    const view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',

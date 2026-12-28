@@ -97,6 +97,7 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    if(sim.isNight(app.state))app.say(knock);return;
   },
 'search':(app,value)=>{app.mischief?.search(value);return;},
+'follow-prints':app=>{app.world?.walkPrints?.();app.audio?.effect?.('search-dust')},
 'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');return;},
 'move-key':(app,room)=>{const r=sim.moveKey(app.state,room);if(!r.ok)return;
    app.keyHeld=false;app.world?.holdKey?.(false);

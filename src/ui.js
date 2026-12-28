@@ -54,7 +54,7 @@ export function createUI(host,getState,dispatch){
    if(on)host.querySelector('.reset-section')?.scrollIntoView?.({block:'end',
     behavior:getState().settings.reducedMotion?'auto':'smooth'})},
    changeRoom:placer.changeRoom,changeSlot:placer.changeSlot});build();
- return {paperSpeaking:paper.speaking,hushPaper:paper.hush,
+ return {paperSpeaking:paper.speaking,hushPaper:paper.hush,foldPaper:()=>paper.turn(false),tellPaper:paper.tell,
   collapseTools(){if(toolsExpanded)setTools(false)},
   openObject(key){if(!objectInfo(getState(),key))return false;selectedObject=key;open('object');return true},
   clearObject(){selectedObject=null},beginMove:placer.beginMove,get moveId(){return placer.moveId},
