@@ -6,11 +6,15 @@ The owner's words: "make bait al dumia ready to sell, do studies before doing/ch
 - [ ] Step 1b, the same on a real iPhone. Needs the owner.
 - [x] Step 2, the first night, where 3 of 3 buyers wanted to stop: the prints answer a touch, the oven answers in words, the find is told in the next frame before the next errand, and nothing says "nobody needs you" during the search.
   - IDEAL: the silence was not the puzzle but the answers: they came late, or were Lina waving. 5w2h: `mischief-ui.js`, `mischief.js`, `app-feedback.js`, one new line in two languages, no rule changed. Better: a pro answers every touch at the place of the question; raw material: the three tap logs; method: a test per fault, all six red on 60c9753; right when the same buyers find it. Attack: "you gave the answer away": the pressure probe is the same to the digit and later nights say no more than before; whether the first is now too easy is for the buyers.
-- [ ] Step 2b, the same three buyers again, with pictures one second after a touch.
+- [x] Step 2b, the same three buyers again on `c8fba80`: 3 of 3 found the spoon after one wrong touch (before: 1 of 3, who did not know it), and none names the night as the moment to stop. Their words: `studio/play/2026-12-28-said-second.md`; frames: `studio/play/evidence/2026-12-28-buyers/second-round-night.jpg`. The game stood still while they thought, which it did not the first time, so the night was also kinder.
+  - Their frames showed what the tests had not: "touch the little visitor" still came during the search. Repaired; the test now plays the game's own events.
+  - "Look above it" gave the place away to all three; the line is now "Not in the oven." (the study's own rule, written before the round).
 - [ ] Step 3, one new puzzle as good as the flower tune, rough, five blind players; stop if it cannot be made. The idea goes to the owner before it is built.
 - [ ] Step 4, how people find the game (251 page views in four weeks). Drafts only; the store is the owner's.
 - [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
-- [ ] Missing studies: five similar games at the price, the release checklist (iPad, accessibility, rights of the painted references).
+- [x] Five similar games at the price (`studio/sell/length-and-content-2026-12-28.md`): the middle is 2 hours, at $0.99 to $4.99. Bait's stories took an AI player under 10 minutes. By G12 it is not ready to sell.
+- Told, not built: two of three buyers say the cards and the "Show me" buttons lead them by the hand; the ewer's tag at night is pale on cream; a night whisper has the music-box key in Lina's pocket while the story looks for a lost key.
+- [ ] Missing study: the release checklist (iPad, accessibility, rights of the painted references).
 - [ ] The half-done edits of the first five minutes are set aside in `git stash` and wait for the owner's word.
 
 ## Speed on the phone — 2026-12-28

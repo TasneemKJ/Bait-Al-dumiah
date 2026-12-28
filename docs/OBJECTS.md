@@ -103,7 +103,7 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 - **The first night's trail** walks from the left of the kitchen to the front of the stove, where the thing lies: one
   sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24). The oven under
   the kettle is no wrong guess that night: it answers with the cold breath, the thing is close (`atTheStove`), and
-  with "Not in the oven. Look above it." A touch on that floor lays the prints again one by one, from the door to the
+  with "Not in the oven.", no more: "Look above it" gave the place away to three of three buyers. A touch on that floor lays the prints again one by one, from the door to the
   stove; whole steps, never faded or slid (2026-12-28).
 <!-- check: src/render/mischief.js :: export const WALK_SECONDS=1.8; -->
 <!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]); -->

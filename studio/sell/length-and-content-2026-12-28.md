@@ -39,3 +39,20 @@ Sold inside today's app: the closed door with its gifts, and the canary (`src/ac
 1. Cheapest: let a good result, not the day, open the next shape, so a first evening meets the harder ones.
 2. The night is the one system that can give new riddles without new rooms: 8 things and 12 places exist, and only its signs would have to grow.
 3. A full play to the end must be timed before any length is promised.
+
+## Beside similar paid games (rule G12), read on 28 December 2026
+Prices: Apple's own public search, US store, the same afternoon. Hours: completion-time sites (players' own reports), main story only. Names are left out (L6).
+
+| Similar game | Price today | Stars, ratings | Main story |
+|---|---|---|---|
+| A. hand-drawn small puzzles about loneliness, 2025 on iPhone | $4.99 | 4.86, 94 | about 1 h 50 (one site) |
+| B. a hotel of guests, one puzzle room each | $0.99 | 4.77, 1,568 | 2 h |
+| C. a family tree of puzzle rooms | $0.99 | 4.81, 1,125 | 4 h |
+| D. an island, ten chapters of puzzles | $2.99 | 4.76, 1,785 | 4 h |
+| E. a patient's rooms, day after day | $0.99 | 4.64, 1,591 | 2 h |
+| F. stations of one life, 2023 | $0.99 | 4.93, 4,515 | 2 h |
+
+- The middle is 2 hours. Bait's three stories took an AI player under 10 minutes; a person's time is NOT ASSESSED, but no reading of it reaches 2 hours. **By G12 it is not ready to sell at any price on this list.**
+- At $0.99 stand well-rated games with 2 to 4 hours. So $2.99 has to be earned by more play, not by the look alone. Game A is the hope: short, small, and dear, on its look and its puzzles.
+- NOT ASSESSED: whether the $0.99 prices are a holiday sale; how many of these were sold; B to F come from one studio with a known name, so their ratings are not what a new name gets.
+- What each of them sells is one thing only: a chain of riddles, each new. None of them sells waiting, care or decorating.

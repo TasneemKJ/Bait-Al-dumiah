@@ -27,7 +27,7 @@ export function storyObjective(s,t,focusedRoom=null){
    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}}
  const arrived=focusedRoom===prop.room;
  return {copy:t(`story-${status.chapter.id}-${status.step}-clue`),label:arrived?t('storyFindObject').replace('{object}',
-   t('object-'+prop.id)):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
+   t('object-'+prop.id).replace(/^The /,'the ')):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
      ico:status.chapter.icon,action:'story-hint',value:prop.room,arrived};
 }
 export function storyMemoriesMarkup(s,t){

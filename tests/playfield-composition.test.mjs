@@ -31,7 +31,7 @@ test('arriving in the clue room points to the real object without completing any
    next=storyStatus(state).next.object,room=INTERACTIVE_PROPS.find(p=>p.id===next).room;
   const away=storyObjective(state,t,null),arrived=storyObjective(state,t,room);
   assert.notEqual(arrived.label,away.label,'arrival must stop repeating Look in the room');
-  assert.ok(arrived.label.includes(t('object-'+next)));
+  assert.ok(arrived.label.toLowerCase().includes(t('object-'+next).toLowerCase()));
   assert.equal(arrived.action,'story-hint');assert.equal(arrived.value,room);
   assert.equal(arrived.arrived,true);assert.equal(away.arrived,false);
   assert.equal(JSON.stringify(state),before);

@@ -28,7 +28,7 @@ export function mischiefLines(event,t){
 // touched them and saw her wave, 2026-12-28).
 export function printsAnswer(state,room){const m=sim.missing(state);return m?.scope==='first'&&m.room===room}
 const ANSWERS=new Set(['mischief-found','mischief-stir']); // said in the next frame
-// The oven below the taught place is no wrong guess (sim-mischief.js): it says so, and where to look.
+// The oven below the taught place is no wrong guess (sim-mischief.js): it says so.
 const belowIt=r=>r.spot==='oven'&&r.near&&!r.stirred;
 // Seconds a line stays: long enough to read twice, never a wall.
 export const lineSeconds=text=>Math.min(8,3.6+text.length*.04);

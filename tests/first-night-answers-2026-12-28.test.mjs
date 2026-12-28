@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {rea
 import './helpers/dolls.mjs';import * as T from 'three';import {textureCanvas} from './helpers/render-node.mjs';import * as sim from '../src/simulation.js';
 import * as nightUi from '../src/mischief-ui.js';import {strings} from '../src/i18n.js';
 import * as nightArt from '../src/render/mischief.js';import {installFeedback} from '../src/app-feedback.js';
-import {createQuiet} from '../src/quiet-hud.js';import {houseCommands} from '../src/cmd-house.js';
+import {storyObjective} from '../src/story-ui.js';import {createQuiet} from '../src/quiet-hud.js';import {houseCommands} from '../src/cmd-house.js';
 
 const {installMischief,printsAnswer}=nightUi,{createMischief,WALK_SECONDS}=nightArt;
 const node=()=>({dataset:{},style:{},setAttribute(){},append(){},addEventListener(){},isConnected:true,offsetWidth:200,offsetHeight:40,textContent:'',hidden:true});
@@ -26,10 +26,10 @@ test('a found thing is told in the next frame, before the next errand, and then 
  assert.equal(over,1);
  const quiet=createQuiet();quiet.set(0,false);quiet.tell(1);assert.equal(quiet.speaking(),true,'news waits until the errand is read');
 });
-test('the oven under the taught kettle says where to look, and costs nothing',()=>{
+test('the oven under the taught kettle says it is not there, never where it is, and costs nothing',()=>{
  const s=night(),{app}=game(s);app.mischief.search('oven');
  assert.deepEqual(app.told,[strings.en['mischief-not-oven']]);assert.equal(s.mischief.stirs,0);assert.equal(s.mischief.item,'teaspoon');
- assert.match(strings.ar['mischief-not-oven'],/الفرن/);assert.doesNotMatch(strings.ar['mischief-not-oven']+strings.en['mischief-not-oven'],/kettle|إبريق|غلاية|!/);
+ assert.match(strings.ar['mischief-not-oven'],/الفرن/);assert.doesNotMatch(strings.ar['mischief-not-oven']+strings.en['mischief-not-oven'],/above|فوق|kettle|إبريق|غلاية|!/);
 });
 test('later nights keep their riddle: a near place that is wrong says no more than it did',()=>{
  const s=night(1),m=sim.missing(s);assert.equal(m.scope,'signs');const {app}=game(s);
@@ -56,4 +56,17 @@ test('a line that nothing needs you is not said while something is missing, and 
  app.tellNews('calmDayOne');app.tellNews('firstNightHint');app.tellNews('other');
  app.announce({type:'mischief-take',item:'teaspoon',doll:'lina'});assert.deepEqual(app.notices,['other']);
  app.mischiefOver();assert.deepEqual(app.notices,['other','firstNightHint']);assert.equal(app.mischiefOver,null);
+});
+test('in the order the game itself tells them, the first night never points away from the search',()=>{
+ const said=[],s=sim.createState();s.cares=3;s.elapsed=1000;s.story.chapter=3;s.clock=119;sim.changeLight(s);s.dayTime=60;s.events=[]; // an evening after a whole day
+ const app={state:s,host:{querySelector:()=>null},session:{entered:false,save:()=>true},syncPause(){},physicalActivity:()=>false,
+  audio:{effect(){}},ui:{t:k=>k,n:String,toast:m=>said.push(m),tick(){},hushPaper(){},paperSpeaking:()=>false}};
+ installFeedback(app);app.mischief={event(){},line:null};
+ for(let i=0;i<100;i++){sim.step(s,.5);const told=s.events.splice(0);told.forEach(e=>app.announce(e));app.showNotice(1e12+i*1e4)}
+ assert.ok(s.mischief.item);assert.ok(!said.includes('firstNightHint'),said.join());
+ app.mischiefOver();for(let i=0;i<5;i++)app.showNotice(1e13+i*1e4);assert.ok(said.includes('firstNightHint'),'said after the find');
+});
+test('the card names a thing inside its sentence with a small letter',()=>{
+ const s=sim.createState();s.story.chapter=2;s.story.step=0;const t=k=>strings.en[k]??k;
+ const {label}=storyObjective(s,t,'kitchen');assert.match(label,/little water basin/);assert.doesNotMatch(label,/ The /);
 });

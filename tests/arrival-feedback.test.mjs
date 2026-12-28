@@ -16,6 +16,7 @@ test('the first calm moment and first night reach the player in both languages',
   const shown=[],app={state,session:{},audio:{},host:{},ui:{t:key=>translate(locale,key),n:String,toast:message=>shown.push(message)}};
   installFeedback(app);installView(app);
   for(let i=0;i<121;i++){live(state,1);for(const event of state.events.splice(0))app.announce(event)}
+  app.mischiefOver?.(); // the visitor's pointer waits for the end of the search (2026-12-28)
   const hintMessages=[translate(locale,'calmDayOne'),translate(locale,'firstNightHint')];
   const delivered=()=>[...shown,...app.notices].filter(message=>hintMessages.includes(message));
   assert.deepEqual(delivered(),hintMessages);

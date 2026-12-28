@@ -28,10 +28,11 @@ function showError(app,kind,why=''){app.fatal=true;app.syncPause();app.save();ap
 
 // While a thing is missing nothing says the house needs nobody, and the pointer to the visitor waits its turn (a
 // buyer left the search for it, 2026-12-28).
-function holdNight(app){const calm=app.ui.t('calmDayOne'),hint=app.ui.t('firstNightHint');
- const pointer=app.notices.includes(hint);
+function holdNight(app,pointed=false){const calm=app.ui.t('calmDayOne'),hint=app.ui.t('firstNightHint');
+ app.pointerHeld||=pointed||app.notices.includes(hint);
  app.notices.splice(0,Infinity,...app.notices.filter(m=>m!==calm&&m!==hint));
- app.mischiefOver=()=>{if(pointer)app.tellNews(hint);app.mischiefOver=null}}
+ app.mischiefOver=()=>{const held=app.pointerHeld;app.pointerHeld=false;app.mischiefOver=null;
+  if(held)app.tellNews(hint)}}
 
 const APP_NEWS=new Set(['milestone','bond','full-house','sewn']);
 export function installFeedback(app){
@@ -77,7 +78,8 @@ export function installFeedback(app){
   if(event.type==='dawn'){say(event.fresh?`${t('dawnRecap')} ${n(event.wishes)} / ${n(DOLLS.length)}`:t('dawnTooSoon'));
    app.canaryMorning?.()}
   if(event.type==='sewn')say(t('sewnHint'));
-  if(event.type==='first-night')say(t('firstNightHint'));
+  // The game tells the theft first and the pointer after it.
+  if(event.type==='first-night'){if(app.state.mischief?.item)holdNight(app,true);else say(t('firstNightHint'))}
   if(event.type==='calm')say(t('calmDayOne'));
   if(event.type==='evening-waits')say(t('eveningWaits'));
   if(event.type==='rain')say(t('arcRain'));
