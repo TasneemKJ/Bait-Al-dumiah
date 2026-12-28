@@ -26,10 +26,10 @@ test('a found thing is told in the next frame, before the next errand, and then 
  assert.equal(over,1);
  const quiet=createQuiet();quiet.set(0,false);quiet.tell(1);assert.equal(quiet.speaking(),true,'news waits until the errand is read');
 });
-test('the oven under the taught kettle says it is not there, never where it is, and costs nothing',()=>{
+test('the oven under the taught kettle says it is not there and sends the eye up, never names the thing, and costs nothing',()=>{
  const s=night(),{app}=game(s);app.mischief.search('oven');
  assert.deepEqual(app.told,[strings.en['mischief-not-oven']]);assert.equal(s.mischief.stirs,0);assert.equal(s.mischief.item,'teaspoon');
- assert.match(strings.ar['mischief-not-oven'],/الفرن/);assert.doesNotMatch(strings.ar['mischief-not-oven']+strings.en['mischief-not-oven'],/above|فوق|kettle|إبريق|غلاية|!/);
+ assert.match(strings.ar['mischief-not-oven'],/الفرن/);assert.doesNotMatch(strings.ar['mischief-not-oven']+strings.en['mischief-not-oven'],/kettle|إبريق|غلاية|!/);
 });
 test('later nights keep their riddle: a near place that is wrong says no more than it did',()=>{
  const s=night(1),m=sim.missing(s);assert.equal(m.scope,'signs');const {app}=game(s);
