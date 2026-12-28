@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {ROOMS,TEA_TABLE} from '../content.js';
 import {teaStatus} from '../simulation.js';
+import {TEA_TOLERANCE} from '../sim-tea.js';
 import {mat,glaze,palette as P,batch} from './primitives.js';
 import {softTexture} from './textiles.js';
 
@@ -9,6 +10,10 @@ const amber=new T.MeshPhysicalMaterial({color:0x5c2410,roughness:.24,clearcoat:.
 const spillMaterial=new T.MeshPhysicalMaterial({color:0xb5682e,roughness:.28,clearcoat:.35,metalness:0});
 const innerBottom=.024,liquidSpan=.19;
 const fillY=fill=>innerBottom+Math.max(0,Math.min(1,fill))*liquidSpan;
+// Past its line a cup soon stands at the rim: a good cup and a full one looked the same (blind play, 2026-12-28).
+const RIM=TEA_TABLE.cupHeight-.012,OVER_SPAN=.08;
+const over=c=>Math.max(0,Math.min(1,(c.fill-c.target-TEA_TOLERANCE)/OVER_SPAN));
+const teaTop=c=>fillY(c.fill)+(RIM-fillY(c.fill))*over(c);
 function mesh(parent,geometry,material,position=[0,0,0]){const o=new T.Mesh(geometry,material);
 o.position.fromArray(position);o.castShadow=!(material.transparent||material.isMeshBasicMaterial);
 o.receiveShadow=true;parent.add(o);return o}
@@ -104,7 +109,17 @@ function buildCup(presentation,i,{brass,cream}){
    [0,fillY(.7),0],true);
  band.name='tea-target-band';band.material.emissiveIntensity=0;
  const liquid=cylinder(cup,inner-.009,.008,amber.clone(),[0,fillY(0)-.004,0]);liquid.name='tea-liquid-surface';
- return {root:cup,vessel,band,liquid,handle};
+ // What a full cup lets go of: one run of tea down the side that faces the player, and the drop at its foot.
+ const run=group(cup,'tea-over-the-rim'),wet=new T.MeshPhysicalMaterial({color:0x8a4014,roughness:.18,clearcoat:.6});
+ const down=(x,points,tube)=>{
+  const p=points.map(([y,z])=>new T.Vector3(x+(.24-y)*.02,y,z));
+  mesh(run,new T.TubeGeometry(new T.CatmullRomCurve3(p),14,tube,6,false),wet);
+  const end=p.at(-1);
+  const bead=mesh(run,new T.SphereGeometry(tube*1.75,10,8),wet,end.toArray());bead.scale.set(1,1.5,.7)};
+ down(.045,[[h-.010,inner-.010],[h+.002,r-.012],[h-.012,r-.001],[.15,.129],[.055,.112]],.0058);
+ down(.012,[[h-.010,inner-.006],[h+.002,r-.008],[h-.012,r+.002],[.165,.134]],.0045);
+ run.visible=false;
+ return {root:cup,vessel,band,liquid,handle,run};
 }
 // Presentation-only cup response; the simulation supplies readiness and landing.
 function updateTeaCupFeedback(v,c,tea,state,served){
@@ -189,12 +204,13 @@ export function createTeaTable(parent){
     rotated=tipOffset.clone().applyQuaternion(pot.quaternion);pot.position.copy(aimPoint).sub(rotated);
   potRest(state,tea);
   cupViews.forEach((v,i)=>{const c=tea.cups[i];v.root.visible=Boolean(c);cupHits[i].visible=Boolean(c);if(!c)return;
-  v.root.position.set(c.x,0,TEA_TABLE.cupZ);v.band.position.y=fillY(c.target);
-  v.liquid.position.y=fillY(c.fill)-.004;v.liquid.visible=c.fill>0;
+  v.root.position.set(c.x,0,TEA_TABLE.cupZ);
+  v.band.position.y=c.ready?Math.max(fillY(c.target),teaTop(c)):fillY(c.target);
+  v.liquid.position.y=teaTop(c)-.004;v.liquid.visible=c.fill>0;v.run.visible=over(c)>0;
   v.band.material.color.set(c.ready?LINE_READY:LINE);
   updateTeaCupFeedback(v,c,tea,state,served);});
   const start=localPoint(spout),cup=tea.cups.find(c=>c.id===tea.aimedCup),surface=cup?
-    fillY(cup.fill):.035,end=new T.Vector3(start.x,surface,start.z);
+    teaTop(cup):.035,end=new T.Vector3(start.x,surface,start.z);
   updateTeaStream(stream,start,end,tea.flow,served);
   spill.visible=tea.spills>0;spill.position.x=(tea.spillAt??0)+.03;
   spill.scale.setScalar(Math.min(1.2,.35+tea.spills*.7));

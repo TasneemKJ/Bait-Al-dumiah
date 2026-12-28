@@ -18,7 +18,8 @@ function markTeaSurface(root,tea,inputMode,holding){
 }
 // Input still advances every frame. Rebuild number formatting and visible
 // text only when something a player can read has actually changed.
-const teaViewKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,tea.mode,inputMode,
+export const teaViewKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,
+ tea.pressed,tea.mode,inputMode,
  tea.aimedCup,tea.ready,tea.cups.map(c=>[c.id,percent(c.fill),percent(c.target),c.ready,c.overfilled]),
  tea.result,tea.best,s.activities.mastery.tea,s.restoration,feedback]);
 const teaAnnouncementKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,inputMode,

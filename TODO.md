@@ -1,5 +1,14 @@
 # TODO
 
+## The first five minutes, twenty rounds (21 to 40 of forty) — 2026-12-28
+The owner's words: "for al ejar and bait al dumya, Start a studio playtest with a fresh save like a brand new player, play the first 5 mins, list every moment i would wait, get lost or nor know what to do with a time and a fix /better. Then fix them based on what u recommend. Iterate 40 times". Twenty rounds went to the other house, twenty are this one's.
+Each round: one new blind stranger, a new save, five minutes, a list checked against the log and the pictures, the heaviest cause repaired with a test, a look, a commit. Three strangers before and the same three characters after.
+- 5w2h. What: every wait, lost moment and "what now" of the first five minutes. Why: a player who is lost here never sees the house. Who: strangers who are told nothing. Where: the Arabic web build at 393 by 852. When: rounds 21 to 40. How: the RITE method (repair after each stranger). How much: 23 strangers, no new system, no new story line.
+- IDEAL. Identify: 14, 16 and 20 moments with three strangers (weight 19, 24, 31). Define: their count and weight, by the same script. Explore: the cause in the code before each repair. Act: one cause a round. Look back: the same three characters at the end.
+- /better: a pro watches one person at a time and repairs before the next; raw material: every press, line and picture; method: RITE; shown right by: strangers who never saw the list.
+- Devil's advocate: "a stranger who is a machine waits differently from a person." So a moment counts only when the log or the picture shows it; the tool's own delays are marked and left out.
+- [x] Round 21: nobody could tell a short cup from a good one or a full one. The gold line of a good cup now lies on its tea, a full cup stands at the rim and runs down its side, and the strip answers each pour (UI §4c, OBJECTS §5b).
+
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.
 - [x] Every effect switched off one at a time, timed twice, its change in the picture measured; page with switches made for the owner; a fresh reader's 20 points answered.

@@ -15,8 +15,13 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
    target:n(percent(c.target))})+(c.overfilled?' · '+t('teaCupOverfilled'):c.ready?' · '+t('teaCupReady'):''));
  const aimed=tea.cups.findIndex(c=>c.id===tea.aimedCup),overfilled=tea.cups.some(c=>c.overfilled);
  const prefix=served?(guest?'teaGuestServed':'teaServed'):tea.ready?'teaReady':overfilled?'teaEmpty':'teaPointer';
+ // Between two pours the strip says how the cups stand; while the finger pours, the rule.
+ const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed;
+ const short=tea.cups.some(c=>c.fill>0&&!c.ready),good=tea.cups.some(c=>c.ready);
+ const answer=between&&(short?'teaMore':good&&'teaNext');
  let instructions=t(keyboard?(prefix==='teaPointer'?'teaKeyboardInstructions':prefix+'Keyboard'):prefix+'Instructions');
- const shortInstructions=keyboard&&prefix==='teaPointer'?t('teaKeyboardShort'):keyboard?instructions:t(prefix+'Short');
+ const shortInstructions=keyboard&&prefix==='teaPointer'?t('teaKeyboardShort'):keyboard?instructions:
+  t((answer||prefix)+'Short');
  let progress=fill(t('teaProgress'),{ready:n(tea.cups.filter(c=>c.ready).length),total:n(tea.cups.length)});
  let status=aimed>=0?cups[aimed]:t('teaAimBetween'),detail='';
  if(served){

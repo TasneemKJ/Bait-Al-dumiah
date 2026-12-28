@@ -123,6 +123,8 @@ the player just did is told at once.
   5 to 1, measured by `tests/the-tea-can-be-read-2026-12-24.test.mjs`). Numbers stay in the screen-reader text and for keys.
 <!-- check: src/tea-ui.js :: export const SPLASH_SECONDS=.45,HOLD_TILT=.61,STEADY_TILT=.36,STEADY_FROM=.2; -->
 <!-- check: src/render/tea-table.js :: v.band.material.color.set(c.ready?LINE_READY:LINE); -->
+- When the finger lifts, the strip says how the cups stand: a little short, that one is right, or it ran over. While it pours, the rule stays.
+<!-- check: src/tea-view.js :: const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed; -->
 
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
@@ -172,6 +174,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
+- v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c).
 - v1.8 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

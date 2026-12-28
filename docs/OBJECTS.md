@@ -115,6 +115,10 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   tray with an oval inlay. The stream `0x8a4014` leaves the spout outward and thins as it falls. A spill lies under the
   cup that spilled; emptying that cup or serving wipes it. The lace leaves the table with the family's own cups.
 <!-- check: src/render/tea-table.js :: const LINE=0xb8740f,LINE_READY=0xffd873; -->
+- **Three states, told apart by eye** (2026-12-28): a short cup shows its line on the wall above the tea; a good cup carries the bright
+  line on the edge of its tea; past the line the tea climbs to the rim and two runs of it (`0x8a4014`, the stream's tone) go down the side
+  that faces the player, until the cup is emptied.
+<!-- check: src/render/tea-table.js :: const RIM=TEA_TABLE.cupHeight-.012,OVER_SPAN=.08; -->
   Recipe: change a tone, run `node --test tests/the-tea-can-be-read-2026-12-24.test.mjs`, then look at the moment `tea-pour`.
 
 ## 6. The music boxes and the brass key
@@ -173,6 +177,7 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.6 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a short, a good and a full cup look different (§5b).
 - v1.5 · 2026-12-27: owner's yes to the first-minutes fixes; the whole thread board answers (§3).
 - v1.4 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the key lies on the cabinet, no nail (§6), the oven
   says «close» on the first night (§5).

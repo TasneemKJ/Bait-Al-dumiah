@@ -54,9 +54,9 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
   `ios/store/listing.json`, checked by `ios/store/check-listing.mjs`.
 
 ## 4. Gates
-- `npm test`: `node --test tests/*.test.mjs`, 726 tests at 37e869a, all passing (`tests/architecture.test.mjs`
+- `npm test`: `nice -n 10 node --test --test-concurrency=3 tests/*.test.mjs` (at most three workers, 2026-12-28), 726 tests at 37e869a, all passing (`tests/architecture.test.mjs`
   also enforces layers, 500 lines and 40 kB per module, 120 characters per line).
-<!-- check: package.json ::     "test": "node --test tests/*.test.mjs", -->
+<!-- check: package.json ::     "test": "nice -n 10 node --test --test-concurrency=3 tests/*.test.mjs", -->
 - `npm run verify` = lint + test + build (the fast CI gate). Browser journeys (`scripts/*.py`, Playwright) are
   manual or weekly (`README.md` "Checks").
 - iOS: `xcodebuild ... test` (`ios/README.md`); release by `ios/release/upload.sh` (`ios/RELEASE.md`). Studio rule:
