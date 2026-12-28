@@ -1,6 +1,6 @@
 - [x] 2026-12-28 Collisions, overlaps, spacing and depth (helper: tests/helpers/collision; gate: tests/collisions-2026-12-28.test.mjs; table: studio/collisions-2026-12-28.md).
-  - Done: seen depth fights between paints 34 to 0 (start camera, same tool); 56 joints listed with reasons, 126 open faults on known-open.mjs (ratchet, may only shrink); bear arms moved in to meet the shoulder (gate: tests/bear-arms-2026-12-28.test.mjs, gap .032 to .002).
-  - Open: 126 open faults (fix largest and nearest the middle first); 18 depth fights hidden from the start camera; the brass ball beside the bear (not yet traced); the dark point hanging over the family portrait (not yet traced); floats (step 4), states (step 5: night, restorations, keepsake corners, dolls) and the old-beside-new sheet are NOT ASSESSED in this pass.
+  - Done: seen depth fights between paints 34 to 0 (start camera, same tool); bear arms moved in to meet the shoulder (gate: tests/bear-arms-2026-12-28.test.mjs, gap .032 to .002).
+  - Then (f6e1b55): every open pair looked at on the picture; about 35 real faults mended, floats and seven other states included; the gate now counts by files. The brass ball was a pillow button. Open: the dark point over the family portrait in the close view is not traced; the bedroom window behind the headboard is the owner's call.
   - Commits: 73afa5d (gate, depth fixes), bear arm commit (see git log).
 - [x] 2026-12-24 Turn 2 of the goal (one turn per game), round 1, "the house waits for you" (studio/design/2026-12-22-redesign.md). Before: Atmosphere 7, Challenge 5, Fairness 4, Interface 4, Fun 6,
   Ease 4, Reward 6, Look 7; judge Visuals 5; 1 of 3 buyers.

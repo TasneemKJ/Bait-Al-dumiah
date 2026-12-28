@@ -36,6 +36,7 @@ stones and roof tiles laid into each other. tests/helpers/collision/looked-at.mj
 - The bedroom window stands behind the headboard and its left curtain falls in front of it. Moving the window moves its light, a hiding
   place and the first week's decorations: a change of the room, not a small move.
 - Pictures and wall lamps hang a little off their wall (about a tenth of a unit). The game's camera never shows the gap.
+- A dark pointed thing at the top of the close view of the family portrait: not traced yet.
 
 ## NOT ASSESSED
 Dolls in motion against furniture, carried things, the canary, gifts, the visitor's things, the tablet view, a real iPhone.
