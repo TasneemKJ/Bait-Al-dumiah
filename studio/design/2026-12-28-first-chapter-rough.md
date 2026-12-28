@@ -87,3 +87,21 @@ Changed, and nothing else in the rules or the words:
 - **A drag that misses a doll** moves the house by 0 (measured), and a finger close beside a doll takes her.
 - **Where they look**: the whole body turns to the kitchen, not only the head.
 Limits as in round 1. This is the one round of changes: if there is still no clear yes from three of five, the idea stops.
+
+## Round 2, the result and the call
+Five new simulated players, one after another, on the test build (`studio/play/evidence/2026-12-28-supper-rough/five-players-round-2.json`). The round was cut after two:
+the producer edited `src/` while they played and the build counted as stale. The last three played a fresh build of the same chapter, with the new sofa and cloths in the house.
+
+| | Limit | Round 1 | Round 2 |
+|---|---|---|---|
+| Reached the end | 4 of 5 | 5 | 5 |
+| Wrong tries | | | 0 for all |
+| Next chapter, a clear yes | 3 of 5 | 0 clear (3 thin) | 1 yes, 4 maybe |
+| What they would pay for ten chapters | | | nothing to 4 dollars, most about 2 |
+
+THE CALL: STOP. The limit was three clear yes, there was to be one round of changes, and it has been made. Nothing of it goes into the game.
+- Why, in their words: too easy ("three sentences and drag three dolls"), too short (3 to 5 minutes), and an end that shows a chair and explains nothing.
+- The new end did not help: four of five call it cut off or confusing, the latch hung in the air, the prints were read as pebbles.
+- "Look where they are looking" cannot be read at a phone's size: all five followed the lit room.
+- Worth keeping for any later puzzle: Lina's line that the counting came up through the floor, and the hidden den under the table, are the best moment of all five.
+- Unknown: simulated players, not people.
