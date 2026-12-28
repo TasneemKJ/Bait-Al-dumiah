@@ -1,4 +1,4 @@
-# What the dolls heard (idea, tested on paper only; waits for the owner)
+# What the dolls heard (approved for a rough version: owner, 28 December 2026, "Do what u recommend")
 
 **In one line.** At night the visitor walks through the house. In the morning light of the lamp each doll tells what she heard from her own room: beside me, over my head, under my floor.
 Put the three together and you know the room it entered last; the slate by the empty place says high, middle or low.
@@ -30,3 +30,10 @@ Counted, not guessed (`count.mjs`): 60 different nights need the words of two do
 
 ## What is new for the owner to approve
 The dolls speak about the night. No event is added to the three stories, and nobody new enters the house.
+
+## Limits, written before anybody plays the rough version
+Five new players, three nights each, from one save, told nothing. AI players: a direction, not a proof.
+- **Goes on** if at least 4 of 5 find the thing on the second and third nights by joining what two dolls said (their own words show it, not luck), and at least 4 of 5 want a fourth night.
+- **Dies** if 3 of 5 or more call it reading, homework or guessing, or if fewer than 3 of 5 solve the third night.
+- **Between:** one change, and one more round of new players. Then the call, either way (W14).
+- Nothing in it reaches a player of the game before that call: it opens only with a switch in the test build.

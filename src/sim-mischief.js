@@ -36,7 +36,7 @@ export function nookTouch(s,spotId){
  if(spot.thing&&!s.mischief?.item)return {thing:spot.thing};
  return spot.opens&&!seeking&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
-export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
+export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>'prop:'+(p.prop??p.behind)===key)??null;
 export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,
  item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,

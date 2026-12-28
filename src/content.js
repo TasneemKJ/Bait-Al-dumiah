@@ -185,6 +185,7 @@ export const MISCHIEF_ITEMS=[
 // Where it can hide: a nook is a touchable place of its own (room-local centre and size); `prop` hides inside
 // an existing story object instead. Nothing hides behind the closed door. `mark`: each room has one high, one
 // middle and one low place, so the footprints (the room) and the slate (the mark) name a place only together.
+// `behind`: the story object that covers the place, so a touch on that object is a touch on it.
 // `hand`: where its floury handprint lies when the middle of the place is hidden or as pale as flour.
 export const MISCHIEF_SPOTS=[
  {id:'kettle',mark:'middle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
@@ -192,7 +193,7 @@ export const MISCHIEF_SPOTS=[
  {id:'oven',mark:'low',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
  {id:'hearth',mark:'low',hand:[-.92,.92,-.98],room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
  {id:'floor-lamp',mark:'middle',hand:[-1.60,1.50,-.30],room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
- {id:'portrait',mark:'high',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12]},
+ {id:'portrait',mark:'high',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12],behind:'family-portrait'},
  {id:'yarn',mark:'low',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44],thing:'yarn-basket'},
  {id:'books',mark:'middle',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
  {id:'spools',mark:'high',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16],
