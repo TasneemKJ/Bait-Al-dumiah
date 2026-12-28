@@ -38,6 +38,7 @@ What it says: heavy moments in the same stretch are fewer than half, the list is
 8. The torn bear's stuffing reads as beads. The close look shows its name a moment before its line.
 
 ## Told, not built (for the owner)
+The owner answered "Do what u recommend" the same day: Lina's look, the title line and the thanks for the tea are built (TODO.md, first section; `studio/play/evidence/2026-12-28-first-five/what-was-left.jpg`). The clues are not pinned beside the machine: it would give the answer away.
 - Lina answers when asked who took the thread: a word, or a look at her tin. New words in the story are the owner's.
 - Found clues pinned beside the machine: the string and the cloth, small, once each was seen.
 - The first buttons are given with the thing they will buy in view.

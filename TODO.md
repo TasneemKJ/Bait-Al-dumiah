@@ -9,7 +9,9 @@ The owner's words: "Do what u recommend /better", to four questions and the hard
 - [x] The beads become the string's flowers once it was read; the card says beads or flowers, whichever is there; the stems behind them stand straight.
 - [x] Lina, asked while «من أخذه؟» is open, looks at her tin and its lid lifts. No word was added to the story.
 - [x] The title line and the thanks for the tea: facts of this house in place of two lines called cheesy.
-- [ ] Blind strangers on this build.
+- [x] Blind strangers on this build (28 December, two, Arabic, told nothing). Huda began at the tune, read the string and the cloth in their two rooms and solved it by 2:13 with one try spent before she had looked; flowers on the machine were part of her favourite moment. Rami met the machine before any clue and put it down there (3:39). Nobody asked Lina this time: her glance is looked at and tested, not met by a stranger. Two people are two people, not a score.
+- Told, not built: the button «إلى ماكينة سامي» sometimes travels and sometimes only unfolds its note (both strangers; the heaviest); a sewing card shows for a moment after the tune is solved; the moon cup is poured without its moon; the shy guest is a plain cone.
+- Retro. Slow: a name check run over the whole studio instead of the one new file. Costly: the two strangers and their checkers. Lesson: `node tools/never-name.mjs --scan <folder>` for one new note.
 
 ## The first five minutes, twenty rounds (21 to 40 of forty) — 2026-12-28
 The owner's words: "for al ejar and bait al dumya, Start a studio playtest with a fresh save like a brand new player, play the first 5 mins, list every moment i would wait, get lost or nor know what to do with a time and a fix /better. Then fix them based on what u recommend. Iterate 40 times". Twenty rounds went to the other house, twenty are this one's.
