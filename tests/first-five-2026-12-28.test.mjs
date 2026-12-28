@@ -214,3 +214,19 @@ test('round 30: the house\'s news waits while the story turns and while a thing 
  s.elapsed=130;s.story.step=2;assert.ok(sim.storyStatus(s).held,'the bent cylinder is in the hand');tick();assert.deepEqual(shown,['answer']);
  s.story.step=0;tick();assert.deepEqual(shown,['answer','news'],'told once the house is quiet');
 });
+
+// Round 31. One card gave an order, a riddle and two questions; three of four strangers wanted to stop there.
+test('round 31: first where to go, then the riddle, and a wrong tune says its flowers hang in the house',()=>{
+ for(const l of ['ar','en']){
+  const s=sim.createState(),t=k=>translate(l,k),card=()=>storyObjective(s,t);s.cares=1;s.story.chapter=1;s.story.step=2;
+  assert.equal(card().copy,t('story-lost-song-2-go'));assert.doesNotMatch(card().copy,/[؟?]/,'an order alone');
+  assert.match(card().folded,/سامي|Sami/,'folded, it keeps the place');assert.equal(card().value,'prop:sewing-machine');
+  assert.equal(sim.lookAtSign(s,'prop:sewing-machine'),true);assert.equal(card().copy,t('story-lost-song-2-ask'));
+  assert.equal(card().action,'story-help');assert.deepEqual(sim.restore(JSON.stringify(s)).story.seen,['sewing-machine']);
+  assert.equal(sim.interactStory(s,'prop:sewing-machine','play').message,'story-lost-song-wrong-look');
+  for(const k of ['flower-string','flower-cloth'])sim.lookAtSign(s,'prop:'+k);
+  assert.equal(sim.interactStory(s,'prop:sewing-machine','play').message,'story-lost-song-wrong');
+  assert.match(card().folded,/سامي|Sami/);
+ }
+ const old=sim.createState();old.story.chapter=1;old.story.step=2;old.story.pins=[0,0,0,0];assert.equal(sim.placeFirst(old),null);
+});

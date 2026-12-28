@@ -43,7 +43,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 <!-- check: src/quiet-hud.js :: export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5}); -->
 - **The first question** (2026-12-28) is one question. It stays up like the first goal until something is looked at or a hint is asked
   for; its button shows Noor's bear, and on the whole house Noor's name stands over her head, in her own room.
-<!-- check: src/story-ui.js ::    ...(opening(s)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+signs[0]})}} -->
+<!-- check: src/story-ui.js ::    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}} -->
+- **One step on a card** (2026-12-28). The bent cylinder's card says only where to take it, and folded it keeps the place. The riddle of
+  the flowers comes when the machine has been looked at; a wrong tune says that its flowers hang in the house.
+<!-- check: src/content.js :: export const STORY_PLACE={'lost-song':{2:'sewing-machine'}}; -->
 <!-- check: src/hud-sync.js ::     first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'), -->
 - **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
   its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
@@ -203,7 +206,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
   a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b),
   the places that hold thread answer and a touch goes to the room beside (§2c),
-  the house's news waits while the story turns (§4b).
+  the house's news waits while the story turns (§4b), one step on a card (§2b).
 - v1.8 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

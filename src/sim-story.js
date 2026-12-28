@@ -1,5 +1,5 @@
 // The hidden-house story: objects, carried items, chapters and replayable keepsakes.
-import {storyStatus,advanceStory} from './sim-core.js';
+import {storyStatus,storySigns,advanceStory} from './sim-core.js';
 import {createTea} from './sim-tea.js';
 import {createStitch} from './sim-stitch.js';
 import {fail} from './sim-util.js';
@@ -11,7 +11,8 @@ function setTune(s,status,pick){
  if(pin!==undefined){s.story.pins[pin]=(s.story.pins[pin]+1)%3;return {ok:true,stay:true,note:s.story.pins[pin]}}
  if(pick!=='play')return fail('invalid');
  const tune=[...s.story.pins];
- if(tune.some((p,i)=>p!==TUNE[i]))return {ok:true,stay:true,tune,message:'story-lost-song-wrong'};
+ if(tune.some((p,i)=>p!==TUNE[i]))return {ok:true,stay:true,tune,
+  message:'story-lost-song-wrong'+(storySigns(s).every(k=>s.story.seen?.includes(k))?'':'-look')};
  return {...advanceStory(s,status),tune};
 }
 // pick: the spool taken from the tin. A wrong one is refused only beside the bear, at the machine, and goes back.

@@ -1,6 +1,6 @@
 import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,MILESTONES,SEW_DAILY,BASKET_MAX,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,
   ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN,INTERACTIVE_PROPS,STORY_CHAPTERS,
-  STORY_QUESTIONS,STORY_SIGNS,STORY_THREADS,STITCH_PATTERNS} from './content.js';
+  STORY_QUESTIONS,STORY_SIGNS,STORY_PLACE,STORY_THREADS,STITCH_PATTERNS} from './content.js';
 import {createState} from './sim-state.js';
 import {clamp,integer,has} from './sim-util.js';
 import {restoreArc} from './sim-arc.js';
@@ -36,7 +36,7 @@ function restoreStory(s,v){
   s.story.lastAction=INTERACTIVE_PROPS.some(p=>'prop:'+p.id===v.story.lastAction)?v.story.lastAction:null;
   const turns=chapter&&STORY_QUESTIONS[chapter.id]?.[s.story.step];
   s.story.help=turns?integer(v.story.help,0,turns):0;
-  const signs=STORY_SIGNS[chapter?.id]?.[s.story.step]??[];
+  const at=[chapter?.id,s.story.step],signs=[...STORY_SIGNS[at[0]]?.[at[1]]??[],STORY_PLACE[at[0]]?.[at[1]]];
   s.story.seen=Array.isArray(v.story.seen)?signs.filter(k=>v.story.seen.includes(k)):[];
   if(Array.isArray(v.story.pins)&&v.story.pins.length===4&&v.story.pins.every(p=>[0,1,2].includes(p)))
    s.story.pins=[...v.story.pins];

@@ -2,7 +2,7 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_THREADS,
+  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_PLACE,BENT_PINS,STORY_THREADS,
   CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
@@ -92,7 +92,12 @@ export function storySigns(s){const {chapter,step}=storyStatus(s);return STORY_S
 // A sign looked at close is kept until its question is answered.
 export function lookAtSign(s,key){
  const id=String(key).slice(5),seen=s.story.seen??=[];
- if(!storySigns(s).includes(id)||seen.includes(id))return false;seen.push(id);return true}
+ if(!storySigns(s).includes(id)&&storyPlace(s)!==id||seen.includes(id))return false;seen.push(id);return true}
+const storyPlace=s=>{const {chapter,step}=storyStatus(s);return STORY_PLACE[chapter?.id]?.[step]};
+// The place its question is worked at, until it has been looked at. A bead already moved says it was.
+export function placeFirst(s){
+ const place=storyPlace(s);
+ return place&&!s.story.seen?.length&&s.story.pins.every((p,i)=>p===BENT_PINS[i])?place:null}
 // Help speaks of the next thing not looked at yet; asked again, it shows that thing. The answer comes only when every
 // sign has been looked at (2026-12-24: a second hint gave a tune whose second sign the player had never seen).
 export function helpShows(s){

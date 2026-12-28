@@ -132,6 +132,9 @@ export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,1,3,0],'gue
 // was looked at (2026-12-24; before, it went on asking for a thing already done).
 export const STORY_SIGNS={'mended-friend':{0:['noor-bear','thread-board']},
  'lost-song':{2:['flower-string','flower-cloth']},'guest-tea':{2:['doorstep','family-portrait']}};
+// Where a question is worked on, looked at before the question is put: «set it at the machine», a flower riddle and two
+// questions stood on one card, and three of four strangers wanted to stop there (blind play, 2026-12-28).
+export const STORY_PLACE={'lost-song':{2:'sewing-machine'}};
 // The lost tune: four notes, each a flower. The string by Noor's bed gives their order from the top down; the cloth on
 // the sitting room wall gives the stem each one grows on (0 left, 1 middle, 2 right). Neither gives the tune alone.
 export const TUNE_ORDER=['lavender','rose','gold','mint'];
