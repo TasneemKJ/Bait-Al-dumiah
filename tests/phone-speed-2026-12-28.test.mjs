@@ -27,7 +27,7 @@ test('a slow device loses the glow and the blur, and nothing else: the house is 
  frame({});const full=frame({}),bare=frame({soft:0,glow:false});
  for(const f of [full,bare]){assert.equal(f.house.length,1);assert.equal(f.house[0]?.texture.type,T.HalfFloatType,'straight to the screen: every program is built again')}
  assert.ok(bare.all<full.all-5,`${full.all} drawings, then ${bare.all}`);
- assert.match(read('render/world-frame.js'),/lens\.draw\(\{on:state\.settings\.quality!=='low',glow:st\.fine&&st\.look==='full',/);
+ assert.match(read('render/world-frame.js'),/lens\.draw\(\{on:state\.settings\.quality!=='low'\|\|!st\.smooth,glow:st\.fine&&st\.look==='full',/);
 });
 test('a phone gets the lighter look by itself; High brings the full one, a tablet has it',()=>{
  for(const [w,h] of [[390,844],[844,390]]){

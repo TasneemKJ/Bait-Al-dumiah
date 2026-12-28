@@ -110,7 +110,7 @@ const placingApi=({st,cameraMove,focusPose},slots,preview)=>({setPlacement(item)
 // What lies under a screen point: a thing of the house, or a doll.
 const pointApi=(parts,off)=>({objectAt:(x,y)=>off()?null:pickObject(parts,x,y),
  dollAt:(x,y)=>off()?null:pickDoll(parts,x,y)});
-export function createWorld(canvas,{onPick,onError,quality='auto',sharpness=null}){
+export function createWorld(canvas,{onPick,onError,onReady,quality='auto',sharpness=null}){
  const parts=buildScene(canvas,quality);
  const {renderer,scene,camera,controls,house,residents,portraitCache,preview,objects,teaTable,sewingPlay,
    moonChimes,slots}=parts;
@@ -147,7 +147,7 @@ export function createWorld(canvas,{onPick,onError,quality='auto',sharpness=null
   if(st.focusedRoom||st.focusedDoll||st.homeStage){st.panBase=null;applyFraming()}return true;
  }
  syncViewport();
- const w={...parts,sharpness,st,canvas,cameraMove,presentation,picking,working,
+ const w={...parts,sharpness,onReady,st,canvas,cameraMove,presentation,picking,working,
    setWorkActivity,resize,focusPose,applyFraming,tapGesture};
  return {
   ...picking,renderer,camera,scene,home,syncViewport,setTeaActive,setStitchActive,setChimeActive,
@@ -163,7 +163,7 @@ export function createWorld(canvas,{onPick,onError,quality='auto',sharpness=null
   ...mischiefApi(parts,canvas,camera,house,objects),
   ...canaryApi(parts.canary,canvas,camera,house),setVisit:parts.residents.setVisit,
   ...musicApi(parts.musicBoxes,canvas,camera),...answersApi(parts),
-  render(state,dt,selected){renderFrame(w,state,dt,selected)},
+  get warming(){return !(st.shown>1)},render(state,dt,selected){renderFrame(w,state,dt,selected)},
   dispose(){st.disposed=true;portraitCache.dispose();controls.dispose();
   controls.removeEventListener('start',cancelCameraMove);unbindPointers();parts.mirrors.dispose();
   parts.caustics.dispose();parts.contact.dispose();parts.lens.dispose();scene.environment?.dispose();

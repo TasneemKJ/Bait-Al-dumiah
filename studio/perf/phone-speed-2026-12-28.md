@@ -53,6 +53,21 @@ House by night was read while the Mac was busy: compare within the pair only. Al
 `studio/play/evidence/2026-12-28-lighter-phone/every-room-old-new.jpg`; the middle brightness of each moved by at most 4 of 255.
 A real iPhone: NOT ASSESSED.
 
+## Built after it: rows 4, 5 (the shaders) and 6
+**The first start.** With nothing stored, as after an install or an update, the title offered Play after 1.5 s and the page then stood still for 17 to 18 s: every shader was waited for inside one frame.
+Now they are built behind the opening page, a few at a time, and Play comes when the house is drawn (`src/render/warm-start.js`).
+
+| On this Mac, phone look | Before | After |
+|---|---|---|
+| First start: until the house can be played | about 19 s | 11.4 to 12.5 s |
+| First start: longest stop | 17 to 18 s, after Play was offered | 1.3 to 1.6 s, on the opening page; after Play at most 0.16 s |
+| Every later start | about 2.2 s | 1.8 to 2.1 s (one of four runs 5.2 s) |
+
+The stop that is left is the house itself being put together (about 1 s). Baking its light and shade into files could take about 0.4 s off: not built.
+**Memory.** The screen's own smoothing is off unless Low is chosen: about 43 MB at 2x, 100 MB at 3x (worked out, not read). Low chosen during play keeps the lens until the next start, so edges stay smooth.
+**The ceiling.** `studio/perf/ceilings.md`. Given the full look by mistake, a phone fails it (596 orders, the ceiling is 500).
+**The picture.** 13 phone views, day and night, against the version before: the same; the largest difference is 5 dots of 1.3 million in one view.
+
 ## Proposed, in this order
 | # | Change | Expected, by the numbers above | Risk |
 |---|---|---|---|

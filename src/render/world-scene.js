@@ -30,6 +30,7 @@ import {detail} from './visual-policy.js';
 import {createMirrors,handMarks} from './mirror.js';
 import {createCaustics} from './caustics.js';
 import {createLens} from './miniature-lens.js';
+import {warmStart} from './warm-start.js';
 import {warmStudio} from './warm-studio.js';
 import {createReflectionProbes} from './reflection-probe.js';
 import {reflectRooms,withoutRooms} from './reflection-room.js';
@@ -42,7 +43,9 @@ export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
 export const BACK_FROM=new T.Vector3(7,6,-6);
 export const KEY_FROM=KEY_AT.clone().add(new T.Vector3(-1,Math.SQRT2,1).normalize().multiplyScalar(30));
 function createRenderer(canvas,quality){
- const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
+ // The screen's own smoothing is only for Low, which draws straight to it; the lens smooths its own picture, and a
+ // second one that nothing used took some 100 MB on a 3x phone.
+ const renderer=new T.WebGLRenderer({canvas,antialias:quality==='low',alpha:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;
  renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;
@@ -102,7 +105,9 @@ export function buildScene(canvas,quality='auto'){
   prepare:reflectHouse,hidden:away});
  reflectHouse();scene.userData.probes=probes;
  const contact=createGroundContact({renderer,scene,house:house.root,hidden:away});
- return {lamps:lampShadows(residents.dolls.map(d=>d.root)),contact,probes,mirrors,caustics,renderer,scene,camera,lens,
+ const warm=warmStart({renderer,scene,camera,targets:()=>[quality==='low'?null:lens.target(),probes.target]});
+ return {warm,lamps:lampShadows(residents.dolls.map(d=>d.root)),
+  contact,probes,mirrors,caustics,renderer,scene,camera,lens,
    depthFog,controls,things,hemi,key,fill,house,residents,ghost,courtyard,lanterns,portraitCache,details,atmosphere,
    roomEffects,roomFrame,preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,canary,
    firstWeek,mischief,musicBoxes};

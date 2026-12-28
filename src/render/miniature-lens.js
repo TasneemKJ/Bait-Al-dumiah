@@ -57,6 +57,8 @@ export function createLens(renderer,scene,camera,paint={film:{value:0}}){
  };
  const drop=()=>{composer?.passes.forEach(p=>p.dispose());composer?.dispose();composer=null};
  return {
+  // The picture the house is drawn into, for warm-start.js.
+  target(){if(!composer)build();return composer.readBuffer},
   // `focus`: how far away the dolls stand; `soft`: how fast things blur behind them (0: all sharp).
   draw({on,focus=1,soft=0,glow:shine=true}){
    if(!on){if(composer)drop();renderer.render(scene,camera);return}

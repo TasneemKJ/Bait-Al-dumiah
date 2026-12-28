@@ -82,12 +82,14 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
 // The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
 // a thing, works at a table or chooses a place: then all is sharp.
 const DOLL_PLANE=.88,plane=new T.Vector3();
-function drawThroughLens({st,lens,camera,controls,house,working},state,dt){
+function drawThroughLens({st,renderer,lens,camera,controls,house,working},state,dt){
  const sharp=working()||st.lean||st.placement||st.homeStage,
    goal=sharp?0:st.focusedDoll?DEPTH.doll:st.focusedRoom?DEPTH.room:0;
  st.soft=st.reducedMotion?goal:T.MathUtils.damp(st.soft??0,goal,4,dt);
  plane.set(0,0,DOLL_PLANE);house.root.localToWorld(plane);plane.set(controls.target.x,controls.target.y,plane.z);
- lens.draw({on:state.settings.quality!=='low',glow:st.fine&&st.look==='full',soft:st.fine?st.soft:0,
+ st.smooth??=renderer.getContextAttributes().antialias;
+ // Low goes without the lens, but only where the screen smooths by itself: chosen in play, it does from the next start.
+ lens.draw({on:state.settings.quality!=='low'||!st.smooth,glow:st.fine&&st.look==='full',soft:st.fine?st.soft:0,
    focus:plane.sub(camera.position).dot(camera.getWorldDirection(viewDir))});
 }
 // A doll seen close who goes to another room takes the camera along, once she stands there.
@@ -96,12 +98,18 @@ export function followPortrait({st,scene,residents,cameraMove,focusPose}){
  const v=residents.dolls.find(d=>d.id===st.focusedDoll);if(v?.carry||v?.room===scene.userData.portraitRoom)return;
  scene.userData.portraitRoom=v?.room;cameraMove.moveTo(focusPose(),st.reducedMotion);
 }
+// The first frame puts everything in its place and asks for the shaders; the picture follows when they are ready.
+function opening({st,warm}){
+ if(st.warm===undefined)return 'first';if(!st.warm){if(!warm.ready())return 'wait';st.warm=true}return 'open';
+}
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,
    ghost,courtyard,lanterns,details,atmosphere,roomEffects,roomFrame,
    preview,restoration,objects,storyProps,teaTable,sewingPlay,moonChimes,decorSync,slots,
      cameraMove,working,setWorkActivity}=w;
- if(st.disposed||st.lost)return;st.reducedMotion=state.settings.reducedMotion;
+ if(st.disposed||st.lost)return;
+ const door=opening(w),first=door==='first';if(door==='wait')return;
+ st.reducedMotion=state.settings.reducedMotion;
  const work=state.activities.active;setWorkActivity(work?.id,work?.cups?.length<3?'near':work?.mode);
  st.stitchSections=st.stitchActive?(stitchStatus(state)?.sections??[]):[];
  // The camera is presentation, not time: a glide finishes even while a sheet pauses the game (round 7: a glide
@@ -125,7 +133,7 @@ export function renderFrame(w,state,dt,selected){
  const lampDip=revealLampJuice(st,canvas,state);
  applyLighting({renderer,scene,depthFog,hemi,key,fill,house,courtyard},{state,
    nightMix:st.nightMix,focusedRoom:st.focusedRoom,lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix,lampDip});
- w.probes.update({nightMix:st.nightMix,dt});
+ if(!first)w.probes.update({nightMix:st.nightMix,dt});
  st.homeMix=st.homeStage?1:state.settings.reducedMotion?0:Math.max(0,(st.homeMix??0)-dt/.7);
  details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
  atmosphere.update(state,st.nightMix,st.quality,homeRoomOf(w));
@@ -149,9 +157,16 @@ export function renderFrame(w,state,dt,selected){
  w.canary.update(state,state.settings.reducedMotion||state.paused);
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;
- updateAndClampPhonePan(w);w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
+ updateAndClampPhonePan(w);if(first){st.warm=false;w.warm.begin();return}
+ drawHouse(w,state,dt);
+}
+function drawHouse(w,state,dt){
+ const {st,renderer,camera,atmosphere}=w;
+ w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
   on:st.look==='full',light:st.nightMix+duskGlow(state.clock)});
  w.caustics.update({renderer,camera,time:st.reducedMotion?0:state.elapsed,
   on:state.settings.quality!=='low',night:st.nightMix});
  openFront(w,dt);st.wall=(st.wall??0)+dt;w.contact.update(state,st.wall);drawThroughLens(w,state,dt);
+ // Play is offered over a house that is drawn already: its shadows come with the second picture.
+ st.shown=(st.shown??0)+1;if(st.shown===2)w.onReady?.();
 }

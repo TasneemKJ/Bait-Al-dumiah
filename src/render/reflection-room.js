@@ -126,7 +126,7 @@ vec3 getIBLRadiance(const in vec3 viewDir,const in vec3 normal,const in float ro
  vec3 d=vec3(0.),glint=vec3(0.);
  for(int i=0;i<4;i++){float w=roomWeight(i,vRoomP.xy);if(w<.002)continue;
   vec4 seen=roomPicture(i,vRoomP,r,look*3.);d+=w*(seen.rgb-roomMean(i));
-  glint+=w*roomPicture(i,vRoomP,r,look*3.).a*seen.rgb/1.5;}
+  glint+=w*seen.a*seen.rgb/1.5;}
  vec3 lift=studio+uRoomTune.y*uRoomGain*envMapIntensity*d;
  return mix(studio,clamp(lift,studio*0.40,studio*2.50)+glint*uRoomGain*(uRoomTune.z>=0.?0.4:1.),shine);
 }

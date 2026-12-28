@@ -4,7 +4,10 @@
 
 - [x] Owner: "Bait is too slow on my phone do a study on performance": `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off.
 - [x] Owner, the same day: "Do" remove the freeze; a lighter look on phones (the middle picture); remember the sharpness that worked. Better: a pro starts light and adds, never full and removes; raw material: frame times and the programs built; right when the picture is the chosen one dot for dot and a slowed browser shows no stop. Attack: "phones that could carry the full look lose it": High in Settings brings it.
-- [ ] The rest of the same words, "Later: use less memory, start faster, and add a test that stops new effects from slowing the game again".
+- [x] The rest of the same words, "Later: use less memory, start faster, and add a test that stops new effects from slowing the game again": first start 19 s with a 17 s freeze to 12 s with none after Play; about 43 MB less at 2x; `studio/perf/ceilings.md`. Better: a pro counts, never times, in a test; raw material: each call that waits on the chip; right when the 13 views stay the same and a deliberate break fails. Attack: "Play comes later than before": yes, on a first start, but it answers when pressed.
+- [ ] Real iPhone: first start, frame time, heat. Needs the owner: the phone plugged in, unlocked, "Trust" tapped.
+- Told, not built: bake the house's light and shade into files, about 0.4 s off every start.
+- Retro. Slow: a backtick in a shader comment stopped the page and cost a round of 60 s waits; look at the page's errors before timing it. Dear: three tries at "few at a time" before asking which call waits; `getProgramInfoLog` named it at once. Lesson lives in: `tests/warm-start-2026-12-28.test.mjs`, `tests/helpers/counting-chip.mjs`, `studio/perf/ceilings.md`.
 
 ## Instancing — 2026-12-28
 The owner's words: "For bait, do instancing professionally /better".

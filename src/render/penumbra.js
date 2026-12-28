@@ -22,7 +22,8 @@ const f=n=>n.toFixed(4),vec=v=>`vec3(${v.map(f).join(',')})`;
 const PARS=`
 uniform vec4 nzBall[${COUNT+1}];
 float nzHeld=1.;
-#ifdef NZ_DOLL
+// Only the full look has it (soft-shadow.js, edge): the others do not carry its code.
+#if defined(NZ_DOLL)||!defined(SHADOWMAP_TYPE_PCF_SOFT)
 float nzLit(const in vec3 l,const in vec3 p,const in float size){return 1.;}
 #else
 float nzLit(const in vec3 l,const in vec3 p,const in float size){

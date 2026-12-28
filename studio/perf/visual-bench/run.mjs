@@ -15,7 +15,7 @@ const VIEWS=[['house-day',null,0,1],['kitchen-day','tea kitchen',0,1],['lina-day
  ...[['parlor','jasmine sitting room'],['studio','embroidery room'],['bedroom','moon bedroom']].flatMap(([k,w])=>[[k+'-day',w,0,1],[k+'-night',w,1,1]])];
 if(process.env.ONLY)VIEWS.splice(0,VIEWS.length,...VIEWS.filter(v=>v[0]===process.env.ONLY));
 import {execFileSync} from 'node:child_process';
-const then={},wasThen=f=>then[f]??=execFileSync('git',['-C',G,'show','main:src/render/'+f],{encoding:'utf8',maxBuffer:1e8});CUT.old=[]; // `old`: the render files as they are on main
+const then={},wasThen=f=>then[f]??=execFileSync('git',['-C',G,'show','main:'+path.posix.join('src/render',f)],{encoding:'utf8',maxBuffer:1e8});CUT.old=[];CUT['old-phone']=[];DENSITY['old-phone']=DENSITY.phone;QUALITY['old-phone']=QUALITY.phone; // `old`: the render files as they are on main
 const b=await webkit.launch();
 async function open(name){
  const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:DENSITY[name]??3,hasTouch:true,locale:'en-US'}),p=await c.newPage();p.errors=[];p.name=name;
@@ -24,6 +24,9 @@ async function open(name){
  await p.route('**/src/render/*.js',async r=>{const f=new URL(r.request().url()).pathname.split('/').pop();let t=name.startsWith('old')?wasThen(f):fs.readFileSync(G+'src/render/'+f,'utf8');
   todo.forEach(([file,from,to],i)=>{if(file!==f)return;const n=t.replace(from,to);if(n===t)bad=name+': nothing cut in '+f+' '+from;t=n;done.add(i)});
   await r.fulfill({body:t,contentType:'text/javascript; charset=utf-8'})});
+ // The old picture needs the old start too: since 28 December the page waits for the house to say that it is ready.
+ if(name.startsWith('old'))await p.route(/\/src\/(main|app-loop)\.js/,r=>r.fulfill({contentType:'text/javascript; charset=utf-8',
+  body:wasThen('../'+new URL(r.request().url()).pathname.split('/').pop())}));
  await p.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__halt?(window.__wait=f,0):raf(f);
   window.__run=()=>{window.__halt=false;const f=window.__wait;window.__wait=null;if(f)raf(f)};
   let s=11;Math.random=()=>(s=s*16807%2147483647)/2147483647});

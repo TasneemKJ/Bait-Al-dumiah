@@ -116,7 +116,7 @@ export function createReflectionProbes({renderer,scene,house,windows,hidden,prep
    ROOM_UNIFORMS.uRoomNight.value=both?nightMix:captured[1]?1:0;
    ROOM_UNIFORMS.uRoomOn.value=captured[0]||captured[1]?1:0;
   },
-  get captured(){return [...captured]},
+  get captured(){return [...captured]},target:cube,
   dispose:()=>kit.dispose(),
  };
 }
