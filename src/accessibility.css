@@ -13,3 +13,6 @@
    is scaled, so card anchors, safe areas and 44px targets keep their places. */
 .large-text :is(.objective p,.objective-head,#objective-action span,.house-status strong,.house-status span,.ribbon-copy,.held-item>span:last-child){zoom:1.15}
 .large-text .scene-response{font-size:14px}
+
+/* The three work tables too: only the writing grows, so the strips, the buttons and the table keep their places. */
+.large-text :is(.tea-progress,.tea-work-copy,.tea-exit>span,.stitch-progress,.stitch-work-copy,.stitch-exit>span,.chime-progress,.chime-work-strip>div,.chime-exit>span){zoom:1.25}
