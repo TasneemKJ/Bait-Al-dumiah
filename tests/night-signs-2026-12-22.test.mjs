@@ -46,5 +46,5 @@ test('the room of the trail shows its three hiding places alike, never which one
  const {markedPlaces}=await import('../src/render/mischief.js');
  for(let n=2;n<8;n++){const m=missing(nightOf(n,n+3)),ids=markedPlaces(m);assert.equal(ids.length,3);
   assert.ok(ids.includes(m.spot));assert.ok(ids.every(id=>MISCHIEF_SPOTS.find(p=>p.id===id).room===m.room))}
- assert.deepEqual(markedPlaces(missing(nightOf(1,2))),[],'the taught night has its glint');
+ assert.deepEqual(markedPlaces(missing(nightOf(1,2))),['kettle'],'the taught night shows one hand, on the place');
 });

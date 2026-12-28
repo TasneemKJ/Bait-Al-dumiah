@@ -70,3 +70,7 @@ test('the card names a thing inside its sentence with a small letter',()=>{
  const s=sim.createState();s.story.chapter=2;s.story.step=0;const t=k=>strings.en[k]??k;
  const {label}=storyObjective(s,t,'kitchen');assert.match(label,/little water basin/);assert.doesNotMatch(label,/ The /);
 });
+test('the first night teaches the hand the later nights use: one floury handprint, on the place the prints stop under',()=>{
+ const taught=sim.missing(night());assert.deepEqual(nightArt.markedPlaces(taught),['kettle']);
+ const later=sim.missing(night(1));assert.equal(nightArt.markedPlaces(later).length,3,'later nights still show where, never which');
+});

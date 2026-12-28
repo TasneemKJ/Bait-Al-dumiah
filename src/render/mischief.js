@@ -91,7 +91,9 @@ function createSigns(root){
 
 // The visitor's hands are as floury as its feet: in the room of the trail each hiding place carries one small
 // handprint, all three alike. They show what can be searched, never which one holds the thing.
-export const markedPlaces=m=>m&&!m.glint?MISCHIEF_SPOTS.filter(p=>p.room===m.room).map(p=>p.id):[];
+// The taught night shows the same hand once, on the thing's own place: three of three strangers found the spoon by
+// luck, since the prints end on the floor and point to nothing (2026-12-28).
+export const markedPlaces=m=>!m?[]:m.glint?[m.spot]:MISCHIEF_SPOTS.filter(p=>p.room===m.room).map(p=>p.id);
 function createHands(root,point){
  const hands=[0,1,2].map(()=>handprint(root));
  return m=>{const ids=markedPlaces(m);

@@ -9,6 +9,7 @@ The owner's words: "make bait al dumia ready to sell, do studies before doing/ch
 - [x] Step 2b, the same three buyers again on `c8fba80`: 3 of 3 found the spoon after one wrong touch (before: 1 of 3, who did not know it), and none names the night as the moment to stop. Their words: `studio/play/2026-12-28-said-second.md`; frames: `studio/play/evidence/2026-12-28-buyers/second-round-night.jpg`. The game stood still while they thought, which it did not the first time, so the night was also kinder.
   - Their frames showed what the tests had not: "touch the little visitor" still came during the search. Repaired; the test now plays the game's own events.
   - "Look above it" gave the place away to all three; the line is now "Not in the oven." (the study's own rule, written before the round).
+  - With the short line three new strangers found it too, and all three called it luck: "the footprints run along the floor and point to no object". So the kettle now carries the visitor's floury hand, the sign the later nights use.
 - [ ] Step 3, one new puzzle as good as the flower tune, rough, five blind players; stop if it cannot be made. The idea goes to the owner before it is built.
 - [ ] Step 4, how people find the game (251 page views in four weeks). Drafts only; the store is the owner's.
 - [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
