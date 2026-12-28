@@ -83,7 +83,7 @@ export function installDebug(app){
  const mark=()=>{globalThis.ownMark=(globalThis.ownMark??0)+1};let settled=0;
  const ray=new T.Raycaster(),V=new T.Vector3(),plane=new T.Plane();
  const canvas=()=>app.world.renderer.domElement,rtl=()=>app.state.settings.locale==='ar',w=()=>WORDS[rtl()?'ar':'en'];
- const here=()=>b&&app.host.dataset.focusRoom==='parlor'&&!app.panelOpen&&!app.manualPause;
+ const here=()=>b&&app.host.dataset.focusRoom==='parlor'&&!app.panelOpen&&!app.manualPause&&!app.storyUI?.selected;
  const aim=(x,y)=>{const r=canvas().getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),app.world.camera);return ray};
  const screen=(x,y,z)=>{const r=canvas().getBoundingClientRect();V.set(R.x+x,R.y+y,z);b.house.localToWorld(V).project(app.world.camera);return [r.left+(V.x+1)/2*r.width,r.top+(1-V.y)/2*r.height]};
  const sound=k=>app.audio?.effect?.(k),knock=v=>app.audio?.introCue?.({kind:'wood',volume:v});
