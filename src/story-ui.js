@@ -21,7 +21,7 @@ export function storyObjective(s,t,focusedRoom=null){
   const place=!n&&placeFirst(s),known=place?'go':!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
   // The folded tag follows the question: «which thread?» stood there long after the colour was known.
   const tag=`${id}-short-${known}`,own=t(tag);
-  return {copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
+  return {goes:Boolean(place),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
    label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}}

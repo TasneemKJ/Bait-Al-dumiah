@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey,createHoldPour} from '../src/tea-ui.js';
-import {shortOf} from '../src/tea-view.js';import {stepTea} from '../src/sim-tea.js';
+import {shortOf} from '../src/tea-view.js';import {opensFirst} from '../src/objective-ui.js';import {stepTea} from '../src/sim-tea.js';
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
@@ -224,7 +224,8 @@ test('round 31: first where to go, then the riddle, and a wrong tune says its fl
   const s=sim.createState(),t=k=>translate(l,k),card=()=>storyObjective(s,t);s.cares=1;s.story.chapter=1;s.story.step=2;
   assert.equal(card().copy,t('story-lost-song-2-go'));assert.doesNotMatch(card().copy,/[؟?]/,'an order alone');
   assert.match(card().folded,/سامي|Sami/,'folded, it keeps the place');assert.equal(card().value,'prop:sewing-machine');
-  assert.equal(sim.lookAtSign(s,'prop:sewing-machine'),true);assert.equal(card().copy,t('story-lost-song-2-ask'));
+  assert.equal(opensFirst(card()),false,'round 37: it names a place, so a touch goes there');
+  assert.equal(sim.lookAtSign(s,'prop:sewing-machine'),true);assert.equal(opensFirst(card()),true,'a question opens');assert.equal(card().copy,t('story-lost-song-2-ask'));
   assert.equal(card().action,'story-help');assert.deepEqual(sim.restore(JSON.stringify(s)).story.seen,['sewing-machine']);
   assert.equal(sim.interactStory(s,'prop:sewing-machine','play').message,'story-lost-song-wrong-look');
   for(const k of ['flower-string','flower-cloth'])sim.lookAtSign(s,'prop:'+k);

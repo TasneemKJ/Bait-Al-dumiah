@@ -23,6 +23,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 34: the little fountain, touched for the lost key, answered as a locked music box (a fault of round 28). It has its own touch now: a ring on the water, and while the key is lost, a word that it is not there. By day no music box catches a touch on the whole house.
 - [x] Round 35: «hear the tune» was read as the right tune, and the verdict fell as the button was pressed. It says «try your tune» now, the beads come forward note by note, the verdict waits for the last, and it names the string and the cloth. The locked music box no longer speaks of daytime.
 - [x] Round 36: the tea. The line to fill to is the only gold on a cup (rim and handle were gold too); each short pour is answered by how far the cup has come; the mark that vanished in a second is gone when the tea is on its way to Lina.
+- [x] Round 37: the folded paper «to Sami's machine» goes to the machine at the first touch; before, it only opened itself and the player walked there by hand.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

@@ -41,6 +41,8 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   fold it, only the player's own touch on it does.
 <!-- check: src/quiet-hud.js :: held=first||busy;opening=first; -->
 <!-- check: src/quiet-hud.js :: export const PAPER=Object.freeze({min:5,max:11,idle:25,hush:3.5}); -->
+- A folded paper that names a place («to Sami's machine») goes there at the first touch; one that asks a question opens (2026-12-28).
+<!-- check: src/objective-ui.js :: export const opensFirst=({folded,goes})=>Boolean(folded)&&!goes; -->
 - **The first question** (2026-12-28) is one question. It stays up like the first goal until something is looked at or a hint is asked
   for; its button shows Noor's bear, and on the whole house Noor's name stands over her head, in her own room.
 <!-- check: src/story-ui.js ::    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}} -->

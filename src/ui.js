@@ -4,7 +4,7 @@ import {createUIEvents} from './ui-events.js';
 import {shellMarkup,button} from './shell-markup.js';
 import {setDock,prependNotice,wireSheet,focusOrigin,restoreFocus,applyDocumentState,syncHud,syncClue,
   createToaster,focusActivityControl,createPaper} from './hud-sync.js';
-import {nextStep} from './objective-ui.js';
+import {nextStep,opensFirst} from './objective-ui.js';
 import {sheetMarkup} from './panels-ui.js';
 import {createPlacementFlow} from './placement-flow.js';
 import {objectInfo} from './object-ui.js';
@@ -43,8 +43,7 @@ export function createUI(host,getState,dispatch){
  function setTools(expanded){toolsExpanded=expanded;setDock(host,expanded);dispatch('tools-state',expanded)}
  function setClue(expanded){const read=syncClue(host,t,expanded,readClue);
   if(read===null)return;clueExpanded=expanded;readClue=read}
- // A folded question opens on touch; its help keeps it open. Every other suggestion folds the card and goes.
- function unfoldQuestion(){const asks=Boolean(nextStep(getState(),t,n,host.dataset.focusRoom).folded),was=clueExpanded;
+ function unfoldQuestion(){const asks=opensFirst(nextStep(getState(),t,n,host.dataset.focusRoom)),was=clueExpanded;
   paper.turn(asks);tick();return asks&&!was}
  const unbindEvents=createUIEvents(host,{dispatch,open,close,renderPanel,panelOpen:()=>Boolean(panel),
   toggleTools:()=>setTools(!toolsExpanded),toggleClue:()=>paper.turn(!clueExpanded),unfoldQuestion,

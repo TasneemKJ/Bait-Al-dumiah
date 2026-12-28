@@ -13,6 +13,9 @@ function wishStep(s,t,wish){const action=wishFor(s,wish.id);
  return {copy:t(wishKey(wish.id,action)),label:t(action),ico:actionIcon[action],
   action:'care',value:{id:wish.id,action}}}
 // One suggested next step: wishes, first keepsake, rewards to collect, then the night's whisper.
+// A folded question opens on touch; its help keeps it open. Every other suggestion folds the card and goes, and so
+// does a paper that names a place: «to Sami's machine» only opened itself (blind play, 2026-12-28).
+export const opensFirst=({folded,goes})=>Boolean(folded)&&!goes;
 export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  const wish=DOLLS.find(d=>!wishGranted(s,d.id));
  // A new house starts with the wish the intro just named (Lina's tea): one tap pays, then the story leads.
