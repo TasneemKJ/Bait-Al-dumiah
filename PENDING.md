@@ -207,3 +207,9 @@
 - [ ] Told to the owner, not built: the lamps cast no shadow, so at night light lies under the table; the sun patches on the floor do not come from the side the sun is on.
 - [ ] Told to the owner, not built: cup rims with small gaps and a pale flat patch on the teapot in the tea scene (named in every run).
 - [ ] Told to the owner, not built: the night is a flat blue and the lamps light little around them; the flour footprints look like stickers. Named by the judge in all three of today's looks.
+
+- [x] 2026-12-28 (owner: "Publish to test flight") 1.4.5 (22) uploaded from 5dff534 to TestFlight, internal group "Tas team" only: VALID, IN_BETA_TESTING, expires 27 March 2027. Not submitted for review; the store page is unchanged.
+  - Checked: 1,237 game tests, 31 iPhone tests (5 store-picture tests skipped), a house from the live version opens with its day, buttons and bonds, the built game looked at in Arabic, English and on iPad.
+  - NOT ASSESSED: a real iPhone (speed, heat, Low Power Mode). Needs the owner: play it for ten minutes, one of them in Low Power Mode.
+  - Retro: slow = the one simulator was in use by another session, nine minutes of waiting; cost = one iPhone run repeated after a stuck simulated purchase. The upload script refuses untracked play logs: they were left out of that one check after
+    comparing the build's inputs with the commit. Lesson for ios/RELEASE.md (its worktree step disagrees with RULES W3): told to the owner, not changed.
