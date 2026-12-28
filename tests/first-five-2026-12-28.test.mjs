@@ -3,7 +3,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey} from '../src/tea-ui.js';
-import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {textureCanvas} from './helpers/render-node.mjs';
+import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
+import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
  return {s,cups:s.activities.active.cups,v,get:(i,n)=>v.root.getObjectByName('tea-cup-'+i).getObjectByName(n)}}
@@ -75,4 +76,24 @@ test('round 22: words that came while something covered them are shown after it,
  q.tick(20.2,{text:'two',busy:true});q.tick(24,{text:'two',busy:true});
  q.away(24.1);assert.equal(q.tick(24.2,{text:'two'}).paper,true,'the touch that closed the close look folded the new line');
  assert.equal(q.tick(28,{text:'two'}).paper,true);
+});
+
+// Round 23. Four of five got lost at the thread board: the clue was found, and nothing at the board said so.
+const looked=(...ids)=>{const s=sim.createState();s.wishes.push('lina');s.cares=1;for(const id of ids)assert.ok(sim.lookAtSign(s,'prop:'+id));return s};
+const ribbon=(s,key,locale)=>storyMarkup(s,{t:k=>translate(locale,k),object:objectInfo(s,key),held:null,action:null,feedback:null});
+test('round 23: a sign looked at asks the next question where the player stands, not only back in the house',()=>{
+ for(const locale of ['ar','en']){const s=looked('noor-bear'),t=k=>translate(locale,k);
+  assert.ok(ribbon(s,'prop:noor-bear',locale).includes(t('story-mended-friend-0-seen-noor-bear')));
+  sim.lookAtSign(s,'prop:thread-board');
+  assert.ok(ribbon(s,'prop:thread-board',locale).includes(t('story-mended-friend-0-seen-both')))}
+});
+test('round 23: a sign that says nothing yet, or no longer, keeps its paper to its name',()=>{
+ const s=looked('noor-bear');assert.equal(signAsks(s,'prop:flower-string'),false);assert.equal(signAsks(s,'prop:thread-board'),false);
+ assert.equal(signAsks(s,null),false);s.story.step=1;assert.equal(signAsks(s,'prop:noor-bear'),false);
+});
+test('round 23: the folded tag asks what is open now',()=>{
+ for(const locale of ['ar','en']){const t=k=>translate(locale,k),tag=(...ids)=>storyObjective(looked(...ids),t).folded;
+  const tags=[tag(),tag('noor-bear'),tag('noor-bear','thread-board')];
+  assert.equal(new Set(tags).size,3,tags.join(' / '));for(const x of tags)assert.ok(!x.startsWith('story-'),x);
+  assert.equal(tag('thread-board'),tag())}
 });

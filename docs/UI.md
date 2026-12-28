@@ -76,6 +76,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   drops on a target; a wrong target leaves it in the hand.
 - The first touch looks close: the thing fills over half the width of a phone, between the card and the paper; letting
   it go glides back (`src/render/lean-camera.js`). A sign has no button: looking is the act.
+- **A sign asks on the spot** (2026-12-28): after a moment to look (1.6 s) its paper shows the question that is open now, the same line
+  the house's card will show; a second touch brings it at once. The folded tag asks that question too, never the one already answered.
+<!-- check: src/story-ui.js ::  return !storyPointing(s)&&storySigns(s).includes(id)&&Boolean(s.story.seen?.includes(id))}; -->
 <!-- check: src/render/lean-camera.js :: export const LEAN_FILL=.58; -->
 - The ribbon keeps one place at the bottom, and a message stands on the highest paper, never over it
   (`liftMessages`, `src/story-ui.js`).

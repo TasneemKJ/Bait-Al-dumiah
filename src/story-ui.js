@@ -5,6 +5,10 @@ import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {createCarryGesture} from './carry-gesture.js';
 
+// A sign just looked at asks the next question on its own paper, after a moment to look (blind play, 2026-12-28: four
+// of five stood at the thread board with the clue found, and only the house, behind the close look, had moved on).
+export const signAsks=(s,key)=>{const id=String(key??'').slice(5);
+ return !storyPointing(s)&&storySigns(s).includes(id)&&Boolean(s.story.seen?.includes(id))};
 export function storyObjective(s,t,focusedRoom=null){
  const status=storyStatus(s);if(status.finished)return null;
  const prop=INTERACTIVE_PROPS.find(p=>p.id===status.next.object);
@@ -14,7 +18,9 @@ export function storyObjective(s,t,focusedRoom=null){
   const signs=storySigns(s),seen=signs.filter(k=>s.story.seen?.includes(k)),
    told=n&&(storyPointing(s)||!seen.includes(signs[n-1]));
   const known=!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
-  return {copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:t(`${id}-short`),
+  // The folded tag follows the question: «which thread?» stood there long after the colour was known.
+  const tag=`${id}-short-${known}`,own=t(tag);
+  return {copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
    label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false}}
  const arrived=focusedRoom===prop.room;
@@ -64,6 +70,7 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
   feedback={...feedback,message:'storyNotHere'};
  const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
+ const asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
    icon('check'):''}<span>${t(feedback.message)}</span>${feedback.reward?
@@ -77,8 +84,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
     aria-hidden="true">${icon(object.icon)}</span><div
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
          t(prompt&&storyPicks(s).play?'object-tune':object.title)}</h2><p
-    ${feedback?'class="ribbon-feedback" role="status"':''}>${feedback?
-      t(feedback.message):prompt?t('storyPick-'+object.id):object.sign?'':
+    ${feedback?'class="ribbon-feedback" role="status"':asks?'class="sign-asks" role="status"':''}>${feedback?
+      t(feedback.message):prompt?t('storyPick-'+object.id):asks?storyObjective(s,raw).copy:object.sign?'':
       t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"
       data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
     'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"
@@ -128,6 +135,9 @@ function syncTargetDir(root,host,st,project,pointing=true){
  if(dir)root.dataset.targetDir=dir;else delete root.dataset.targetDir;
 }
 
+// Touched again, the sign asks at once.
+function askAgain(root){const line=root.querySelector('.sign-asks');if(!line)return;
+ line.classList.remove('asked');void line.offsetWidth;line.classList.add('asked')}
 export function createStoryUI(host,getState,dispatch,project=()=>null){
  const root=document.createElement('section');root.className='story-playfield';
  const ghost=document.createElement('div');ghost.className='carry-ghost';
@@ -151,7 +161,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   host.dataset.objectSelected=selected??'';
   const action=sceneObjectAction(s,selected),object=current(),held=STORY_ITEMS.find(i=>i.id===status.held);
   const next=JSON.stringify([s.settings.locale,selected,status.index,status.step,held?.id,
-    action?.disabled,object?.active,object?.rotation,object?.tendedDay,feedback]);
+    action?.disabled,signAsks(s,selected),s.story.help,object?.active,object?.rotation,object?.tendedDay,feedback]);
   if(signature===next){placeRibbon();return}
   // A state change cannot leave a stale item image being dragged after use/reset.
   if(drag.active)cancelDrag();
@@ -183,6 +193,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   else document.querySelector('#world')?.focus({preventScroll:true})}},
   respond(message,complete=false,reward=0){feedback=message?{message,complete,reward}:null;update()},
   get feedback(){return feedback},
+  get asking(){return signAsks(getState(),selected)},ask(){askAgain(root)},
   update,cancelDrag,layout:placeRibbon,
   dispose(){cancelDrag();root.remove();ghost.remove()},
  };

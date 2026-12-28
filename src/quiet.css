@@ -59,6 +59,10 @@
 #app #ui .object-ribbon .ribbon-copy h2{font-size:18px}
 #app #ui .object-ribbon .ribbon-copy p{font-size:15px;line-height:1.55;max-width:none}
 #app #ui .object-ribbon .ribbon-copy p:empty{display:none}
+/* The sign is looked at first; then its paper asks (2026-12-28). A second touch asks at once. */
+#app #ui .ribbon-copy .sign-asks{display:block;animation:sign-asks .5s ease 1.6s both}
+#app #ui .ribbon-copy .sign-asks.asked{animation:sign-asks .25s ease both}
+@keyframes sign-asks{from{opacity:0}to{opacity:1}}
 #app #ui .object-ribbon .scene-primary{font-size:15px;max-width:none}
 /* An emptied message leaves at once: a blank slip of paper must never linger. */
 #app #toast:empty{display:none}
