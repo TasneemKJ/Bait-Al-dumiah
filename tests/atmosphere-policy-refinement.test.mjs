@@ -14,7 +14,7 @@ test('portrait whole-house framing keeps the miniature large enough to read',asy
 
 test('night lighting deepens exterior contrast while keeping rooms warm',()=>{
  const night=lighting(1);
- assert.ok(night.ambient<=.50,`ambient ${night.ambient}`);
+ assert.ok(night.ambient+night.room<=.50,`ambient ${night.ambient} and room ${night.room}`);
  assert.ok(night.key<=.50,`key ${night.key}`);
  assert.ok(night.lamps>=8.1 && night.lamps<=8.8,`lamps ${night.lamps}`);
  assert.ok(night.exposure<=1.05,`exposure ${night.exposure}`);

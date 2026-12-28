@@ -19,9 +19,12 @@ const html=await readFile(path.join(root,'index.html'),'utf8');
 const styles=[...html.matchAll(/<link rel="stylesheet" href="\.\/(src\/[^"]+\.css)">/g)].map(m=>m[1]);
 const noSeam={name:'no-debug-seam',setup(b){b.onLoad({filter:/[\\/]src[\\/]debug-seam\.js$/},
  ()=>({contents:'export function installDebug(){}',loader:'js'}))}};
+// three.js itself and its orbit controls stay beside the game; every other add-on it uses (the lens) goes into game.js.
+const besideThree={name:'three-beside',setup(b){b.onResolve({filter:/^three(\/addons\/controls\/.*)?$/},
+ a=>({path:a.path,external:true}))}};
 const common={bundle:true,minify:true,legalComments:'none',logLevel:'warning',target:['safari15','chrome100']};
 await build({...common,entryPoints:[path.join(root,'src/main.js')],outfile:path.join(out,'game.js'),format:'esm',
- external:['three','three/addons/*'],plugins:debug?[]:[noSeam]});
+ plugins:debug?[besideThree]:[besideThree,noSeam]});
 await build({...common,stdin:{contents:styles.map(s=>`@import "./${s}";`).join('\n'),resolveDir:root,loader:'css'},
  outfile:path.join(out,'game.css')});
 let page=html;for(const s of styles)page=page.replace(`<link rel="stylesheet" href="./${s}">`,'');

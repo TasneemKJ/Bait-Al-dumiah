@@ -1,6 +1,6 @@
 # Bait Al-dumiah motion bible
 Status: draft v1.1 · 2026-12-19 · owner-approved unlock over v1 (2026-11-29)
-Locked: v1.1 · 2026-12-19 · changes need the owner
+Locked: v1.4 · 2026-12-27 · changes need the owner
 
 How the camera moves, how a gesture feels under the finger, and how reduced motion is decided and applied. Every
 concrete value names the file and the constant or function it comes from. Hidden `check:` tags hold exact text in
@@ -28,6 +28,8 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
 <!-- check: src/render/camera-motion.js :: export const ROOM_RESPONSE=.45; -->
 - **Work cameras** for tea, sewing and chimes are fixed framings (`teaFraming`, `stitchFraming`, `chimeFraming`);
   entering or leaving a ritual cuts to them and locks orbiting (`applyWorkActivity`, `src/render/world-work.js`).
+  The bear's seam has a nearer one (2026-12-28): only its hoop and the red spool, set beside it, so the line is long enough for a finger.
+<!-- check: src/render/stitch-camera.js :: export const MEND_VIEW=Object.freeze({width:1.24,x:.10,spool:[.50,0,.39]}); -->
 - **Portrait framing** for a selected doll keeps her inside the free playfield, not the whole screen
   (`src/render/doll-camera.js`).
 - **Intro camera**: four keys (low and far, the whole house, the upper rooms, the kitchen as play frames it) along
@@ -36,6 +38,14 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
   the finger's spin (`src/intro-ui.js`).
 <!-- check: src/render/intro-camera.js :: export const SETTLE_RESPONSE=2,SKIP_RESPONSE=.9; -->
 - Keyboard: arrows turn 0.09 rad, `+` and `-` zoom, `H` resets (`src/app-loop.js`).
+
+- **Looking close** (2026-12-22): a chosen thing fills the picture (`leanFraming`), and for a thing on the back wall the
+  front of the house opens: the near plane slides past the front drape and pillar and back (`openNear`, damped at 5; at
+  once under reduced motion).
+<!-- check: src/render/lean-camera.js :: export const OPEN_ROOM=1.35; -->
+- **Sewing:** the roof edge steps out of the view the same way while the cloth is on the table.
+- **Placing:** the floor of the open room fills the width (`floorFraming`); at once under reduced motion.
+<!-- check: src/render/lean-camera.js :: export const FLOOR=[4.3,2.2,1]; -->
 
 ## 3. Gesture feel
 - **A tap** is a primary pointer that moved no more than 12 px ("a fingertip on a phone wobbles more than 7px in an
@@ -52,6 +62,22 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
   Taptic tap, unless haptics are off in Settings (`pressFeedback`, `src/app-touch.js`).
 <!-- check: src/app-touch.js ::   try{globalThis.webkit?.messageHandlers?.app?.postMessage?.({type:'haptic',style:'light'})}catch{/* web */} -->
 - Key ring and bell buttons press down with a 0.08 s transform (`src/hud.css`).
+
+## 3b. A touched thing (2026-12-24)
+- A small thing that belongs to no story (yarn basket, thread jars, hoop, flowers, lavender) rocks once about its foot or
+  its nail and comes to rest in 1.1 s; the first swing is the largest. A light one hops a little, so it is seen on a phone.
+  Its sound is its own. A closed music box rattles. Reduced motion: the sound alone.
+<!-- check: src/render/house-things.js :: export const NUDGE=Object.freeze({seconds:1.1,rate:15,decay:4.2,delay:.07}); -->
+- The teapot stands on the table until a hand holds it: up in 0.11 s, down in 0.22 s.
+<!-- check: src/render/tea-table.js :: export const POT_REST=Object.freeze({x:0,y:.13,back:-.17,seconds:.22}); -->
+
+## 3c. A doll in the hand (2026-12-27)
+- A finger that goes down on a doll and moves more than 12 px lifts her; less than that is still a tap and picks her. The
+  camera holds still while she is touched (`dollCarry`, `src/render/world-pointers.js`). A second finger does not lift.
+<!-- check: src/render/world-pointers.js :: const PICK_UP=12; -->
+- Let go over a room, she lives there from then on, the same as choosing it in her sheet, which stays the way in for
+  VoiceOver and keyboards. Let go anywhere else, on the rain night, or when the touch is broken off, she goes back.
+- How she swings is ANIMATION.md §3b. Reduced motion: no swing, no glide.
 
 ## 4. Reduced motion: how it is decided
 - One saved setting, `settings.reducedMotion`, default false (`src/sim-state.js`), toggled in Settings as "Reduced
@@ -77,7 +103,9 @@ Branches on the setting (held or instant under reduced motion):
   (`src/render/dolls.js`, `src/render/doll-acting.js`); the return wave is skipped (`src/cmd-home.js`).
 - Visitor, canary, music boxes, moon chimes, story props, mischief, placed keepsakes, room veils, kettle steam, tea
   steam, comfort hearts, sleep crescent, curtains, hearth flames, dust (hidden), moths (hidden), rain (shown still),
-  window caustic (off), passing shadow (off), fountain ripple (still), door glow (held), tea ripple, sewing bead.
+  window caustic (off), passing shadow (off), fountain ripple (still), the net of light in the basin (still), door glow (held), tea ripple, sewing bead.
+- **The fountain, touched** (2026-12-28): one ring runs to the rim in 1.6 s; under reduced motion it stands and fades.
+<!-- check: src/render/levantine-setting.js :: export const STIR=1.6; -->
 - Idle life: no visits under reduced motion (`src/idle-life.js`).
 - Intro and film: a still version (captions without lift, held frames) (`src/intro-ui.js`, `src/film-ui.js`); the
   intro score still plays ("Reduced motion does not mute it", `src/intro-sound.js`).
@@ -129,6 +157,10 @@ motion on in Settings.
   one frame per shot (`still:settings.reducedMotion`, `src/film-ui.js`), which agrees.
 
 ## Changelog
+- v1.5 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a nearer view of the bear's seam (§2).
+- v1.4 · 2026-12-27: the owner asked for dolls that swing when dragged (§3c).
+- v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touched thing, and the pot at rest (§3b).
 - v1.1 · 2026-12-19: owner-approved unlock; bounded horizontal room pan on narrow phone viewports (< 700 px) and subtle warm lamp/curtain ambient pulse on the Home title when reduced motion is off.
 - 2026-12-19 (owner-approved juice pass): tactile stitch/pin snap (`1.08 -> 1.0` back-out, `stitchSnapScale` in `src/render/sewing-play.js`), subtle eerie lamp-dip + `1.5 px` damped tremor on story reveals (`revealLampDip`, `revealTremorPx` in `src/render/world-lighting.js` / `src/render/world-frame.js`), and weighted panel settle easing (`src/sheet-settle.js`), all gated to zero/rest under `reducedMotion`.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); looking close and the opening front (§2).

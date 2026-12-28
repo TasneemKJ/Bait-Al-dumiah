@@ -2,10 +2,13 @@ import {ACTIVITIES,ROOMS,ACTIVITY_THRESHOLDS,ACTIVITY_COOLDOWN,ACTIVITY_DAILY_CA
 import {activityLevel,activityReward,activityRewardReady,restorationReady,canAfford,
   physicalActivity} from './simulation.js';
 import {icon} from './icons.js';
+import {buttonsWord} from './i18n.js';
+
+const unit=(s,count)=>buttonsWord(s.settings.locale,count);
 
 function rewardNote(s,a,t,n){const ready=activityRewardReady(s,a.id),
   capped=s.activities.completed[a.id]>=ACTIVITY_DAILY_CAP;
-return ready?'+'+n(activityReward(s,a.id))+' '+t('buttons'):capped?
+return ready?'+'+n(activityReward(s,a.id))+' '+unit(s,activityReward(s,a.id)):capped?
   t('activityCap'):t('activityCooldown').replace('{x}',n(Math.max(0,
   Math.ceil(ACTIVITY_COOLDOWN-(s.elapsed-s.activities.lastReward[a.id])))))}
 export function updateActivityStatus(host,s,t,n){
@@ -18,7 +21,7 @@ export function updateActivityStatus(host,s,t,n){
  }
  const earning=host.querySelector('.ritual-earning'),id=s.activities.active?.id;
  if(earning&&id)earning.textContent=activityRewardReady(s,id)?'+'+n(activityReward(s,
-   id))+' '+t('buttons'):t('practiceLabel');
+   id))+' '+unit(s,activityReward(s,id)):t('practiceLabel');
 }
 
 export function activityMarkup(s,t,n,button,result){
@@ -26,7 +29,8 @@ export function activityMarkup(s,t,n,button,result){
  if(physicalActivity(s))return '';
  const outcome=result?.complete?
    `<div class="ritual-result" role="status">${icon('check')}<h3>${t('activityFinished')}</h3><p>${result.practice?
-   t('activityPractice'):t('activityReward')+' +'+n(result.reward+result.bonus)+' '+t('buttons')}</p
+   t('activityPractice'):t('activityReward')+' +'+
+     n(result.reward+result.bonus)+' '+unit(s,result.reward+result.bonus)}</p
      >${button('begin-activity',t('activityAgain'),'play',
    `data-id="${result.id}" class="primary"`)}</div>`:'';
  return `<h2 id="sheet-title">${t('activities')}</h2><p class="sheet-intro">${t('activitiesIntro')}</p>${outcome}
@@ -57,7 +61,7 @@ export function activityMarkup(s,t,n,button,result){
     >${t('activity-'+next.activity)} · ${t('masteryLabel')}
     ${n(s.activities.mastery[next.activity])}/${n(next.required)}</p
       >${button('restore-room',
-    t('restoreAction')+' · '+n(next.cost)+' '+t('buttons'),'home',
+    t('restoreAction')+' · '+n(next.cost)+' '+unit(s,next.cost),'home',
       `data-id="${r.id}" class="primary" ${next.ready&&canAfford(s,next.cost)?
         '':'disabled'}`)}`}</article>`}).join('')}</div>`;
 }

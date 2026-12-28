@@ -3,11 +3,13 @@ import * as T from 'three';
 import {ROOMS,STITCH_TABLE} from '../content.js';
 import {stitchStatus} from '../simulation.js';
 import {mat,palette as P,texture,batch} from './primitives.js';
+import {buildMendedBear} from './story-props.js';
+import {MEND_VIEW} from './stitch-camera.js';
 
 const silver=new T.MeshStandardMaterial({color:0xa9b6b5,metalness:.45,roughness:.32});
 function mesh(parent,geometry,material,position=[0,0,0],name=''){
  const o=new T.Mesh(geometry,material);o.position.fromArray(position);o.name=name;
- o.castShadow=false;o.receiveShadow=true;parent.add(o);return o;
+ o.castShadow=!(material.transparent||material.isMeshBasicMaterial);o.receiveShadow=true;parent.add(o);return o;
 }
 function group(parent,name){const o=new T.Group();o.name=name;o.userData.noBatch=true;parent.add(o);return o}
 function box(parent,size,material,position,name=''){return mesh(parent,
@@ -63,6 +65,12 @@ function buildSpool(root,table){
  return spoolBody;
 }
 
+// Beside the bear's hoop it stands near enough to be in the picture.
+function dressForMending(mend,spool,thread){
+ spool.parent.position.fromArray(mend?MEND_VIEW.spool:STITCH_TABLE.spoolOffset);
+ thread.color.set(mend?0xb44946:0xa74345);
+}
+
 // The finished tableau shown beside the board once a design is complete.
 function buildFinish(root,table,{linen,brass,threadMaterial,trail}){
  const finish=group(root,'stitch-finished-tableau'),finishLinen=linen.clone();
@@ -78,14 +86,18 @@ function buildFinish(root,table,{linen,brass,threadMaterial,trail}){
 }
 
 // The held needle: metal shaft and tip, a brass grip that is the pick target, and a tip anchor.
-function buildNeedle(root,table,{cream,brass}){
+function buildNeedle(root,table,{brass}){
  const needle=group(root,'stitch-held-needle'),metal=group(needle,'stitch-needle-metal');
  const tip=mesh(metal,new T.ConeGeometry(.007,.027,8),silver,[0,.0135,0],'stitch-needle-tip');tip.rotation.z=Math.PI;
  cylinder(metal,.006,table.gripHeight-.027,silver,[0,(table.gripHeight+.027)/2,0],'stitch-needle-shaft');batch(metal);
- const grip=mesh(needle,new T.SphereGeometry(table.gripDiameter/2,20,12),brass,[0,table.gripHeight,0],
-   'stitch-needle-grip');grip.userData.stitch='needle';
- mesh(needle,new T.CircleGeometry(.055,16),cream,[0,table.gripHeight,
-   table.gripDiameter/2+.003],'stitch-grip-cream-inlay');
+ // The handle is a sewing tool: turned walnut, a brass collar. The finger's target round it stays wide and unseen.
+ const grip=mesh(needle,new T.SphereGeometry(table.gripDiameter/2,20,12),new T.MeshBasicMaterial({visible:false}),
+  [0,table.gripHeight,0],'stitch-needle-grip');grip.userData.stitch='needle';grip.castShadow=false;
+ const turned=[[0,-.15],[.030,-.15],[.034,-.11],[.026,-.09],[.044,-.02],[.052,.05],[.044,.11],[.024,.14],[0,.145]];
+ const handle=mesh(needle,new T.LatheGeometry(turned.map(([r,y])=>new T.Vector2(r,y)),20),mat(0x7d4a35),
+  [0,table.gripHeight,0],'stitch-needle-handle');handle.castShadow=true;
+ mesh(needle,new T.TorusGeometry(.033,.009,8,20),brass,[0,table.gripHeight-.125,0],'stitch-needle-collar')
+  .rotation.x=Math.PI/2;
  const tipAnchor=new T.Object3D();tipAnchor.name='stitch-tip-anchor';needle.add(tipAnchor);
  return {needle,grip,tipAnchor,cueObj:buildGrabCue(T,needle,table.gripHeight,table.gripDiameter/2+.006)};
 }
@@ -122,6 +134,14 @@ function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMa
    finishLinen.emissiveIntensity=done?(state.settings.reducedMotion?.18:.12+.10*Math.sin(state.elapsed*3.5)):0;}
 }
 
+// The brass bead the words speak of: on a phone it was a speck of three points, brass on tan, and a tailor could not
+// find it (blind play, 2026-12-28). It is a real bead now, on a dark seat.
+export const BEAD=.026;
+function buildGuideBead(root,brass,dark){
+ const bead=mesh(root,new T.SphereGeometry(BEAD,16,10),brass.clone(),[0,.021,0],'stitch-next-guide-point');
+ const seat=mesh(bead,new T.CylinderGeometry(BEAD*1.55,BEAD*1.55,.004,24),dark,[0,-.012,0],'stitch-bead-seat');
+ seat.castShadow=false;return bead;
+}
 // The bead marks the next point the needle should reach, until the pattern is complete.
 function placeGuideBead(bead,point,complete,scale){
  bead.visible=Boolean(point)&&!complete;
@@ -167,6 +187,18 @@ function buildPulledThread(root){
   o.scale.set(r,span,r);material.color.copy(calm).lerp(taut,k);
  }};
 }
+function buildLooseLoop(root,thread){
+ const loop=mesh(root,new T.TorusGeometry(.047,.006,4,24),thread,[0,.022,0],'stitch-loose-loop');
+ loop.rotation.x=-Math.PI/2;return loop;
+}
+// The mended bear sits on the cloth, leaning back to the eye above it.
+export const BEAR_ON_BOARD=Object.freeze({scale:1.75,z:.10,lean:-.42});
+function bearOnBoard(root,cloths){
+ const bear=buildMendedBear(root,'stitch-mended-bear');bear.scale.setScalar(BEAR_ON_BOARD.scale);
+ bear.position.set(0,.01,BEAR_ON_BOARD.z);bear.rotation.x=BEAR_ON_BOARD.lean;
+ return stitch=>{bear.visible=stitch.mode==='mend'&&stitch.phase==='finished';
+  if(bear.visible)for(const o of cloths)o.visible=false;return bear.visible};
+}
 const IDLE_SNAPSHOT={active:false,phase:null,patternId:null,needle:null,loose:false,section:0,completedSections:0,
  trail:[],nextGuidePoint:null,finishedClothVisible:false};
 // Seam guide: the house's plum, like tailor's chalk, 5.6:1 on the patch (was 1.63:1; three blind runs on 2026-12-08
@@ -188,14 +220,13 @@ export function createSewingPlay(parent){
    'stitch-bear-mending-patch');mendPatch.rotation.x=-Math.PI/2;mendPatch.scale.set(1.45,.70,1);
  const guide=mesh(root,emptyGeometry(),guideMaterial,[0,0,0],'stitch-contour-guide');
  const trail=mesh(root,emptyGeometry(),threadMaterial,[0,0,0],'stitch-accepted-thread');
- const guideBead=mesh(root,new T.SphereGeometry(.014,10,6),brass.clone(),[0,.021,0],'stitch-next-guide-point');
+ const guideBead=buildGuideBead(root,brass,guideMaterial);
  const feedback={section:null,at:-Infinity};
- const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{cream,brass});
+ const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{brass});
  const spoolBody=buildSpool(root,table),pulled=buildPulledThread(root);
- const looseLoop=mesh(root,new T.TorusGeometry(.047,.006,4,24),threadMaterial,[0,.022,0],
-   'stitch-loose-loop');looseLoop.rotation.x=-Math.PI/2;
+ const looseLoop=buildLooseLoop(root,threadMaterial);
  const {finish,finishCloth,finishLinen,finishedThread}=buildFinish(root,table,{linen,brass,threadMaterial,trail});
- const targets=[grip,spoolBody,finishCloth];
+ const showBear=bearOnBoard(root,[mendPatch,trail]),targets=[grip,spoolBody,finishCloth];
  let patternKey=null,trailKey=null,actual={...IDLE_SNAPSHOT,trail:[]};
  function localPoint(o){root.updateWorldMatrix(true,true);
  return root.worldToLocal(o.getWorldPosition(new T.Vector3())).toArray()}
@@ -215,12 +246,13 @@ export function createSewingPlay(parent){
   trail.visible=trail.geometry.attributes.position.count>0;finishedThread.visible=trail.visible;
   const lifted=stitch.pressed?0:.10;showGrabCue(cueObj,stitch);
   needle.position.set(stitch.needle.x*table.clothScale,lifted,stitch.needle.y*table.clothScale);
-  mendPatch.visible=stitch.mode==='mend';threadMaterial.color.set(stitch.mode==='mend'?0xb44946:0xa74345);
+  mendPatch.visible=stitch.mode==='mend';dressForMending(mendPatch.visible,spoolBody,threadMaterial);
   const complete=stitch.completedSections>=stitch.sections.length;
-  finish.visible=complete||stitch.phase==='finished';looseLoop.visible=stitch.loose;looseLoop.position.set(
-   needle.position.x+.030,.022,needle.position.z+.020);
-  placeGuideBead(guideBead,stitch.nextGuidePoint,complete,table.clothScale);pulled.update(stitch,needle.position,
-   table.clothScale);
+  guide.visible=needle.visible=!showBear(stitch);
+  finish.visible=stitch.mode!=='mend'&&(complete||stitch.phase==='finished');looseLoop.visible=stitch.loose;
+  looseLoop.position.set(needle.position.x+.030,.022,needle.position.z+.020);
+  placeGuideBead(guideBead,stitch.nextGuidePoint,complete,table.clothScale);
+  pulled.update(stitch,needle.position,table.clothScale);
   actual=sewingSnapshot({stitch,table,finish,tip:localPoint(tipAnchor),grip:localPoint(grip),
    spool:localPoint(spoolBody),finishCenter:localPoint(finishCloth)});
  },points(){if(!root.visible)return [];root.updateWorldMatrix(true,true);

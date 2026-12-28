@@ -1,0 +1,90 @@
+/* The quiet house (src/quiet-hud.js, UI bible 2b): at rest only the house, a folded paper, one key and the bell. */
+#ui[data-counters=false]:not(:has(.key-ring-holder[data-open=true])):not(:has(.placement:not([hidden]))) :is(.house-status,.time-tools){
+ opacity:0;visibility:hidden;pointer-events:none}
+#ui :is(.house-status,.time-tools){transition:opacity .25s ease,visibility .25s}
+.reduced-motion #ui :is(.house-status,.time-tools){transition:none}
+@media(prefers-reduced-motion:reduce){#ui :is(.house-status,.time-tools){transition:none}}
+/* The folded paper: a small note pinned to the frame; the question is on it when it is opened. */
+#app #ui .objective[data-expanded=false]{width:52px;max-width:52px;height:52px;padding:0;border:1px solid #d9c3a5;border-radius:4px 14px 4px 4px;
+ background:#fbf1e1;box-shadow:0 5px 14px #4a323024}
+#app #ui .objective[data-expanded=false] #objective-action{display:none}
+#app #ui .objective[data-expanded=false] .clue-edge{display:block;border:0;padding:0;margin:0;background:none}
+#app #ui .objective[data-expanded=false] .clue-toggle{width:50px;height:50px;min-width:50px;border:0;background:none;color:#7a4a30}
+#app #ui .objective[data-expanded=false] .clue-toggle .icon{width:27px;height:27px;stroke-width:1.9}
+#app #ui .objective[data-expanded=false][data-unread=true]::after{content:"";position:absolute;top:-4px;inset-inline-end:-4px;
+ width:11px;height:11px;border-radius:50%;background:#b0607d}
+.night #app #ui .objective[data-expanded=false]{background:#322b3f;border-color:#9b8062}
+.night #app #ui .objective[data-expanded=false] .clue-toggle{color:#e6caa3}
+/* An open question stays on its folded paper (three plays, 2026-12-24: help was pressed four times where the paper had been). */
+#app #ui .objective[data-expanded=false][data-question=true]{width:auto;max-width:calc(100% - 28px - var(--time-w) - var(--hud-gutter))}
+#app #ui .objective[data-expanded=false][data-question=true] .clue-toggle{display:none}
+#app #ui .objective[data-expanded=false][data-question=true] #objective-action{display:flex;min-height:50px;padding:0 14px;border:0;margin:0;
+ background:none;font-size:max(15px,1em);text-align:start}
+/* The paper's whole lower edge is its button. */
+#app #ui .objective[data-expanded=true] #objective-action{position:relative}
+#app #ui .objective[data-expanded=true] #objective-action::after{content:"";position:absolute;inset:-2px 0 -9px}
+#app #ui .objective[data-expanded=true]{max-width:min(320px,calc(100% - 28px))}
+#app #ui .objective[data-expanded=true] :is(#objective-copy,#objective-action){font-size:max(15px,1em)}
+/* The visitor is greeted by touching it. The button stays for the keyboard and VoiceOver. */
+#ui .visitor-hint:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+/* One key at rest. Inside a room the House key hangs beside it: the way back is never two touches away. */
+#ui .key-ring-holder:not([data-open=true]) .ring-key:not([data-key=ring]){display:none}
+#ui[data-focus-room]:not([data-focus-room=""]) .key-ring-holder:not([data-open=true]) .ring-key[data-key=house]{display:flex}
+#ui .key-ring-holder:not([data-open=true]) :is(.ring-loop,.ring-hook){display:none}
+#ui .key-ring-holder[data-open=true] .ring-key[data-key=ring]{display:none}
+#ui .key-ring .ring-key[data-key=ring] .ring-key-art{width:22px;height:44px}
+#ui .key-ring-holder[data-open=true] .key-ring{max-width:calc(100% - 24px);background:#fbf1e1f0;border-radius:16px;padding-inline:8px}
+.night #ui .key-ring-holder[data-open=true] .key-ring{background:#292536f0}
+#ui:has(.key-ring-holder[data-open=true]) .porter-bell{visibility:hidden}
+#ui .key-ring-holder:not([data-open=true]) .key-ring{align-items:flex-end}
+/* The bell says who calls, on the same tag as the keys. */
+#ui .porter-bell{bottom:max(36px,calc(env(safe-area-inset-bottom) + 18px))}
+/* On an iPad the zoom buttons stand above the bell, clear of its swing. */
+@media(min-height:561px) and (min-width:681px){#ui .camera-tools{bottom:calc(max(36px,calc(env(safe-area-inset-bottom) + 18px)) + 62px)}}
+/* While the paper of a thing is up they step aside, as on a phone: the paper lay over them. */
+#ui:has(.object-ribbon) .camera-tools{visibility:hidden}
+#ui .porter-bell .ring-tag{position:absolute;top:calc(100% - 5px);left:50%;transform:translateX(-50%);white-space:nowrap;
+ font:600 15px/1.2 Georgia,"Times New Roman",serif;color:#5d4250;background:#f7ecd9;border:1px solid #d9c3a5;border-radius:3px;padding:2px 5px}
+.night #ui .porter-bell .ring-tag{background:#2e273bf2;color:#f6e7d3;border-color:#9b8062}
+#ui .key-ring .ring-tag{font-size:15px;line-height:1.2;max-width:74px;padding:2px 5px}
+#ui .key-ring .ring-key{width:auto;flex:0 1 auto}
+/* One voice, one look: paper by day, dark cloth by night. */
+#toast,.mischief-line[data-kind]{background:#fbf4e9;color:#4f3d4a;border:1px solid #d6bfa9;border-radius:6px 16px 16px 6px;
+ font:15px/1.55 Georgia,"Times New Roman",serif;box-shadow:0 8px 22px #3a253a24}
+[dir=rtl] #toast,.mischief-line[data-kind][dir=rtl]{border-radius:16px 6px 6px 16px;font-family:Tahoma,Arial,sans-serif}
+.night #toast,.night .mischief-line[data-kind]{background:#2e273b;color:#f3e5d2;border-color:#7d6577}
+@media(max-width:680px){#app #toast,#app:has(.visitor-hint:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
+ #app #ui[data-papers=true] #toast{bottom:var(--paper-lift)}}
+/* Words in place of bars. */
+.need-words{display:grid;gap:6px;margin:12px 0}
+.need-words p{display:flex;justify-content:space-between;gap:12px;margin:0;border-bottom:1px dashed var(--line);padding:6px 2px}
+.bond-beads{display:inline-flex;gap:6px;color:var(--rose)}
+.bond-beads .icon{width:18px;height:18px;opacity:.25}.bond-beads .icon[data-on=true]{opacity:1;fill:currentColor}
+/* The paper of a chosen thing: its name, a few words, one action, at a size that reads. */
+#app #ui .object-ribbon{grid-template-columns:minmax(0,1fr) 44px;border-radius:6px 18px 18px 6px;padding:12px 14px}
+[dir=rtl] #ui .object-ribbon{border-radius:18px 6px 6px 18px}
+#app #ui .object-ribbon:has(.scene-inspect){grid-template-columns:minmax(0,1fr) 44px 44px}
+#app #ui .object-ribbon .ribbon-copy{max-width:none}
+#app #ui .object-ribbon .ribbon-copy small{display:none}
+#app #ui .object-ribbon .ribbon-copy h2{font-size:18px}
+#app #ui .object-ribbon .ribbon-copy p{font-size:15px;line-height:1.55;max-width:none}
+#app #ui .object-ribbon .ribbon-copy p:empty{display:none}
+/* The sign is looked at first; then its paper asks (2026-12-28). A second touch asks at once. */
+#app #ui .ribbon-copy .sign-asks{display:block;animation:sign-asks .5s ease 1.6s both}
+#app #ui .ribbon-copy .sign-asks.asked{animation:sign-asks .25s ease both}
+@keyframes sign-asks{from{opacity:0}to{opacity:1}}
+#app #ui .object-ribbon .scene-primary{font-size:15px;max-width:none}
+/* On its side, a phone keeps the tune's one line, under its beads; the thing in the hand hangs clear of the bell. */
+@media(max-height:560px) and (orientation:landscape){
+ #app #ui .tune-paper{bottom:max(10px,env(safe-area-inset-bottom));max-width:calc(100% - 290px)}
+ #app #ui .tune-paper .ribbon-copy p{display:block;font-size:15px;line-height:1.45}
+ #app #ui .tune-paper .scene-primary{width:auto;flex:none;white-space:nowrap}
+ #app #ui .held-item{inset-inline-end:calc(max(16px,env(safe-area-inset-right)) + 68px)}
+}
+/* The shortest phones: the paper rests on the keys, so all four beads stand over it. */
+@media(max-height:600px) and (orientation:portrait){
+ #app #ui .tune-paper{bottom:calc(env(safe-area-inset-bottom) + 88px);padding-block:8px;row-gap:4px}
+ #app #ui .tune-paper .ribbon-copy p{line-height:1.35}
+}
+/* An emptied message leaves at once: a blank slip of paper must never linger. */
+#app #toast:empty{display:none}

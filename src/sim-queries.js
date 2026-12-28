@@ -3,6 +3,14 @@ import {clamp} from './sim-util.js';
 
 // Read-only questions about a house: time, bonds, wishes, comfort and the rules the interface asks about.
 export const isNight=s=>s.clock>=120;
+// Where the light stops and waits for the lamp: the last of the evening, and the last of the night.
+const EDGE=1e-3;
+export const lightEdge=s=>(isNight(s)?240:120)-EDGE;
+// Day one's light does not move until the first mystery is solved: evening came 80 s in, in the middle of the first
+// question, and the player wanted to stop there (blind play, 2026-12-27). The lamp still ends the day at any time.
+export const firstMystery=s=>!s.story?.chapter;
+export const lightStands=s=>s.day===1&&!isNight(s)&&firstMystery(s);
+export const houseWaits=s=>s.clock>=lightEdge(s);
 // The physical rituals own a work surface in the house instead of the activity sheet.
 export const PHYSICAL_ACTIVITIES=Object.freeze(['tea','stitch','lullaby']);
 export const physicalActivity=s=>PHYSICAL_ACTIVITIES.includes(s.activities.active?.id)?s.activities.active.id:null;

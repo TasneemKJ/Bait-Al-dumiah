@@ -32,8 +32,8 @@ export function renderChimeStrip(parts,a,{t,n,input,selection}){
  text(parts.short,t(done?'chimeDoneShort':listening?'chimeListenShort':input==='keyboard'?
    'chimeKeysShort':'chimeShort'));
  const progress=t('chimeProgress').replace('{done}',n(a.cursor)).replace('{total}',n(a.pattern.length));
- const status=done?(a.result?.practice?t('chimePractice'):t('chimeReward').replace('{reward}',
-   n((a.result?.reward??0)+(a.result?.bonus??0)))):listening&&a.listenTime<0?t('chimeMistake'):progress;
+ const status=done?(a.result?.practice?t('chimePractice'):t('chimeReward')):
+   listening&&a.listenTime<0?t('chimeMistake'):progress;
  text(parts.status,status);text(parts.exit.querySelector('span'),t('chimeExit'));
  parts.exit.setAttribute('aria-label',t('chimeExit'));
  const selected=t('chimeSelected').replace('{name}',t(names[selection]));

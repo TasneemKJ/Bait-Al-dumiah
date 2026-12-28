@@ -61,3 +61,12 @@ test('no leftover bar rule widens the rituals\' Sound and Pause pair on a phone'
  for(const f of ['tea.css','stitch.css','chime.css'])
   assert.match(readFileSync(new URL('../src/'+f,import.meta.url),'utf8'),/\] \.dock\{[^}]*width:96px/,f);
 });
+
+test('on an iPad the zoom buttons stand clear of the bell and its swing',()=>{
+ const quiet=readFileSync(new URL('../src/quiet.css',import.meta.url),'utf8');
+ const bell='max(36px,calc(env(safe-area-inset-bottom) + 18px))';
+ assert.ok(quiet.includes(`#ui .porter-bell{bottom:${bell}}`),'the bell\'s own place');
+ const zoom=quiet.match(/@media\(min-height:561px\) and \(min-width:681px\)\{#ui \.camera-tools\{bottom:calc\((.+) \+ (\d+)px\)\}\}/);
+ assert.ok(zoom,'the zoom buttons are placed from the bell');
+ assert.equal(zoom[1],bell);assert.ok(+zoom[2]>=48+8,'48 px of bell and 8 px of swing');
+});

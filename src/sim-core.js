@@ -2,7 +2,8 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
+  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_PLACE,BENT_PINS,STORY_THREADS,
+  CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
 // Events are transient notices for the presentation layer; they are never restored from a save.
@@ -66,13 +67,70 @@ export function storyStatus(s){
  const index=s.story.chapter,chapter=STORY_CHAPTERS[index]??null,step=chapter?s.story.step:0;
  const completed=STORY_CHAPTERS.slice(0,index).map(c=>c.id);
  const progress=STORY_CHAPTERS.slice(0,index).reduce((sum,c)=>sum+c.steps.length,0)+step;
- return {chapter,index,step,next:chapter?.steps[step]??null,held:chapter&&step>0?
-   chapter.steps[step-1].gives:null,completed,finished:chapter===null,
+ // The thread in hand is the one taken from the tin; a save from before the choice holds the red one.
+ const gives=chapter&&step>0?chapter.steps[step-1].gives:null;
+ const held=gives==='red-thread'&&s.story.pick?s.story.pick+'-thread':gives;
+ return {chapter,index,step,next:chapter?.steps[step]??null,held,completed,finished:chapter===null,
    progress,totalSteps:STORY_CHAPTERS.reduce((sum,c)=>sum+c.steps.length,0)};
+}
+// A chapter that asks a question keeps quiet: nothing on the screen may point at the next object until the player has
+// asked for help and got the last answer. Chapters without a question still point.
+export function storyPointing(s){
+ const {chapter,step}=storyStatus(s);if(!chapter)return false;
+ const turns=STORY_QUESTIONS[chapter.id]?.[step];return !turns||(s.story.help??0)>=turns;
+}
+// Where the player looks in and touches the answer itself (a spool, a key, a pin, a cup).
+export function storyPicks(s){
+ const {index,step}=storyStatus(s);
+ if(index===0&&step===0)return {key:'prop:mint-tin',picks:STORY_THREADS};
+ if(index===1&&step===0)return {key:'prop:parlor-sofa',picks:['key']};
+ if(index===1&&step===2)return {key:'prop:sewing-machine',picks:['pin-0','pin-1','pin-2','pin-3'],play:true};
+ if(index===2&&step===2)return {key:'prop:tea-set',picks:CUP_MARKS};
+ return null;
+}
+export function storySigns(s){const {chapter,step}=storyStatus(s);return STORY_SIGNS[chapter?.id]?.[step]??[]}
+// A sign looked at close is kept until its question is answered.
+export function lookAtSign(s,key){
+ const id=String(key).slice(5),seen=s.story.seen??=[];
+ if(!storySigns(s).includes(id)&&storyPlace(s)!==id||seen.includes(id))return false;seen.push(id);return true}
+const storyPlace=s=>{const {chapter,step}=storyStatus(s);return STORY_PLACE[chapter?.id]?.[step]};
+// The place its question is worked at, until it has been looked at. A bead already moved says it was.
+export function placeFirst(s){
+ const place=storyPlace(s);
+ return place&&!s.story.seen?.length&&s.story.pins.every((p,i)=>p===BENT_PINS[i])?place:null}
+// Help speaks of the next thing not looked at yet; asked again, it shows that thing. The answer comes only when every
+// sign has been looked at (2026-12-24: a second hint gave a tune whose second sign the player had never seen).
+export function helpShows(s){
+ const {chapter,step}=storyStatus(s);if(!chapter||storyPointing(s))return null;
+ const signs=storySigns(s),seen=s.story.seen??[],help=s.story.help??0,left=signs.filter(k=>!seen.includes(k));
+ if(!left.length)return null;if(help&&left.includes(signs[help-1]))return signs[help-1];
+ let next=help+1;while(next<=signs.length&&seen.includes(signs[next-1]))next++;
+ return next>=STORY_QUESTIONS[chapter.id][step]?left[0]:null;
+}
+// The first question of the first story, before anything was looked at. It speaks of a girl the player has not met: the
+// paper stays up, its button shows her bear and her name stands under her (blind play, 2026-12-28: «who is Noor?»).
+export const opening=s=>{const {chapter,index,step}=storyStatus(s);
+ return chapter&&s.cares&&index===0&&step===0&&!s.story.help&&!s.story.seen?.length?'noor':null};
+export const seekingThread=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===0&&step===0};
+// Both signs read: the next to ask is the one whose leaf it is.
+export const askingWho=s=>seekingThread(s)&&storySigns(s).every(k=>s.story.seen?.includes(k));
+// What Noor's string gave is kept on the cylinder: its beads are her flowers from then on.
+export const tuneInBloom=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-string'));
+export const seekingTune=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===2};
+// The thing that is not the one sought but looks like it, and says so.
+export const answersNow=s=>seekingTune(s)?'embroidery-hoop':null;
+export const seekingKey=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===0};
+export function askStoryHelp(s){
+ if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};
+ const show=helpShows(s);if(show)return {ok:true,help:s.story.help??0,show:'prop:'+show};
+ const signs=storySigns(s),seen=s.story.seen??[];
+ do s.story.help=(s.story.help??0)+1;while(!storyPointing(s)&&seen.includes(signs[s.story.help-1]));
+ return {ok:true,help:s.story.help};
 }
 export function advanceStory(s,status){
  const {chapter,step,next}=status,chapterComplete=step===chapter.steps.length-1,reward=chapterComplete?chapter.reward:0;
  s.story.lastAction='prop:'+next.object;s.story.lastActionAt=s.elapsed;
+ s.story.help=0;s.story.pick=null;s.story.seen=[];
  if(chapterComplete){s.story.chapter++;s.story.step=0;earn(s,reward)}else s.story.step++;
  return {ok:true,chapterComplete,reward,chapterId:chapter.id,step,message:`story-${chapter.id}-${step}-done`,
    effect:next.object,held:storyStatus(s).held};

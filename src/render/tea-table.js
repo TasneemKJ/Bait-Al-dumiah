@@ -1,15 +1,22 @@
 import * as T from 'three';
 import {ROOMS,TEA_TABLE} from '../content.js';
 import {teaStatus} from '../simulation.js';
+import {TEA_TOLERANCE} from '../sim-tea.js';
 import {mat,glaze,palette as P,batch} from './primitives.js';
 import {softTexture} from './textiles.js';
 
-const amber=new T.MeshPhysicalMaterial({color:0x9f5424,roughness:.24,clearcoat:.28,metalness:0});
+// Tea, line and wall are three clear tones (tests/the-tea-can-be-read-2026-12-24.test.mjs measures them).
+const amber=new T.MeshPhysicalMaterial({color:0x5c2410,roughness:.24,clearcoat:.28,metalness:0});
 const spillMaterial=new T.MeshPhysicalMaterial({color:0xb5682e,roughness:.28,clearcoat:.35,metalness:0});
 const innerBottom=.024,liquidSpan=.19;
 const fillY=fill=>innerBottom+Math.max(0,Math.min(1,fill))*liquidSpan;
+// Past its line a cup soon stands at the rim: a good cup and a full one looked the same (blind play, 2026-12-28).
+const RIM=TEA_TABLE.cupHeight-.012,OVER_SPAN=.08;
+const over=c=>Math.max(0,Math.min(1,(c.fill-c.target-TEA_TOLERANCE)/OVER_SPAN));
+const teaTop=c=>fillY(c.fill)+(RIM-fillY(c.fill))*over(c);
 function mesh(parent,geometry,material,position=[0,0,0]){const o=new T.Mesh(geometry,material);
-o.position.fromArray(position);o.castShadow=false;o.receiveShadow=true;parent.add(o);return o}
+o.position.fromArray(position);o.castShadow=!(material.transparent||material.isMeshBasicMaterial);
+o.receiveShadow=true;parent.add(o);return o}
 function torus(parent,r,tube,material,position,flat=false){const o=mesh(parent,new T.TorusGeometry(r,
   tube,4,20),material,position);if(flat)o.rotation.x=-Math.PI/2;return o}
 function cylinder(parent,r,h,material,position){return mesh(parent,new T.CylinderGeometry(r,r,h,16),material,position)}
@@ -34,6 +41,25 @@ function buildPot(root,{brass,cream,mint}){
  batch(pot);
  const spout=new T.Object3D();spout.name='tea-spout-anchor';spout.position.copy(tipOffset);pot.add(spout);
  return {pot,tipOffset,spout};
+}
+
+// The pot stands on the table behind the cups and rises to pour: down and back while no hand holds it.
+export const POT_REST=Object.freeze({x:0,y:.13,back:-.17,seconds:.22});
+function createPotRest(pot,shadow){
+ let up=0,last=null;
+ return (state,tea)=>{const dt=last===null?1:Math.max(0,state.elapsed-last);last=state.elapsed;
+  const want=tea.phase==='pour'&&(tea.pressed||tea.tilt>0)?1:0,step=state.settings.reducedMotion?1:dt/POT_REST.seconds;
+  up=want>up?Math.min(want,up+step*2):Math.max(want,up-step);const k=up*up*(3-2*up);
+  pot.position.x=POT_REST.x+(pot.position.x-POT_REST.x)*k;
+  pot.position.y=POT_REST.y+(pot.position.y-POT_REST.y)*k;
+  pot.position.z=POT_REST.back+(pot.position.z-POT_REST.back)*k;
+  shadow.position.x=pot.position.x;shadow.position.z=pot.position.z+.02;shadow.material.opacity=.34*(1-.7*k)};
+}
+// What touches the table darkens it.
+function contactShadow(parent,w,d){
+ const o=mesh(parent,new T.PlaneGeometry(w,d),new T.MeshBasicMaterial({map:softTexture(),color:0x3a2018,
+   transparent:true,opacity:.34,depthWrite:false}),[0,.006,0]);
+ o.rotation.x=-Math.PI/2;o.receiveShadow=false;o.name='tea-contact';return o;
 }
 
 // The spilled-tea patch and its highlight, shown when a pour overflows.
@@ -61,35 +87,59 @@ function buildTray(presentation,brass){
    brass,[0,.014,.18]);plate.rotation.x=-Math.PI/2;
  const lip=torus(tray,.51,.009,brass,[0,.029,.18],true);lip.scale.y=.49;
  // A projecting brass handle is a distinct serving affordance in front of cups.
- mesh(tray,new T.BoxGeometry(.64,.018,.20),brass,[0,.024,.42]);
- const insert=mesh(tray,new T.PlaneGeometry(.88,.32),mat(P.mint),[0,.028,.16]);insert.rotation.x=-Math.PI/2;
+ // An oval inlay in an oval tray (2026-12-24: a square inlay and a brass plate stuck out of its front edge).
+ const insert=mesh(tray,new T.CircleGeometry(1,40),mat(P.mint),[0,.028,.18]);
+ insert.rotation.x=-Math.PI/2;insert.scale.set(.455,.205,1);
  batch(tray);
 }
-function buildCup(presentation,i,{brass,cream}){
+const LINE=0xb8740f,LINE_READY=0xffd873;
+// The line to fill to is the only gold on a cup: rim and handle were brass too, and five strangers could not tell which
+// ring was meant (blind play, 2026-12-28).
+function buildCup(presentation,i,{mint,cream}){
  const cup=group(presentation,`tea-cup-${i}`);
  const r=TEA_TABLE.cupOuterRadius,inner=TEA_TABLE.cupRadius,h=TEA_TABLE.cupHeight;
  const profile=[[.09,0],[.105,.015],[r,h-.02],[r,h],[inner,h],[inner-.008,.03],[.08,
    .018],[0,.018]].map(([x,y])=>new T.Vector2(x,y));
  const vessel=mesh(cup,new T.LatheGeometry(profile,20),cream);vessel.name='tea-open-cup';
- const handle=torus(cup,.058,.010,brass,[i===0?-.16:.16,.13,0]);handle.scale.y=1.18;
- torus(cup,r-.004,.006,brass,[0,h-.006,0],true);
- // A second interior engraving remains legible where the surface meets it.
- const band=torus(cup,inner-.005,.0028,brass.clone(),[0,fillY(.7),0],true);
+ const handle=torus(cup,.058,.010,cream,[i===0?-.16:.16,.13,0]);handle.scale.y=1.18;
+ torus(cup,r-.004,.006,mint,[0,h-.006,0],true);
+ // The inner wall is paler than the cup, so the dark tea shows its height; the gold line is bright and thick on it.
+ const lining=mesh(cup,new T.CylinderGeometry(inner-.004,.088,h-.034,24,1,true),
+   new T.MeshStandardMaterial({color:0xf6ead2,roughness:.5,side:T.BackSide}),[0,(h+.018)/2,0]);
+ lining.name='tea-inner-wall';
+ const band=torus(cup,inner-.010,.0125,new T.MeshStandardMaterial({color:LINE,roughness:.35,metalness:.1}),
+   [0,fillY(.7),0],true);
  band.name='tea-target-band';band.material.emissiveIntensity=0;
  const liquid=cylinder(cup,inner-.009,.008,amber.clone(),[0,fillY(0)-.004,0]);liquid.name='tea-liquid-surface';
- return {root:cup,vessel,band,liquid,handle};
+ // What a full cup lets go of: one run of tea down the side that faces the player, and the drop at its foot.
+ const run=group(cup,'tea-over-the-rim'),wet=new T.MeshPhysicalMaterial({color:0x8a4014,roughness:.18,clearcoat:.6});
+ const down=(x,points,tube)=>{
+  const p=points.map(([y,z])=>new T.Vector3(x+(.24-y)*.02,y,z));
+  mesh(run,new T.TubeGeometry(new T.CatmullRomCurve3(p),14,tube,6,false),wet);
+  const end=p.at(-1);
+  const bead=mesh(run,new T.SphereGeometry(tube*1.75,10,8),wet,end.toArray());bead.scale.set(1,1.5,.7)};
+ down(.045,[[h-.010,inner-.010],[h+.002,r-.012],[h-.012,r-.001],[.15,.129],[.055,.112]],.0058);
+ down(.012,[[h-.010,inner-.006],[h+.002,r-.008],[h-.012,r+.002],[.165,.134]],.0045);
+ run.visible=false;
+ return {root:cup,vessel,band,liquid,handle,run};
 }
 // Presentation-only cup response; the simulation supplies readiness and landing.
 function updateTeaCupFeedback(v,c,tea,state,served){
   if(c.ready&&!v.wasReady)v.readyAt=state.elapsed;v.wasReady=c.ready;
   const pulse=state.settings.reducedMotion?0:Math.max(0,1-(state.elapsed-v.readyAt)/.65);
-  v.band.material.emissive.set(0xe0bc7c);v.band.material.emissiveIntensity=c.ready?.12+pulse*.35:0;
+  v.band.material.emissive.set(0xe0bc7c);v.band.material.emissiveIntensity=c.ready?.16+pulse*.4:0;
   v.liquid.material.emissive.set(0x6b3210);v.liquid.material.emissiveIntensity=c.ready?.14+pulse*.16:0;
   const contact=!served&&tea.aimedCup===c.id&&tea.flow>0&&c.fill>0;
   const ripple=contact&&!state.settings.reducedMotion?Math.sin(state.elapsed*18)*.014*Math.min(1,tea.flow/.55):0;
   v.liquid.scale.set(1+ripple,1,1+ripple);
 }
 
+// The tea leaves the spout outward, bends down and thins as it falls: never a straight rod (outside judge, 2026-12-24).
+function streamGeometry(){
+ const g=new T.CylinderGeometry(.0125,.006,1,8,12),p=g.attributes.position;
+ for(let i=0;i<p.count;i++){const down=.5-p.getY(i);p.setX(i,p.getX(i)+.024*Math.sin(Math.PI*Math.sqrt(down)))}
+ g.computeVertexNormals();return g;
+}
 // Both endpoints are table-local; flow changes visible weight without changing simulation.
 function updateTeaStream(stream,start,end,flow,served){
  stream.visible=!served&&flow>0;
@@ -125,9 +175,9 @@ export function createTeaTable(parent){
  // One presentation root moves the complete served set and its real targets.
  const presentation=group(root,'tea-presented-service');
  buildTray(presentation,brass);
- const cupViews=[0,1,2].map(i=>buildCup(presentation,i,{brass,cream}));
- const {pot,tipOffset,spout}=buildPot(root,{brass,cream,mint});
- const stream=mesh(root,new T.CylinderGeometry(.007,.012,1,8),amber);
+ const cupViews=[0,1,2].map(i=>buildCup(presentation,i,{mint,cream}));
+ const {pot,tipOffset,spout}=buildPot(root,{brass,cream,mint}),potShadow=contactShadow(root,.36,.24);
+ const stream=mesh(root,streamGeometry(),new T.MeshPhysicalMaterial({color:0x8a4014,roughness:.18,clearcoat:.6}));
  stream.name='tea-pouring-stream';stream.visible=false;stream.receiveShadow=false;
  const spill=buildSpill(presentation);
  const servedGlow=mesh(presentation,new T.PlaneGeometry(1.04,.55),
@@ -146,21 +196,26 @@ export function createTeaTable(parent){
  let actual={active:false,served:false,pot:null,stream:{visible:false,start:[0,0,0],
    end:[0,0,0]},cups:[],spillVisible:false};
  function localPoint(o){root.updateWorldMatrix(true,true);return root.worldToLocal(o.getWorldPosition(new T.Vector3()))}
+ const potRest=createPotRest(pot,potShadow);
  return {root,targets,update(state){
   const tea=teaStatus(state);root.visible=Boolean(tea);if(!tea){actual=retireTeaTable(stream,cupViews,actual);return;}
   const served=tea.phase==='served',tilt=served?0:tea.tilt*.75;pot.rotation.z=-tilt;
-  presentation.position.set(served?.12:0,served?.024:0,served?.05:0);
+  // Offered forward, never past the table's edge (2026-12-24: a third of the tray hung in the air).
+  presentation.position.set(served?.03:0,served?.024:0,served?.05:0);
   const aimPoint=new T.Vector3(tea.aim*TEA_TABLE.aimSpan,.48,TEA_TABLE.cupZ),
     rotated=tipOffset.clone().applyQuaternion(pot.quaternion);pot.position.copy(aimPoint).sub(rotated);
+  potRest(state,tea);
   cupViews.forEach((v,i)=>{const c=tea.cups[i];v.root.visible=Boolean(c);cupHits[i].visible=Boolean(c);if(!c)return;
-  v.root.position.set(c.x,0,TEA_TABLE.cupZ);v.band.position.y=fillY(c.target);
-  v.liquid.position.y=fillY(c.fill)-.004;v.liquid.visible=c.fill>0;
-  v.band.material.color.set(c.ready?0xc9b57a:P.gold);
+  v.root.position.set(c.x,0,TEA_TABLE.cupZ);
+  v.band.position.y=c.ready?Math.max(fillY(c.target),teaTop(c)):fillY(c.target);
+  v.liquid.position.y=teaTop(c)-.004;v.liquid.visible=c.fill>0;v.run.visible=over(c)>0;
+  v.band.material.color.set(c.ready?LINE_READY:LINE);
   updateTeaCupFeedback(v,c,tea,state,served);});
   const start=localPoint(spout),cup=tea.cups.find(c=>c.id===tea.aimedCup),surface=cup?
-    fillY(cup.fill):.035,end=new T.Vector3(start.x,surface,start.z);
+    teaTop(cup):.035,end=new T.Vector3(start.x,surface,start.z);
   updateTeaStream(stream,start,end,tea.flow,served);
-  spill.visible=tea.spills>0;spill.scale.setScalar(Math.min(1.2,.35+tea.spills*.7));
+  spill.visible=tea.spills>0;spill.position.x=(tea.spillAt??0)+.03;
+  spill.scale.setScalar(Math.min(1.2,.35+tea.spills*.7));
   servedGlow.visible=served;
   potHit.visible=true;trayHit.visible=true;
   actual=tableSnapshot({tea,served,presentation,pot,stream,start,end,cupViews,spill});

@@ -2,6 +2,10 @@
 import * as sim from './simulation.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,fifthRoomLocked} from './access.js';
+import {wishKey} from './panels-ui.js';
+import {ACTIVITIES,HOUSE_THINGS} from './content.js';
+
+const TEA_FOR=ACTIVITIES.find(a=>a.id==='tea').resident;
 
 // The door and its gifts need The Fifth Room in the app (asked now, never saved); the card says what it opens.
 function doorClosedHere(app){
@@ -16,16 +20,23 @@ function offerFifthRoom(app){
  s.hints.fifthOffer=true;app.save();if(app.openStore)app.openStore();else app.ui.open('store');
  return true;
 }
+// A small thing hides «near water» as well as anywhere: while the key is lost, the fountain says it is not there.
+function touchWater(app){
+ app.world?.stirWater?.(app.state.elapsed);app.audio.effect('mint-tin');
+ if(sim.seekingKey(app.state))app.answer(app.ui.t('seek-fountain'));
+}
+const THREAD_PLACES=['yarn-basket','thread-jars'];
 export const houseCommands={
 'select':(app,value,origin)=>{return;},
 'care':(app,value,origin)=>{
+   // Her tea is poured at the table, by hand; there is no quicker way round it.
+   if(value.action==='tea'&&value.id===TEA_FOR&&!sim.wishGranted(app.state,value.id)&&
+     sim.wishFor(app.state,value.id)==='tea')return app.dispatch('begin-activity','tea');
    const result=sim.care(app.state,value.id,value.action);
    if(result.ok){app.ui.close();
    for(const mate of result.company??[])app.world?.greet?.(mate);
-   // the toast names what the counter gains, the care's cost taken off (2026-12-10 F2: +8 said, +6 counted)
-   const gain=result.reward-(result.cost??0);
-   app.say(app.ui.t(value.action+'Success')+(result.reward&&gain>0?
-     ` +${app.ui.n(gain)} ${app.ui.t('reward')}`:''));app.audio.effect('care:'+value.action);
+   // What she gained is the counter's to show (2026-12-24); the words are about her.
+   app.say(app.ui.t(value.action+'Success'));app.audio.effect('care:'+value.action);
    app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
   },
 'objective':(app,value,origin)=>{
@@ -37,7 +48,7 @@ export const houseCommands={
   },
 'claim':(app,value,origin)=>{
    const result=sim.claim(app.state,value);
-   if(result.ok){app.say(app.ui.t('milestoneCollected')+` +${app.ui.n(result.reward)} ${app.ui.t('buttons')}`);
+   if(result.ok){app.say(app.ui.t('milestoneCollected'));
    app.audio.effect('place');app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
   },
 'mend-door':(app,value,origin)=>{
@@ -65,6 +76,8 @@ export const houseCommands={
    const result=sim.place(app.state,value.item,value.room,value.slot);
    if(app.notify(result,'placed')){app.ui.clearPlacement();app.world?.setPlacement(null);app.audio.effect('place');
    app.dispatch('focus-room',value.room);
+   // The new thing is shown where it stands, close.
+   app.dispatch('select-object','decor:'+app.state.decor.at(-1).id,'scene');
    for(const id of result.loved)app.say(app.ui.t(id)+' · '+app.ui.t('lovedPlaced'));
    if(result.wish)app.say(app.ui.t(result.wish)+' · '+app.ui.t('keepsakeWishGranted'))}return;
   },
@@ -72,19 +85,29 @@ export const houseCommands={
 'move':(app,value,origin)=>{const result=sim.moveDoll(app.state,value.id,value.room);
 if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();return},
 'light':(app,value,origin)=>{
-   if(app.ui.panel)app.ui.close();sim.changeLight(app.state);app.save();app.refreshUI();
+   if(app.ui.panel)app.ui.close();
+   // What is still missing is said before the night is let go, and the lamp is asked twice.
+   const away=sim.isNight(app.state)?sim.missing(app.state):null;
+   if(away&&app.lampAsk!==away.night){app.lampAsk=away.night;
+    app.answer(app.ui.t('lampAsk').replace('{item}',app.ui.t('mischief-item-'+away.item)));return}
+   sim.changeLight(app.state);app.save();app.refreshUI();
    const gone=app.state.mischief?.item;
    const knock=gone?app.ui.t('nightStill')+' '+app.ui.t('mischief-item-'+gone)+'.':
     app.ui.t('nightHint-'+app.state.day%4);
    if(sim.isNight(app.state))app.say(knock);return;
   },
 'search':(app,value)=>{app.mischief?.search(value);return;},
+'follow-prints':app=>{app.world?.walkPrints?.();app.audio?.effect?.('search-dust')},
 'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');return;},
 'move-key':(app,room)=>{const r=sim.moveKey(app.state,room);if(!r.ok)return;
    app.keyHeld=false;app.world?.holdKey?.(false);
    if(r.from!==room)app.audio.effect('care');app.save();return;},
 'turn-key':(app,value)=>{const r=sim.turnKey(app.state,value?.doll,value?.turns);
-   if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));return}if(r.already)return;
+   if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));
+    // By day the box is locked: it rattles.
+    else if(r.reason==='musicResting'&&app.world?.rattleBox?.(value?.doll)){
+     app.audio.effect('door-locked');app.answer(app.ui.t('musicBoxLocked'))}return}
+   if(r.already)return;
    const now=performance.now();
    if(r.wound){app.audio.effect('musicbox');app.say(app.ui.t('musicWound-'+r.doll));app.save()}
    else if(!(now-(app.windSoundAt??-1e9)<350)){app.windSoundAt=now;app.audio.effect('mobile')}return;},
@@ -92,13 +115,38 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
 'answer-bell':(app,call)=>{if(!call?.room)return;if(app.physicalActivity())app.leaveWork();
    if(app.ui.panel)app.ui.close();
    app.dispatch('focus-room',call.room);if(call.doll)app.world?.greet?.(call.doll);return;},
-'greet-doll':(app,value)=>{app.world?.greet?.(value);app.audio.effect('mobile');
-   app.ui.setSelected?.(value);return;},
+// A touch on a doll. From the whole house it opens her room; a thing in the hand is offered to her; the first touch
+// asks what she would like, the second gives it. A doll never opens a sheet (three blind players, 2026-12-24).
+'touch-doll':(app,id)=>{
+   const {focusRoom,focusDoll}=app.host.dataset,near=Boolean(focusRoom||focusDoll),room=sim.dollRoom(app.state,id);
+   if(!near&&room)app.dispatch('focus-room',room);
+   if(sim.storyStatus(app.state).held)return app.dispatch(near?'give-held':'greet-doll',near?{doll:id}:id);
+   const again=app.touchedDoll===id,wish=sim.wishFor(app.state,id);app.touchedDoll=id;
+   if(!again||sim.wishGranted(app.state,id))return app.dispatch('greet-doll',id,'doll');
+   return app.dispatch('care',{id,action:wish});
+  },
+'touch-thing':(app,id)=>{if(id==='fountain')return touchWater(app);
+   const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
+   app.world?.nudgeThing?.(id);app.audio.effect(x.sound);
+   // While a thread is looked for, the two places that hold thread say what is in them (blind play, 2026-12-28).
+   // Sami's hoop has three stems too: told of an embroidered cloth, a player stood before it and got nothing.
+   if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id)||sim.answersNow(app.state)===id)
+    app.answer(app.ui.t('seek-'+id));return;},
+'greet-doll':(app,value,origin)=>{
+   // Asked who took the thread, Lina does not wave: she looks round at her tin, and its lid is not quite shut.
+   if(origin==='doll'&&value==='lina'&&sim.askingWho(app.state)){
+    app.world?.tellTin?.();app.audio.effect('mint-tin');app.ui.setSelected?.(value);return}
+   app.world?.greet?.(value);app.audio.effect('mobile');
+   app.ui.setSelected?.(value);
+   // Touched herself, she says what she would like; when she has had it, the wave is enough.
+   if(origin==='doll'&&!sim.wishGranted(app.state,value))
+    app.answer(app.ui.t(wishKey(value,sim.wishFor(app.state,value))));
+   return;},
 'discover':(app,value,origin)=>{
    const result=sim.discover(app.state);if(result.ok){app.save();app.audio.effect('secret');
    if(!offerFifthRoom(app))app.ui.open('journal');
-   const {t,n}=app.ui;app.say(`${t('newSecret')} · ${n(app.state.journal.length)}/${n(sim.SECRET_COUNT)}`)}
-   else app.say(app.ui.t(result.reason)+(result.needed?
+   const {t,n}=app.ui;app.answer(`${t('newSecret')} · ${n(app.state.journal.length)}/${n(sim.SECRET_COUNT)}`)}
+   else app.answer(app.ui.t(result.reason)+(result.needed?
      ` ${app.ui.t('shyNeed')} ${app.ui.n(result.needed)}%`:''));return;
   },
 };

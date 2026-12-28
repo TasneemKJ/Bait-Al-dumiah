@@ -1,16 +1,33 @@
-import {STORY_ITEMS,INTERACTIVE_PROPS} from './content.js';
-import {storyStatus,physicalActivity} from './simulation.js';
+import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
+import {storyStatus,tuneInBloom,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
+  physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {createCarryGesture} from './carry-gesture.js';
 
+// A sign just looked at asks the next question on its own paper, after a moment to look (blind play, 2026-12-28: four
+// of five stood at the thread board with the clue found, and only the house, behind the close look, had moved on).
+export const signAsks=(s,key)=>{const id=String(key??'').slice(5);
+ return !storyPointing(s)&&storySigns(s).includes(id)&&Boolean(s.story.seen?.includes(id))};
 export function storyObjective(s,t,focusedRoom=null){
  const status=storyStatus(s);if(status.finished)return null;
  const prop=INTERACTIVE_PROPS.find(p=>p.id===status.next.object);
+ const id=`story-${status.chapter.id}-${status.step}`;
+ // A question stays a question: help comes when asked, one turn at a time (story-<chapter>-<step>-help-<n>).
+ if(STORY_QUESTIONS[status.chapter.id]&&!(storyPointing(s)&&s.story.help===0)){const n=s.story.help??0;
+  const signs=storySigns(s),seen=signs.filter(k=>s.story.seen?.includes(k)),
+   told=n&&(storyPointing(s)||!seen.includes(signs[n-1]));
+  const place=!n&&placeFirst(s),known=place?'go':!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
+  // The folded tag follows the question: «which thread?» stood there long after the colour was known.
+  const tag=`${id}-short-${known}`,own=t(tag);
+  return {goes:Boolean(place),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
+   label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
+   ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
+   ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}}
  const arrived=focusedRoom===prop.room;
  return {copy:t(`story-${status.chapter.id}-${status.step}-clue`),label:arrived?t('storyFindObject').replace('{object}',
-   t('object-'+prop.id)):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
+   t('object-'+prop.id).replace(/^The /,'the ')):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
      ico:status.chapter.icon,action:'story-hint',value:prop.room,arrived};
 }
 export function storyMemoriesMarkup(s,t){
@@ -30,79 +47,55 @@ export function targetDirection(point,width,height,pad=12){
  return over[side]>0?side:null;
 }
 
-// Pick the edge with the greater clear distance from the actual selected
-// screen point. This changes paper placement, never input or the camera.
-export function ribbonEdge(y,top,bottom,height){
- if(![y,top,bottom,height].every(Number.isFinite))return 'bottom';
- const topClear=Math.max(top-y,y-top-height),bottomClear=Math.max(bottom-height-y,y-bottom);
- return topClear>bottomClear?'top':'bottom';
-}
-
-// Measured paper placement policy, separate from camera/input state.
-export function ribbonPlacement({width,height,y,rect,upper=[],bottom,safeTop=0}){
- const portrait=width<=680&&height>width,landscape=height<=560&&width>height;
- if(!portrait&&!landscape)return {edge:'bottom',top:12};
- let top=Math.max(12,Number.isFinite(safeTop)?safeTop:0);
- for(const region of upper){
-  if(![region.left,region.right,region.bottom].every(Number.isFinite))continue;
-  if(region.right>rect.left&&region.left<rect.right)top=Math.max(top,region.bottom+12);
- }
- return {edge:ribbonEdge(y,top,bottom,rect.height),top};
-}
-
 // A held item and a small scene ribbon. Neither pauses nor obscures the room.
 // Physical input uses the same simulation command as keyboard activation.
-// Places the selection paper above or below the touched object, clear of the other HUD cards.
-function layoutRibbon(root,host,pointOf){
- const ribbon=root.querySelector('.object-ribbon');
- if(!ribbon)return;
- const bounds=host.getBoundingClientRect(),portrait=bounds.width<=680&&bounds.height>bounds.width,
-   landscape=bounds.height<=560&&bounds.width>bounds.height;
- if(!portrait&&!landscape){if(root.dataset.ribbonEdge!=='bottom')root.dataset.ribbonEdge='bottom';return}
- const point=pointOf(),paper=ribbon.getBoundingClientRect();
- const roomEdge=host.querySelector('.room-views')?.getBoundingClientRect();
- const upper=[...host.querySelectorAll('.brand,.house-status,.time-tools,.objective,.visitor-hint')].flatMap(node=>{
-  if(!node.getClientRects().length)return [];const style=getComputedStyle(node);
-  if(style.visibility==='hidden'||style.display==='none')return [];
-  const r=node.getBoundingClientRect();
-  return [{left:r.left-bounds.left,right:r.right-bounds.left,bottom:r.bottom-bounds.top}];
- });
- // Portrait paper clears navigation and the held token. Short landscape
- // keeps its authored 75px lower edge; side controls do not fill the center.
- const bottom=landscape?bounds.height-75:(roomEdge?.top??
-   bounds.bottom-112)-bounds.top-14-(root.querySelector('.held-item')?64:0);
- const safeTop=parseFloat(getComputedStyle(host).getPropertyValue('--ribbon-safe-top'))||0;
- const {edge,top}=ribbonPlacement({width:bounds.width,height:bounds.height,y:point?.y,
-  rect:{left:paper.left-bounds.left,right:paper.right-bounds.left,height:paper.height},upper,bottom,safeTop});
- if(root.style.getPropertyValue('--ribbon-top')!==top+'px')root.style.setProperty('--ribbon-top',top+'px');
- if(root.dataset.ribbonEdge!==edge)root.dataset.ribbonEdge=edge;
+// The papers keep one place at the bottom: the camera leans in and leaves it free (lean-camera.js). Messages stand on
+// the highest paper, never over it (the same fault in six of six plays, 2026-12-22).
+export function liftMessages(host){
+ const tops=[...host.querySelectorAll('.object-ribbon,.held-item,.scene-response,.placement')]
+   .filter(n=>n.getClientRects().length)
+  .map(n=>n.getBoundingClientRect().top),floor=host.getBoundingClientRect().bottom;
+ const lift=tops.length?Math.round(floor-Math.min(...tops)+10)+'px':'';
+ if(host.style.getPropertyValue('--paper-lift')===lift)return;
+ if(lift)host.style.setProperty('--paper-lift',lift);else host.style.removeProperty('--paper-lift');
+ host.dataset.papers=String(Boolean(lift));
 }
 
 // The held item token, the selection paper and the scene response.
 // What the player holds names where it goes (blind runs 2026-12-08: "Drag to an object" sent the thread to the kettle).
 export function storyMarkup(s,{t:raw,held,object,action,feedback}){
+ const quiet=Boolean(held)&&!storyPointing(s);
  const next=held?storyStatus(s).next?.object:null,place=next?raw('object-'+next):'';
  const t=k=>raw(k).replace('{place}',place);
  const label=action?t(action.label).replace('{item}',t('held-'+action.item)):'';
+ if(quiet&&['storyDropMiss','storyHeldNotHere'].includes(feedback?.message))
+  feedback={...feedback,message:'storyNotHere'};
+ const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
+ const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
+ // The tune has one paper: a second one naming the same thing lifted it over the last bead (2026-12-28).
+ const tune=Boolean(prompt&&storyPicks(s).play),picking=tune&&tuneInBloom(s)?'blooms':object?.id;
+ const asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
    icon('check'):''}<span>${t(feedback.message)}</span>${feedback.reward?
      `<small>+${number(s.settings.locale,feedback.reward)} ${icon('button')}</small>`:''}</p>`:'';
- return `${held?
+ return `${held&&!tune?
    `<button type="button" class="held-item" data-scene-action="held" data-held-item="${held.id}"
-   aria-label="${t('held-'+held.id)}. ${t('storyDragHint')}" title="${t('storyDragHint')}"><span
+   aria-label="${t('held-'+held.id)}. ${hint}" title="${hint}"><span
    class="held-art">${icon(held.icon)}</span><span><small>${t('storyInHand')}</small><strong
-     >${t('held-'+held.id)}</strong><em>${t('storyDragShort')}</em></span></button>`:''}
-  ${object?`<div class="object-ribbon" aria-label="${t('selectedObject')}"><span class="ribbon-emblem"
+     >${t('held-'+held.id)}</strong>${short}</span></button>`:''}
+  ${object?`<div class="object-ribbon${tune?' tune-paper':''}" aria-label="${t('selectedObject')}"><span
+    class="ribbon-emblem"
     aria-hidden="true">${icon(object.icon)}</span><div
-      class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${t(object.title)}</h2><p
-    ${feedback?'class="ribbon-feedback" role="status"':''}>${feedback?
-      t(feedback.message):t('storyTouchAgain').replace('{action}',
-    label)}</p></div><button type="button" class="scene-primary"
-      data-scene-action="activate" ${action?.disabled?'disabled':''}>${icon(action?.icon??
-    'spark')}<span>${label}</span></button><button type="button"
+      class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
+         t(tune?'object-tune':object.title)}</h2><p
+    ${feedback?'class="ribbon-feedback" role="status"':asks?'class="sign-asks" role="status"':''}>${feedback?
+      t(feedback.message):prompt?t('storyPick-'+picking):asks?storyObjective(s,raw).copy:object.sign?'':
+      t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"
+      data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
+    'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"
       class="icon-button scene-inspect" data-scene-action="inspect"
-    aria-label="${t('storyInspect')}">${icon('plus')}</button><button type="button" class="icon-button"
+    aria-label="${t('storyInspect')}">${icon('plus')}</button>`}<button type="button" class="icon-button"
       data-scene-action="close" aria-label="${t('close')}">${icon('close')}</button></div>`:''}
   ${object?'':response}`;
 }
@@ -140,13 +133,16 @@ function createCarryDrag(root,ghost,dispatch){
 }
 
 // Points the held item's chip toward its target when the target is off screen (data-target-dir, drawn by css).
-function syncTargetDir(root,host,st,project){
- const pt=st.held&&st.next?project('prop:'+st.next.object):null,
+function syncTargetDir(root,host,st,project,pointing=true){
+ const pt=st.held&&st.next&&pointing?project('prop:'+st.next.object):null,
    dir=targetDirection(pt,host.clientWidth,host.clientHeight)||'';
  if((root.dataset.targetDir||'')===dir)return;
  if(dir)root.dataset.targetDir=dir;else delete root.dataset.targetDir;
 }
 
+// Touched again, the sign asks at once.
+function askAgain(root){const line=root.querySelector('.sign-asks');if(!line)return;
+ line.classList.remove('asked');void line.offsetWidth;line.classList.add('asked')}
 export function createStoryUI(host,getState,dispatch,project=()=>null){
  const root=document.createElement('section');root.className='story-playfield';
  const ghost=document.createElement('div');ghost.className='carry-ghost';
@@ -157,8 +153,8 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
  const current=()=>objectInfo(getState(),selected);
  function placeRibbon(){
   if(drag.active)return; // Never move paper or a drop target mid-gesture.
-  layoutRibbon(root,host,()=>project(selected));
-  syncTargetDir(root,host,storyStatus(getState()),project);
+  liftMessages(host);
+  syncTargetDir(root,host,storyStatus(getState()),project,storyPointing(getState()));
  }
  function update(){
   if(!root.isConnected)host.append(root);if(!ghost.isConnected)host.append(ghost);
@@ -170,7 +166,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   host.dataset.objectSelected=selected??'';
   const action=sceneObjectAction(s,selected),object=current(),held=STORY_ITEMS.find(i=>i.id===status.held);
   const next=JSON.stringify([s.settings.locale,selected,status.index,status.step,held?.id,
-    action?.disabled,object?.active,object?.rotation,object?.tendedDay,feedback]);
+    action?.disabled,signAsks(s,selected),s.story.help,object?.active,object?.rotation,object?.tendedDay,feedback]);
   if(signature===next){placeRibbon();return}
   // A state change cannot leave a stale item image being dragged after use/reset.
   if(drag.active)cancelDrag();
@@ -200,8 +196,9 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
     host.querySelector('[data-object-toggle]'):previousFocus;
   if(origin?.isConnected&&origin.getClientRects().length)origin.focus({preventScroll:true});
   else document.querySelector('#world')?.focus({preventScroll:true})}},
-  respond(message,complete=false,reward=0){feedback={message,complete,reward};update()},
+  respond(message,complete=false,reward=0){feedback=message?{message,complete,reward}:null;update()},
   get feedback(){return feedback},
+  get asking(){return signAsks(getState(),selected)},ask(){askAgain(root)},
   update,cancelDrag,layout:placeRibbon,
   dispose(){cancelDrag();root.remove();ghost.remove()},
  };

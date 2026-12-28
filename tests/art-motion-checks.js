@@ -6,10 +6,6 @@ const test=(name,run)=>cases.push({name,run});
 const assert=(condition,message)=>{if(!condition)throw new Error(message)};
 export async function runArtChecks(){const results=[];for(const {name,run} of cases){try{await run();results.push({name,passed:true})}catch(error){results.push({name,passed:false,error:String(error.message)})}}return results;}
 const residentFixture=()=>{const state=createState(),view=dollsArt.createDolls(new T.Group());return {state,view,doll:view.dolls[1]}};
-test('21: sleepy resident rests their head and brings a hand closer without changing simulation',()=>{
- const {state,view,doll}=residentFixture();state.dolls[1].action='rest';state.settings.reducedMotion=true;const before=JSON.stringify(state);view.update(state,.1,'noor');
- assert(doll.head.rotation.x>.18&&Math.abs(doll.head.rotation.z)>.10,'rest pose still stands at attention');assert(doll.arms.some(a=>a.rotation.x<-.65),'resting hands remain hanging down');assert(doll.body.position.y>=0,'sleep pose sinks into the floor');assert(JSON.stringify(state)===before,'presentation changed the saved state');
-});
 test('22: walking articulates independent legs, with no gait when paused or motion is reduced',()=>{
  const {state,view,doll}=residentFixture();state.elapsed=3;view.update(state,.1,'noor');assert(doll.legs?.length===2,'legs are still part of one static body batch');
  assert(doll.legs[0].rotation.x*doll.legs[1].rotation.x<0,'walk cycle does not alternate the feet');const rotations=doll.legs.map(l=>l.rotation.x);state.paused=true;state.elapsed=20;view.update(state,.1,'noor');assert(doll.legs.every((l,i)=>l.rotation.x===rotations[i]),'paused gait moved');

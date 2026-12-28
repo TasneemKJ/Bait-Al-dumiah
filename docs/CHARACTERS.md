@@ -1,6 +1,6 @@
 # Bait Al-dumiah characters bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.4 · 2026-12-27 · changes need the owner
 
 Who lives in the house, how each one is built and what each one is called in both languages. Every concrete value
 names the file and the constant or function it comes from. Hidden `check:` tags hold the exact text in that file;
@@ -43,7 +43,7 @@ wish rotation, favourite room, treasured keepsake and starting needs.
 | doll | English bio | Arabic bio | role in the rituals |
 |---|---|---|---|
 | Lina «لينا» | "Keeper of the mint-tea ritual" | «لا تحلو الجلسة بلا شايها» | tea table (kitchen) |
-| Noor «نور» | "A dreamer beside the jasmine window" | «يحلم قرب نافذة الياسمين» | moon chimes (bedroom) |
+| Noor «نور» | "A dreamer beside the jasmine window" | «تحلم قرب نافذة الياسمين» | moon chimes (bedroom) |
 | Sami «سامي» | "Collector of keys and little stories" | «يجمع مفاتيح وحكايات صغيرة» | sewing (studio) |
 <!-- check: src/locale-house.js :: "linaBio":"Keeper of the mint-tea ritual", -->
 <!-- check: src/locale-house.js :: "samiBio":"يجمع مفاتيح وحكايات صغيرة", -->
@@ -52,21 +52,42 @@ The ritual owner per doll is `ACTIVITIES` in `src/content.js` (tea: lina, stitch
 - The Arabic bio for Lina is a different line from the English (it says the gathering is not sweet without her
   tea), not a translation. That is allowed; the meaning (she is the tea keeper) matches.
 
-## 4. How a doll is built (code art)
-All three dolls come from one builder in `src/render/dolls.js`; differences are switches on `def.id`, not
-separate models. There are no image files for the cast.
-- **Body:** a gathered dress (`skirt`, `gatheredDressGeometry`) with a lace hem for Lina and Noor; Sami has no
-  skirt and wears overalls (`createOveralls`), the others an apron with a fabric bow.
-<!-- check: src/render/dolls.js ::  if(def.id==='sami')garments=createOveralls(body,def);else{garments=createApron(body,def); -->
-- **Legs:** articulated, with sock, knee, ankle band and foot; Sami adds a tailored trouser leg.
-<!-- check: src/render/dolls.js :: // One articulated leg: sock, knee, ankle band, foot and, for Sami, a tailored trouser leg. -->
-- **Head:** a sculpted bisque head scaled `(.80,.88,.86)`, portrait eyes, brows in the hair colour, nose, ears and
-  mouth from `src/render/doll-face.js`; hair from `src/render/doll-hair.js`. Sami alone wears spectacles
-  (`createSpectacles`, `src/render/doll-spectacles.js`).
-<!-- check: src/render/dolls.js ::  const spectacles=def.id==='sami'?createSpectacles(head):null; -->
-- **Sewn, not conical:** a scalloped collar and small seams on every doll (`createCollar`, comment in `dolls.js`).
-- The face, hair and wardrobe files each have browser art checks (`tests/art-doll-*-checks.js`, run by
-  `scripts/art_check.py`, not by `npm test`).
+## 4. How a doll is built (made in Blender, moved by the game; v1.4)
+The owner asked for handcrafted bisque dolls like their pictures (2026-12-27). One script, `scripts/dolls/build_dolls.py`,
+models and paints all three; the differences are data (`DOLLS` in that script). It writes the light copies the game shows,
+`public/dolls/*.json` and the shared pictures beside them; the game moves them (ANIMATION.md) and never changes their shape.
+<!-- check: src/render/doll-models.js :: // The dolls are made in Blender (scripts/dolls/build_dolls.py --game) and come as one small JSON each beside a handful -->
+- **Size:** two and a half heads tall, 1.33 in her own units, shown at 0.90. The script and the game share one set of joints
+  (`src/render/doll-measures.js`); a test holds the two together.
+<!-- check: src/render/doll-measures.js :: export const SHOULDER=[.135,.815,-.022],UPPER=.158,FORE=.152; // shoulder to elbow, elbow to wrist -->
+- **Bisque:** matte unglazed porcelain (roughness 0.8, the owner's number), a faint sheen on the face; blush, lips, lashes and brows painted into the skin in thin layers. Ears have their own surface that does not shine.
+<!-- check: src/render/doll-materials.js ::  bisque:()=>({roughness:.8}), -->
+- **Skin lets light in** (`src/render/translucent.js`, v1.1): red goes furthest, then green, then blue, so the edge between light
+  and shade on a face is soft and warm; an ear is softer than a head. As much light leaves the skin as before: never a
+  glow, never wax.
+<!-- check: src/render/translucent.js :: export const SKIN=[.15,.065,.03]; -->
+- **An edge of light** on the side towards the back of the house, soft by day, clearer at night: LIGHTS.md §6a. Never an outline.
+- **Eyes:** dark glass beads behind the lids, a deep brown iris almost as wide as the opening, a sliver of dull white
+  (`#b8a398`) and no bright painted star. Never a white ring around the iris. Lids, smile and brows are three shapes the
+  face can take (`blink`, `smile`, `brow`).
+- **The owner's three sheets** (27 December 2026) are the model: each doll from the front, a quarter, the side and the back.
+  Where this text and a sheet differ, the sheet is right. Log of the passes: `studio/play/dolls-passes.md`.
+- **Hair:** wool, made strand by strand over an undercoat, with a few loose fibres. Lina: cool dark brown, centre parting,
+  two plaits with beige bows and full soft tassels. Noor: lighter reddish brown, two braided buns, curls at the brow,
+  ringlets. Sami: dark brown, thick locks swept from a parting above his left eye, pointed ends, his ears always free.
+- **Clothes:** washed linen with gathered folds. **Girls:** dress and apron of one cloth (Lina dusty rose, Noor cream), a lace
+  collar all round, lace at the wrists and hem, two strips down the bodice (Lina stitched, Noor lace), a flower on the
+  chest and a garland on the apron that climbs at its corners, a closed seam with small knots behind; full sleeves (Noor's
+  shorter), bare legs, beige ankle socks, brown shoes with a strap and a buckle. **Sami:** cream collarless shirt with one button, sleeves
+  turned up below the elbow over bare forearms; dusty blue dungarees with a pocket and a stitched star, straps that
+  cross on his back, turned-up legs; laced brown shoes, round dull-brass spectacles, always.
+- **Palette** (sRGB, `DOLLS` in the script): skin `#f0ceb7` (Sami `#ecc9b0`). Lina cloth `#c68f83`, hair `#6b5a54`; Noor cloth
+  `#e3d7c7`, hair `#907262`; Sami dungarees `#748391`, shirt `#dccfbd`, hair `#584b46`. Lace `#f4e9d8`, `#f9eeda`; socks
+  `#c4a68f`; shoes `#7a5a4b`, Sami's `#664a3e`; brass `#a08c74`. The shade in the folds is multiplied in.
+<!-- check: scripts/dolls/build_dolls.py ::     'lina': dict(dress='c68f83', trim='f4e9d8', hair='6b5a54', tie='ccae99', shoe='7a5a4b', seam='c58a7d', -->
+- **Weight:** about 170,000 triangles for the three together (a test holds each doll's count), 5.1 MB with the pictures.
+- The painted family portrait in the house still shows them in plain colours (`DOLL_SKIN`).
+Gate: `tests/heirloom-dolls-2026-12-27.test.mjs` and `tests/bisque-dolls-2026-12-27.test.mjs`.
 
 ## 5. The visitor (the sheet ghost)
 - Built by `createGhost` in `src/render/dolls.js`: a lathe-turned sheet with a wavy seven-lobe hem, near-white
@@ -91,25 +112,20 @@ separate models. There are no image files for the cast.
 
 ## 7. Grammatical gender of the cast (Arabic)
 - Lina is feminine in every source. Sami is masculine in every source.
-- **Noor is not settled.** `src/locale-arc.js` says Noor is "he" in Arabic, and most Arabic lines agree
-  («نور نعسان ويريد», `noorWish`). `src/locale-mischief.js` says "Lina and Noor are she", and its Arabic has both
-  forms («نور صامتة اليوم» and «... ليس في مكانه» for Noor's things). The English uses "her" for Noor (mischief
-  lines, `locale-story.js`), and so does the `src/sim-arc.js` header ("at nightfall she is given a keepsake").
-  The model wears a dress, apron and ribbon like Lina (§4). `docs/NATIVE-REVIEW.md`
-  (1.1 fusha pass) records "Noor and Sami are masculine, Lina feminine".
+- **Noor is feminine, in both languages** (decided 2026-12-22 under the owner's delegation of 2026-12-21: the model wears
+  a dress, apron and ribbon, and the English already said "her"). Gate: `tests/noor-is-she-2026-12-22.test.mjs`.
 <!-- check: src/locale-mischief.js :: own doll, so Arabic agreement never depends on a placeholder: Lina and Noor are she, Sami is he. -->
-<!-- check: src/locale-arc.js :: // Noor is "he" in Arabic (نور يحلم); English keeps to the name. -->
-<!-- check: docs/NATIVE-REVIEW.md :: Noor and Sami are masculine, Lina feminine -->
-- Until the owner picks one, a new Noor line should avoid gendered verbs and adjectives (name the doll, use a verbal
-  noun) and must not add a third pattern.
+<!-- check: src/locale-arc.js :: // Lina and Noor are she, Sami is he, in both languages (decided 2026-12-22). -->
 
 ## Recipes
 
 ### Recipe: Add or change a doll trait
 1. Change the data row in `DOLLS` (`src/content.js`) only; IDs are save contracts, so never rename `lina`, `noor`
    or `sami` (`src/content.js` line 1 comment).
-2. If the look changes, change the builder switch in `src/render/dolls.js` or the part file
-   (`doll-face.js`, `doll-hair.js`, `doll-wardrobe.js`, `doll-couture.js`) for that `def.id`; keep one builder.
+2. If the look changes, change that doll's row in `DOLLS` (or the part's function) in `scripts/dolls/build_dolls.py`, then
+   write the light copies again, once per doll (about 15 s each, Blender 5):
+   `blender -b --factory-startup -P scripts/dolls/build_dolls.py -- --out public/dolls --game --doll lina`.
+   Never edit the files in `public/dolls` by hand.
 3. Update the bio or wish copy in `src/locale-house.js` in both `en` and `ar`, keeping the doll's Arabic gender
    (§7) and the player address rule in LANGUAGE.md.
 4. Update §2 to §4 here and the tags.
@@ -127,8 +143,6 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 `python3 ~/Projects/tas-studio-notes/bibles/gates/arabic_lint.py ~/Projects/Bait-Al-dumiah` shows no new finding.
 
 ## Contradictions found
-- Noor's gender (§7): `locale-arc.js` and `NATIVE-REVIEW.md` say masculine in Arabic; `locale-mischief.js` says
-  feminine and its lines mix both; English says "her"; the model is dressed like Lina.
 - The store says the canary hangs "in the liwan" (product descriptions in `ios/store/listing.json`) and "by the
   sitting-room window" (description); the game names that room "The jasmine sitting room" and never says liwan
   in shown copy. `BaitConfig.swift` and `canary.js` also say liwan.
@@ -142,4 +156,8 @@ Gate: `npm test` (`tests/arabic-agreement.test.mjs`, `tests/no-ambiguous-words.t
 <!-- check: src/locale-store.js ::   canaryNote:'A canary by the sitting room window. It sings by day, and softly into the night. On a night the '+ -->
 
 ## Changelog
+- v1.4 · 2026-12-27: the owner's three turnaround sheets ("Match these dolls", then "Iterate 40 times"): cut, hair, clothes and colours (§4).
+- v1.3 · 2026-12-27: the owner asked for the dolls of their pictures, then to finish them: made in Blender, moved by the game (§4).
+- v1.2 · 2026-12-27: the owner asked for matte bisque, solid dark bead eyes and painted blush (§ body).
+- v1.1 · 2026-12-27: the owner asked for subsurface scattering: light goes into the dolls' skin (§ body).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

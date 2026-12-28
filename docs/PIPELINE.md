@@ -1,6 +1,6 @@
 # Bait Al-dumiah pipeline bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.1 · 2026-12-27 · changes need the owner
 
 How source becomes the web game and the iPhone app, what the gates are, and how a purchase is wired. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this
@@ -9,8 +9,10 @@ was written (there is no bibles test in this repo). Neighbours: what is sold and
 shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 
 ## 1. Source to web
-- Plain ES modules in `src/`, Three.js 0.180.0 from `node_modules` (`package.json`). No art pipeline: every mesh,
-  texture and icon is made in code at runtime (STYLE.md); there are no image-generation recipes, no `art/assets.json`
+- Plain ES modules in `src/`, Three.js 0.180.0 from `node_modules` (`package.json`). Every mesh,
+  texture and icon but the three dolls is made in code at runtime (STYLE.md). The dolls are written by
+  `scripts/dolls/build_dolls.py --game` in Blender into `public/dolls` (recipe in CHARACTERS.md); JSON, not `.glb`,
+  because the iPhone shell does not serve that type. There are no image-generation recipes, no `art/assets.json`
   and no palette gate in this repo.
 <!-- check: package.json ::     "three": "0.180.0" -->
 - `npm run build` runs `scripts/build.mjs`: one minified `game.js` and one `game.css` with esbuild, Three.js copied
@@ -32,8 +34,8 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 <!-- check: ios/README.md :: The iPhone app is a thin native shell around the web game. -->
 - `ios/BaitAlDumiah/BaitConfig.swift` holds everything TasKit needs: scheme, save prefix, flush hook, the product
   catalog, legal links and Game Center. Its persisted names "never rename after a build has shipped".
-- App version 1.4.3 (`MARKETING_VERSION` in the Xcode project); bundle `Tas.BaitAlDumiah`.
-<!-- check: ios/BaitAlDumiah.xcodeproj/project.pbxproj :: MARKETING_VERSION = 1.4.3; -->
+- App version 1.4.5 (`MARKETING_VERSION` in the Xcode project); bundle `Tas.BaitAlDumiah`.
+<!-- check: ios/BaitAlDumiah.xcodeproj/project.pbxproj :: MARKETING_VERSION = 1.4.5; -->
 - Saves: localStorage key `bait-al-dumiah.v1` (`SAVE_KEY`, `src/content.js`), copied natively to a vault file;
   `restore()` whitelists and clamps every field (`ARCHITECTURE.md` rules 2 and 6).
 
@@ -52,9 +54,9 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
   `ios/store/listing.json`, checked by `ios/store/check-listing.mjs`.
 
 ## 4. Gates
-- `npm test`: `node --test tests/*.test.mjs`, 726 tests at 37e869a, all passing (`tests/architecture.test.mjs`
+- `npm test`: `nice -n 10 node --test --test-concurrency=3 tests/*.test.mjs` (at most three workers, 2026-12-28), 726 tests at 37e869a, all passing (`tests/architecture.test.mjs`
   also enforces layers, 500 lines and 40 kB per module, 120 characters per line).
-<!-- check: package.json ::     "test": "node --test tests/*.test.mjs", -->
+<!-- check: package.json ::     "test": "nice -n 10 node --test --test-concurrency=3 tests/*.test.mjs", -->
 - `npm run verify` = lint + test + build (the fast CI gate). Browser journeys (`scripts/*.py`, Playwright) are
   manual or weekly (`README.md` "Checks").
 - iOS: `xcodebuild ... test` (`ios/README.md`); release by `ios/release/upload.sh` (`ios/RELEASE.md`). Studio rule:
@@ -66,7 +68,7 @@ shipping rules are `~/Projects/tas-studio-notes/bibles/SHIP-AND-STORE.md`.
 1. Change `src/`; keep the layer rules (`ARCHITECTURE.md`); add copy in both languages.
 2. `npm test`, then `npm run verify`; for anything visible, `npm run build:debug` and the matching `scripts/*.py`
    check, and view the screenshots at 390x844 in both languages.
-3. Commit and push to `main`; the web deploy follows the site's own flow.
+3. Commit and push to `main`; nothing is published to the web.
 4. Only when the owner asks for a build: from the repo at a pushed commit (studio rule: no git worktrees), with
    `tas-engine` beside it, `npm run build`, the iOS tests, then `ios/release/upload.sh` with a new `--build`.
 Gate: `npm run verify` green, iOS tests green, and the TestFlight checklist in `ios/RELEASE.md`.
@@ -86,11 +88,12 @@ Gate: `npm test` (`tests/app-store.test.mjs`, `tests/store-listing-compliance.te
   2026-11-21) is never to use git worktrees.
 <!-- check: ios/RELEASE.md :: `git worktree add --detach <dir>/Bait-Al-dumiah <sha>`, `ln -s …/tas-engine <dir>/tas-engine`, -->
 - `scripts/check-size.mjs` says "Keep this checker identical in all six repos" with a 500 KiB budget; Almo7areboon's
-  copy uses 540 KiB. `ARCHITECTURE.md` rule 5 states the budget as "dist at most 2 MB", a different measure.
+  copy uses 540 KiB. `ARCHITECTURE.md` rule 5 states the budget as "dist at most 7.5 MB", a different measure.
 - `package.json` says version 0.2.0; the app is 1.4. The review notes say Game Center is "new in 1.2" under the 1.4
   listing.
 - `ios/RELEASE.md` says "549/549" tests on 2026-11-13; HEAD has 726. Counts in docs go stale; cite the command.
 - `README.md` says there is no monetization (STORY.md).
 
 ## Changelog
+- v1.1 · 2026-12-27: the dolls are written by a Blender script (§1).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

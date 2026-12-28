@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
@@ -15,7 +16,7 @@ test('the bell names the room that is waiting: the visitor\'s night first, then 
  sim.care(s,'lina','tea');assert.equal(bell.houseCall(s).doll!=='lina',true,'a granted wish stops calling');
  for(const d of s.dolls)if(!sim.wishGranted(s,d.id)){s.buttons=99;sim.care(s,d.id,sim.wishFor(s,d.id))}
  assert.equal(bell.houseCall(s),null,'a content house is quiet');
- const n=sim.createState();for(const d of n.dolls)d.comfort=50;for(let i=0;i<122;i++)sim.step(n,1);
+ const n=sim.createState();for(const d of n.dolls)d.comfort=50;for(let i=0;i<122;i++)live(n,1);
  assert.equal(bell.houseCall(n).reason,'visitor');assert.equal(bell.houseCall(n).room,'kitchen');
 });
 

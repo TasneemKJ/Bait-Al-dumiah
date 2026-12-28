@@ -13,17 +13,17 @@ import {fileURLToPath} from 'node:url';
 //   main        composition root
 const LAYERS=['shared','data','simulation','render','ui','main'];
 const LAYER_OF={
- 'event-bindings.js':'shared','pointer-kind.js':'shared','content.js':'data','locale-data.js':'data','locale-rituals.js':'data','locale-story.js':'data',
+ 'event-bindings.js':'shared','pointer-kind.js':'shared','content.js':'data','locale-data.js':'data','locale-rituals.js':'data','locale-story.js':'data','locale-signs.js':'data',
  'locale-house.js':'data','locale-keepsakes.js':'data','locale-store.js':'data','locale-arc.js':'data','locale-mischief.js':'data','i18n.js':'data','icons.js':'data',
- 'simulation.js':'simulation','access.js':'simulation','home-session.js':'simulation','return-greeting.js':'simulation',
+ 'simulation.js':'simulation','access.js':'simulation','home-session.js':'simulation','start-trouble.js':'simulation','sharpness.js':'simulation','return-greeting.js':'simulation',
  'stitch-path.js':'simulation','sim-util.js':'simulation','sim-arc.js':'simulation','sim-mischief.js':'simulation','sim-musicbox.js':'simulation','sim-core.js':'simulation','sim-tea.js':'simulation','sim-stitch.js':'simulation','sim-chimes.js':'simulation','sim-story.js':'simulation','sim-queries.js':'simulation','sim-state.js':'simulation','save-codec.js':'simulation','lullaby-score.js':'simulation','intro-score.js':'simulation','night-score.js':'simulation',
  'tea-input.js':'simulation','stitch-input.js':'simulation','chime-input.js':'simulation',
  'carry-gesture.js':'simulation','pointer-gesture.js':'simulation','wish-glow.js':'simulation',
  'resident-portraits.js':'simulation',
  'ui.js':'ui','sheet-settle.js':'ui','intro-ui.js':'ui','intro-sound.js':'ui','activities-ui.js':'ui','chime-ui.js':'ui','home-ui.js':'ui','object-ui.js':'ui',
- 'stitch-ui.js':'ui','stitch-view.js':'ui','canvas-aria.js':'ui','chime-input-bindings.js':'ui','chime-view.js':'ui','objective-ui.js':'ui','shell-markup.js':'ui','hud-sync.js':'ui','dom-sync.js':'ui','readouts.js':'ui','ui-events.js':'ui','save-transfer.js':'ui','native-app.js':'ui','panels-ui.js':'ui','stitch-input-bindings.js':'ui','tea-input-bindings.js':'ui','tea-view.js':'ui','story-ui.js':'ui','tea-ui.js':'ui','audio.js':'ui','gift-art.js':'ui',
+ 'stitch-ui.js':'ui','stitch-view.js':'ui','canvas-aria.js':'ui','chime-input-bindings.js':'ui','chime-view.js':'ui','objective-ui.js':'ui','shell-markup.js':'ui','hud-sync.js':'ui','quiet-hud.js':'simulation','dom-sync.js':'ui','readouts.js':'ui','ui-events.js':'ui','save-transfer.js':'ui','native-app.js':'ui','panels-ui.js':'ui','stitch-input-bindings.js':'ui','tea-input-bindings.js':'ui','tea-view.js':'ui','story-ui.js':'ui','tea-ui.js':'ui','audio.js':'ui','gift-art.js':'ui',
  'object-controls.js':'ui','mischief-ui.js':'ui','room-views.js':'ui','key-ring.js':'ui','house-access.js':'ui','porter-bell.js':'ui','resident-label.js':'ui','placement-keys.js':'ui','playfield-layout.js':'ui','placement-flow.js':'ui',
- 'app-feedback.js':'ui','app-view.js':'ui','app-commands.js':'ui','cmd-home.js':'ui','cmd-camera.js':'ui','cmd-story.js':'ui','cmd-activities.js':'ui','cmd-house.js':'ui','cmd-save.js':'ui','app-loop.js':'ui','debug-seam.js':'ui',
+ 'app-feedback.js':'ui','app-view.js':'ui','tea-to-her.js':'ui','seam-done.js':'ui','app-commands.js':'ui','cmd-home.js':'ui','cmd-camera.js':'ui','cmd-story.js':'ui','cmd-activities.js':'ui','cmd-house.js':'ui','cmd-save.js':'ui','app-loop.js':'ui','debug-seam.js':'ui',
  'film-ui.js':'ui','app-store.js':'ui','app-touch.js':'ui','share-card.js':'ui','app-info.js':'ui','store-ui.js':'ui','rain-sound.js':'ui','idle-life.js':'ui','cmd-store.js':'ui','film-sound.js':'ui','main.js':'main',
 };
 const MAX_LINES=500;

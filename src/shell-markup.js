@@ -12,7 +12,7 @@ export function shellMarkup(s,{t,n,button,clueExpanded,toolsExpanded}){
    class="tagline">${t('subtitle')}</p></div></header>
   <section class="house-status" aria-label="${t('allWishes')}"><div class="currency"
     title="${t('buttons')}">${icon('button')}<strong
-    data-value="buttons"></strong><span>${t('buttons')}</span></div><div
+    data-value="buttons"></strong><span data-value="unit"></span></div><div
       class="cozy">${icon('heart')}<strong data-value="cozy"></strong><span>${t('cozy')}</span></div></section>
   <aside class="objective" data-expanded="${clueExpanded}" data-unread="false"><div
     id="objective-detail" ${clueExpanded?

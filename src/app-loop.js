@@ -13,7 +13,7 @@ export function installLoop(app){
   if(app.filmActive){app.last=now;requestAnimationFrame(frame);return;}
   const dt=Math.min(.1,Math.max(0,(now-app.last)/1000));app.last=now;
   if(!document.hidden&&!app.fatal&&!app.session.entered&&
-    app.homeUI?.previewVisible&&now-lastHomePaint>=HOME_FRAME_MS){lastHomePaint=now;
+    app.homeUI?.previewVisible&&(app.world?.warming||now-lastHomePaint>=HOME_FRAME_MS)){lastHomePaint=now;
     app.world?.render(app.state,0,null)}
   // The intro holds the house still: no simulation, saves or notices until play begins where it lands.
   if(!document.hidden&&!app.fatal&&app.session.entered)app.intro?.update(now);
@@ -22,10 +22,11 @@ export function installLoop(app){
   if(app.state.events.length)for(const event of app.state.events.splice(0))app.announce(event);
   if(app.notices.length&&now>=app.noticeAt&&!app.physicalActivity())app.showNotice(now);
   app.idle?.tick();app.world?.render(app.state,dt,app.ui.selected);
-  app.residentLabel.update(app.state,app.ui.selected,app.host.dataset.focusRoom||
-    (sim.dollRoom(app.state,app.host.dataset.focusDoll)??''),
-    app.world?.project(app.ui.selected,.05),Boolean(app.ui.panel||app.ui.placement||
-      app.state.paused||app.storyUI?.selected||app.physicalActivity()));
+  const {focusRoom,focusDoll}=app.host.dataset,asked=!focusRoom&&!focusDoll&&sim.opening(app.state);
+  app.residentLabel.update(app.state,asked||app.ui.selected,
+    focusRoom||(sim.dollRoom(app.state,asked||focusDoll)??''),
+    app.world?.project(asked||app.ui.selected,asked?1.12:.05),Boolean(app.ui.panel||app.ui.placement||
+      app.state.paused||app.storyUI?.selected||app.physicalActivity()),Boolean(asked));
   app.mischief?.tick(now);
   if(app.physicalActivity()!=='lullaby')app.audio.tick(sim.isNight(app.state),
     sim.raining(app.state),app.state.clock>=96&&app.state.clock<120,visitorHush(app.state));

@@ -1,8 +1,12 @@
 import {nextStep} from './objective-ui.js';
-import {daySweepDegrees} from './readouts.js';
-import {isNight,coziness,storyStatus,visitorWaiting} from './simulation.js';
+import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity,teaDrunkBy,
+  opening} from './simulation.js';
+import {houseWaits} from './sim-queries.js';
+import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
 import {icon} from './icons.js';
+import {needWord} from './readouts.js';
+import {buttonsWord} from './i18n.js';
 
 // HTML serialization expands self-closing SVG tags; compare authored content.
 const authoredMarkup=new WeakMap();
@@ -23,22 +27,26 @@ export function applyDocumentState(s,t){
 export function syncHud(host,s,{t,n,panel,placement,selected}){
  document.body.classList.toggle('night',isNight(s));
  if(panel==='activities')updateActivityStatus(host,s,t,n);
- host.style.setProperty('--day-progress',daySweepDegrees(s)+'deg');
- const story=storyStatus(s),values={buttons:n(s.buttons),cozy:n(coziness(s))+'%',wishes:story.finished?
+ const story=storyStatus(s),values={buttons:n(s.buttons),unit:buttonsWord(s.settings.locale,s.buttons),
+   cozy:n(coziness(s))+'%',wishes:story.finished?
    `${n(s.wishes.length)} / ${n(3)}`:`${n(story.index+1)} / ${n(3)}`,
-     day:t('day')+' '+n(s.day),time:t(isNight(s)?'evening':'morning')};
+     day:t('day')+' '+n(s.day),time:t(isNight(s)?'evening':houseWaits(s)?'duskLight':'morning')};
  const heading=host.querySelector('[data-story-heading]'),headingText=t(story.finished?
    'objectiveLabel':'story-'+story.chapter.id+'-title');
  if(heading&&heading.textContent!==headingText)heading.textContent=headingText;
  for(const [key,value] of Object.entries(values)){const el=host.querySelector(`[data-value="${key}"]`);
  if(el&&el.textContent!==value)el.textContent=value}
- const {copy,label,ico,arrived}=nextStep(s,t,n,host.dataset.focusRoom);
+ const {copy,label:full,ico,arrived,folded}=nextStep(s,t,n,host.dataset.focusRoom);
+ // Folded, the card still asks its question; open, its button is the help.
+ const label=folded&&host.querySelector('.objective').dataset.expanded==='false'?folded:full;
  host.querySelector('.objective').dataset.arrived=String(Boolean(arrived));
+ host.querySelector('.objective').dataset.question=String(Boolean(folded));
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');
  const content=icon(ico)+`<span>${label}</span>`+icon('arrow');setMarkup(action,content);
- const light=host.querySelector('#light-button'),lightHtml=icon(isNight(s)?
-   'sun':'moon')+`<span>${t(isNight(s)?'dawn':'night')}</span>`;setMarkup(light,lightHtml);
+ const light=host.querySelector('#light-button'),
+   lightHtml=icon('lantern')+`<span>${t(isNight(s)?'dawn':'night')}</span>`;setMarkup(light,lightHtml);
+ const waits=String(houseWaits(s));if(light.dataset&&light.dataset.waits!==waits)light.dataset.waits=waits;
  host.querySelector('.visitor-hint').hidden=!visitorWaiting(s)||Boolean(placement);
  host.querySelector('.pause-overlay').hidden=!s.paused||Boolean(panel);
  // Pause now lives in the fuse box (the settings sheet); the porter's bell replaced the badge dots.
@@ -49,8 +57,8 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  }
 
  for(const el of host.querySelectorAll('[data-need]')){
-   const d=s.dolls.find(v=>v.id===selected);if(d){el.value=d[el.dataset.need];
- host.querySelector(`[data-need-text="${el.dataset.need}"]`).textContent=n(d[el.dataset.need])}}
+  const d=s.dolls.find(v=>v.id===selected),word=d&&needWord(t,el.dataset.need,d[el.dataset.need]);
+  if(word&&el.textContent!==word)el.textContent=word}
 }
 
 // Phone portrait shows the clue as a compact chip; the copy opens on demand and a dot marks an unread clue.
@@ -66,6 +74,22 @@ export function syncClue(host,t,expanded,readClue){
  if(toggle&&toggle.getAttribute('aria-expanded')!==value)toggle.setAttribute('aria-expanded',value);
  toggle?.setAttribute('aria-label',t(expanded?'storyFoldClue':'storyReadClue'));
  return read;
+}
+
+// Applies the quiet house's timing (src/quiet-hud.js) to the page: the paper opens and folds, the counters come and go.
+export function createPaper(host,getState,{setClue,busy}){
+ const quiet=createQuiet(),clock=()=>performance.now()/1000,doc=host.ownerDocument;
+ const touched=e=>{if(e.target?.closest?.('.objective,dialog'))quiet.touch(clock());else quiet.away(clock())};
+ doc?.addEventListener?.('pointerdown',touched,true);
+ return {speaking:()=>quiet.speaking(),hush:()=>quiet.hush(),turn(open){quiet.set(clock(),open);setClue(open)},
+  tell(){quiet.tell(clock());setClue(true)},
+  tick(){const s=getState(),sip=Boolean(teaDrunkBy(s));
+   host.dataset.sipping=String(sip);
+   const view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
+    first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'),
+    busy:busy()||sip||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
+   host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)},
+  dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }
 
 // Transient notices belong to the sheet that caused them; unresolved save warnings are global.
@@ -125,7 +149,7 @@ export function wireSheet(host,close){
 // is gone or hidden, the House key on the ring, or the house itself during a ritual or without a ring.
 export function focusOrigin(){return document.activeElement}
 export function restoreFocus(host,origin,ritualActive){
- const fallback=(!ritualActive&&host.querySelector('.key-ring [data-key="house"]'))||document.querySelector('#world');
+ const fallback=(!ritualActive&&host.querySelector('.key-ring [data-key="ring"]'))||document.querySelector('#world');
  const target=origin?.isConnected&&origin.getClientRects().length?origin:fallback;
  target?.focus({preventScroll:true});
 }

@@ -1,5 +1,4 @@
-import {restorationReady} from './simulation.js';
-import {teaPercent as percent} from './readouts.js';
+import {teaPercent as percent,handLine} from './readouts.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
 import {setText,setAttribute} from './dom-sync.js';
@@ -8,6 +7,11 @@ const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(_,key)=>values[key]??'');
 
 // A read-only description of the same visible cups. Percentages support a
 // keyboard player; no answer, score or ready flag is submitted by this UI.
+// How far a short cup has come, so two pours in a row are never answered alike (blind play, 2026-12-28:
+// «a little short» stood over a cup nearly empty, three times).
+// «Nearly there» is true to its word: one tap (.06 of a cup) makes it ready.
+export const ONE_TAP=.13;
+export const shortOf=c=>c.target-c.fill<=ONE_TAP?'teaNear':c.fill/c.target<.55?'teaLow':'teaMore';
 export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
  if(!tea)return null;
  const locale=state.settings.locale,t=key=>translate(locale,key),n=value=>number(locale,value);
@@ -16,26 +20,29 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
    target:n(percent(c.target))})+(c.overfilled?' · '+t('teaCupOverfilled'):c.ready?' · '+t('teaCupReady'):''));
  const aimed=tea.cups.findIndex(c=>c.id===tea.aimedCup),overfilled=tea.cups.some(c=>c.overfilled);
  const prefix=served?(guest?'teaGuestServed':'teaServed'):tea.ready?'teaReady':overfilled?'teaEmpty':'teaPointer';
+ // Between two pours the strip says how the cups stand; while the finger pours, the rule.
+ const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed;
+ const short=tea.cups.find(c=>c.fill>0&&!c.ready),good=tea.cups.some(c=>c.ready);
+ const answer=between&&(short?shortOf(short):good&&'teaNext');
  let instructions=t(keyboard?(prefix==='teaPointer'?'teaKeyboardInstructions':prefix+'Keyboard'):prefix+'Instructions');
- const shortInstructions=keyboard&&prefix==='teaPointer'?t('teaKeyboardShort'):keyboard?instructions:t(prefix+'Short');
+ const shortInstructions=keyboard&&prefix==='teaPointer'?t('teaKeyboardShort'):keyboard?instructions:
+  t((answer||prefix)+'Short');
  let progress=fill(t('teaProgress'),{ready:n(tea.cups.filter(c=>c.ready).length),total:n(tea.cups.length)});
  let status=aimed>=0?cups[aimed]:t('teaAimBetween'),detail='';
  if(served){
   if(guest){progress='';status=t('story-guest-tea-2-done')}
   else{
-   progress=fill(t('teaScore'),{score:n(tea.result?.score??0)});
-   if(tea.best!==null)progress+=' · '+fill(t('teaBest'),{score:n(tea.best)});
-   status=tea.result?.practice?
-     t('practiceLabel'):t('activityReward')+' +'+n((tea.result?.reward??0)+(tea.result?.bonus??0))+' '+t('buttons');
-   const next=['kitchen','parlor'].map(room=>({room,...restorationReady(state,
-     room)})).filter(r=>!r.complete).sort((a,b)=>a.required-b.required)[0];
-   detail=next?fill(t(next.ready?'teaRestoreReady':'teaRestoreGoal'),{room:t(next.room+'Short'),
-     earned:n(state.activities.mastery.tea),needed:n(next.required),cost:n(next.cost)}):t('teaHomeRestored');
+   // A good hand is named; a hurried one is not (2026-12-24: a first cup was met with a mark). Sums and what the
+   // next restoration costs are in the album, on the evenings' page.
+   // A tea on its way to her is gone in a second: no mark is begun that nobody can finish reading.
+   progress=tea.result?.wish?'':handLine(t,'tea',tea.result?.score??0,tea.best);status='';
   }
  }
  if(reason)status=t(reason);
+ // The cups themselves show the level. Numbers stay for a keyboard player and in the screen-reader text.
+ const bare=!keyboard&&!served,shownStatus=bare&&!reason?'':status,shownProgress=bare?'':progress;
  return {title:t(guest?'story-guest-tea-title':'activity-tea'),instructions,
-   shortInstructions,progress,status,detail,cups};
+   shortInstructions,progress,status,shownStatus,shownProgress,detail,cups};
 }
 
 // Builds the tea work surface beside #ui and returns it with the elements the surface updates.
@@ -64,8 +71,10 @@ export function mountTeaSurface(host){
 
 // Writes the computed view into the work strip.
 export function paintTeaView(parts,view,t){
- setText(parts.title,view.title);setText(parts.progress,view.progress);parts.progress.hidden=!view.progress;
- setText(parts.full,view.instructions);setText(parts.short,view.shortInstructions);setText(parts.status,view.status);
+ setText(parts.title,view.title);setText(parts.progress,view.shownProgress);parts.progress.hidden=!view.shownProgress;
+ setText(parts.full,view.instructions);setText(parts.short,view.shortInstructions);
+ setText(parts.status,view.shownStatus);
+ parts.status.hidden=!view.shownStatus;
  setText(parts.detail,view.detail);parts.detail.hidden=!view.detail;
  setAttribute(parts.strip,'aria-label',t('teaWorkRegion'));setText(parts.exit.querySelector('span'),t('teaWorkExit'));
  setAttribute(parts.cups,'aria-label',t('teaCupList'));setText(parts.cups,view.cups.join('. '));

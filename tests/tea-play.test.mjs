@@ -45,12 +45,12 @@ test('equivalent frame durations fill equivalent amounts and aperture boundaries
  sim.controlTea(a,{aim:(-.23+.113)/.45,tilt:1,pressed:true});sim.step(a,.2);assert.ok(a.activities.active.spills>0);
 });
 
-test('overflow caps the cup and local emptying retains cumulative waste without touching other cups',()=>{
+test('overflow caps the cup and local emptying wipes the tray, keeps the waste in what was poured, and touches no other cup',()=>{
  const s=sim.createState();sim.beginActivity(s,'tea');sim.controlTea(s,{aim:-.23/.45,tilt:1,pressed:true});
  for(let i=0;i<3;i++)sim.step(s,1);
  assert.equal(s.activities.active.cups[0].fill,1.2);assert.ok(Math.abs(s.activities.active.spills-.45)<1e-9);
- assert.equal(sim.emptyTeaCup(s,0).reason,'teaHeld');sim.releaseTea(s);const poured=s.activities.active.poured,spills=s.activities.active.spills;
- assert.equal(sim.emptyTeaCup(s,0).ok,true);assert.equal(s.activities.active.cups[0].fill,0);assert.equal(s.activities.active.poured,poured);assert.ok(s.activities.active.spills>=spills+1.2);
+ assert.equal(sim.emptyTeaCup(s,0).reason,'teaHeld');sim.releaseTea(s);const poured=s.activities.active.poured;
+ assert.equal(sim.emptyTeaCup(s,0).ok,true);assert.equal(s.activities.active.cups[0].fill,0);assert.equal(s.activities.active.poured,poured);assert.equal(s.activities.active.spills,0);
  assert.equal(s.activities.active.cups[1].fill,0);const before=raw(s);
  assert.equal(sim.emptyTeaCup(s,1).reason,'teaNotOverfilled');assert.equal(raw(s),before);assert.equal(sim.emptyTeaCup(s,9).reason,'invalid');assert.equal(raw(s),before);
 });
@@ -112,9 +112,9 @@ test('earned mastery chooses stable cup layouts and scores are stored by the pla
 });
 
 test('guest story needs a real poured service and advances without ritual rewards or records',()=>{
- const s=sim.createState();guest(s);const story=structuredClone(s.story),started=sim.interactStory(s,'prop:tea-set');
+ const s=sim.createState();guest(s);const story=structuredClone(s.story),started=sim.interactStory(s,'prop:tea-set','moon');
  assert.equal(started.startedActivity,'tea');assert.equal(sim.storyStatus(s).held,'jasmine-sprig');assert.deepEqual(s.story,story);assert.equal(sim.teaStatus(s).mode,'guest');assert.equal(sim.teaStatus(s).cups.length,1);
- assert.equal(sim.interactStory(s,'prop:tea-set').reason,'activityBusy');fillTea(s);const before=structuredClone(s),result=sim.serveTea(s);
+ assert.equal(sim.interactStory(s,'prop:tea-set','moon').reason,'activityBusy');fillTea(s);const before=structuredClone(s),result=sim.serveTea(s);
  assert.equal(result.mode,'guest');assert.equal(result.reward,0);assert.equal(result.storyResult.held,'guest-cup');assert.equal(result.storyResult.reward,0);assert.equal(sim.storyStatus(s).step,3);
  for(const key of ['buttons','earnedToday','dolls','unease','wishes','journal','achieved','milestones','decor'])assert.deepEqual(s[key],before[key],key);
  for(const key of ['mastery','completed','lastReward','teaRecords'])assert.deepEqual(s.activities[key],before.activities[key]);
@@ -123,14 +123,14 @@ test('guest story needs a real poured service and advances without ritual reward
 });
 
 test('guest cancellation and reload retain sprig; served reload retains guest cup and no live flow',()=>{
- let s=sim.createState();guest(s);sim.interactStory(s,'prop:tea-set');sim.controlTea(s,{aim:0,tilt:1,pressed:true});sim.step(s,.2);
+ let s=sim.createState();guest(s);sim.interactStory(s,'prop:tea-set','moon');sim.controlTea(s,{aim:0,tilt:1,pressed:true});sim.step(s,.2);
  s=sim.restore(raw(s));assert.equal(s.activities.active,null);assert.equal(sim.storyStatus(s).held,'jasmine-sprig');
- sim.interactStory(s,'prop:tea-set');sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'jasmine-sprig');sim.interactStory(s,'prop:tea-set');finishTea(s);
+ sim.interactStory(s,'prop:tea-set','moon');sim.endActivity(s);assert.equal(sim.storyStatus(s).held,'jasmine-sprig');sim.interactStory(s,'prop:tea-set','moon');finishTea(s);
  s=sim.restore(raw(s));assert.equal(sim.storyStatus(s).held,'guest-cup');assert.equal(s.activities.active,null);assert.deepEqual(s.activities.teaRecords,[null,null,null,null]);
 });
 
 test('guest service validates the story step and rejects incompatible story actions without mutation',()=>{
- const s=sim.createState();guest(s);sim.interactStory(s,'prop:tea-set');const before=raw(s);
+ const s=sim.createState();guest(s);sim.interactStory(s,'prop:tea-set','moon');const before=raw(s);
  assert.equal(sim.interactStory(s,'prop:doorstep').reason,'activityBusy');assert.equal(raw(s),before);
  fillTea(s);s.story.step=1;const corrupt=raw(s);assert.equal(sim.serveTea(s).reason,'storyNotHere');assert.equal(raw(s),corrupt);
 });

@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
@@ -6,6 +7,7 @@ import {strings} from '../src/i18n.js';
 const fresh=()=>sim.createState();
 const runDay=(s)=>{s.dayTime=60;sim.changeLight(s);sim.changeLight(s)};
 const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)sim.step(s,1)};
+const waitLit=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 
 test('day one keeps the authored wishes and later days rotate through personal wishes',()=>{
  const s=fresh();assert.deepEqual(DOLLS.map(d=>sim.wishFor(s,d.id)),DOLLS.map(d=>d.wish));
@@ -50,7 +52,7 @@ test('care in a favourite room brings the resident closer faster',()=>{
  assert.equal(sim.moveDoll(fresh(),'lina','parlor').favorite,true);
 });
 test('a favourite room slows fading comfort without ever raising it',()=>{
- const a=fresh(),b=fresh();sim.moveDoll(b,'lina','parlor');wait(a,50);wait(b,50);
+ const a=fresh(),b=fresh();a.story.chapter=b.story.chapter=1;sim.moveDoll(b,'lina','parlor');wait(a,50);wait(b,50);
  assert.ok(b.dolls[0].comfort>a.dolls[0].comfort);assert.ok(b.dolls[0].comfort<=70);
 });
 test('granting all three wishes pays a full-house bonus and builds a daily streak',()=>{
@@ -61,8 +63,8 @@ test('granting all three wishes pays a full-house bonus and builds a daily strea
 });
 test('content residents sew into a bounded basket that only pays when collected',()=>{
  const s=fresh();for(const d of s.dolls)d.hunger=d.energy=d.comfort=100;
- const money=s.buttons;wait(s,SEW_SECONDS);assert.equal(s.basket,3);assert.equal(s.buttons,money);
- wait(s,SEW_SECONDS*3);assert.equal(s.basket,SEW_DAILY);assert.equal(s.sewnToday,SEW_DAILY);
+ const money=s.buttons;waitLit(s,SEW_SECONDS);assert.equal(s.basket,3);assert.equal(s.buttons,money);
+ waitLit(s,SEW_SECONDS*3);assert.equal(s.basket,SEW_DAILY);assert.equal(s.sewnToday,SEW_DAILY);
  const r=sim.collectBasket(s);assert.equal(r.reward,SEW_DAILY);assert.equal(s.buttons,money+SEW_DAILY);assert.equal(sim.collectBasket(s).ok,false);
  runDay(s);assert.equal(s.sewnToday,0);
 });

@@ -38,11 +38,11 @@ Deploy `dist/` to any static web host. Runtime assets and Three.js are local; th
 - Three distinct rituals: physical tea pouring, physical sewing, and a reversed moon-song echo. Mastery rewards the first two completions per activity per earned day; practice is always free and mistakes cost no buttons. Rewards wait for 20 seconds of unpaused play between completions. Guest tea and bear mending advance only their stories; neither can award ritual progression.
 - Twelve earned room-restoration stages unlocked through mastery and buttons, with visible arrangements that persist across reloads.
 - Six keepsakes, three placement slots per room, clear prices, cancellation without charge and full refunds on packing away. Select an owned keepsake in the scene to turn it or move it without buying again.
-- A four-minute day/night cycle, a manual evening/morning control, a shy sheet ghost and six journal discoveries (one per in-game night). From the third whisper on, the visitor waits for a cozier house (45% to 68%).
+- A day and a night that wait for the lamp, an evening/morning control, a shy sheet ghost and six journal discoveries (one per in-game night). From the third whisper on, the visitor waits for a cozier house (45% to 68%).
 - Original procedural music-box notes, gesture-gated sound, pause, reduced motion and adjustable rendering detail.
 - Versioned local saves. Hidden tabs pause. English/Arabic copy and direction switch together.
 
-This is a first playable, not a claim of production certification. Assets are original procedural meshes and canvas textures, not final sculpted GLB artwork. Residents wander within their assigned room; changing rooms is a gentle relocation, not stair navigation. Furnishing uses predefined slots rather than freeform physics. There is no online account, cloud save, social system or monetization.
+This is a first playable, not a claim of production certification. Assets are original procedural meshes and canvas textures. The three dolls are modelled in Blender by the project's own script (`scripts/dolls/build_dolls.py`). Residents wander within their assigned room; changing rooms is a gentle relocation, not stair navigation. Furnishing uses predefined slots rather than freeform physics. There is no online account, cloud save, social system or monetization.
 
 ## Controls
 

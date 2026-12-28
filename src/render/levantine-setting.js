@@ -1,3 +1,5 @@
+import {paving} from './displacement.js';
+import {pierCourses} from './architecture.js';
 import * as T from 'three';
 import {nightFrame} from '../night-score.js';
 import {box,ball,cylinder,ring,arch,mat,batch,palette as P} from './primitives.js';
@@ -24,7 +26,7 @@ function floorMap(){
  x.lineWidth=3;x.beginPath();x.moveTo(a+32,y+8);x.lineTo(a+56,y+32);x.lineTo(a+32,y+56);
  x.lineTo(a+8,y+32);x.closePath();x.stroke();x.fillStyle='#b28b54';x.fillRect(a+28,y+28,8,8)}
  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
- map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(7,1.5);return map;
+ map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(7,1.5);map.name='courtyard-stone';return map;
 }
 function passingShadow(){
  const c=document.createElement('canvas');c.width=128;c.height=256;const x=c.getContext('2d');
@@ -63,36 +65,49 @@ function buildFountain(root,staticRoot,{stone,brass}){
    depthWrite:false}));ripple.name='fountain-ripple';ripple.rotation.x=-Math.PI/2;
    ripple.position.set(0,.03,2.92);root.add(ripple);
  for(const part of [basin,water,ripple,stem,spout])part.position.x=-3.4;
- return {water,ripple};
+ const hit=new T.Mesh(new T.BoxGeometry(1.4,.5,1.4),new T.MeshBasicMaterial({visible:false}));let stirAt=-9;
+ hit.position.set(-3.4,.10,2.92);hit.userData={thing:'fountain'};root.add(hit);
+ return {water,ripple,fountainHit:hit,stirWater(elapsed){stirAt=elapsed;return true},drawRing(state){
+  const ring=stirred(state.elapsed-stirAt,state.settings.reducedMotion);if(!ring)return;
+  ripple.scale.setScalar(ring.scale);ripple.material.opacity=ring.opacity}};
 }
 // Preserve each masonry color in vertex data, so the stones share one matte draw batch.
 function bakeMasonry(staticRoot,materials,band){
  staticRoot.traverse(mesh=>{
   if(!mesh.isMesh||!materials.includes(mesh.material))return;
   mesh.geometry=mesh.geometry.clone();const count=mesh.geometry.attributes.position.count,colors=[];
-  for(let i=0;i<count;i++)colors.push(mesh.material.color.r,mesh.material.color.g,mesh.material.color.b);
+  const {r,g,b}=mesh.material.color,tone=mesh.userData.tone??1; // a stone's own tone
+  for(let i=0;i<count;i++)colors.push(r*tone,g*tone,b*tone);
   mesh.geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));mesh.material=band;
  });
 }
 
+// A touch on the fountain: one ring runs out to the rim and is gone (a tailor looked for the key there and was told of
+// a music box, blind play, 2026-12-28).
+export const STIR=1.6;
+export function stirred(age,reducedMotion=false){
+ if(!(age>=0&&age<STIR))return null;const k=age/STIR;
+ return {scale:reducedMotion?1.6:.5+2.3*(1-(1-k)**2),opacity:.75*(1-k)};
+}
 export function createLevantineSetting(parent){
  const root=new T.Group();root.name='levantine-courtyard';parent.add(root);
  const staticRoot=new T.Group();root.add(staticRoot);
  const stone=mat(0xe4ceb0),dark=mat(0x857666),wood=mat(P.wood),brass=mat(P.gold);
  const band=new T.MeshStandardMaterial({vertexColors:true,roughness:.91});
  let studioArch=null;
- for(const x of [-2.4,2.4])for(const y of [0,3.2]){const a=courtyardArch(band);
+ for(const x of [-2.34,2.34])for(const y of [0,3.2]){const a=courtyardArch(band);
  a.position.set(x,y,1.64);staticRoot.add(a);
   // This original front arch crosses the raised needle's work-camera rays.
   // Preserve its complete geometry and finish while keeping it independently hideable.
-  if(x===-2.4&&y===3.2){a.userData.noBatch=true;studioArch=a}
+  if(x===-2.34&&y===3.2){a.userData.noBatch=true;studioArch=a}
  }
- for(const x of [-4.68,0,4.68])for(let i=0;i<20;i++){const b=box(staticRoot,x,.18+i*.305,1.69,.24,.295,
-   .18,i%3===0?dark:stone);b.name='coursed-stone-pier'}
+ for(const x of [-4.68,0,4.68])for(const c of pierCourses(1227+Math.round(x*100))){
+  const b=box(staticRoot,x+c.dx,c.y,1.69+c.dz,.24,c.h,.18,c.dark?dark:stone);
+  b.name='coursed-stone-pier';b.userData.tone=c.tone}
  // A small, closed door between the two ground-floor rooms echoes the journal.
  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door';
  for(const x of [-.22,.22])for(const y of [.57,1.19,1.81])box(staticRoot,x,y,-1.31,.26,.41,.035,dark,true);
- for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.265,.044,.009,brass);
+ for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.284,.044,.009,brass);
  // A brass plate with a keyhole: the door is a place you can see is locked (The Fifth Room in the app).
  box(staticRoot,.24,1.02,-1.285,.075,.13,.012,brass);box(staticRoot,.24,1.035,-1.277,.016,.016,.006,dark);
  box(staticRoot,.24,1.005,-1.277,.008,.03,.006,dark);
@@ -100,10 +115,10 @@ export function createLevantineSetting(parent){
  // its wood reaches down to the plinth's foot line (y -.70): at -.53 the courtyard hung over the table (2026-12-08)
  box(staticRoot,0,-.455,2.93,10.2,.49,1.64,wood,true);
  box(staticRoot,0,-.20,2.93,10.24,.055,1.67,stone,true);
- const tile=new T.Mesh(new T.PlaneGeometry(9.92,1.45),
+ const tile=new T.Mesh(paving(9.92,1.45),
    new T.MeshStandardMaterial({map:floorMap(),roughness:.86}));tile.rotation.x=-Math.PI/2;
  tile.position.set(0,-.167,2.93);tile.receiveShadow=true;staticRoot.add(tile);
- const {water,ripple}=buildFountain(root,staticRoot,{stone,brass});
+ const {water,ripple,fountainHit,stirWater,drawRing}=buildFountain(root,staticRoot,{stone,brass});
  // Walnut lattice above the roof recess; its light gaps are real open geometry.
  for(let i=0;i<17;i++){const x=-1.8+i*.225;box(staticRoot,x,6.89,1.05,.028,.52,.045,wood);}
  for(const y of [6.63,6.80,6.97,7.15])box(staticRoot,0,y,1.05,3.70,.034,.048,wood);
@@ -119,7 +134,7 @@ export function createLevantineSetting(parent){
  batch(staticRoot);
  const doorHit=new T.Mesh(new T.BoxGeometry(.84,2.18,.24),new T.MeshBasicMaterial({visible:false}));
  doorHit.position.set(0,1.22,-1.36);doorHit.userData={doorTap:true};root.add(doorHit);
- return {root,staticRoot,studioArch,water,shadow,doorGlow,doorHit,ripple,update(state,mix){
+ return {root,staticRoot,studioArch,water,shadow,doorGlow,doorHit,fountainHit,stirWater,ripple,update(state,mix){
   const f=nightFrame(state.elapsed,mix,state.settings.reducedMotion);
   shadow.visible=f.shadow>.001;shadow.material.opacity=f.shadow;shadow.position.x=-3.75+f.shadowX;
   // A door that has been mended lets a little warm light under it by day too.
@@ -128,6 +143,7 @@ export function createLevantineSetting(parent){
   water.material.opacity=.80+.025*f.ripple;
   ripple.scale.setScalar(state.settings.reducedMotion?1:.70+f.ripple*1.50);
   ripple.material.opacity=state.settings.reducedMotion?.12:.09+.12*(1-f.ripple);
+  drawRing(state);
   root.userData.nightCue={shadow:f.shadow,door:f.door,lamp:f.lamp};return f;
  }};
 }

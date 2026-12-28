@@ -3,7 +3,7 @@
 // settings, sound and pause, the hall dresser drawer the keepsakes, the frame on the stair the album, and the locked
 // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when
 // the house first needs it, so a first evening meets two keys, never nine choices.
-import {unclaimed} from './simulation.js';
+import {unclaimed,storyStatus} from './simulation.js';
 export const RING_KEYS=Object.freeze([
  {id:'house',action:'camera',has:()=>true},
  {id:'fuse',action:'panel-settings',has:()=>true},
@@ -24,7 +24,10 @@ const keyArt=`<svg class="ring-key-art" viewBox="0 0 24 48" aria-hidden="true"><
  stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;
 export function keyRingMarkup(keys,t){
  return `<nav class="key-ring" aria-label="${t('keyRing')}"><span class="ring-hook" aria-hidden="true"></span>`+
-  `<span class="ring-loop" aria-hidden="true"></span>`+keys.map((k,i)=>
+  `<span class="ring-loop" aria-hidden="true"></span>`+
+  `<button type="button" class="ring-key${keys.some(k=>k.news)?' has-news':''}" data-key="ring" aria-expanded="false"`+
+  ` aria-label="${t('key-ring')} · ${t('keyRing')}">${keyArt}`+
+  `<span class="ring-tag">${t('key-ring')}</span></button>`+keys.map((k,i)=>
    `<button type="button" class="ring-key${k.news?' has-news':''}"${k.entering?' data-entering="true"':''}`+
    ` data-key="${k.id}" data-action="${k.action}" style="--i:${i}" aria-label="${t('key-'+k.id)}">${keyArt}`+
    `<span class="ring-tag">${t('key-'+k.id)}</span></button>`).join('')+'</nav>';
@@ -33,6 +36,16 @@ export function keyRingMarkup(keys,t){
 export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
  const holder=host.ownerDocument.createElement('div');holder.className='key-ring-holder';
  let known=null,signature='',toldFirst=false;
+ // At rest the ring is one key. A touch hangs the others out; choosing one, or a touch elsewhere, puts them back.
+ let isOpen=false;
+ const markOpen=()=>{if(holder.dataset)holder.dataset.open=String(isOpen);
+  holder.querySelector?.('[data-key="ring"]')?.setAttribute('aria-expanded',String(isOpen))};
+ function setOpen(open){if(isOpen===open)return;isOpen=open;markOpen();
+  if(open)holder.querySelector?.('[data-key="house"]')?.focus?.({preventScroll:true})}
+ holder.addEventListener?.('click',e=>{const key=e.target.closest?.('.ring-key');
+  if(key)setOpen(key.dataset.key==='ring')});
+ const away=e=>{if(!holder.contains?.(e.target))setOpen(false)};
+ const doc=host.ownerDocument;doc.addEventListener?.('pointerdown',away,true);
  function update(){
   if(!holder.isConnected)host.append(holder);
   // Like the room buttons it replaced, the ring steps aside while a keepsake is being placed.
@@ -43,10 +56,14 @@ export function createKeyRing(host,getState,{t,say=()=>{},store=()=>false}={}){
   const added=new Set();
   if(known)for(const id of ids)if(!known.includes(id)){
    added.add(id);
-   if(known.length===2&&!toldFirst){toldFirst=true;say(t('ringFirst'))}
+   // During the first story a new key only hangs there, with its dot; nobody announces it.
+   if(storyStatus(s).index===0)continue;
+   if(!toldFirst){toldFirst=true;say(t('ringFirst'))}
    say(t('ringNewKey').replace('{key}',t('key-'+id)))}
   known=ids;if(next===signature)return;signature=next;
   holder.innerHTML=keyRingMarkup(keys.map(k=>({...k,entering:added.has(k.id)})),t);
+  markOpen();
  }
- update();return {update,holder,dispose(){holder.remove?.()}};
+ update();return {update,holder,
+  dispose(){doc.removeEventListener?.('pointerdown',away,true);holder.remove?.()}};
 }

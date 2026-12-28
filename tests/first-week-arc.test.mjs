@@ -1,10 +1,11 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
 import {translate} from '../src/i18n.js';
 
 const visit=(s,n)=>{for(let i=1;i<=n;i++)sim.markVisit(s,`2026-12-${String(i).padStart(2,'0')}`)};
-const toNight=s=>{s.clock=119.95;sim.step(s,.1)};
+const toNight=s=>{s.clock=119.95;live(s,.1)};
 const events=s=>s.events.splice(0).map(e=>e.type);
 
 test('the arc counts visit days, never hurried dawns, and a clock set back counts nothing',()=>{
@@ -30,7 +31,7 @@ test('jasmine thread is hung night by night, and on the seventh visit Noor is gi
  const s=sim.createState();
  assert.deepEqual([0,1,2,3,4,5,6,7,8].map(n=>{const x=sim.createState();visit(x,n);return sim.garlands(x)}),
   [0,0,0,0,0,1,2,3,3]);
- visit(s,7);s.clock=10;sim.step(s,.1);assert.equal(s.arc.keepsake,false,'waits for the evening');
+ visit(s,7);s.clock=10;live(s,.1);assert.equal(s.arc.keepsake,false,'waits for the evening');
  assert.equal(sim.arcGreeting(s),'arcNoorDay');
  toNight(s);assert.equal(s.arc.keepsake,true);assert.deepEqual(events(s).filter(e=>e==='anniversary'),['anniversary']);
  assert.deepEqual(s.gifts,[],'never one of the visitor\'s gifts (The Fifth Room)');

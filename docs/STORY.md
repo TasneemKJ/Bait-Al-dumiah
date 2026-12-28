@@ -1,6 +1,6 @@
 # Bait Al-dumiah story bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.4 · 2026-12-28 · changes need the owner
 
 What the house tells, in what order, in what voice, and the rules for the words that sell. Hidden `check:` tags
 hold the exact text in the named file; they were checked against HEAD with a tag checker when this was written
@@ -10,10 +10,10 @@ lint in [LANGUAGE.md](LANGUAGE.md), the screens that show the lines in [UI.md](U
 root `DESIGN.md`; ideas there marked backlog are not in the game.
 
 ## 1. The premise in one line
-"A tiny home. Three little souls. A few beautiful secrets." (`homePromise`, `src/locale-store.js`; the same line
-opens the English store promo). The house wants a fourth: someone small lives between the rooms, and caring for
+"Three dolls live here. In their portrait, a fourth chair is empty." (`homePromise`, `src/locale-store.js`; the English store promo
+still opens with the older line, "A tiny home. Three little souls. A few beautiful secrets."). The house wants a fourth: someone small lives between the rooms, and caring for
 the three dolls slowly makes room for them.
-<!-- check: src/locale-store.js ::   homePromise:'A tiny home. Three little souls. A few beautiful secrets.', -->
+<!-- check: src/locale-store.js ::   homePromise:'Three dolls live here. In their portrait, a fourth chair is empty.', -->
 
 ## 2. Voice
 - **Cute, then a little wrong.** Lines are warm and short, and the unease is in one detail left unexplained ("The
@@ -34,7 +34,8 @@ the three dolls slowly makes room for them.
 1. **Intro** (12 s, three beats of 4 s, `INTRO_BEATS`): "A little house, waiting with its lamps lit." · "Three
    little souls live behind these walls." · "Start in the kitchen. Lina has the kettle on." (`src/i18n.js`).
 <!-- check: src/i18n.js ::  introApproach:'A little house, waiting with its lamps lit.',introReveal:'Three little souls live behind these walls.', -->
-2. **Day one:** care, a first wish, a calm line once the house settles (`calmDayOne`), first night and the visitor.
+2. **Day one:** care, a first wish, the first mystery in one standing morning, then a calm line
+   (`calmDayOne`), first night and the visitor.
 3. **Every night:** one whisper if the house is cozy enough (§5), the visitor borrows one thing (from day 2), the
    music boxes wait for midnight.
 4. **Visit 5:** the rain night; the dolls keep together in the parlor. **Visit 7:** Noor's day (`ARC`, WORLD.md §4).
@@ -72,6 +73,29 @@ The last whisper, "Your room is ready. There are only four rooms.", is the hook 
 - **Closeness names:** Shy, Getting acquainted, Friends, Dear friends, Family (`bond0`-`bond4`).
 - **Milestones:** 13 in `MILESTONES`, from first-care (5 buttons) to all-gifts (40), each paid only when collected.
 
+### How a story is asked (2026-12-22)
+The card asks; the house answers. "A friend with a loose seam" asks which thread and where it went. Two signs in two
+rooms answer together: the red stitches left in Noor's bear (bedroom) and the mint leaf left on Sami's thread board
+(sewing room), the same leaf as on the tin (kitchen). The tin holds three threads; a wrong one is refused at the machine
+with the reason, and goes back. No text, glint, ring or arrow names a place until the player has asked for help three
+times; the answer is then given plainly.
+Asked herself while «who took it?» is open, Lina says nothing: she looks round at her tin, and its lid stands a little open
+(2026-12-28).
+<!-- check: src/sim-core.js :: export const askingWho=s=>seekingThread(s)&&storySigns(s).every(k=>s.story.seen?.includes(k)); -->
+
+Each story asks in its own way, never the same trick twice:
+- **"The tune behind the wood":** four notes, each a flower. Noor's string gives the order from the top down
+  (lavender, rose, gold, mint); the stitched cloth gives the stem (mint left, rose middle, gold and lavender right). The
+  cylinder has a pin per note; playing it says only whether it is the tune. The right tune goes home by itself.
+  Once the string has been read, the pins wear its flowers in its order; the stems are never shown there, so the cloth
+  is still needed (2026-12-28).
+<!-- check: src/sim-core.js :: export const tuneInBloom=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-string')); -->
+- **"Tea for someone shy":** the guest's cup by leaving out. The portrait shows heart (Lina), button (Sami), star (Noor)
+  and an empty chair; the doorstep holds a paper star and a paper moon. So the guest drinks from the moon.
+<!-- check: src/content.js :: export const TUNE_ORDER=['lavender','rose','gold','mint']; -->
+<!-- check: src/content.js :: export const CUP_OWNERS={lina:'heart',sami:'button',noor:'star'},DOORSTEP_MARKS=['star','moon'],GUEST_CUP='moon'; -->
+<!-- check: src/content.js :: export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,1,3,0],'guest-tea':[0,0,2,0]}; -->
+
 ## 6. Words that sell (studio rules applied here)
 - Name exact content; never "all", "every", "full" or "onward" about what a purchase gives (studio rule, owner
   2026-11-22). The in-app card does this: "At once: the door opens a crack, its first mending done, a jasmine on the
@@ -98,6 +122,16 @@ The last whisper, "Your room is ready. There are only four rooms.", is the hook 
 Gate: `npm test` (`tests/store-listing-compliance.test.mjs`, `tests/app-store.test.mjs`), then
 `node ios/store/check-listing.mjs` and the Arabic lint.
 
+### Recipe: Ask a story question
+1. Write what the player must combine: two signs, in two rooms, that answer only together (rule G3). One sign says
+   which, the other says where. Neither may say both.
+2. Put each sign on a thing of the house (`sign:true` in `INTERACTIVE_PROPS`), with its look for VoiceOver
+   (`object-<id>Story`, and `object-<id>MendedStory` for after).
+3. Give the chapter its number of helps per step in `STORY_QUESTIONS`, and the lines `-ask`, `-short`, `-help-n`.
+4. Offer the answer among others that look as likely, with a refusal that says why and returns it.
+Gate: `tests/story-is-worked-out-2026-12-22.test.mjs` (no text, glint or ring names the answer before help) and
+`tests/story-signs-2026-12-22.test.mjs`.
+
 ### Recipe: Add a whisper or a house line
 1. A whisper needs an ID added at the end of `SECRETS` and a matching `SECRET_COZY` entry (`src/content.js`); old
    saves hold the index, so never insert in the middle.
@@ -123,9 +157,14 @@ Gate: `npm test` (`tests/story-copy.test.mjs`, `tests/content.test.mjs`, `tests/
 - The store promo calls the dolls "Three little souls" and the whisper titles "secrets"; the Arabic arc header says
   the dolls are «قلوب صغار», "never spirits", while the English name "souls" stays. The two languages give the cast
   different words on purpose; keep it so.
-- The English store description says the tea is poured by grabbing and tilting; the Arabic adds «نقرة على الإبريق
-  تصبّ فنجاناً» (a tap pours a cup). Both exist in code (`tests/tea-tap-pour.test.mjs`), but the two listings
-  describe different first actions.
+- The tea is poured by holding a cup and lifting the finger at the gold line; a tap is one splash (2026-12-22,
+  `tests/tea-tap-pour.test.mjs`). Both store descriptions still tell the older ways (grab and tilt; a tap pours a cup)
+  and are corrected in the next store draft.
 
 ## Changelog
+- v1.4 · 2026-12-28: the owner's word of that day ("Do what u recommend"): the title line is a fact of this house (§1); asked who
+  took the thread, Lina looks at her tin (§5); the string's flowers stay on the cylinder (§5).
+- v1.3 · 2026-12-27: owner's yes to the first-minutes fixes; nothing interrupts the first mystery (§3).
+- v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the brass key is a question too (§5): its lock was named one step before.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the three stories are worked out from signs (§5).

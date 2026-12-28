@@ -2,9 +2,12 @@ import * as T from 'three';
 import {softTexture} from './textiles.js';
 import {nightSky,duskGlow} from './visual-policy.js';
 import {HOME_GLSL,homeUniforms,updateHomeUniforms} from './home-backdrop.js';
+import {noiseTile} from './surface-noise.js';
+import {UNFILM} from './film-curve.js';
+import {createClouds} from './cloud-layer.js';
 const vertex=`varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
-const fragment=`varying vec2 vUv;${HOME_GLSL}
- uniform float night; uniform float dusk; 
+const fragment=`varying vec2 vUv;${HOME_GLSL}${UNFILM}
+ uniform float night; uniform float dusk; uniform float drift;
  uniform vec3 nightBottom; uniform vec3 nightTop; uniform vec3 nightGlow;
  void main(){
  vec3 day=mix(vec3(.74,.64,.64),vec3(.94,.85,.73),smoothstep(0.,.7,vUv.y));
@@ -14,16 +17,21 @@ const fragment=`varying vec2 vUv;${HOME_GLSL}
  float halo=exp(-length((vUv-vec2(.48,.46))*vec2(2.7,2.))*3.);
  vec3 c=mix(day,nightColor,night)+halo*mix(vec3(.02),nightGlow,night);
  float sunsetBand=smoothstep(.66,0.,vUv.y),horizon=smoothstep(.42,.08,vUv.y);
- c+=(vec3(.52,.26,.11)*sunsetBand+vec3(.18,.07,.10)*horizon)*dusk*(1.-night);
- c=homeRoom(c,night);
- gl_FragColor=vec4(c,1.);
+ vec3 sunset=mix(vec3(.44,.31,.41),vec3(.80,.41,.24),sunsetBand)+vec3(.10,.05,.0)*horizon;
+ c=mix(c,sunset,.62*dusk*(1.-night));
+ // Thin cloud crosses the night sky, slowly: two readings of the one noise tile (surface-noise.js).
+ vec2 q=vUv*vec2(3.4,2.3);float far=nzT2(q+vec2(drift*.004,0.)).r;
+ float near=nzT2(q*1.7+far*.10-vec2(drift*.006,0.)).r;
+ c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060);
+ c=homeRoom(c,night,dusk);
+ gl_FragColor=vec4(film>0.?unfilm(c,film):c,1.);
  #include <colorspace_fragment>
 }`;
 // 2026-12-08 (owner: assets well placed, nothing floating): in the intro and in play the house hung in the pale
-// room with nothing under it, because phones draw no shadow map (SHADOWS.md §2) and the key light throws the
-// map's shade behind the house. A soft-mask blob under the plinth and the courtyard slab (SHADOWS.md recipe "Give
-// a new object a shadow", step 2: plum 0x422535, 0.17-0.35, depthWrite false, a hair above the floor) sets it down
-// on every tier. Footprint from home-backdrop.js: plinth 12.8 wide, z -2.42..2.58; slab front z 3.75; floor y -.70.
+// room with nothing under it, because the key light throws the house's own shade behind it, where there is no
+// ground to catch it (SHADOWS.md §2). A soft-mask blob under the plinth and the courtyard slab (SHADOWS.md recipe
+// "Give a new object a shadow", step 2: plum 0x422535, 0.17-0.35, depthWrite false, a hair above the floor) sets it
+// down on every tier. Footprint from home-backdrop.js: plinth 12.8 wide, z -2.42..2.58; slab front z 3.75; floor -.70.
 export const FOOT_SHADE={width:15.2,depth:8.4,z:.67,y:-.695,color:0x422535,opacity:.35,inner:[.86,.80]};
 function footShadeTexture(){
  const c=document.createElement('canvas');c.width=256;c.height=144;const g=c.getContext('2d');
@@ -40,12 +48,13 @@ export function houseFootShade(root){
  m.name='house-foot-shade';m.rotation.x=-Math.PI/2;m.position.set(0,FOOT_SHADE.y,FOOT_SHADE.z);m.renderOrder=-1;
  root.add(m);return m;
 }
-export function createAtmosphere(scene){
- const sky=nightSky();
+const skyUniforms=sky=>({night:{value:0},dusk:{value:0},drift:{value:0},film:{value:0},nzMap:{value:noiseTile()},
+ nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
+ nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()});
+export function createAtmosphere(scene,renderer){
  const backdrop=new T.Mesh(new T.PlaneGeometry(160,90),
-   new T.ShaderMaterial({vertexShader:vertex,fragmentShader:fragment,uniforms:{night:{value:0},
-   dusk:{value:0},nightBottom:{value:new T.Vector3(...sky.bottom)},nightTop:{value:new T.Vector3(...sky.top)},
-   nightGlow:{value:new T.Vector3(...sky.glow)},...homeUniforms()},depthWrite:false}));
+   new T.ShaderMaterial({vertexShader:vertex,
+   fragmentShader:fragment,uniforms:skyUniforms(nightSky()),depthWrite:false}));
    backdrop.position.set(0,18,-28);scene.add(backdrop);
  const soft=softTexture(),starPos=new Float32Array(140*3);
  for(let i=0;i<140;i++){starPos[i*3]=Math.sin(i*127.1)*26;starPos[i*3+1]=4+(i*2.71)%23;
@@ -77,19 +86,22 @@ export function createAtmosphere(scene){
  const moths=[];for(let i=0;i<5;i++){const m=new T.Sprite(new T.SpriteMaterial({map:soft,
    color:0xf6d6a1,opacity:.75,transparent:true,depthWrite:false,
    blending:T.AdditiveBlending}));m.name='lantern-firefly';m.scale.set(.07,.07,1);scene.add(m);moths.push(m)}
- let footShade=null;
- return {update(state,mix,level='high',home={}){
-  updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value;
+ let footShade=null;const clouds=renderer?createClouds(scene,renderer,backdrop.material.uniforms.film):null;
+ return {table:backdrop.material.uniforms,update(state,mix,level='high',home={}){
+  updateHomeUniforms(backdrop.material.uniforms,home);const room=backdrop.material.uniforms.home.value,
+   paper=room*(1-(home.open??0)); // the paper wall hides the sky on the title only
   if(home.house&&!footShade)footShade=houseFootShade(home.house);
   if(footShade)footShade.material.opacity=FOOT_SHADE.opacity*(1-room); // Home's table draws its own contact
   const dusk=duskGlow(state.clock);
   backdrop.material.uniforms.night.value=mix;backdrop.material.uniforms.dusk.value=dusk;
-  stars.material.opacity=mix*.78*(1-room);moon.visible=mix>.05&&room<1;
-  moon.children[0].material.opacity=1-room;moon.children[1].material.opacity=.18*(1-room);moon.scale.setScalar(.9);
+  stars.material.opacity=mix*.78*(1-paper);moon.visible=mix>.05&&paper<1;
+  moon.children[0].material.opacity=1-paper;moon.children[1].material.opacity=.18*(1-paper);moon.scale.setScalar(.9);
   const still=state.settings.reducedMotion||state.paused,t=state.elapsed;
+  clouds?.update(mix*(1-paper),t,still);
   dust.visible=!state.settings.reducedMotion;
   dustNear.visible=!state.settings.reducedMotion&&level!=='low';
   dust.material.opacity=.36+dusk*.12*(1-mix);dustNear.material.opacity=.26+dusk*.10*(1-mix);
+  if(!still)backdrop.material.uniforms.drift.value=t;
   if(!still){dust.rotation.y=t*.007;dust.position.y=Math.sin(t*.12)*.09;
    dustNear.rotation.y=-t*.005;dustNear.position.y=Math.cos(t*.15)*.07}
   moths.forEach((m,i)=>{m.visible=mix>.5&&!state.settings.reducedMotion&&i<(level==='low'?

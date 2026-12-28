@@ -27,7 +27,7 @@ test('embroidery starts on real cloth, refuses answers and lifts/repairs without
 test('physical activity conflicts preserve both current work and economy until explicit exit',()=>{
  const s=sim.createState();sim.beginActivity(s,'stitch');sim.controlStitch(s,{x:-.3,y:-.4,pressed:true});sim.step(s,.1);const before=structuredClone(s);
  for(const id of ['tea','stitch','lullaby']){assert.equal(sim.beginActivity(s,id).reason,'activityBusy');assert.deepEqual(s,before)}
- assert.equal(sim.interactStory(s,'prop:mint-tin').reason,'activityBusy');assert.deepEqual(s,before);sim.endActivity(s);assert.equal(s.activities.active,null);assert.equal(s.activities.mastery.stitch,0);assert.equal(sim.beginActivity(s,'tea').ok,true);
+ assert.equal(sim.interactStory(s,'prop:mint-tin','red').reason,'activityBusy');assert.deepEqual(s,before);sim.endActivity(s);assert.equal(s.activities.active,null);assert.equal(s.activities.mastery.stitch,0);assert.equal(sim.beginActivity(s,'tea').ok,true);
 });
 test('moon song echoes the shown sequence in reverse without rewarding wrong input',()=>{
  const s=sim.createState();sim.beginActivity(s,'lullaby');listenChimes(s);const p=sim.activityPattern(s,'lullaby');assert.equal(pluckChime(s,(p.at(-1)+1)%4).mistake,true);assert.equal(s.activities.mastery.lullaby,0);listenChimes(s);let result;for(const c of [...p].reverse())result=pluckChime(s,c);assert.equal(result.complete,true);assert.equal(s.activities.mastery.lullaby,1);

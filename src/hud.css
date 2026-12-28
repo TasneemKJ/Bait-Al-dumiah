@@ -177,8 +177,6 @@ html[lang=ar] #ui .dock[data-expanded=true]>button{font-size:max(16px,1rem)}
  #app:not(:has(.visitor-hint:not([hidden]))) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
  #app:not(:has(.visitor-hint:not([hidden])):has(.object-ribbon:not([hidden]))):has(.held-item) #toast{top:auto;bottom:calc(194px + env(safe-area-inset-bottom))}
  #app:not(:has(.visitor-hint:not([hidden])):has(.object-ribbon:not([hidden]))):has(.scene-response) #toast{top:auto;bottom:calc(258px + env(safe-area-inset-bottom))}
- #app:has(.story-playfield[data-ribbon-edge="top"] .object-ribbon:not([hidden])) #toast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}
- #app:has(.story-playfield[data-ribbon-edge="top"] .object-ribbon:not([hidden])):has(.held-item) #toast{top:auto;bottom:calc(194px + env(safe-area-inset-bottom))}
 }
 /* 2026-12-18 F8: keep sheet close button pinned while scrolling Settings or Album. */
 dialog .sheet-header{position:sticky;top:-14px;z-index:3;background:var(--paper);padding-top:14px;margin-top:-14px}

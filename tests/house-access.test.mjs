@@ -1,3 +1,4 @@
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as sim from '../src/simulation.js';
@@ -47,7 +48,7 @@ test('activating an entry does what a touch on that thing does',()=>{
  const e=access.accessEntries(game.state());
  press(e.find(x=>x.pick.roomTap==='studio'));assert.equal(game.focuses.at(-1),'studio');
  press(e.find(x=>x.pick.doll==='noor'));assert.ok(game.greeted().includes('noor'));
- press(e.find(x=>x.pick.doll==='noor'));assert.ok(game.opens.includes('household'));
+ press(e.find(x=>x.pick.doll==='noor'));assert.ok(!game.opens.includes('household'));
 });
 
 // The three routes that replaced the bar, as behaviour.
@@ -55,10 +56,11 @@ test('a touch on a room turns the camera to it',()=>{
  const game=bootHome();game.button('play').click();game.pick({roomTap:'bedroom'});assert.equal(game.focuses.at(-1),'bedroom');
  game.pick({roomTap:'parlor'});assert.equal(game.focuses.at(-1),'parlor');
 });
-test('a doll\'s first touch greets her, the second opens the household sheet',()=>{
+// 2026-12-24: the second touch gives what she asked for; her page is in the album (a-touch-is-answered).
+test('a doll\'s first touch greets her, the second never opens a sheet',()=>{
  const game=bootHome();game.button('play').click();game.pick({doll:'sami'});
  assert.deepEqual([game.greeted().includes('sami'),game.opens.includes('household')],[true,false]);
- game.pick({doll:'sami'});assert.ok(game.opens.includes('household'));
+ game.pick({doll:'sami'});assert.ok(!game.opens.includes('household'));
 });
 test('the clue leads to the rituals sheet when a ritual is the next thing to learn',()=>{
  const s=sim.createState();s.buttons=99;for(const d of s.dolls)sim.care(s,d.id,sim.wishFor(s,d.id));
@@ -75,7 +77,7 @@ test('the story\'s end asks for a rating once; a replayed keepsake, a purchase a
  game.dispatch()('story-interact','prop:doorstep');assert.equal(sim.storyStatus(game.state()).finished,true);
  assert.equal(game.reviews(),1,'the end of the house\'s story asks');
  game.dispatch()('play-story-keepsake','prop:doorstep');assert.equal(game.reviews(),1,'a replay never asks');
- const lost=sim.createState();for(const d of lost.dolls)d.comfort=50;for(let i=0;i<122;i++)sim.step(lost,1);
+ const lost=sim.createState();for(const d of lost.dolls)d.comfort=50;for(let i=0;i<122;i++)live(lost,1);
  Object.assign(lost,{day:2,clock:125,dayTime:200,elapsed:1000});lost.mischief.takenAt=400;lost.cares=1;
  const night=bootHome({saved:JSON.stringify(lost)});night.button('play').click();
  for(let t=0;t<3000;t+=100)night.frame(t);

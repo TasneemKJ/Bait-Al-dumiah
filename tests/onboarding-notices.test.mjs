@@ -1,6 +1,8 @@
+import {live} from './helpers/live.mjs';
+import {NOTICE_MS} from '../src/app-feedback.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {beginActivity,care,createState,endActivity,step,wishFor} from '../src/simulation.js';
+import {beginActivity,care,createState,endActivity,wishFor} from '../src/simulation.js';
 import {installFeedback} from '../src/app-feedback.js';
 import {installView} from '../src/app-view.js';
 import {translate} from '../src/i18n.js';
@@ -14,7 +16,7 @@ function feedback(t,locale='en'){
   ui:{t:id=>translate(locale,id),n:String,toast:message=>shown.push(message)}};
  installFeedback(app);installView(app);
  function announce(){for(const event of state.events.splice(0))app.announce(event)}
- function advance(seconds){for(let i=0;i<seconds;i++){now+=1000;step(state,1);announce()}}
+ function advance(seconds){for(let i=0;i<seconds;i++){now+=1000;live(state,1);announce()}}
  function deliver(){now=Math.max(now,app.noticeAt);app.showNotice(now);return now}
  return {state,shown,app,announce,advance,deliver};
 }
@@ -23,12 +25,12 @@ for(const locale of ['en','ar'])for(const [eventType,key,clock] of [
  ['calm','calmDayOne',89.9],['first-night','firstNightHint',119.9],
 ])test(`${locale}: ${eventType} reaches the player immediately and once in the house`,t=>{
  const {state,shown,announce}=feedback(t,locale);state.clock=clock;state.cares=1;
- state.achieved=['first-care'];
- step(state,.2);
+ state.achieved=['first-care'];state.hints.evening=true;state.hints.calm=eventType!=='calm';
+ live(state,.2);
  assert.equal(state.events.filter(event=>event.type===eventType).length,1,'the simulation schedules the existing hint');
  announce();
  assert.deepEqual(shown,[translate(locale,key)],'the scheduled bilingual hint must be displayed');
- step(state,1);
+ live(state,1);
  announce();
  assert.deepEqual(shown,[translate(locale,key)],'later frames must not repeat the hint');
 });
@@ -40,9 +42,9 @@ for(const locale of ['en','ar'])for(const activity of ['tea','stitch','lullaby']
   assert.equal(beginActivity(state,activity).ok,true);
   assert.equal(app.physicalActivity(),activity,'use the production ritual visibility detector');
   announce();advance(125);
-  const expected=[`${tr('milestoneReached')} ${tr('ms-first-careTitle')} · +5 ${tr('buttons')}`,
-   tr('sewnHint'),tr('calmDayOne'),tr('firstNightHint')];
-  assert.deepEqual(state.hints,{night:true,calm:true},'both one-time simulation events have occurred');
+  // The milestone and the sewn hint belong to the album until the first story is over (2026-12-24).
+  const expected=[tr('calmDayOne'),tr('eveningWaits'),tr('firstNightHint')];
+  assert.deepEqual(state.hints,{night:true,calm:true,evening:true},'both one-time simulation events have occurred');
   assert.deepEqual(shown,[],'a hidden ritual toast must not consume notices');
   assert.deepEqual(app.notices,expected,'keep earlier rewards ahead of both localized hints');
   assert.equal(app.noticeAt,0,'deferring a hidden notice must not start its display interval');
@@ -56,7 +58,7 @@ for(const locale of ['en','ar'])for(const activity of ['tea','stitch','lullaby']
   for(let i=0;i<expected.length;i++){
    const now=deliver();
    assert.deepEqual(shown,expected.slice(0,i+1),'deliver one notice at a time in original order');
-   assert.equal(app.noticeAt,now+2400,'preserve the existing notice interval');
+   assert.equal(app.noticeAt,now+NOTICE_MS,'one notice leaves before the next arrives (4.5 s on screen)');
   }
   assert.deepEqual({buttons:state.buttons,mastery:state.activities.mastery,
    completed:state.activities.completed},rewards,'notice delivery must not change rewards');

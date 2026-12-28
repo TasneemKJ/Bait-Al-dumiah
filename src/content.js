@@ -81,6 +81,10 @@ export const INTERACTIVE_PROPS=[
    activity:'tea',resident:'lina',care:'tea'},
  {id:'sewing-machine',room:'studio',position:[-.35,1.08,-.78],size:[.9,.60,.55],
    icon:'button',activity:'stitch',resident:'sami',care:'play'},
+ {id:'noor-bear',room:'bedroom',position:[-.62,1.12,-.22],size:[.42,.56,.30],
+   icon:'bear',story:true,sign:true,mends:true,inner:true},
+ {id:'thread-board',room:'studio',position:[.40,1.70,-1.36],size:[1.30,.66,.14],icon:'button',
+   story:true,sign:true,mends:true},
  {id:'moon-bed',room:'bedroom',position:[-.48,.75,-.42],size:[1.8,1.1,2.1],icon:'rest',
    activity:'lullaby',resident:'noor',care:'rest'},
  {id:'moon-mobile',room:'bedroom',position:[-1.70,2.36,-.60],size:[.90,1.00,.30],icon:'music',activity:'lullaby'},
@@ -88,15 +92,57 @@ export const INTERACTIVE_PROPS=[
  {id:'mint-tin',room:'kitchen',position:[-.30,1.20,-1.04],size:[.50,.38,.44],icon:'leaf',story:true},
  {id:'music-cabinet',room:'parlor',position:[1.66,.75,.25],size:[.64,1.18,.60],icon:'music',story:true},
  {id:'wash-basin',room:'kitchen',position:[-1.27,1.08,-1.06],size:[.62,.28,.50],icon:'tea',story:true},
- {id:'jasmine-window',room:'parlor',position:[-.90,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
+ {id:'flower-string',room:'bedroom',position:[-1.84,1.30,-1.40],size:[.52,1.12,.18],icon:'leaf',story:true,sign:true},
+ {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.62,.80,.12],icon:'leaf',story:true,sign:true},
+ {id:'family-portrait',room:'parlor',position:[.35,2.08,-1.44],size:[.88,1.03,.12],icon:'heart',story:true,sign:true},
+ {id:'jasmine-window',room:'parlor',position:[-.44,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
+ // The visitor's slates: one by each owner's keeping place, looked at close like any sign.
+ {id:'slate-kitchen',room:'kitchen',position:[-.02,1.72,-1.43],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
+ {id:'slate-studio',room:'studio',position:[.22,1.05,-.70],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
+ {id:'slate-bedroom',room:'bedroom',position:[-1.22,1.62,-1.37],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
+  slate:true},
  {id:'doorstep',room:'parlor',position:[.2,.27,1.95],size:[.78,.40,.46],icon:'ghost',story:true},
+];
+// Things that belong to no story: a touch rocks them, with a sound of their own (src/render/house-things.js).
+// `swing` is the first rock in radians, about the nail of a hung thing or the foot of a standing one;
+// `hop` lifts a loose one.
+export const HOUSE_THINGS=[
+ {id:'yarn-basket',room:'studio',position:[-1.62,.36,-.37],size:[.56,.58,.46],sound:'moon-bed',swing:.30,hop:.15},
+ {id:'thread-jars',room:'studio',position:[-.91,1.0,-.93],size:[.60,.34,.26],sound:'care:play',swing:.20,hop:.07},
+ {id:'studio-flowers',room:'studio',position:[1.52,.86,-.62],size:[.66,1.1,.7],sound:'paper',swing:.12},
+ {id:'embroidery-hoop',room:'studio',position:[1.48,1.83,-1.40],size:[.52,.60,.16],sound:'stitch',swing:.22},
+ {id:'lavender',room:'parlor',position:[1.94,1.98,-.85],size:[.40,.72,.36],sound:'paper',swing:.12},
 ];
 // Stable story steps define the only carried item; saved progress derives inventory.
 export const STORY_ITEMS=[
- {id:'red-thread',icon:'button'},{id:'mended-bear',icon:'bear'},
- {id:'brass-key',icon:'spark'},{id:'bent-cylinder',icon:'music'},{id:'repaired-cylinder',icon:'music'},
- {id:'water-ewer',icon:'tea'},{id:'jasmine-sprig',icon:'leaf'},{id:'guest-cup',icon:'tea'},
+ {id:'red-thread',icon:'spool-red'},{id:'blue-thread',icon:'spool-blue'},{id:'ochre-thread',icon:'spool-ochre'},
+ {id:'mended-bear',icon:'bear'},
+ {id:'brass-key',icon:'door-key'},{id:'bent-cylinder',icon:'music'},{id:'repaired-cylinder',icon:'music'},
+ {id:'water-ewer',icon:'ewer'},{id:'jasmine-sprig',icon:'leaf'},{id:'guest-cup',icon:'tea'},
 ];
+// The first story is worked out, not read off a card (three blind players and three buyers, 2026-12-22). The bear
+// on the bed shows which thread, the board in the sewing room shows who took it, and the tin holds three.
+export const STORY_THREADS=['red','blue','ochre'];
+// Per step, how many times help can be asked; the last answer names the place, and only then do the guides point.
+// 0 is a step with nothing to work out: it points as before.
+export const STORY_QUESTIONS={'mended-friend':[3,1,1],'lost-song':[1,1,3,0],'guest-tea':[0,0,2,0]};
+// The signs a question is worked out from, in the order of its helps: help n speaks of sign n, and the card keeps what
+// was looked at (2026-12-24; before, it went on asking for a thing already done).
+export const STORY_SIGNS={'mended-friend':{0:['noor-bear','thread-board']},
+ 'lost-song':{2:['flower-string','flower-cloth']},'guest-tea':{2:['doorstep','family-portrait']}};
+// Where a question is worked on, looked at before the question is put: «set it at the machine», a flower riddle and two
+// questions stood on one card, and three of four strangers wanted to stop there (blind play, 2026-12-28).
+export const STORY_PLACE={'lost-song':{2:'sewing-machine'}};
+// The lost tune: four notes, each a flower. The string by Noor's bed gives their order from the top down; the cloth on
+// the sitting room wall gives the stem each one grows on (0 left, 1 middle, 2 right). Neither gives the tune alone.
+export const TUNE_ORDER=['lavender','rose','gold','mint'];
+export const FLOWER_STEM={mint:0,rose:1,gold:2,lavender:2};
+export const TUNE=TUNE_ORDER.map(f=>FLOWER_STEM[f]),BENT_PINS=[1,0,1,2];
+// The guest's cup, by leaving out: the portrait shows whose mark is whose, the doorstep holds two paper marks.
+export const CUP_MARKS=['heart','moon','button','flower','star'];
+export const CUP_OWNERS={lina:'heart',sami:'button',noor:'star'},DOORSTEP_MARKS=['star','moon'],GUEST_CUP='moon';
 export const STORY_CHAPTERS=[
  {id:'mended-friend',icon:'bear',reward:12,steps:[
   {object:'mint-tin',gives:'red-thread',icon:'leaf'},
@@ -137,20 +183,24 @@ export const MISCHIEF_ITEMS=[
  {id:'bell',doll:'noor',room:'bedroom',home:[-.18,1.52,-1.32]},
 ];
 // Where it can hide: a nook is a touchable place of its own (room-local centre and size); `prop` hides inside
-// an existing story object instead. Nothing hides behind the closed door.
+// an existing story object instead. Nothing hides behind the closed door. `mark`: each room has one high, one
+// middle and one low place, so the footprints (the room) and the slate (the mark) name a place only together.
+// `behind`: the story object that covers the place, so a touch on that object is a touch on it.
+// `hand`: where its floury handprint lies when the middle of the place is hidden or as pale as flour.
 export const MISCHIEF_SPOTS=[
- {id:'kettle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
- {id:'jars',room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
- {id:'oven',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
- {id:'hearth',room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
- {id:'floor-lamp',room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
- {id:'portrait',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12]},
- {id:'yarn',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44]},
- {id:'books',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
- {id:'spools',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16]},
- {id:'curtain',room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
- {id:'hatbox',room:'bedroom',at:[-1.72,.20,.40],size:[.42,.40,.42]},
- {id:'quilt',room:'bedroom',prop:'moon-bed'},
+ {id:'kettle',mark:'middle',room:'kitchen',at:[1.02,1.255,-.91],size:[.44,.44,.40],opens:'tea-set'},
+ {id:'jars',mark:'high',hand:[.12,2.27,-1.10],room:'kitchen',at:[.20,2.47,-1.32],size:[1.5,.38,.36]},
+ {id:'oven',mark:'low',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
+ {id:'hearth',mark:'low',hand:[-.92,.92,-.98],room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
+ {id:'floor-lamp',mark:'middle',hand:[-1.60,1.50,-.30],room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},
+ {id:'portrait',mark:'high',room:'parlor',at:[.35,2.08,-1.44],size:[.90,1.05,.12],behind:'family-portrait'},
+ {id:'yarn',mark:'low',room:'studio',at:[-1.62,.42,-.37],size:[.52,.42,.44],thing:'yarn-basket'},
+ {id:'books',mark:'middle',room:'studio',at:[1.45,.62,-.63],size:[.70,.60,.78]},
+ {id:'spools',mark:'high',room:'studio',at:[.50,2.08,-1.36],size:[1.3,.60,.16],
+   opens:'thread-board',searchedFirst:true},
+ {id:'curtain',mark:'high',hand:[1.00,1.52,-1.10],room:'bedroom',at:[1.03,1.95,-1.28],size:[.32,1.1,.22]},
+ {id:'hatbox',mark:'low',room:'bedroom',at:[-1.72,.20,.40],size:[.42,.40,.42]},
+ {id:'quilt',mark:'middle',hand:[-1.08,.62,.92],room:'bedroom',prop:'moon-bed'},
 ];
 // One house-wide game day, in seconds of the night/day clock, must pass before a hidden thing is lost.
 export const MISCHIEF_GRACE=150,MISCHIEF_LOG=12;
@@ -161,6 +211,7 @@ export const MUSIC_BOXES=[
  {doll:'sami',room:'studio',at:[1.35,.12,.40]},
  {doll:'noor',room:'bedroom',at:[-.75,.12,1.0]},
 ];
-export const KEY_REST={room:'parlor',at:[1.66,1.37,.25]};
+// It lies on the music cabinet, leaning on the back rail (2026-12-24: it hung on a nail in empty air).
+export const KEY_REST={room:'parlor',at:[1.33,1.055,.115],lean:-.6};
 // Night is clock 120; midnight (hour 24) is clock 160. Two full turns wind a box; a half-wound box slips back.
 export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2;

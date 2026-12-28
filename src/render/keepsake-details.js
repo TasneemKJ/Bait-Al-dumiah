@@ -1,23 +1,27 @@
+import {padded} from './displacement.js';
 import * as T from 'three';
 import {ROOMS} from '../content.js';
 import {palette as P,box,ball,cylinder,ring,line,glaze,batch} from './primitives.js';
 import {cloth} from './fabric-shapes.js';
 import {reliefTexture} from './textiles.js';
+import {thing} from './house-things.js';
 const pieces=[];
 const group=name=>{const g=new T.Group();g.name=name;return g};
 export function pastryTray(){
  const g=group('pastry-tray');box(g,0,.025,0,.59,.05,.35,P.gold,true);box(g,0,.056,0,.54,.022,.30,0xecd4b6,true);
- for(let i=0;i<5;i++){const p=group('pastry');p.position.set((i%3-1)*.15,.09,(i<3?-.065:.07));g.add(p);
+ for(let i=0;i<5;i++){const p=group('pastry');p.position.set((i%3-1)*.15,.079,(i<3?-.065:.07));g.add(p);
  ball(p,0,.025,0,.065,.037,.055,i%2?0xc78c54:0xdaa968);
   for(let k=-1;k<=1;k++)line(p,[k*.023-.015,.055,-.029],[k*.023+.013,.055,.029],.0045,0xf0d5a5);
  }
  return g;
 }
-pieces.push({room:'kitchen',at:[.18,1.04,-.95],build:pastryTray});
+pieces.push({room:'kitchen',at:[.18,1.032,-.95],build:pastryTray});
 export function createKeepsakeDetails(parent){
  const root=group('handmade-room-keepsakes');parent.add(root);
  for(const piece of pieces){const room=ROOMS.find(r=>r.id===piece.room),node=piece.build();
- node.position.set(room.x+piece.at[0],room.y+piece.at[1],piece.at[2]);root.add(node)}
+ const [x,y,z]=[room.x+piece.at[0],room.y+piece.at[1],piece.at[2]];node.position.set(x,y,z);
+ // A thing that answers a touch hangs or stands in its own group (house-things.js).
+ if(piece.thing)thing(root,piece.thing,[x,y+(piece.nail??0),z],p=>p.add(node));else root.add(node)}
  batch(root);return root;
 }
 export function spoonCrock(){
@@ -28,7 +32,7 @@ export function spoonCrock(){
  line(spoon,[0,0,0],[0,.24,0],.009,0xc49c72);ball(spoon,0,.285,0,.032,.053,.012,0xc49c72)}
  return g;
 }
-pieces.push({room:'kitchen',at:[.58,1.04,-.85],build:spoonCrock});
+pieces.push({room:'kitchen',at:[.58,1.032,-.85],build:spoonCrock});
 let towelMaterial=null;
 export function teaTowel(){
  const g=group('kitchen-towel');
@@ -63,7 +67,7 @@ export function pantryJars(){
  }
  return g;
 }
-pieces.push({room:'kitchen',at:[0,0,0],build:pantryJars});
+pieces.push({room:'kitchen',at:[.54,0,0],build:pantryJars});
 let storyMaterial=null;
 export function storybook(){
  const g=group('open-storybook');const cover=box(g,0,.009,0,.40,.018,.29,0x8c6979,true);cover.name='storybook-binding';
@@ -71,10 +75,10 @@ export function storybook(){
  const p=c.getContext('2d');p.fillStyle='#ead8b8';
  p.fillRect(0,0,256,128);p.strokeStyle='#a38565';p.lineWidth=2;
  for(let y=24;y<110;y+=12){p.beginPath();p.moveTo(143,y);p.lineTo(235-(y%3)*9,y);
- p.stroke()}p.strokeStyle='#8b9d76';p.beginPath();p.moveTo(62,107);p.quadraticCurveTo(43,66,66,22);p.stroke();
- for(let k=0;k<5;k++){p.fillStyle=k%2?'#b08290':'#9aa884';p.beginPath();
- p.ellipse(58+(k%2?10:-10),32+k*13,12,5,k%2?-.6:.6,0,Math.PI*2);
- p.fill()}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
+ p.stroke()}// A small house, never a flower: two players read a drawn flower as the sign of the tune (2026-12-22).
+ p.fillStyle='#b08290';p.beginPath();p.moveTo(24,58);p.lineTo(64,26);p.lineTo(104,58);p.closePath();p.fill();
+ p.fillStyle='#cdb691';p.fillRect(34,58,60,44);p.fillStyle='#8f6c58';p.fillRect(56,74,16,28);
+ const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;
  storyMaterial=new T.MeshStandardMaterial({map,roughness:1,side:T.DoubleSide})}
  for(const sign of [-1,1]){const geo=new T.PlaneGeometry(.18,.26,10,2);
  geo.rotateX(-Math.PI/2);const p=geo.attributes.position,uv=geo.attributes.uv;
@@ -91,13 +95,13 @@ export function cushionEmbroidery(){
  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;
  line(sewn,[.012,.067,.008],[.012+Math.sin(a)*.048,.067+Math.cos(a)*.048,.008],.008,0xb58191)}
  for(let i=0;i<3;i++)line(sewn,[0,-.045+i*.037,.004],[i%2?.035:-.035,-.025+i*.037,.004],.007,0x91a286);
- for(const x of [-.15,.15])for(const y of [-.145,
-   .145]){const tassel=group('cushion-tassel');tassel.position.set(x,y,0);g.add(tassel);
+ for(const x of [-.195,.195])for(const y of [-.215,
+   .215]){const tassel=group('cushion-tassel');tassel.position.set(x,y,-.090);g.add(tassel);
  ball(tassel,0,0,0,.014,.014,.01,P.gold);
  for(let j=-1;j<=1;j++)line(tassel,[0,-.008,0],[j*.010,-.05,.004],.003,0xc49a83)}
- g.rotation.z=.20;return g;
+ g.rotation.set(-.29,.14,.07,'YXZ');return g; // as the cushion leans (sofa.js)
 }
-pieces.push({room:'parlor',at:[-.46,.85,-.701],build:cushionEmbroidery});
+pieces.push({room:'parlor',at:[-.327,.945,-.678],build:cushionEmbroidery});
 export function lavenderVase(){
  const g=group('lavender-vase');ball(g,0,.10,0,.10,.10,.095,glaze(0xdfc9b6));
  cylinder(g,0,.20,0,.055,.10,glaze(0xdfc9b6));
@@ -107,7 +111,7 @@ export function lavenderVase(){
  ball(stem,s*.017,.43+j*.035,0,.02,.027,.018,[0xaaa0bc,0x9687a8][i%2])}}
  return g;
 }
-pieces.push({room:'parlor',at:[1.94,1.65,-.85],build:lavenderVase});
+pieces.push({room:'parlor',at:[1.94,1.65,-.85],build:lavenderVase,thing:'lavender'});
 export function embroideryHoop(){
  const g=group('embroidery-hoop');ring(g,0,0,0,.225,.018,0xb8956e);ring(g,0,0,.012,.203,.007,P.gold);
  const linen=new T.Mesh(new T.CircleGeometry(.207,32),cloth(0xe8d8bc));
@@ -119,7 +123,7 @@ export function embroideryHoop(){
  line(g,[x,y,.012],[x+Math.cos(a)*.034,y+Math.sin(a)*.034,.012],.007,0xb98296)}ball(g,x,y,
    .019,.013,.013,.006,P.gold)}return g;
 }
-pieces.push({room:'studio',at:[1.48,1.83,-1.40],build:embroideryHoop});
+pieces.push({room:'studio',at:[1.48,1.83,-1.40],build:embroideryHoop,thing:'embroidery-hoop',nail:.26});
 let tapeMaterial=null;
 export function sewingTools(){
  const g=group('sewing-tools');
@@ -149,8 +153,7 @@ export function patchworkQuilt(){
  p.lineTo(x*64+32,y*64+44);p.lineTo(x*64+20,y*64+32);p.closePath();
  p.stroke()}const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
  quiltMaterial=new T.MeshStandardMaterial({map,bumpMap:reliefTexture('fabric'),bumpScale:.0045,roughness:1})}
- const geo=new T.PlaneGeometry(1.68,1.04,24,16);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
- for(let i=0;i<p.count;i++)p.setY(i,.012+Math.sin(p.getX(i)*9)*Math.sin(p.getZ(i)*11)*.006);geo.computeVertexNormals();
+ const geo=padded(1.68,1.04);geo.rotateX(-Math.PI/2);
  const quilt=new T.Mesh(geo,quiltMaterial);quilt.name='patchwork-quilt';quilt.receiveShadow=true;g.add(quilt);
  for(const [a,b] of [[[-.84,.012,-.52],[.84,.012,-.52]],[[-.84,.012,.52],[.84,.012,.52]],
    [[-.84,.012,-.52],[-.84,.012,.52]],[[.84,.012,-.52],[.84,

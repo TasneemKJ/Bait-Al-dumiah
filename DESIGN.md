@@ -14,7 +14,7 @@ Decoration benefits are ongoing: placed keepsakes raise house coziness, ease com
 Look into the four-room house, care for three dolls (tea, play, rest, reassure), fulfil daily wishes for buttons, decorate with six keepsakes, deepen closeness, perform three physical rituals (tea, sewing, moon chimes), follow three object stories, restore rooms, and greet the visitor after dark to collect six whispers and open the closed door. A four-minute day/night cycle drives atmosphere.
 
 ## Visual language
-Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, warm interior light by day, cool moonlight with practical lamps at night. Serif display type for titles and story text, folded cream paper with a red-thread edge, restrained brass hairlines and a warm presentation plinth. Procedural meshes and canvas textures only.
+Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, warm interior light by day, cool moonlight with practical lamps at night. Serif display type for titles and story text, folded cream paper with a red-thread edge, restrained brass hairlines and a warm presentation plinth. Procedural meshes and canvas textures; the three dolls are modelled in Blender by the project's own script.
 
 ## UI/UX principles
 - One focal point: the house. A folded thread-paper clue and quiet material-led navigation edge support the miniature; expanded paper is optional.
@@ -29,6 +29,18 @@ Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, wa
 - Night changes palette, not layout. Reduced motion keeps pieces still.
 - Phone landscape collapses room tabs into an icon grid; verify at 844x390.
 - Check every change at 360x640, 390x844, 412x915, 844x390 in English and Arabic before shipping.
+
+## The first five minutes, 2026-12-28
+Twenty rounds of a stranger's play and a repair (`studio/design/2026-12-28-first-five-rounds.md`). What the player sees now:
+- At Sami's machine the four beads are red until Noor's string has been read, then they are its flowers, each on a stem that stands
+  behind it. The stems' answer stays on the cloth: two clues, combined by the player.
+- Asked who took the thread, Lina says nothing and looks round at her tin; its lid stands a little open.
+- The title line and the thanks for the tea are facts of this house: the empty fourth chair, and the sum she gave.
+- **Tea:** cups seen from nearer on a phone, one gold ring on each, a short, a good and a full cup told apart by eye, each pour answered. The tray goes to Lina and she is seen drinking.
+- **A question at a time:** the first question shows Noor's bear; a sign asks the next question where the player stands; the folded paper follows it, and goes to a place when it names one.
+- **The bear:** its seam is seen from near, ends by itself, the mended bear is looked at, then sleeps on Noor's bed, tucked in. Its paper offers the music cabinet by name.
+- **The tune:** first where to go, then the riddle; the player's own tune is played bead by bead and judged after its last note; until both are seen the card names the string and the cloth and says they are in other rooms.
+- **The house answers:** wool basket, spools, fountain and Sami's hoop say they are not what is sought; a touch on the dimmed room beside goes there; the resting key says «More» and the bell carries the name of who calls; the house's news waits while the story turns.
 
 ## First-launch intro, 2026-10-10
 A first launch opens with 12 s of the real house, not a video: the camera rises out of a cream paper veil low and far (approach), sweeps up across the rooms (reveal), then settles into the kitchen exactly where play begins. One short line per beat, in English and Arabic (RTL): "A little house, waiting with its lamps lit." / "Three little souls live behind these walls." / "Start in the kitchen. Lina has the kettle on." The HUD waits behind the intro and the simulation holds still; nothing is saved but the claim that the intro was seen.
@@ -90,7 +102,7 @@ The first-night pointer and the quiet day-one line reach the existing paced noti
 The existing once-only first-night event reaches the localized notice queue, pointing to Greet the visitor without opening a sheet, acting on the visitor, or changing rewards.
 
 ## Quiet first day, 2026-10-08
-After the already-authored first care and ninety-second day-one threshold, the existing calm sentence reaches the queued notice. This repairs presentation of the existing paced beat; time, needs, income and later days keep their current rules.
+After the already-authored first care and ninety-second day-one threshold, the existing calm sentence reaches the queued notice. This repairs presentation of the existing paced beat; time, needs, income and later days keep their current rules. Since 2026-12-27 it waits until the first mystery is solved.
 
 ## Player-owned welcome camera, 2026-10-08
 A scene pointer or keyboard action cancels the pending automatic welcome glance, just as HUD input does. The doll wave and welcome line remain, with no additional controls.
@@ -238,8 +250,8 @@ house did nothing. Now the little visitor has a face the player acts against, ev
   lifts the thing out, carries it home in an arc and its owner waves: +10 comfort and +4 closeness, never buttons.
 - **Pacing:** the visitor's own night count, so an old save starts gently. Night 1 is taught: the teaspoon, behind the
   kettle, with a glint and "Touch the kitchen". Nights 2-3: the owner's room. 4-5: the owner's floor. Then anywhere.
-- **Home by dawn** (2026-12-09, studio kit/PRESSURE.md): a new house opens at mid-morning, so the first night
-  comes at about 80 s. A thing taken on a lived night (60 s or more of it) must be home by dawn; 25 s before dawn its
+- **Home by dawn** (2026-12-09, studio kit/PRESSURE.md): a new house opens at mid-morning, and its light stands
+  there until the first mystery is solved (2026-12-27); the first night comes about 80 s after that, or at the lamp's touch. A thing taken on a lived night (60 s or more of it) must be home by dawn; 25 s before dawn its
   owner says so on the scene, once. Careless searching is heard: a wrong nook past the night's allowance (first night
   1, room 2, floor 3, house 5, each enough for a player reading the clues) and the visitor carries it off; the last
   allowed one warns. A hurried dawn after a short night keeps the old deadline (the next nightfall), so the light

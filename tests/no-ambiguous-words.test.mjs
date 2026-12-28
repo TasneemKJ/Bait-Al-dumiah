@@ -15,7 +15,7 @@ test('the pattern catches the forms it is meant to, and leaves other words alone
 });
 
 test('no player-facing file uses the root ل-م-س',()=>{
- const files=execSync('git ls-files src ios index.html film',{encoding:'utf8'}).split('\n')
+ const files=execSync('git ls-files --cached --others --exclude-standard src ios index.html film',{encoding:'utf8'}).split('\n')
   .filter(f=>/\.(js|mjs|json|html|md|srt|strings|xcstrings|swift)$/.test(f));
  assert.ok(files.length>50);
  const hits=files.flatMap(f=>readFileSync(f,'utf8').split('\n').filter(l=>LAMS.test(l))

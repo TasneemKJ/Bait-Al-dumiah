@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {strings,number} from '../src/i18n.js';
+import {strings,number,buttonsWord} from '../src/i18n.js';
 const ar=strings.ar,en=strings.en,text=o=>Object.entries(o).filter(([,v])=>typeof v==='string');
 const holes=s=>(s.match(/\{[a-zA-Z]+\}/g)||[]).sort().join();
 
@@ -16,7 +16,8 @@ test('runtime numbers in Arabic come out as Arabic-Indic digits',()=>{
 });
 test('counts are written as "label: n / total", never as a number before a plural noun',()=>{
  for(const k of ['stitchProgress','teaProgress','chimeProgress'])assert.match(ar[k],/^[^{]+: \{[a-z]+\} \/ \{total\}$/,k);
- assert.doesNotMatch(ar.chimeReward,/أزرار/);assert.match(ar.chimeReward,/زرّ/);
+ // A count of buttons takes its form from the number (2026-12-24): 8 أزرار, 45 زرّاً, 100 زرّ.
+ for(const [n,w] of [[8,'أزرار'],[45,'زرّاً'],[100,'زرّ'],[103,'أزرار']])assert.equal(buttonsWord('ar',n),w);
  assert.match(ar.activityCooldown,/\{x\} من ثواني/);
 });
 test('room locatives carry their own preposition: no kashida joined to the definite article',()=>{

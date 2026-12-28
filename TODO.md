@@ -1,5 +1,143 @@
 # TODO
 
+## Ready to sell — 2026-12-28
+The owner's words: "make bait al dumia ready to sell, do studies before doing/changing anything". Studies: `studio/sell/`. Order: `studio/sell/plan-2026-12-28.md`.
+- [x] Step 1a, the page "3D could not start" met by 2 of 3 buyers at the first open: one more try by itself, the reason kept and written small on the page (`src/start-trouble.js`). The cause itself is NOT FOUND; the next time it happens the page says it.
+- [ ] Step 1b, the same on a real iPhone. Needs the owner.
+- [x] Step 2, the first night, where 3 of 3 buyers wanted to stop: the prints answer a touch, the oven answers in words, the find is told in the next frame before the next errand, and nothing says "nobody needs you" during the search.
+  - IDEAL: the silence was not the puzzle but the answers: they came late, or were Lina waving. 5w2h: `mischief-ui.js`, `mischief.js`, `app-feedback.js`, one new line in two languages, no rule changed. Better: a pro answers every touch at the place of the question; raw material: the three tap logs; method: a test per fault, all six red on 60c9753; right when the same buyers find it. Attack: "you gave the answer away": the pressure probe is the same to the digit and later nights say no more than before; whether the first is now too easy is for the buyers.
+- [x] Step 2b, the same three buyers again on `c8fba80`: 3 of 3 found the spoon after one wrong touch (before: 1 of 3, who did not know it), and none names the night as the moment to stop. Their words: `studio/play/2026-12-28-said-second.md`; frames: `studio/play/evidence/2026-12-28-buyers/second-round-night.jpg`. The game stood still while they thought, which it did not the first time, so the night was also kinder.
+  - Their frames showed what the tests had not: "touch the little visitor" still came during the search. Repaired; the test now plays the game's own events.
+  - "Look above it" gave the place away to all three, so it was cut; then six new strangers in two rounds all found the spoon and all called it luck or unfair, also with the visitor's floury hand on the kettle, which none of them noticed. Stopped: loop, three tries at one thing. The proven line is back, the hand stays to confirm it. On the night that teaches, too easy is better than unfair.
+  - Learned for the next puzzle: nobody reads which way the prints walk, and a small mark is not seen on a phone. A riddle cannot rest on either.
+  - Told, not built (2 to 4 of the 6): "Try your tune" shows no answer until the tune has played; an old bubble stays over a new touch; the locked music box in the kitchen reads as the thing the key is for.
+- [x] Owner, 28 December: "Spawn agent to fix all collision, over lapping, spacing and depth issues in the game". Flicker 34 to 0, about 35 faults mended, seven other states measured clean of flicker; test, table and pictures: `studio/collisions-2026-12-28.md`. Open for the owner: the bedroom window behind the headboard. NOT ASSESSED: dolls in motion, tablet, a real iPhone.
+- [ ] Fault, 28 December: the kitchen's jars, a hiding place of the visitor, stand behind the ceiling beam and cannot be seen on a phone (depth, part of the owner's request about spacing and depth). Lower the shelf, clear of the slate and the picture; look at every other hiding place in the same way.
+- [ ] Owner, 28 December: "Make a study search the web for reference images/videos" and "Also work on materials and textures as i dont feel fabrics, wool, cushions , ... , etc". Study and first build done: `studio/fabrics-2026-12-28.md`. Felt 1.2 of 10 before, 2.5 to 3.0 now, 4.7 with the room's blur off: waits on the owner's word about the blur. Open: the rug (2 in every picture). Retro: wrong, a pattern was judged before asking what the blur leaves of it; dearest, six rounds of pictures; lesson, measure with and without the blur first (in the study).
+- [x] Owner, 28 December: "Spawn agent to work on the sofa and cushions as they look like rectangles and squares". Shaped by an agent, arms and throw cushions corrected; tests `sofa-shape-2026-12-28`, `textiles-2026-12-28`; two faults found by the collision test mended (throw through the cushion, scarf through the table). Picture: `studio/play/evidence/2026-12-28-sofa/`. Retro: edits to `src/` while the players played made their build stale and stopped the round after two; lesson: no edit in `src/` while a round runs.
+- [ ] Owner, 28 December: "Spawn agent to: apply texture layering, first analysis the game and do a study ... i want to feel texture, fabrics .... etc". Study first: `studio/texture-layering-2026-12-28.md`, one proof (the sofa) shown to the owner, then the rest. Study done. First proof (thin layers) failed: nothing to feel. Second proof, shape first (round cushions, sewn cord, pulled button, velvet): works; Gemini, blind, put it first and the game last, "same art style". WAITS ON THE OWNER: `studio/play/evidence/2026-12-28-texture-layers/proof-2.jpg`.
+- [ ] Owner, 28 December: "Spawn agent to work on the texturing and surfacing of all stuff in the game". Study and trial 1 done: the bed is quilted cloth; sofa, cabinets and chair stay as they were (two tries, no gain). Next, after the owner has seen it: roof, rug, curtains, by the rule found in `studio/surfaces-2026-12-28.md`.
+- [x] Owner, 28 December: study, should there be a market to buy, furnish, decorate, and dress the dolls. `studio/sell/market-study-2026-12-28.md`. A study only: nothing is built. Answer: no market; yes to choosing and placing, tried in one rough room after the riddle's second round; waits for the owner's word.
+- [ ] Step 3, result of the first round of five: all five worked the room out, none said yes to a fourth night, five said maybe. By the written limits: one change (each night its own kind of clue, in the last step too), five new players, then the call.
+- [x] Step 3, one new puzzle as good as the flower tune: four paper puzzles, three solvers. "What the dolls heard" came first with all three, the flower tune last (`studio/design/2026-12-28-what-they-heard.md`). Counted: 60 nights that need two dolls when all are awake; with dolls who sleep through a part, thousands on paper, 48 that need all three. The owner said yes on 28 December ("Do what u recommend"). Now: design by three, attack, rough version behind a switch, five strangers; its limits are written in the note first. Result: STOPPED after two rounds (first 0 yes, 5 maybe; then 1 yes, 2 maybe; needed 4 of 5). Everyone solves it, too few want more. The call: `studio/design/2026-12-28-heard-second-round.md`.
+- Retro. Wrong: night 1 of the second round used a clue for a thing I had never looked at on the screen; two trial players paid for it. Dear: ten players in two rounds. Lives in: the design note (every hiding place is looked at in a phone picture before a clue names it).
+- [x] The family portrait covered its own hiding place: on one night in twelve the thing could not be found. All twelve places touched in a real browser on a phone and an iPad size; the portrait fixed, test `every-place-can-be-searched-2026-12-28`. Told: the bear on Noor's bed opens its own paper, the bed beside it is the hiding place.
+- [ ] Step 3b, the length (G12): six chapters out of the six whispers the house already has, on paper only: `studio/design/2026-12-28-the-fourth-chair.md`. Two rounds of three solvers done: five of six puzzles stay; the story failed until it had an event; "hide and seek that never ended" got 3 of 3 yes at $2.99. The owner said yes on 28 December: hide and seek is the truth; one rough chapter, test build only, five new players, limits written first.
+- [x] The rough first chapter of the hide and seek, "Supper was called", test build only (owner's yes, 28 December): `studio/design/2026-12-28-first-chapter-rough.md`. Five of five solved it by joining clues, three yes and two maybe to the next chapter, none of the yes clear: BETWEEN. In the way: the end shows nothing. Waits on the owner: what the end may give.
+- [x] Its second round (owner's yes, 28 December): five of five reached the end, one yes and four maybe, limit three: STOPPED, nothing goes into the game. Retro: wrong, `src/` was edited during the round; dearest, 316,000 tokens of players; lesson, in the design note: harder and a real ending come before a second round of players.
+- [ ] Store pictures: drafts taken again by one command (`npm run build && node scripts/store_shots.mjs <folder>`), sheet `studio/sell/store-drafts-2026-12-28.jpg`. Take them once more after the word about the blur, then Gemini. Uploading is the owner's.
+- Retro. Slow: five players were turned away because I committed after building; build last, commit first. Costly: the 160,000 tokens of that round. Lesson: `studio/rough/supper/play.mjs` plays a rough with a real finger before a stranger does; a clue needs a name beside it and an end must wait for the player's finger.
+- Retro. Wrong: I counted the answers of the windows puzzle but not the rules that fit its second question; three solvers found the second one. Dear: nothing much, six solvers and no code. Lives in: `make2.py` counts rules as well as answers.
+- [ ] Step 4, how people find the game (251 page views in four weeks). Drafts only; the store is the owner's.
+- [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
+- [x] Five similar games at the price (`studio/sell/length-and-content-2026-12-28.md`): the middle is 2 hours, at $0.99 to $4.99. Bait's stories took an AI player under 10 minutes. By G12 it is not ready to sell.
+- Told, not built: two of three buyers say the cards and the "Show me" buttons lead them by the hand; the ewer's tag at night is pale on cream; a night whisper has the music-box key in Lina's pocket while the story looks for a lost key.
+- [x] The release check: `studio/sell/release-2026-12-28.md`. NOT READY: length, buyers, old store pictures. Second look: largest text and button names pass on eight screens; the bell covered the zoom button on iPad, fixed with a test. Not assessed: a real iPhone, VoiceOver on a device, a full play timed by a person. Third look: larger text did nothing at the three work tables, and on iPad a paper lay over the zoom button; both fixed with tests (`tests/large-text-tables-2026-12-28.test.mjs`).
+- [ ] The half-done edits of the first five minutes are set aside in `git stash` and wait for the owner's word.
+- Retro. Wrong: my test for the held-back line used an order of events the game never has, and passed; the buyers' frames showed it. Dear: three tries and nine players on one line of text. Lives in: the test now plays the game's own events (`tests/first-night-answers-2026-12-28.test.mjs`); paper before code for the next puzzle (`studio/design/2026-12-28-what-they-heard.md`).
+
+## Speed on the phone — 2026-12-28
+
+- [x] Owner: "Bait is too slow on my phone do a study on performance": `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off.
+- [x] Owner, the same day: "Do" remove the freeze; a lighter look on phones (the middle picture); remember the sharpness that worked. Better: a pro starts light and adds, never full and removes; raw material: frame times and the programs built; right when the picture is the chosen one dot for dot and a slowed browser shows no stop. Attack: "phones that could carry the full look lose it": High in Settings brings it.
+- [x] The rest of the same words, "Later: use less memory, start faster, and add a test that stops new effects from slowing the game again": first start 19 s with a 17 s freeze to 12 s with none after Play; about 43 MB less at 2x; `studio/perf/ceilings.md`. Better: a pro counts, never times, in a test; raw material: each call that waits on the chip; right when the 13 views stay the same and a deliberate break fails. Attack: "Play comes later than before": yes, on a first start, but it answers when pressed.
+- [ ] Real iPhone: first start, frame time, heat. Needs the owner: the phone plugged in, unlocked, "Trust" tapped.
+- Told, not built: bake the house's light and shade into files, about 0.4 s off every start.
+- Retro. Slow: a backtick in a shader comment stopped the page and cost a round of 60 s waits; look at the page's errors before timing it. Dear: three tries at "few at a time" before asking which call waits; `getProgramInfoLog` named it at once. Lesson lives in: `tests/warm-start-2026-12-28.test.mjs`, `tests/helpers/counting-chip.mjs`, `studio/perf/ceilings.md`.
+
+## Instancing — 2026-12-28
+The owner's words: "For bait, do instancing professionally /better".
+- 5w2h. What: each repeated shape is drawn once with all its places. Why: fewer drawing orders for the phone. Who: nobody should see it. Where: the front nails, the cage, the slates, the hand prints; placed keepsakes are joined. When: 28 December. How: measured per pass first, then one helper in `batching.js`. How much: the picture stays as it was.
+- IDEAL. Identify: repeats are 131 of 724 orders in the starting house, 425 of 1,133 in a full one. Define: orders a frame and the picture, seven views. Explore: instance, join, or leave, counted for each kind. Act: five kinds. Look back: below.
+- /better: a pro measures by pass and instances only what repeats and costs; raw material: every order of a frame, with its shape and paint; method: Three's instanced mesh, one number for each copy; shown right by: the picture dot for dot, and times in turns against main.
+- Devil's advocate: "the Mac was not waiting on orders, so nothing is gained." True there, and said below; it stays because it costs the picture nothing.
+- [x] Orders a frame, second drawings included: starting house by day 682 to 596, by night 724 to 638; kitchen by day 558 to 470, by night 542 to 481; Lina close 406 to 365; a full late house 1,133 to 824 (worst frame 1,582 to 1,129), its kitchen 1,001 to about 700. Triangles about the same.
+- [x] Picture: the five starting views differ by at most 9 of 255 in 0.03 to 0.08 percent of the dots (Lina's hair flickers by itself). In a full house a placed bear is now whole in the table's soft reflection; its small parts were left out before.
+- [x] Time on this Mac, in turns, 17 rounds: no measurable gain (house by night 18.7 to 18.4 ms, full house 25.9 to 26.2; both inside the noise). NOT ASSESSED: a real iPhone.
+- [x] Left alone on purpose: music boxes (their lids move, one stands mirrored), dolls, sheer curtains, the cups being filled, the doilies (earned one at a time), and all that is there once (about 590 orders).
+- Retro. Slow: a made-up late house without the lamp's on or off turned the picture black. Costly: one odd run of pictures looked like a fault until it was repeated. Lesson: a test state goes through the game's own save reader, and a difference is taken twice before it is chased; `studio/perf/visual-bench` now has the late house and the version `old`.
+
+## What was left of the first five minutes — 2026-12-28
+The owner's words: "Do what u recommend /better", to four questions and the hardest spots.
+- 5w2h. What: the tune at Sami's machine, Lina's answer, two lines. Why: strangers wanted to stop or were told nothing. Who: the same kind of strangers check it. Where: Arabic at 393 by 852, then four sizes, two languages. How: words that match the picture. How much: no new event, no new system.
+- IDEAL. Identify: the card spoke of flowers over four red beads. Define: does a stranger who read the string know what to do at the machine. Explore: flowers on the beads, or both clues pinned beside it (that gives the answer away, G3). Act: flowers only. Look back: strangers, below.
+- /better: a pro cuts before adding; raw material: the presses at the tune, at Lina and at the tea; method: one cause, one test, one look; shown right by: strangers who were told nothing.
+- Devil's advocate: "flowers on the machine do half the puzzle." They keep what the player already read; which stem each stands on is still only on the cloth.
+- [x] The beads become the string's flowers once it was read; the card says beads or flowers, whichever is there; the stems behind them stand straight.
+- [x] Lina, asked while «من أخذه؟» is open, looks at her tin and its lid lifts. No word was added to the story.
+- [x] The title line and the thanks for the tea: facts of this house in place of two lines called cheesy.
+- [x] Blind strangers on this build (28 December, two, Arabic, told nothing). Huda began at the tune, read the string and the cloth in their two rooms and solved it by 2:13 with one try spent before she had looked; flowers on the machine were part of her favourite moment. Rami met the machine before any clue and put it down there (3:39). Nobody asked Lina this time: her glance is looked at and tested, not met by a stranger. Two people are two people, not a score.
+- Told, not built: the button «إلى ماكينة سامي» sometimes travels and sometimes only unfolds its note (both strangers; the heaviest); a sewing card shows for a moment after the tune is solved; the moon cup is poured without its moon; the shy guest is a plain cone.
+- Retro. Slow: a name check run over the whole studio instead of the one new file. Costly: the two strangers and their checkers. Lesson: `node tools/never-name.mjs --scan <folder>` for one new note.
+
+## The first five minutes, twenty rounds (21 to 40 of forty) — 2026-12-28
+The owner's words: "for al ejar and bait al dumya, Start a studio playtest with a fresh save like a brand new player, play the first 5 mins, list every moment i would wait, get lost or nor know what to do with a time and a fix /better. Then fix them based on what u recommend. Iterate 40 times". Twenty rounds went to the other house, twenty are this one's.
+Each round: a blind stranger, a new save, five minutes, a list checked against the log and the pictures, the heaviest cause repaired with a test, a look, a commit. Three strangers before and the same three characters after.
+- 5w2h. What: every wait, lost moment and "what now" of the first five minutes. Why: a player who is lost here never sees the house. Who: strangers who are told nothing. Where: the Arabic web build at 393 by 852. When: rounds 21 to 40. How: the RITE method (repair after each stranger). How much: 15 strangers (three before, nine between, three after; some served two or three rounds), no new system, no new story line.
+- IDEAL. Identify: 14, 16 and 18 moments with three strangers (weight 19, 24, 31). Define: their count and weight, by the same script. Explore: the cause in the code before each repair. Act: one cause a round. Look back: the same three characters at the end.
+- /better: a pro watches one person at a time and repairs before the next; raw material: every press, line and picture; method: RITE; shown right by: strangers who never saw the list.
+- Devil's advocate: "a stranger who is a machine waits differently from a person." So a moment counts only when the log or the picture shows it; the tool's own delays are marked and left out.
+- [x] Round 21: nobody could tell a short cup from a good one or a full one. The gold line of a good cup now lies on its tea, a full cup stands at the rim and runs down its side, and the strip answers each pour (UI §4c, OBJECTS §5b).
+- [x] Round 22: four of four served the tea and saw nobody drink it. Now the tray goes to Lina, she is seen with her cup, then the whole house with the next question. And a line that came behind a close look is no longer folded by the touch that closed it.
+- [x] Round 23: four of five got lost at the thread board with the clue already found: the close look only named the board. Now a sign asks the next question where the player stands, and the folded tag follows it.
+- [x] Round 24: six of six finished the seam and were asked for two more presses, and nobody saw the bear mended. Now the last stitch ends the seam, the mended bear is looked at, then goes home in the hand.
+- [x] Round 25: the first question came with a girl nobody had met, two questions in one line and a button that said only "hint". Now it is one question, it stays up, its button shows Noor's bear and Noor's name stands over her.
+- [x] Round 26: "Noor says it is asleep", and the bear sat upright with open eyes, half behind a purple book. Now it lies on the pillow with its eyes closed, and the book stands clear of it.
+- [x] Round 27: after the bear slept nothing led on, and the cabinet with the lost key had a big brass key lying on it and no lock. Now leaving the bed shows the cabinet once, its lock can be seen, and the winding key stays away until it is needed.
+- [x] Round 28: the basket of yarn, where anyone looks for a thread, gave no answer to a tap (the visitor's hiding place lay over it). Now it hops and says it holds wool; Sami's spools name their colours, the music box says it is locked by day.
+- [x] Round 29: a touch on the room beside the one in view opened its things under a pale veil or made the wrong doll wave, so every room was reached by way of the whole house. Now it goes there.
+- [x] Round 30: three messages came at once as the music cabinet opened, and «nothing is urgent» stood over an open riddle. The house's news now waits while the story turns or a thing is carried; the calm line is told only when no question is open.
+- [x] Round 31: the bent cylinder's card gave an order, a riddle and two questions at once, and folded it forgot the place; three of four strangers wanted to stop there. Now the card says where to take it and shows the machine; the riddle comes once the machine was seen, and a wrong tune says its flowers hang in the house.
+- [x] Round 32: the second half of the seam took a tailor four drags: the brass bead was a speck, and the reason went as the finger lifted. The bead can be seen now, on a dark seat, and a needle that left the line says so with the way back.
+- [x] Round 33: the bear's seam was 115 points long on a phone, over a board nobody needs for it. It is seen half as near again now: its hoop and the red spool alone.
+- [x] Round 34: the little fountain, touched for the lost key, answered as a locked music box (a fault of round 28). It has its own touch now: a ring on the water, and while the key is lost, a word that it is not there. By day no music box catches a touch on the whole house.
+- [x] Round 35: «hear the tune» was read as the right tune, and the verdict fell as the button was pressed. It says «try your tune» now, the beads come forward note by note, the verdict waits for the last, and it names the string and the cloth. The locked music box no longer speaks of daytime.
+- [x] Round 36: the tea. The line to fill to is the only gold on a cup (rim and handle were gold too); each short pour is answered by how far the cup has come; the mark that vanished in a second is gone when the tea is on its way to Lina.
+- [x] Round 37: the folded paper «to Sami's machine» goes to the machine at the first touch; before, it only opened itself and the player walked there by hand.
+- [x] Round 38: the sleeping bear hung 6 to 10 cm over the bed with its stitches across its mouth; it lies on quilt and pillow now, chin down, stitches on its belly. Closing its paper no longer jumps to a cabinet: the paper has a button that names it.
+- [x] Round 39: the resting key says «More» and the bell carries the name of who calls; both were bare drawings, and the key was taken for the lost one.
+- [x] Round 40: at the tune, the card keeps naming the string and the cloth and says they are in other rooms; Sami's own hoop, which looks like the cloth, answers that it is not; the cups are larger on a phone; the mended bear's close look no longer asks for a tap it does not wait for.
+- [x] After the last play: four strangers, all three of the last play among them, read the sleeping bear's stitches as a tongue (round 38 had tipped its chin onto them). It is tucked in under a small blanket now. No stranger has seen this one yet.
+- [x] Found while checking the sizes, after the last play (no stranger has seen it): on a short phone two papers with one name stood under the tune and hid its fourth bead; now there is one, and all four beads show. On its side the phone keeps the tune's line, and the bell no longer lies on the tag of the thing in the hand. The moments can be opened in English (`--lang en`).
+- Before and after (same three characters, the same first 3:40, since the first nurse stopped there): weight 58 to 41, heavy moments 20 to 9; the two who played five minutes both times now finish the first chapter in them; would go on 6.3 and 7.0, three players each, not a finding. Tables and what is left: `studio/design/2026-12-28-first-five-rounds.md`.
+- [ ] `npm run test:browser` stops on the published version as well (story_smoke.py line 35, play_check.py "real 3D geometry"): the scripts are older than the game's opening. Rewrite them or take them out.
+- Retro. Went wrong: the bear was called done in rounds 26 and 38 from pictures only we looked at; four strangers saw a tongue. Cost most: a stranger and a checker a round (about 200,000 tokens). Lesson, now in the note: a repair of a picture is done when a stranger has seen it.
+
+## Study: game visuals engineering — 2026-12-28
+The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.
+- [x] Every effect switched off one at a time, timed twice, its change in the picture measured; page with switches made for the owner; a fresh reader's 20 points answered.
+- [x] The sharpness rule took Low Power Mode (30 frames a second on purpose) for a slow phone and dropped to 1x without the lens in 13 s. Owner, 28 December: "Yes" to fixing it.
+  Now the drawing rests for up to 8 frames and the rule sees who sets the pace. Real WebKit, held at 30: before 1x, no lens; now 3x for 45 s, and 2x with the lens at worst when the chip slows itself. A slow chip still steps down.
+  Gate `tests/low-power-sharpness-2026-12-28.test.mjs` (5 deliberate breaks, all noticed); picture `studio/play/evidence/2026-12-28-low-power-sharpness.jpg`. Two reviewers: 3 small faults, 2 fixed, 1 accepted (a slow phone stands still 0.1 s about every 3 minutes).
+  NOT ASSESSED: a real iPhone in Low Power Mode. Retro: the first version passed its tests and still slid to 2x in 90 s of real running; only the long run in the browser showed that a half-idle chip slows itself.
+- [ ] Told, not built: at night plain shadow edges and no glow, -4.3 of 16.4 ms, 0.2% of the picture clearly changed.
+- [ ] Told, not built: the dolls' shadow test only where a doll can reach (up to -2.1 ms, untried); bounced colour stronger (owner's look decision, open since 28 December).
+- [ ] Needs the owner: an iPhone plugged into the Mac to measure real times. NOT ASSESSED until then.
+  Retro. Wrong or slow: the first bench kept one page for every view and it stuck, so its first numbers were void; the picture check found it. Cost most: a judge that could not tell a room without its shadow
+  from the same room. Where the lesson lives: the bench draws the full game beside each version, and ends with a picture check (top of `studio/perf/visual-bench/run.mjs`); hidden identical pairs showed the judge could not be used (the study, NOT ASSESSED).
+
+## Eleven effects, one agent each — 2026-12-27
+The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
+In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
+- [x] "reflection probe": the shiny things of a room reflect that room, by day with a window (LIGHTS §6c; evidence 2026-12-27-reflection-probe.jpg)
+- [x] "contact shadows": a thin dark line where each thing meets the floor (SHADOWS §3a; evidence 2026-12-27-contact-shadows.jpg). Floors only, not cups on tables. Attacked: 2026-12-27-house-and-dolls-attack.md.
+- [x] "penumbra": a doll throws a soft shadow from the lamps at night and from the window by day (SHADOWS §2b; evidence 2026-12-27-penumbra.jpg). Dolls only, not furniture. Attacked: 2026-12-27-house-and-dolls-attack.md.
+- [x] "displacement mapping": paving stones, rugs and quilt have real height (STYLE §4; evidence 2026-12-27-displacement.jpg). Attacked: 2026-12-27-house-and-dolls-attack.md.
+- [x] "area light": each window lights its own room by the size of its glass (LIGHTS §6d; evidence 2026-12-27-area-light.jpg)
+- [x] "alpha mask": felt leaves with a pinked edge on the pots and the vine (STYLE §4; evidence 2026-12-27-alpha-mask.jpg)
+- [x] "instancing and instance foliage": vine, pots, shrubs, roses, tufts (STYLE §4; evidence 2026-12-27-foliage.jpg)
+- [x] "procedural architecture": roof tiles, ridge caps and stone posts laid by seeded rules (STYLE, Roof; evidence 2026-12-27-roof-posts-clouds.jpg)
+- [x] "world dressing": things the dolls left in their rooms (WORLD §2; evidence 2026-12-27-world-dressing.jpg)
+- [x] "volumetric clouds": wool clouds in the night sky, marched once (ATMOSPHERE §2; evidence 2026-12-27-night-clouds.jpg)
+- [ ] Found on the way: coloured specks in the glow beside the moon when the lens is on (there before the clouds). Not fixed yet.
+- [x] "global illumination": a lit thing gives some of its colour to what stands beside it, in its own room only (LIGHTS §6e; evidence 2026-12-27-global-illumination.jpg). The dolls take none. Frame time on a phone NOT ASSESSED. Attacked 28 December: the judge sees no difference by day, 2026-12-28-global-illumination-attack.md; stronger only at the owner's word.
+
+## The dolls match the owner's sheets — 2026-12-27
+- [x] "Match these dolls /better", then "Iterate 40 times" (owner). All 40 done, 28 December. Log, measure and themes: `studio/play/dolls-passes.md`.
+  Retro. Wrong or slow: a colour was called matched from one small spot; blind choices asked once each were worthless. Cost most: pictures looked at whole, and faces
+  changed by eye three times before being measured. Where the lesson lives: `studio/play/dolls-passes.md` (measure the whole part; a choice counts only if it stays with
+  the picture when A and B change places).
+
 ## 1.1 — first week and idle life (2026-11-13)
 - [x] Paywall decline test (four bridge outcomes + ended plan): passes unchanged.
 - [x] Production build bundled/minified; debug seam compiled out (`build:debug` keeps it).
@@ -432,3 +570,100 @@ Twenty-idea exploration, IDEAL/5Ws, source plan and selected scope: `docs/cinema
   - /better: pro = say the stake before the deadline, not after; raw = the critic frames + sim timings; method = sim gate + debug-build look; proof = the next 3 critics' quit reasons.
   - Retro: slow = my first look jumped past dusk into the loss; cost = small; lesson = jump by the state's clock (in the look script).
 - [x] 2026-12-09 stake wording fix (advisor review): «يوم غدٍ» said on night 1 read as day 2, but the quiet day is the day after the next night (day 3). Now «إن لم يعد ما أُخذ قبل حلول الليل القادم، تصمت لينا يوماً كاملاً بعده.» (en: "for the day after"). Gate case added to tests/mischief-stake-2026-12-09.test.mjs (fails on old copy). Strip refreshed. Retro: a time word in a line must be checked against the rule's timeline; the gate now does.
+
+## Dolls from Blender — 2026-12-27 (in the game since the evening, see "The dolls in the game")
+- [x] Face levels (owner: "Lets work on the face surface/parts levels", with the turnaround sheet of Lina): heights traced from the sheet's side view, `scripts/dolls/build_dolls.py`. Nose tip stands out .0236 (sheet .0239, before .0135), upper lip .0130 (.0133, before .0046).
+- [x] The owner's four fixes: eyes, hairline and temples, thicker curls and tufts, 85 mm preview with a warm rim light (`preview_dolls.png`).
+- [ ] Mouth corners .0044 too shallow against the sheet.
+- [ ] Toward the photo: hair still reads as clay strands, not wool; Noor's forehead curls join into one garland; shoulders, sleeves and long body; bodice lace and needlework; hands.
+- [x] 573,890 triangles for the three against the house's 400,000: the game's copies have 170,000 for the three; the whole house 398,000.
+- [x] Owner's call: "Finish the doll work"; the Blender dolls replace the code dolls (docs/STYLE.md v1.7).
+- Retro: old-against-new votes from the outside judge followed the row's place (bottom row won in both orders), so they are void; the relief is judged by depth against the sheet. Clay before paint showed in one look what paint had hidden for a day.
+
+### Faces of the Blender dolls: study and four refinements, 2026-12-27
+Asked: "Study how to make the dolls faces cute and captivating as in the images", then four refinements to the version in the owner's picture.
+- [x] Study. Yao 2022 (10.3389/fpsyg.2021.674456): eyes 15 % larger are not reliably cuter, 15 % smaller are less cute, a soft expression counts for more. Borgi 2014 (10.3389/fpsyg.2014.00411): baby proportions; eyes take 46 % of the looks. Doll makers: washes in thin coats, brows and lashes hair by hair, no lip outline.
+- [x] The face is painted in layers in the script (`face_paint()`), traced from the sheets. In three.js the red to blue of the skin is 1.33 to 1.37 (sheets 1.34, before 1.47).
+- [x] Refinements: lid fold and its paint 60 % softer, brows lower; lips 30 % flatter, soft corners, #c98a7c; ears 1.5 mm nearer (doll taken as 20 cm tall) with their own material that does not shine, lower cheeks fuller; halo cards (`halo()`, `wisps()`) round crown, buns, plaits and hairline.
+- [x] Warmer lips ("Do what you recommend"): only the paint, shape kept. Upper #c05340, lower #ee8a74, highlight #f8b09c, in place of #c98a7c. Lip against the skin beside it, linear light, three.js, left side: gap to the pictures 50 % before, 8 % after.
+- [ ] Open: Sami's fringe spiky; Noor's curls like ribbon; pale line at Noor's parting; 1,049,332 triangles for the three (house budget 400,000).
+- NOT ASSESSED: glTF validator, breathing check, the game's own tests (nothing of this is wired in).
+Retro: the version in the owner's picture was guessed wrong before the picture came, one detour; the halo took most of the builds, because grey marks were blamed on the wrong cards: hide one kind of card at a time first. A blind reader who always prefers the second picture proves nothing: both orders, always.
+
+### Hair of the Blender dolls: single strands, 2026-12-27
+Asked: "Now the hair", Noor's turnaround sheet, "I think you should work on individual hair strands /better".
+- [x] Shapes read off both sheets: plaits start behind the ears, coiled buns, separate curls, hair combed to the nape, ribbon bows.
+- [x] Every lock, plait, bun, curl and tassel is a bundle of single threads (`strands()` in scripts/dolls/build_dolls.py) over an undercoat; loose hairs are a part of their own (`HairSoft`), no shadows from them.
+- [x] Blind vote (Gemini, both orders), strands against painted threads: 6.5 to 3.5 and 6 to 3.5. Loads in three.js with 0 page errors.
+- [ ] Faults the reader still names: Noor's curls too thin and pointed, tassels end in points, Sami's hair bristly, hairline edge hard, brown a little ashy. Seen by us: a thin pale line at Noor's parting, flat corners under Sami's fringe.
+- [x] Weight: 1,010,888 triangles for the three, 43 MB: the game gets light copies (`--game`), 170,000 and 5.1 MB.
+- [ ] Next: bodies and clothes to the sheets; ears (plain discs) with them.
+Retro: painted threads could not pass as wool, however fine; real strands did it in one step. First strands looked like straw because each was shaded too round. The first vote split by position, so it was not counted.
+
+### Study: first five minutes, fresh save, 2026-12-27
+- [x] Blind play plus replays, nothing changed in the game: `studio/play/first-five-minutes-2026-12-27.md`, sheet in `studio/play/evidence/2026-12-27-first-five-minutes.jpg`.
+- [x] The three fixes, at the owner's yes: goal card stays open until the first care; the whole thread board answers; nothing interrupts the first mystery. Gate `tests/first-minutes-2026-12-27.test.mjs`; before and after in `studio/play/evidence/2026-12-27-first-minutes-fixed.jpg`.
+- [ ] Told, not built: the yarn basket has the same hidden hiding place over it as the board had; tapping Lina repeats the card's own sentence; «nothing is urgent» still comes during the second mystery; the other rows of the study.
+- [ ] After the fixes: a second blind player on a fresh save (NOT ASSESSED).
+- NOT ASSESSED: 3:10 to 5:00 by a blind player, sound, a real person, a real iPhone, English.
+- Retro: tap tests that kept one save running gave wrong answers (the bed "ignored" the bear after it had already been given); a fresh save for each tap fixed it. Most tokens: replays. Lesson lives here and in the note's evidence column.
+- Retro of the build: the first replay found a second way the goal folded that the tests had missed; two reviewers found the calm line silenced wider than asked, taken back. The house's 50 older tests that wait for night cost the most.
+
+### Planar reflection, 2026-12-27 (owner's ask)
+- [x] The waxed table holds the house and the basin's water holds the pier and the spout: `src/render/mirror.js`, gate `tests/planar-reflection-2026-12-27.test.mjs`, moment `table-mirror`, STYLE.md §4.
+  - /better: pro = find what is really flat and shiny, leave the rest matte; raw = the frame (the table is painted in the backdrop shader, the view has no perspective); method = a second eye turned over, near plane leaned on the mirror, blur by height; right = a red post on the table, frame cost before and after, a judge told nothing.
+  - Attack: a mirror doubles the drawing. So: half of all parts are left out (smaller than the blur), nothing above the ground floor, rest every third frame, off in Low.
+  - Cost on this Mac (393x852 at 3x): 11.4 ms a frame before; 14.3 at rest and 17.5 while the camera moves. A real iPhone: NOT ASSESSED.
+  - Two readers: five points fixed (bare wood tinted, hand marks in the mirror, a drawing on every dusk frame, both mirrors in one frame, wiring without tests); a sixth, a late camera, did not reach the game and has its test.
+- [ ] Told, not built: the wall mirror in the parlor is a flat grey disc; the lanterns throw little light of their own.
+- Retro: a guess about what costs time was wrong once, counting each drawing found it. Most tokens: the look, in three strengths. Lesson lives here: weigh a reflection by what stands in it, or bare ground changes colour too.
+
+### The dolls in the game, 2026-12-27
+Asked: "Finish the doll work". Read as: the set-aside dolls, put right, tested and in the game, looking like the owner's pictures.
+Goal: the dolls of the pictures move in the house. Measures: 0 failing tests; whole house under 400,000 triangles; no movement lost.
+- [x] Light copies written by the Blender script, moved by the game's own joints; old code-drawn doll files removed.
+- [x] Lens, warm room and studio lamp of the owner's list; the painted wall and sky keep their colours (`film-curve.js`).
+- [x] Tea, sleep, comfort, clapping and waving fitted to the new arms, measured by contact, `tests/heirloom-dolls-2026-12-27.test.mjs`.
+- [x] The built game hung on its loading page: the lens files were not in the build. Fixed; gate in `tests/release-build.test.mjs`.
+- [x] Small portraits were grey and speckled: lit by the same warm room, drawn four times larger and shrunk.
+- [x] Weight: triangles 349,000 to 398,000, draws 320 to 300, build 2.1 to 7.1 MB. A frame on this Mac 6.0 to 9.4 ms, on Low 2.9 to 3.6 ms.
+- [x] 157 of the 327 browser art checks are gone with the meshes they measured; skirt, plaits, feet, tea, sleep, comfort and hands have new
+  tests in `npm test`. 22 others failed before and still do.
+- [ ] Told, not built: Sami's fringe is spiky; hands are simple mitts close up.
+- NOT ASSESSED: a real iPhone (speed, heat, memory), sound (untouched).
+Retro: the source version ran while the built game was dead, so open the build before anything is called done. Most time went into dolls drawn
+in code that could not reach the pictures. Lesson lives in the build gate and CHARACTERS.md §4.
+
+### Water caustics, 2026-12-27 (owner's ask)
+Asked: "Apply \"water caustics\"". Goal: the lamp's light gathers in a moving net in the courtyard basin; nothing else changes.
+- [x] `src/render/caustics.js`, gate `tests/water-caustics-2026-12-27.test.mjs`, LIGHTS.md §6b, moments `first-room` (day) and `table-mirror` (night).
+  - /better: pro = trace where the light can go before drawing it; raw = the lamp's angle and the basin's measures; method = points of light through a moving swell; right = a second trace, blind votes both ways, light total unchanged while it moves
+  - Attack: "a pattern pasted on a disc". So it is no pattern: bent rays for lamp and eye, floor and wall, shade of rim and spout.
+  - No net on the walls outside: 2 percent of the light bounces off, about 90 percent of it to the kitchen's ceiling, out of sight.
+  - Blind, new against old, both orders, first version: 6 and 6 against 4 and 3. Crisp against soft: 6 and 5.5 against 3 and 3.5.
+  - Frame on this Mac (393x852 at 3x, title): 4.87 ms with, 4.78 without, error .25: no difference to measure.
+  - Two readers: shade could turn dark red (subtracting under zero), the ring spread light instead of gathering it, the spout's shade was short, tests passed with the net unplugged. All fixed, each with a test.
+- [ ] Told, not built: the drawn ring reads as a flat decal; the water disc is turned 22.5 degrees against its stone, so thin gaps stay at the corners; the brass stem ends on the water, not on the floor.
+- NOT ASSESSED: a real iPhone (compile, speed).
+Retro: a check that waited on a timer inside a frozen clock hung for two minutes; one reader hung too and was replaced by thirty lines of my own. Most tokens: looks. Lesson lives in the tests: run the shader somewhere, do not only read its numbers.
+
+### Sheer curtains, 2026-12-27 (owner's ask)
+Asked: "Apply \"sheer curtains\"". Goal: the six window curtains let the window show through; colour, shape and sway stay.
+- [x] `src/render/translucent.js`, `src/render/fabric-shapes.js`; gate `tests/sheer-curtains-2026-12-27.test.mjs`; STYLE.md §4; moments `first-room` (day), `table-mirror` (night).
+  - /better: pro = density follows the pleats, never one flat glassy value; raw = the curtain's own pleat curve and what hangs behind it; method = cloth crossed by the eye, worked out per pixel; right = blind votes both ways, two readers, a look with the curtains taken away
+  - Attack: "thin plastic". So: pleats up to 80 percent, hem double, matte, and nothing drawn over the cloth that hangs behind it.
+  - Blind, both orders: 6 and 6 against 2 and 2. No triangle and no drawing added.
+  - Second edit, needed by the first: the shade in the rooms' corners lay in the very plane of the shutters and flickered; it lies .005 in front now and is drawn before the cloth (`ornaments.js`).
+- [ ] Told, not built: the gold rings do not hold the cloth, the curtains do not gather there.
+- NOT ASSESSED: a real iPhone.
+Retro: the finish skipped see-through things, so the first try was flat; the test said so before the picture. The dots were blamed on shadows until the curtains were taken away: take the new thing out first. Most tokens: reading. Lesson lives in the tests.
+
+### Fresnel rim light, 2026-12-27 (owner's ask)
+Asked: "Apply \"fresnel rim light\"". Goal: a thin edge of light on the three dolls, from a light that is there; shapes, colours and the house stay.
+- [x] `src/render/rim-light.js`, `doll-materials.js`, `doll-body.js`, `world-lighting.js`; gate `tests/fresnel-rim-2026-12-27.test.mjs`; LIGHTS.md §6a; moments `first-room` (day), `table-mirror` (night).
+  - /better: pro = one light with a place, never all round; raw = only the light added, taken as a picture of its own; method = grazing angle times the side of the light, and the head's round for its hairs; right = blind marks one doll at a time, two readers, every stuff compiled in a browser
+  - Attack: "a halo pasted on". So: one light, one side, faint by day, nothing on things a pixel or two wide.
+  - Blind: at night new 8 and 8, old 7 and 7. By day the old was still preferred (8 and 8 against 6 and 7), one of the two pointing at the wrong side.
+- [ ] Told, not built: the edge does not know when a plait or the other leg stands in the light; it needs a second shadow map.
+- NOT ASSESSED: a real iPhone; its speed; Low quality was not photographed.
+Retro: three tries at numbers before the cause, every lamp made an edge; count the lights first. Most tokens: pictures. Two votes on small pictures named the wrong half: ask with one large doll. The lesson lives in LIGHTS.md's recipe.

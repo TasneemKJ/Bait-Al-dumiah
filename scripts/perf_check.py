@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from game_entry import enter_game
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'artifacts';OUT.mkdir(exist_ok=True)
 PORT=os.environ.get('PORT','4177');BASE=os.environ.get('PLAY_URL',f'http://127.0.0.1:{PORT}')
-BUDGET={'dist_kb':2048,'ready_s':25,'triangles':400000,'calls':388,'frame_cpu_ms':33}
+BUDGET={'dist_kb':7500,'ready_s':25,'triangles':400000,'calls':388,'frame_cpu_ms':33}
 def dist_kb():return round(sum(f.stat().st_size for f in (ROOT/'dist').rglob('*') if f.is_file())/1024)
 server=None
 if not os.environ.get('PLAY_URL'):

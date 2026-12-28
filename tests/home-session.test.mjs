@@ -55,7 +55,7 @@ test('write failures are reported without changing or resetting game state',()=>
 test('entry cannot replay object commands or duplicate an earned chapter reward',()=>{
  const saved=createState();saved.story.chapter=1;saved.story.step=0;saved.buttons=98;
  const home=create({storage:memory({[SAVE_KEY]:JSON.stringify(saved)})}),before=structuredClone(home.state);
- home.enter();home.enter();assert.deepEqual(home.state,before);assert.equal(interactStory(home.state,'prop:mint-tin').ok,false);assert.equal(home.state.buttons,98);
+ home.enter();home.enter();assert.deepEqual(home.state,before);assert.equal(interactStory(home.state,'prop:mint-tin','red').ok,false);assert.equal(home.state.buttons,98);
 });
 test('an older Home preference record cannot override newer canonical saved settings',()=>{
  const saved=createState(),storage=memory({[SAVE_KEY]:JSON.stringify(saved)}),home=create({storage});

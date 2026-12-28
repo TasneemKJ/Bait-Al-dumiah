@@ -1,14 +1,47 @@
 import * as T from 'three';
 
+// May this mesh be drawn together with others: solid, shown, and still inside `root` (what moves by itself, or is
+// taken away by itself, stands in a group marked noBatch).
+function drawnTogether(mesh,root){
+ if(!mesh.isMesh||mesh.isInstancedMesh||mesh.isSkinnedMesh||Array.isArray(mesh.material))return false;
+ if(!mesh.visible||!mesh.material.visible||mesh.material.transparent||mesh.morphTargetInfluences)return false;
+ for(let node=mesh;node&&node!==root;node=node.parent)if(node.userData.noBatch||!node.visible)return false;
+ return true;
+}
+// Instancing (owner, 2026-12-28): the same shape in the same paint, standing in many places, is drawn once with all its
+// places. For copies that come and go together: the nails of the floor edges, the bars of a cage. Different shapes that
+// never part are joined instead (compactStatic): one draw for each paint, however many shapes.
+// A mirrored copy stays by itself: one draw has one winding, and it would be seen inside out. Copies of a wooden or
+// cloth shape should not be turned against each other: the fine grain is laid by the set, not by the copy.
+export function instanceRepeats(root){
+ root.updateMatrixWorld(true);
+ const inverse=root.matrixWorld.clone().invert(),sets=new Map(),at=new T.Matrix4();
+ root.traverse(mesh=>{
+  if(!drawnTogether(mesh,root)||at.multiplyMatrices(inverse,mesh.matrixWorld).determinant()<=0)return;
+  const key=[mesh.geometry.uuid,mesh.material.uuid,mesh.castShadow,mesh.receiveShadow,mesh.renderOrder].join(':');
+  if(!sets.has(key))sets.set(key,[]);sets.get(key).push({mesh,matrix:at.clone()});
+ });
+ for(const copies of sets.values()){
+  if(copies.length<2)continue;
+  const {mesh}=copies[0],set=new T.InstancedMesh(mesh.geometry,mesh.material,copies.length);
+  copies.forEach(({mesh,matrix},i)=>{set.setMatrixAt(i,matrix);mesh.removeFromParent()});
+  set.name=mesh.name||'same-shape';set.castShadow=mesh.castShadow;set.receiveShadow=mesh.receiveShadow;
+  set.renderOrder=mesh.renderOrder;set.computeBoundingSphere();
+  // how far one copy reaches: what asks how small a thing is means the nail, not the row of them (mirror.js)
+  mesh.geometry.computeBoundingSphere();
+  set.userData.each=mesh.geometry.boundingSphere.radius*Math.max(...copies.map(c=>c.matrix.getMaxScaleOnAxis()));
+  root.add(set);
+ }
+ return root;
+}
+
 // Bake only opaque, static meshes in this local coordinate system. Animated
 // subtrees and alpha layers keep their own transforms and draw ordering.
 export function compactStatic(root){
  root.updateMatrixWorld(true);
  const inverse=root.matrixWorld.clone().invert(),groups=new Map();
  root.traverse(mesh=>{
-  if(!mesh.isMesh||mesh.isInstancedMesh||mesh.isSkinnedMesh||Array.isArray(mesh.material))return;
-  if(!mesh.visible||!mesh.material.visible||mesh.material.transparent||mesh.morphTargetInfluences)return;
-  for(let node=mesh;node&&node!==root;node=node.parent)if(node.userData.noBatch||!node.visible)return;
+  if(!drawnTogether(mesh,root))return;
   const g=mesh.geometry;
   if(!g.attributes.position||!g.attributes.normal||!g.attributes.uv||
     Object.keys(g.attributes).some(k=>!['position','normal','uv','color'].includes(k)))return;

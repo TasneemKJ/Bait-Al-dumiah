@@ -1,7 +1,10 @@
+import './render/doll-ready.js';
 import {createFilmUI} from './film-ui.js';
 import {createHomeSession} from './home-session.js';
+import {createSharpness} from './sharpness.js';
 import {createHomeUI} from './home-ui.js';
 import {createStoryUI} from './story-ui.js';
+import {sceneObjectAction} from './object-ui.js';
 import {createPlayfieldLayout} from './playfield-layout.js';
 import {createTeaUI} from './tea-ui.js';
 import {createStitchUI} from './stitch-ui.js';
@@ -26,13 +29,14 @@ import {inNativeApp} from './native-app.js';
 import {installStore} from './cmd-store.js';
 import {installTouchFeedback} from './app-touch.js';
 import {useAppWording} from './locale-data.js';
-import {installMischief} from './mischief-ui.js';
+import {installMischief,printsAnswer} from './mischief-ui.js';
+import {startFailed,started} from './start-trouble.js';
 import * as sim from './simulation.js';
 
 // In the iPhone app, lines about a browser read as the app (src/locale-data.js `<key>App`).
 useAppWording(inNativeApp());
 
-let storage;try{storage=localStorage}catch{}
+let storage,tries;try{storage=localStorage;tries=sessionStorage}catch{}
 const session=createHomeSession({storage,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,
   deviceLocale:navigator.languages?.[0]??navigator.language});
 // The one shared context: services and DOM roots are fixed, the rest is filled in as the pieces are built.
@@ -57,28 +61,38 @@ function accessPick(data){
 // A touch on the 3D scene: pick an object, a resident, the ghost or a placement slot.
 function pickFromScene(data){
   if(!app.session.entered)return;
-  if(data&&(data.wind||data.keyTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
-    data.nook||data.object||data.doll||data.ghost||data.slot||data.doorTap)){
+  if(data&&(data.wind||data.keyTo||data.dollTo||data.musicKey||data.musicBox||data.roomTap||data.roomTouch||
+    data.nook||data.object||data.pick||data.doll||data.thing||data.ghost||data.slot||data.doorTap||data.lampTap)){
     app.audio?.wake?.();
     if(storage?.getItem?.('bait-al-dumiah.v1.haptics')!=='off')try{globalThis.navigator?.vibrate?.(8)}catch{}
   }
-  if(data.doorTap){app.audio?.effect?.('door-locked');app.say(app.ui.t('doorTapNote'));return}
+  if(data.doorTap){app.audio?.effect?.('door-locked');app.answer(app.ui.t('doorTapNote'));return}
   const {storyUI,ui,dispatch}=app,focused=app.host.dataset.focusRoom;
+  if(data.lampTap)return dispatch('light');
+  // Close to a sign, a touch on it or beside it brings its question; the doll of the room is out of sight.
+  if(storyUI?.asking&&(data.roomTouch||data.object===storyUI.selected))return storyUI.ask();
   // A room touched on the whole house opens; a hiding place searches only once its room is the subject.
   // The music box key: carried by a drag (keyTo) or by a touch on it and then on a box or a room; wound by a
   // circle round its box (wind) or a touch on the box (a quarter turn).
   if(data.wind)return dispatch('turn-key',data.wind);
   if(data.keyTo)return dispatch('move-key',data.keyTo);
+  // A doll carried to another room stays there; on the rain night they all keep together in the liwan.
+  if(data.dollTo){const {id,room}=data.dollTo;
+   if(!sim.gatherRoom(app.state)&&sim.dollRoom(app.state,id)!==room)dispatch('move',data.dollTo);return}
   if(data.musicKey)return dispatch('hold-key');
   if(data.musicBox)return app.keyHeld?dispatch('move-key',data.room):
    dispatch('turn-key',{doll:data.musicBox,turns:.25});
   if(app.keyHeld&&(data.roomTap||data.roomTouch))dispatch('move-key',data.roomTap||data.roomTouch);
-  if(data.roomTap)return dispatch('focus-room',data.roomTap);
-  // A bare wall or floor: the doll who lives in the room turns and waves (no sheet, nothing to read).
-  if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);if(d)dispatch('greet-doll',d.id);return}
+  if(data.roomTap){dispatch('focus-room',data.roomTap);if(ui.placement)ui.aimRoom(data.roomTap);return}
+  // A bare wall or floor: the first night's prints, else the doll of the room waves, else its window stirs.
+  if(data.roomTouch&&printsAnswer(app.state,data.roomTouch))return dispatch('follow-prints');
+  if(data.roomTouch){const d=app.state.dolls.find(x=>x.room===data.roomTouch);
+   if(d)dispatch('greet-doll',d.id);else app.world?.stirCurtain?.(app.state.elapsed);return}
+  if(data.thing)return dispatch('touch-thing',data.thing);
   if(data.nook&&focused!==data.room)return dispatch('focus-room',data.room);
   const nook=data.nook&&sim.nookTouch(app.state,data.nook);
   if(nook?.search)return dispatch('search',nook.search);
+  if(nook?.thing)return dispatch('touch-thing',nook.thing);
   if(nook?.object)data={...data,object:nook.object};
   const spot=data.object&&sim.spotForObject(data.object);
   if(spot&&focused===spot.room&&sim.missing(app.state)?.spot===spot.id)return dispatch('search',spot.id);
@@ -86,12 +100,21 @@ function pickFromScene(data){
   const firstTea=data.object==='prop:tea-set'&&app.state.cares===0&&!sim.wishGranted(app.state,'lina');
   // The object the story waits for acts on the first touch too (blind runs 2026-12-08: the tin's «tap again»
   // stalled three players); anything else still selects first. tests/quest-object-one-tap.test.mjs
-  const story=sim.storyStatus(app.state),questNext=!story.held&&data.object==='prop:'+story.next?.object;
+  // Looking in, the thing itself is touched: a spool, a key, a pin, a cup.
+  if(data.pick)return dispatch('story-interact',{key:data.at,pick:data.pick});
+  // A thing in the hand is given by a tap, as it is by a drag.
+  const story=sim.storyStatus(app.state);
+  // Only where it goes: any other thing is looked at, with «use it here» on its paper (2026-12-24: the thing a hint had
+  // just named answered «not its place» to a player who wanted to look).
+  if(story.held&&data.object==='prop:'+story.next?.object&&sim.storyPicks(app.state)?.key!==data.object&&
+    sceneObjectAction(app.state,data.object)?.action==='story-interact')return dispatch('give-held',{key:data.object});
+  // A chapter that asks a question gives nothing away: no object is quicker than the others.
+  const
+    questNext=sim.storyPointing(app.state)&&data.object!==sim.storyPicks(app.state)?.key&&
+   !story.held&&data.object==='prop:'+story.next?.object;
   if(data.object)dispatch(firstTea||questNext||storyUI?.selected===data.object?'activate-object':'select-object',
    data.object,'scene');
-  // A first touch greets (she waves, a soft sound, nothing to read); touching her again opens her sheet.
-  if(data.doll){if(app.touchedDoll===data.doll)ui.open('household',data.doll);
-  else{app.touchedDoll=data.doll;dispatch('greet-doll',data.doll)}}
+  if(data.doll)dispatch('touch-doll',data.doll);
   if(data.ghost)dispatch('discover');
   if(data.slot&&ui.placement)dispatch(ui.moveId!==null?'relocate-object':'place',
     {id:ui.moveId,item:ui.placement,...data.slot});
@@ -105,15 +128,18 @@ function buildViews(){
   app.syncPause();
   app.residentLabel=createResidentLabel(host);
   // The key ring by the door and the porter's bell replace the bottom bar (DESIGN.md #67).
-  app.roomViews=createKeyRing(host,getState,{t:key=>app.ui.t(key),say:text=>app.say?.(text),store:()=>appStore.sells});
+  app.roomViews=createKeyRing(host,getState,{t:key=>app.ui.t(key),say:text=>app.tellNews?.(text),
+   store:()=>appStore.sells});
   app.access=createHouseAccess(host,getState,{t:key=>app.ui.t(key),onPick:accessPick});
   app.bell=createPorterBell(host,getState,{t:key=>app.ui.t(key),sound:()=>app.audio.effect('mobile'),
     onTap:call=>dispatch('answer-bell',call)});
   try{
-    app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError});
+    app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError,
+     onReady(){started(tries);app.homeUI.ready();document.querySelector('#loading')?.remove()},
+     quality:getState().settings.quality,sharpness:createSharpness(storage)});
     app.world.setEnabled(false);app.world.setHomeStage?.({rtl:getState().settings.locale==='ar'});
-    app.homeUI.ready();document.querySelector('#loading')?.remove();
-  }catch(error){console.error('Dollhouse renderer could not start:',error);app.showError('webgl')}
+  }catch(error){console.error('Dollhouse renderer could not start:',error);app.fatal=true;
+   startFailed(error,{tries,store:storage,reload:()=>location.reload(),show:why=>app.showError('webgl',why)})}
   const world=()=>app.world;
   const sound=createIntroSound(app.audio);
   app.intro=createIntroUI(document.querySelector('#app'),{getState,onStart:()=>sound.start(),

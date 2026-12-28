@@ -3,6 +3,7 @@ import {wideCamera,composeWide} from './film-wide.js';
 import {createLevantineSetting} from './levantine-setting.js';
 import {compactStatic} from './batching.js';
 import {createHouse} from './house.js';
+import {PLEATED} from './translucent.js';
 import {createDolls} from './dolls.js';
 import {createCraftDetails,createGarden} from './ornaments.js';
 import {createState} from '../simulation.js';
@@ -74,13 +75,14 @@ function compose(ctx,canvas,shot,locale){
 }
 // A film uses broad studio illumination: retain source colour/texture/geometry,
 // and bake no mutable game lights into the mobile screening's shader budget.
-function studioMaterials(scene){
+export function studioMaterials(scene){
  const cache=new Map(),remove=[];
  scene.traverse(o=>{if(o.isPointLight)remove.push(o);
   if(!o.isMesh||!o.material)return;
   const convert=m=>{if(!m.isMeshStandardMaterial)return m;
    if(!cache.has(m))cache.set(m,new T.MeshPhongMaterial({color:m.color,map:m.map,
-    vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,side:m.side,
+    vertexColors:m.vertexColors,transparent:m.transparent,alphaTest:m.alphaTest,
+     depthWrite:m.depthWrite,opacity:m.userData.through==='curtain'?PLEATED:m.opacity,side:m.side,
     shininess:m.metalness>.3?45:12,specular:0x423544,emissive:m.emissive,
     emissiveIntensity:m.emissiveIntensity}));return cache.get(m);};
   o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);
@@ -111,7 +113,7 @@ export function groundFilmResident(doll,floorY){
  const minimum=Math.min(...doll.legs.map(leg=>new T.Box3().setFromObject(leg.foot).min.y));
  const floor=doll.root.localToWorld(new T.Vector3(0,floorY,0)).y;
  doll.body.position.y+=(floor-minimum)/doll.root.getWorldScale(new T.Vector3()).y;
- doll.wishGlow.visible=false;doll.halo.visible=false;
+ doll.wishGlow.visible=false;doll.halo.visible=false;if(doll.contact)doll.contact.position.y=floorY+.005;
 }
 function groundTableau(house,residents){
  const map=softTexture();

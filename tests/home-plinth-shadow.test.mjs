@@ -24,7 +24,7 @@ test('the corners go through the turned house, and the table darkens along that 
   assert.match(hb, /below=\(mix\(e\.y,e\.w,t\)-uv\.y\)\*res\.y/);
   assert.match(hb, /step\(-1\.,below\)\*\(mix\(\.6\d,\.7\d,night\)\*exp\(-b\/2\.5\)/); // a dark line at the contact, not a faint band (blind 5 vs 5)
   assert.match(hb, /return c\*\(1\.-min\(occl,\.8\)\)/);
-  assert.match(frame, /atmosphere\.update\([^)]*house:house\?\.root\?\?house\}/);
+  assert.match(frame, /homeRoomOf=[^;]*house:house\?\.root\?\?house\}/);
 });
 
 test('the courtyard slab stands on the table line too, and its front edge carries the contact line', async () => {

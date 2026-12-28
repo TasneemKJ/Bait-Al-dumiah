@@ -1,13 +1,16 @@
 import {objectMarkup} from './object-ui.js';
 import {activityMarkup} from './activities-ui.js';
 import {storyMemoriesMarkup} from './story-ui.js';
-import {DOLLS,ROOMS,CATALOG,SECRETS,ACTIONS,MILESTONES,DOOR_STEPS,GIFT_COST,VISITOR_GIFTS} from './content.js';
-import {isNight,coziness,wishFor,wishReward,bondLevel,nextBond,isContent,contentThreshold,
+import {DOLLS,ROOMS,CATALOG,SECRETS,ACTIONS,MILESTONES,DOOR_STEPS,GIFT_COST,VISITOR_GIFTS,
+ BOND_LEVELS} from './content.js';
+import {isNight,coziness,wishFor,wishReward,bondLevel,isContent,contentThreshold,
   delighted,inFavoriteRoom,currentStreak,secretCozyNeeded,doorOpen,nextDoorStep,doorReady,
   canAfford,wishGranted,hasBasket,secretsLeft,giftReady,isNewestGift,slotTaken,restingNote,
   keepsakeWish} from './simulation.js';
 import {giftArt} from './gift-art.js';
 import {icon} from './icons.js';
+import {needWord} from './readouts.js';
+import {buttonsWord} from './i18n.js';
 import {inNativeApp} from './native-app.js';
 import {appStore} from './app-store.js';
 import {fifthRoomLocked,doorCost,accessOrOpen} from './access.js';
@@ -62,7 +65,7 @@ const unsaidLine=(s,t,id,i)=>{const [o,c]=s.settings.locale==='ar'?['«','»']:[
  return `<p class="unsaid"><em>${t('unsaid-'+id)}</em> ${o}${t(`canaryMemory-${id}-${i}`)}${c}</p>`};
 export function householdMarkup(s,{t,n,button,avatar,selected}){
   const d=s.dolls.find(x=>x.id===selected),def=DOLLS.find(x=>x.id===selected);
-  const level=bondLevel(d.bond),next=nextBond(d.bond),wished=wishFor(s,d.id),
+  const level=bondLevel(d.bond),wished=wishFor(s,d.id),
     threshold=contentThreshold(s,d),fav=CATALOG.find(c=>c.id===def.favItem);
   return `<h2 id="sheet-title">${t('household')}</h2><p class="sheet-intro">${t('noPunishment')}</p><div
     class="basket-row">${icon('button')}<span><strong>${t('basket')}</strong><small
@@ -78,13 +81,10 @@ export function householdMarkup(s,{t,n,button,avatar,selected}){
      >${t(d.id+'Bio')}</p></div>${button('focus-doll',t('lookCloser'),'plus',
      `class="doll-inspect" data-id="${d.id}" aria-label="${t('lookCloser')} · ${t(d.id)}"`)}</div>
    <div class="bond-row"><div><span>${t('closeness')}</span><strong
-     >${t('bond'+level)}</strong></div><meter min="0" max="100" value="${d.bond}"
-     aria-label="${t('closeness')}"></meter><small>${next===null?
-       t('bondMax'):t('nextBondLabel')+' '+n(next)+' / '+n(100)}</small></div>
-   <div class="need-list">${['hunger','energy',
-     'comfort'].map(key=>`<div class="need"><div><span>${t(key)}</span><span
-       data-need-text="${key}">${n(d[key])}</span></div><meter data-need="${key}"
-     min="0" max="100" value="${d[key]}" aria-label="${t(key)}"></meter></div>`).join('')}</div>
+     >${t('bond'+level)}</strong></div><span class="bond-beads" aria-hidden="true">${BOND_LEVELS.slice(1).map((_,i)=>
+     icon('heart').replace('<svg','<svg data-on="'+(level>i)+'"')).join('')}</span></div>
+   <div class="need-words">${['hunger','energy','comfort'].map(key=>`<p><span>${t(key)}</span><strong
+     data-need="${key}">${needWord(t,key,d[key])}</strong></p>`).join('')}</div>
    <div class="wish-note">${icon(wishGranted(s,d.id)?
      'check':'spark')}<span>${t(wishGranted(s,d.id)?'wishDone':wishKey(d.id,
      wished))}</span>${!wishGranted(s,d.id)?`<strong>+${n(wishReward(d))} ${icon('button')}</strong>`:''}</div>
@@ -93,7 +93,7 @@ export function householdMarkup(s,{t,n,button,avatar,selected}){
        class="care-button ${key===wished&&!wishGranted(s,d.id)?
      'wish-action':''}">${icon(actionIcon[key])}<span><strong>${t(key)}</strong><small
        >${t(key+'Effect')}</small></span><em>${action.cost?
-     n(action.cost)+' '+t('buttons'):t('free')}</em></button>`).join('')}</div>
+     n(action.cost)+' '+buttonsWord(s.settings.locale,action.cost):t('free')}</em></button>`).join('')}</div>
    <label class="room-select">${t('move')}<select data-field="doll-room"
      data-id="${d.id}">${ROOMS.map(r=>`<option value="${r.id}" ${r.id===d.room?
      'selected':''}>${t(r.id)}${r.id===def.favRoom?' ♡':''}</option>`).join('')}</select></label>
@@ -149,8 +149,8 @@ const mischiefMarkup=(s,t)=>s.mischief?.log?.length?`<h3 class="section-heading"
  .join('')}</div>`:'';
 export function journalMarkup(s,{t,n,button}){
   return `<h2 id="sheet-title">${t('journal')} <small>${n(s.journal.length)}/${n(SECRETS.length)}</small></h2><p
-    class="sheet-intro">${t('whispersIntro')}</p>${button('panel-activities',t('ritualsPage'),'play',
-    'class="album-page"')}<div
+    class="sheet-intro">${t('whispersIntro')}</p>${button('panel-household',t('household'),'heart',
+    'class="album-page"')}${button('panel-activities',t('ritualsPage'),'play','class="album-page"')}<div
       class="journal-illustration">${icon('ghost')}<span>✦</span>${icon('moon')}</div>${!s.journal.length?
     `<p class="empty-note">${t('noSecrets')}</p>`:''}<div class="journal-entries">${s.journal.map((id,
     i)=>`<article><span class="entry-number">${n(i+1).padStart(2,
@@ -224,10 +224,11 @@ const SHEETS={
 };
 export const sheetMarkup=(panel,s,ctx)=>SHEETS[panel](s,ctx);
 
-export function placementMarkup(s,{t,n,button,placement,moveId,room,slot}){
+export function placementMarkup(s,{t,n,button,placement,moveId,room,slot,hint='placeHint'}){
  const entry=CATALOG.find(c=>c.id===placement);
  return `<div class="placement-head">${icon(entry.icon)}<div><strong>${t(placement)} (${moveId!==null?
-   t('moveObject'):n(entry.price)+' '+t('buttons')})</strong><p>${t('placeHint')}</p></div
+   t('moveObject'):n(entry.price)+' '+
+     buttonsWord(s.settings.locale,entry.price)})</strong><p role="status">${t(hint)}</p></div
      >${button('placement-cancel',t('cancel'),'close',
    'class="icon-button"')}</div><div class="placement-fields"><label class="sr-only"
      for="place-room">${t('room')}</label><select id="place-room"

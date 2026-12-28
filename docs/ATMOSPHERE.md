@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1 · 2026-12-04 · changes need the owner
+Locked: v1.5 · 2026-12-27 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -15,11 +15,24 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 
 ## 2. The sky and the backdrop
 - One shader plane behind the house (`createAtmosphere`, `src/render/atmosphere.js`): a warm stage gradient by day,
-  a midnight blue gradient with a halo at night, a peach sunset band and horizon glow at the golden hour, and the Home
-  room blended in on the Home screen.
-<!-- check: src/render/atmosphere.js ::  c+=(vec3(.52,.26,.11)*sunsetBand+vec3(.18,.07,.10)*horizon)*dusk*(1.-night); -->
+  a midnight blue gradient with a halo at night, a real sunset at the golden hour (mauve above, apricot below,
+  mixed in at up to 62 percent, never added on top of the cream: added, it only turned white). In front of it stands the
+  room of WORLD.md §5; the sky is seen in play as night comes.
+<!-- check: src/render/home-backdrop.js ::  if(wall)room=mix(mix(room,evening,open*dusk*.78*(1.-night)),play,open*night); -->
+<!-- check: src/render/atmosphere.js ::  c=mix(c,sunset,.62*dusk*(1.-night)); -->
 - 140 star points `0xffe1b2` up to 0.78 opacity at night; a crescent moon `0xf0d5b0` with a soft halo, shown when
   night passes 0.05.
+
+- Thin cloud crosses the night sky, two slow readings of the house's one noise tile; it holds still under reduced motion and
+  pause. No mist lies on the ground: the owner left it out (2026-12-27).
+<!-- check: src/render/atmosphere.js ::  c+=night*smoothstep(-.15,.75,far*.7+near*.5)*vec3(.030,.034,.060); -->
+
+- **Clouds with depth** (owner, 2026-12-27: "volumetric clouds"; `src/render/cloud-layer.js`): seven heaps of carded wool in the night
+  sky, lit from the moon's side, dark under their flat base. The volume is ray-marched once at load, a strip a frame, into one
+  picture; after that two readings of it drift past, the far one at half the pace, 5 units in 100 seconds. Behind the moon and the
+  house, before the stars. Night only: by day the house stands before the paper wall. Still under reduced motion and pause.
+  Always darker than the moon, a warm edge only where its light falls, fibres that fray the outline; one bank passes behind the roof.
+<!-- check: src/render/cloud-layer.js :: export const NIGHT_WOOL={lit:0x6a6687,shade:0x37334f,edge:0xe6c79a}; -->
 
 ## 3. Dust, moths and air
 - Two dust layers: 56 far motes (`atmosphere-dust-far`) at about 0.36 opacity and 28 near motes
@@ -39,7 +52,8 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 - **Hearth flames**: three flat flame shapes (`0xe38f54` outside, `0xf6d297` inside) flicker in height by 5.5
   percent; frozen at their rest shape under reduced motion; they shrink with the visitor hush.
 - **Idle life** (`src/idle-life.js`): after 25 s with no input one doll goes to sit in another room for 16 s, then
-  40 s of rest before the next (`IDLE`); a curtain stirs as she goes. Cosmetic only: "no buttons, comfort, bond or
+  40 s of rest before the next (`IDLE`); a curtain stirs as she goes. Nobody goes while the first mystery
+  is open. Cosmetic only: "no buttons, comfort, bond or
   save change. Held still under reduced motion." With the canary, it also sings that doll's unsaid line by day.
 <!-- check: src/idle-life.js :: export const IDLE=Object.freeze({after:25,stay:16,rest:40,lines:3}); -->
 
@@ -52,7 +66,8 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 - The visitor hush (LIGHTS.md §5) dips lamps before the visitor comes; the audio plays two soft wood taps once when
   the hush begins (SOUND.md).
 - The midnight visitor's mischief (`src/render/mischief.js`): a missing thing leaves its ghost in lavender at its
-  keeping place, small footprints walking away, and its owner glances at the empty place. "Everything here is drawn
+  keeping place, small floury footprints cross the floor of the room it hid in, the slate by the empty place carries its
+  mark (OBJECTS.md §5), and its owner glances at the empty place. "Everything here is drawn
   from saved state, so a reload shows the same house."
 <!-- check: src/render/mischief.js :: // out and carries it home. Everything here is drawn from saved state, so a reload shows the same house. -->
 
@@ -100,4 +115,9 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.5 · 2026-12-27: the owner asked for volumetric clouds (§2).
+- v1.4 · 2026-12-27: owner's yes to the first-minutes fixes; no idle visit while the first mystery is open (§4).
+- v1.3 · 2026-12-27: thin cloud at night (§2), part of the owner's yes to look A.
+- v1.2 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the room stays in play, and the night opens it (§2).
+- v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); the visitor's footprints lie in the hiding room, floury and pale.
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.

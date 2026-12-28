@@ -4,6 +4,7 @@ import {musicStatus,isNight} from '../simulation.js';
 import {box,ball,cylinder,palette} from './primitives.js';
 import {softTexture} from './textiles.js';
 import {compactStatic} from './batching.js';
+import {NUDGE,nudgeAt} from './house-things.js';
 
 // The music box key (DESIGN.md #49, src/sim-musicbox.js): a small walnut box in each doll's room, one brass
 // key. The key sits in the box of the room it was carried to (or lies on the music cabinet by day) and turns
@@ -30,7 +31,7 @@ function buildBox(root,def){
  cylinder(dancer,0,.035,0,.045,.07,palette.cream,1.6);ball(dancer,0,.09,0,.022,.024,.022,0xf2dcd0);
  cylinder(dancer,0,.0,0,.006,.04,BRASS);
  // The winding stem on the side the key fits into.
- const stem=new T.Vector3(.2,.11,0);cylinder(body,.185,.11,0,.018,.03,BRASS).rotation.z=Math.PI/2;
+ const stem=new T.Vector3(.2,.11,0);cylinder(body,.188,.11,0,.018,.03,BRASS).rotation.z=Math.PI/2;
  for(const part of [body,lid,dancer]){part.traverse(o=>{if(o.isMesh)o.castShadow=false});compactStatic(part)}
  body.children[0]&&(body.children[0].castShadow=true);
  const glint=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:GLINT,transparent:true,opacity:0,
@@ -44,7 +45,8 @@ function buildKey(root){
  // Bow, shaft and bit, along +x: the shaft goes into a box's stem and the bow turns outside it.
  const brass=new T.MeshStandardMaterial({color:BRASS,metalness:.48,roughness:.39});
  const bow=new T.Mesh(new T.TorusGeometry(.045,.011,5,16),brass);
- bow.position.x=.17;bow.rotation.y=Math.PI/2;spin.add(bow);
+ bow.position.x=.17;spin.add(bow); // flat with its shaft, as a key is, so a turn is seen
+
  cylinder(spin,.07,0,0,.011,.13,BRASS).rotation.z=Math.PI/2;
  box(spin,.01,-.022,0,.03,.03,.012,BRASS);ball(spin,.125,0,0,.016,.016,.016,BRASS);
  const halo=new T.Sprite(new T.SpriteMaterial({map:softTexture(),color:GLINT,transparent:true,opacity:0,
@@ -56,9 +58,9 @@ function buildKey(root){
 
 export function createMusicBoxes(root){
  const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),k=buildKey(root),at=new T.Vector3();let held=false;
- // By day the key hangs on a brass nail on the sitting-room wall.
- const nail=local(KEY_REST.room,KEY_REST.at);ball(root,nail.x,nail.y+.2,nail.z-.04,.018,.018,.03,BRASS);
  return {boxes,targets:[...boxes.map(b=>b.hit),k.hit],
+  // A touch on a box that rests: the lid is locked, it only rattles (house-things.js gives the one rock).
+  rattle(id){const b=boxes.find(x=>x.def.doll===id);if(b)b.shake=1e-6;return Boolean(b)},
   hold(on){held=Boolean(on)},get held(){return held},
   // Where a box (or the key) is on screen, for the winding circle and for checks.
   point(kind,id){const b=boxes.find(x=>x.def.doll===id);
@@ -70,6 +72,8 @@ export function createMusicBoxes(root){
    for(const b of boxes){const r=m.result[b.def.doll],wound=(m.wind[b.def.doll]??0)>=1;
     const want=r==='dance'?1:r==='still'?.45:0;
     b.open=motion?T.MathUtils.damp(b.open,want,3,dt):want;b.lid.rotation.x=-1.25*b.open;
+    if(b.shake){b.shake+=dt;const k=motion?nudgeAt(b.shake):0;b.g.rotation.z=k*.09;b.lid.rotation.x-=Math.abs(k)*.16;
+     if(b.shake>=NUDGE.seconds){b.shake=0;b.g.rotation.z=0}}
     b.dancer.visible=b.open>.2;b.dancer.rotation.y=r==='dance'&&motion?t*2.4:.7;
     // Tonight's unwound box glints where the key is, so the player sees what is waiting.
     b.glint.material.opacity=m.open&&!wound&&m.key===b.def.room?.7*pulse:m.open&&!wound?.35*pulse:0}
@@ -78,10 +82,13 @@ export function createMusicBoxes(root){
    if(b){b.g.localToWorld(at.copy(b.stem));k.key.position.copy(at);
     k.key.rotation.set(0,b.g.rotation.y+(b.mirror?Math.PI:0),0);
     k.spin.rotation.x=(m.wind[b.def.doll]??0)*WIND_TURNS*Math.PI*2}
-   else{k.key.position.copy(local(KEY_REST.room,KEY_REST.at));k.key.rotation.set(0,.4,Math.PI/2);k.spin.rotation.x=0}
+   else{k.key.position.copy(local(KEY_REST.room,KEY_REST.at));k.key.rotation.set(KEY_REST.lean,0,0);k.spin.rotation.x=0}
+   k.key.visible=m.out||m.open||Boolean(b);
+   k.hit.scale.setScalar(!k.key.visible?1e-4:b?1:.6); // at rest it leaves the cabinet under it to the finger
    if(held)k.key.position.y+=.14;
    k.halo.material.opacity=held?.9*pulse:m.open?.5*pulse:0;
    for(const v of residents.dolls){const r=m.result[v.id],home=MUSIC_BOXES.find(x=>x.doll===v.id)?.room;
+    if(v.carry){v.musicPosed=false;v.root.rotation.y=0;v.stillX=null;continue}
     const floor=ROOMS.find(q=>q.id===v.room);if(!floor)continue;const y=floor.y+.12;
     if(!night||v.room!==home||!r){if(v.musicPosed){v.musicPosed=false;v.root.rotation.y=0;v.root.position.y=y}
      v.stillX=null;continue}

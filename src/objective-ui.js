@@ -1,9 +1,10 @@
 import {DOLLS,ROOMS,GIFT_COST} from './content.js';
-import {isNight,coziness,wishFor,unclaimed,secretCozyNeeded,doorOpen,nextDoorStep,
+import {missing,isNight,coziness,wishFor,unclaimed,secretCozyNeeded,doorOpen,nextDoorStep,
   doorReady,restorationReady,canAfford,wishGranted,hasBasket,secretsLeft,giftReady,keepsakeWish,
   storyStatus} from './simulation.js';
 import {storyObjective} from './story-ui.js';
 import {wishKey,actionIcon} from './panels-ui.js';
+import {whereKey} from './mischief-ui.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,doorCost} from './access.js';
 
@@ -12,10 +13,17 @@ function wishStep(s,t,wish){const action=wishFor(s,wish.id);
  return {copy:t(wishKey(wish.id,action)),label:t(action),ico:actionIcon[action],
   action:'care',value:{id:wish.id,action}}}
 // One suggested next step: wishes, first keepsake, rewards to collect, then the night's whisper.
+// A folded question opens on touch; its help keeps it open. Every other suggestion folds the card and goes, and so
+// does a paper that names a place: «to Sami's machine» only opened itself (blind play, 2026-12-28).
+export const opensFirst=({folded,goes})=>Boolean(folded)&&!goes;
 export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  const wish=DOLLS.find(d=>!wishGranted(s,d.id));
  // A new house starts with the wish the intro just named (Lina's tea): one tap pays, then the story leads.
  if(!s.cares&&wish?.id==='lina')return wishStep(s,t,wish);
+ // A thing missing at night comes first: the card once sent a player to the errand while the search ran out.
+ const gone=isNight(s)&&missing(s);
+ if(gone)return {copy:t('mischief-missing-'+gone.item)+' '+t(whereKey(gone)),label:t(gone.home),ico:'ghost',
+  action:'focus-room',value:gone.home};
  const story=storyObjective(s,t,focusRoom);if(story)return story;
  if(wish)return wishStep(s,t,wish);
  if(!s.decor.length)return {copy:t('objectiveDecorate'),label:t('decorate'),ico:'leaf',action:'panel',value:'decorate'};

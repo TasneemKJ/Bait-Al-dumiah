@@ -1,6 +1,6 @@
 // The first week's arc (src/sim-arc.js): the rain night, the jasmine thread and Noor's day; and the
 // lines each heart can't say: written free in the journal with each memory, and sung aloud by the canary.
-// Noor is "he" in Arabic (نور يحلم); English keeps to the name. The dolls are little hearts
+// Lina and Noor are she, Sami is he, in both languages (decided 2026-12-22). The dolls are little hearts
 // (قلوب صغار), never spirits.
 export default {
  en:{
@@ -31,7 +31,7 @@ export default {
  ar:{
   arcRainComing:'أهلاً بعودتك. غيم يتجمّع فوق نافذة الياسمين. قد تمطر الليلة.',
   arcThreadHung:'أهلاً بعودتك. أحدهم علّق خيط ياسمين في غرفة الجلوس. لينا لا تريد أن تقول لماذا.',
-  arcNoorDay:'أهلاً بعودتك. الليلة ليلة نور: الليلة التي جلس فيها نور أول مرة قرب نافذة الياسمين.',
+  arcNoorDay:'أهلاً بعودتك. الليلة ليلة نور: الليلة التي جلست فيها نور أول مرة قرب نافذة الياسمين.',
   arcRain:'المطر يدقّ على النوافذ. القلوب الصغيرة الثلاثة مجتمعة في غرفة الجلوس الليلة.',
   arcAnniversary:'ربطت لينا وسامي شريطاً من خيط الياسمين حول الياسمينة بجانب النافذة، من أجل نور. تذكار للدفتر.',
   arcKeepsakes:'تذكارات',
@@ -39,9 +39,9 @@ export default {
   arcKeepsakeText:'رُبط حول الياسمينة بجانب النافذة في ليلة نور. ما زال فيه عطر الليلة التي أمطرت.',
   arcShare:'شارك ليلة نور',arcCardRain:'ليلة المطر',arcCardNoor:'ليلة نور',
   'canaryFor-lina':'الكناري يغنّي ما لا تستطيع لينا أن تقوله:',
-  'canaryFor-noor':'الكناري يغنّي ما لا يستطيع نور أن يقوله:',
+  'canaryFor-noor':'الكناري يغنّي ما لا تستطيع نور أن تقوله:',
   'canaryFor-sami':'الكناري يغنّي ما لا يستطيع سامي أن يقوله:',
-  'unsaid-lina':'ما لا تستطيع لينا أن تقوله:','unsaid-noor':'ما لا يستطيع نور أن يقوله:',
+  'unsaid-lina':'ما لا تستطيع لينا أن تقوله:','unsaid-noor':'ما لا تستطيع نور أن تقوله:',
   'unsaid-sami':'ما لا يستطيع سامي أن يقوله:',
   'canaryMemory-lina-0':'كان أحدهم يأخذ ملعقتي سكّر. ما زلت أخبّئهما بجانب الإبريق.',
   'canaryMemory-lina-1':'أصفّ أربعة أكواب، لأننا كنّا أربعة حين كنت جديدة.',

@@ -15,34 +15,39 @@ function markTeaSurface(root,tea,inputMode,holding){
  setAttribute(root,'data-phase',tea.phase);setAttribute(root,'data-mode',tea.mode);
  setAttribute(root,'data-input',inputMode);setAttribute(root,'data-ready',String(tea.ready));
  root.classList.toggle('tea-holding',holding);
+ // A tea she wished for is on its way to her: no choice is offered at the table (app-view.js carries it).
+ setAttribute(root,'data-going',String(Boolean(tea.phase==='served'&&tea.result?.wish)));
 }
 // Input still advances every frame. Rebuild number formatting and visible
 // text only when something a player can read has actually changed.
-const teaViewKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,tea.mode,inputMode,
+export const teaViewKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,
+ tea.pressed,tea.mode,inputMode,
  tea.aimedCup,tea.ready,tea.cups.map(c=>[c.id,percent(c.fill),percent(c.target),c.ready,c.overfilled]),
  tea.result,tea.best,s.activities.mastery.tea,s.restoration,feedback]);
 const teaAnnouncementKey=(s,tea,inputMode,feedback)=>JSON.stringify([s.settings.locale,tea.phase,inputMode,
  tea.aimedCup,tea.ready,tea.cups.map(c=>[Math.floor(c.fill*10),c.ready,c.overfilled]),feedback]);
 
-// Tap-to-pour: the spout goes over the cup and tilts fully, and is lifted when the tea reaches the cup's line.
-// The simulation still judges where the tea lands and whether the cup is ready.
-// A list of cups is poured in turn; when the last is at its line and every cup is ready, the tea is served.
-export function createTapPour(active,dispatch){
- let pouring=null,queue=[];
- function next(){const tea=active();pouring=null;
-  while(queue.length){const id=queue.shift(),cup=tea?.cups.find(c=>c.id===id);
-   if(!cup||tea.phase!=='pour'||cup.ready||cup.overfilled)continue;
-   pouring={id,age:0};dispatch('tea-control',{aim:cup.x/TEA_TABLE.aimSpan,tilt:1,pressed:true});return true}
-  return false}
+// The pour by hand: the spout goes over the cup and the tea runs until the finger lifts. A tap is one splash of
+// SPLASH_SECONDS. Nothing stops at the line for the player, and nothing is served for them; the simulation judges.
+// `delay` keeps a grabbed pot still for a moment, so a player who drags it spills nothing.
+// Near the line the hand slows, as a person's does: about a second to stop, not half of one (2026-12-24).
+export const SPLASH_SECONDS=.45,HOLD_TILT=.61,STEADY_TILT=.36,STEADY_FROM=.2;
+const holdTilt=cup=>cup.fill>cup.target-STEADY_FROM?STEADY_TILT:HOLD_TILT;
+export function createHoldPour(active,dispatch){
+ let pouring=null;
+ const lift=()=>{pouring=null;dispatch('tea-release')};
  return {get cup(){return pouring?.id??null},
-  start(ids){queue=[...(Array.isArray(ids)?ids:[ids])];return next()},
-  stop(){pouring=null;queue=[]},
-  // True when it lifted the pot this frame.
-  tick(tea,dt){if(!pouring)return false;const cup=tea.cups.find(c=>c.id===pouring.id);
-   pouring.age+=Number.isFinite(dt)?dt:0;
-   if(tea.phase==='pour'&&cup&&cup.fill<cup.target-.012&&pouring.age<=6)return false;
-   dispatch('tea-release');if(next())return true;
-   if(tea.phase==='pour'&&active()?.ready)dispatch('tea-serve');return true}};
+  start(id,delay=0){const cup=active()?.cups.find(c=>c.id===id);if(!cup)return false;
+   pouring={id,age:-delay,held:true};return true},
+  release(){if(!pouring)return;pouring.held=false;if(pouring.age<0)pouring.age=0;
+   if(pouring.age>=SPLASH_SECONDS)lift()},
+  stop(){pouring=null},
+  // True when it moved or lifted the pot this frame.
+  tick(dt){if(!pouring)return false;const tea=active(),cup=tea?.cups.find(c=>c.id===pouring.id);
+   if(!cup||tea.phase!=='pour'){pouring=null;if(tea)dispatch('tea-release');return true}
+   pouring.age+=Number.isFinite(dt)?dt:0;if(pouring.age<0)return false;
+   if(!pouring.held&&pouring.age>=SPLASH_SECONDS){lift();return true}
+   dispatch('tea-control',{aim:cup.x/TEA_TABLE.aimSpan,tilt:holdTilt(cup),pressed:true});return true}};
 }
 export function createTeaUI(host,canvas,getState,dispatch,{pick,aimAt}){
  const {root,parts}=mountTeaSurface(host);
@@ -55,8 +60,8 @@ export function createTeaUI(host,canvas,getState,dispatch,{pick,aimAt}){
  const stop=e=>{e.preventDefault();e.stopImmediatePropagation()},releaseCapture=id=>releasePointer(canvas,id);
  function invoke(action,value){const result=dispatch(action,value);
  if(result?.ok===false&&result.reason)respond(result.reason);return result}
- const tapPour=createTapPour(active,dispatch),startPour=id=>tapPour.start(id);
- function cancel(){tapPour.stop();
+ const holdPour=createHoldPour(active,dispatch);
+ function cancel(){holdPour.stop();
   const id=gesture.pointerId,hadKeys=keyboard.active,tea=active();
   gesture.cancel();keyboard.cancel();root.classList.remove('tea-holding');releaseCapture(id);
   if(id!==null||hadKeys||tea?.pressed||tea?.tilt)dispatch('tea-release');
@@ -81,7 +86,7 @@ export function createTeaUI(host,canvas,getState,dispatch,{pick,aimAt}){
   if(keyboard.active&&gesture.pointerId===null&&tea.phase==='pour'&&
     dt>0){invoke('tea-control',keyboard.controls(dt,tea.aim));tea=active()}
   if(!tea)return;
-  if(tapPour.tick(tea,dt)){tea=active();if(!tea)return}
+  if(holdPour.tick(dt)){tea=active();if(!tea)return}
   const seconds=Number.isFinite(dt)?Math.max(0,Math.min(dt,.25)):0;feedbackAge+=seconds;announcementAge+=seconds;
   if(feedbackAge>4)clearFeedback();
   const s=getState();
@@ -98,7 +103,7 @@ export function createTeaUI(host,canvas,getState,dispatch,{pick,aimAt}){
   }
  }
  const unbindInput=bindTeaInput({root,active,blocked,stop,releaseCapture,invoke,cancel,
-   respond,clearFeedback,update,gesture,keyboard,canvas,dispatch,startPour,
+   respond,clearFeedback,update,gesture,keyboard,canvas,dispatch,holdPour,
    pick,aimAt,setInputMode:mode=>{inputMode=mode},setLost:()=>{lost=true},parts});
  update(0);
  return {update,cancel,respond,dispose(){if(disposed)return;cancel();disposed=true;unbindInput();

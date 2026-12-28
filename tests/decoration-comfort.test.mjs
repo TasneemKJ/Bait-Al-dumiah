@@ -28,6 +28,7 @@ test('older placed items refund fully without guessing which resident received p
 
 test('placed decoration still raises coziness and slows comfort loss while it remains',()=>{
  const plain=createState(),furnished=createState();place(furnished,'lamp','kitchen',0);
+ plain.story.chapter=furnished.story.chapter=1; // day one's light stands until the first mystery is solved
  assert.ok(coziness(furnished)>coziness(plain));
  plain.dolls[0].comfort=70;furnished.dolls[0].comfort=70;step(plain,1);step(furnished,1);
  assert.ok(furnished.dolls[0].comfort>plain.dolls[0].comfort);

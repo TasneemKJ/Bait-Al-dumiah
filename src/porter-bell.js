@@ -32,14 +32,17 @@ const bellArt=`<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="5
  width="22" height="2.4" rx="1.2" fill="currentColor"/><circle cx="16" cy="27.5" r="2" fill="currentColor"/></svg>`;
 export function createPorterBell(host,getState,{t,onTap,sound=()=>{},now=()=>performance.now()/1000}){
  const button=host.ownerDocument.createElement('button');button.type='button';button.className='porter-bell';
- button.innerHTML=bellArt;button.hidden=true;let call=null,ringUntil=0;
+ button.innerHTML=bellArt+'<span class="ring-tag"></span>';button.hidden=true;
+ const tag=button.querySelector?.('.ring-tag');let call=null,ringUntil=0;
  button.addEventListener('click',()=>{if(call)onTap(call)});
  const clock=createBellClock({ring:c=>{ringUntil=now()+1.6;sound()}});
  return {tick(pouring){
   if(!button.isConnected)host.append(button);const s=getState();clock.tick(s,now(),{pouring});
   call=pouring?null:houseCall(s);button.hidden=!call;
-  if(call){const label=`${t('porterBell')} · ${t(call.room)}`;if(button.getAttribute('aria-label')!==label){
-   button.setAttribute('aria-label',label);button.title=label}}
+  // It carries the name of who calls: a bell without one was asked about by most strangers (blind play, 2026-12-28).
+  if(call){const label=`${t(call.doll)} · ${t('porterBell')} · ${t(call.room)}`;
+   if(button.getAttribute('aria-label')!==label){
+   button.setAttribute('aria-label',label);button.title=label;if(tag)tag.textContent=t(call.doll)}}
   button.classList.toggle('ringing',now()<ringUntil);
  },get call(){return call},dispose(){button.remove()}};
 }

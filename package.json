@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "node scripts/serve.mjs",
-    "test": "node --test tests/*.test.mjs",
+    "test": "nice -n 10 node --test --test-concurrency=3 tests/*.test.mjs",
     "build": "node scripts/build.mjs && node scripts/check-size.mjs",
     "build:debug": "BAIT_DEBUG=1 node scripts/build.mjs && node scripts/check-size.mjs",
     "verify": "npm run lint && npm test && npm run build",

@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import * as T from 'three';
 import {framing} from '../src/render/visual-policy.js';
 import {storyObjective} from '../src/story-ui.js';
-import {createState,interactStory} from '../src/simulation.js';
+import {createState,storyStatus} from '../src/simulation.js';
+import {INTERACTIVE_PROPS} from '../src/content.js';
 import {translate} from '../src/i18n.js';
 
 function project(pose,width,height,point){
@@ -25,16 +26,17 @@ test('width-limited phone brings the kitchen down into recovered canvas without 
 });
 test('arriving in the clue room points to the real object without completing anything',()=>{
  for(const locale of ['en','ar']){
-  const state=createState(),before=JSON.stringify(state),t=key=>translate(locale,key);
-  const away=storyObjective(state,t,null),arrived=storyObjective(state,t,'kitchen');
-  assert.notEqual(arrived.label,away.label,'arrival must stop repeating Look in the Kitchen');
-  assert.ok(arrived.label.includes(t('object-mint-tin')));
-  assert.equal(arrived.action,'story-hint');assert.equal(arrived.value,'kitchen');
+  // The third story's first step: the others ask a question and point nowhere (story-is-worked-out-2026-12-22.test.mjs).
+  const state=createState();state.story.chapter=2;const before=JSON.stringify(state),t=key=>translate(locale,key),
+   next=storyStatus(state).next.object,room=INTERACTIVE_PROPS.find(p=>p.id===next).room;
+  const away=storyObjective(state,t,null),arrived=storyObjective(state,t,room);
+  assert.notEqual(arrived.label,away.label,'arrival must stop repeating Look in the room');
+  assert.ok(arrived.label.toLowerCase().includes(t('object-'+next).toLowerCase()));
+  assert.equal(arrived.action,'story-hint');assert.equal(arrived.value,room);
   assert.equal(arrived.arrived,true);assert.equal(away.arrived,false);
   assert.equal(JSON.stringify(state),before);
-  interactStory(state,'prop:mint-tin');
-  assert.equal(storyObjective(state,t,'kitchen').arrived,false);
-  assert.equal(storyObjective(state,t,'studio').arrived,true);
+  state.story.chapter=1;state.story.step=1;
+  assert.equal(storyObjective(state,t,'parlor').arrived,false,'a question names no room');
  }
 });
 

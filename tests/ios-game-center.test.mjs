@@ -2,6 +2,7 @@
 // also copies the save to the vault, so a script that breaks the snapshot loses the save backup too. These
 // tests run it inside the same one-line wrapper TasKit builds (TasBootScripts.snapshot) against a fake
 // localStorage, over houses the real simulation played into, and over broken and hostile saves.
+import {live} from './helpers/live.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -23,7 +24,7 @@ const progressOf=raw=>snapshot({getItem:k=>k===SAVE_KEY&&raw!==undefined?raw:nul
 const of=s=>progressOf(JSON.stringify(s));
 const none=Object.fromEntries(gc.ACHIEVEMENTS.map(a=>[a.key,false]));
 const earned=s=>Object.entries(of(s).achievements).filter(([,v])=>v).map(([k])=>k);
-const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)sim.step(s,1)};
+const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 const toNight=s=>wait(s,Math.ceil((120-s.clock+240)%240)+1);
 const rich=()=>{const s=sim.createState();s.buttons=9999;return s};
 

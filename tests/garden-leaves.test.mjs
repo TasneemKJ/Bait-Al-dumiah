@@ -5,13 +5,13 @@ import {plant,ball} from '../src/render/primitives.js';
 const leafSegments=root=>{const s=[];root.traverse(o=>{if(o.isMesh&&o.geometry.type==='SphereGeometry')
  s.push(o.geometry.parameters.widthSegments)});return s};
 
-// The restored house stays inside its 400k-triangle budget (scripts/expansion_check.py): a ball's tessellation
-// follows its drawn size, so the garden's half-size plants (leaves .11 across) use the small sphere like any other
-// ball that size, and full-size plants in the rooms keep the round one.
-test('a half-size garden plant draws its leaves with the small sphere; a room plant keeps the round one',()=>{
+// The plant's leaves are cards cut by the alpha mask (owner, 2026-12-27), not spheres: seven a plant, garden or room alike.
+// The house stays inside its 400k-triangle budget (scripts/expansion_check.py); a card is sixteen triangles.
+const leafCards=root=>{let n=0;root.traverse(o=>{if(o.isMesh&&o.material.map?.name==='leaf-mask')n++});return n};
+test('a garden plant and a room plant draw seven leaf cards each, and no sphere leaves',()=>{
  const garden=new T.Group(),room=new T.Group();plant(garden,0,0,0,.5);plant(room,0,0,0,.8);
- assert.deepEqual(leafSegments(garden),Array(7).fill(10));
- assert.deepEqual(leafSegments(room),Array(7).fill(16));
+ assert.equal(leafCards(garden),7);assert.equal(leafCards(room),7);
+ assert.deepEqual(leafSegments(garden),[]);assert.deepEqual(leafSegments(room),[]);
 });
 test('a ball without a drawn extent still sizes by its own radii',()=>{
  const g=new T.Group();ball(g,0,0,0,.13,.1,.1,0xffffff);ball(g,0,0,0,.2,.1,.1,0xffffff);
