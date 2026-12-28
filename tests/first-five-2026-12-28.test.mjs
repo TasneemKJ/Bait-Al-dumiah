@@ -8,7 +8,9 @@ import {shortOf} from '../src/tea-view.js';import {opensFirst} from '../src/obje
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
-import {createStoryProps,BEAR_LIES,strumAt} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
+import {createStoryProps,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
+import {belly} from '../src/render/thread-props.js';import {createHouse} from '../src/render/house.js';import {sceneObjectAction} from '../src/object-ui.js';
+import {THINGS} from '../src/render/world-dressing.js';
 import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
 import {stirred,STIR} from '../src/render/levantine-setting.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
@@ -163,19 +165,31 @@ test('round 26: the mended bear lies on the pillow, and nothing stands between i
  root.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(bear()),size=box.getSize(new T.Vector3());
  assert.ok(size.z>size.y,'lying, not sitting');
  const [make,x,z,y]=THINGS.bedroom[0],book=new T.Group();make(book,x,z);book.position.y=y;
- const bedroom=bear().position.clone().sub(new T.Vector3(-.56,.955,-.46));book.position.add(bedroom);
+ const bedroom=bear().position.clone().sub(new T.Vector3(...BEAR_HOME));book.position.add(bedroom);
  const b=new T.Box3().setFromObject(book);assert.ok(b.min.x>box.max.x,'the book stands clear of it');
 });
 
-// Round 27. After the bear slept nothing led on: a locked cabinet nobody had seen, with a big key lying on it.
-test('round 27: closing the look at the sleeping bear leads to the cabinet once, and any other touch lets it be',()=>{
- const make=()=>{const s=looked();s.story.step=2;const calls=[],none=()=>{};const app={state:s,host:{dataset:{}},audio:{effect:none},save:none,
-   ui:{panel:null,tick:none,collapseTools:none},roomViews:{update:none},world:{focusRoom:none,clearObjectSelection:none,selectObject:none},
-   storyUI:{clear:none,respond:none,select:k=>{calls.push(k);return true}},dispatch:(a,v)=>storyCommands[a](app,v)};
-  app.dispatch('story-interact','prop:moon-bed');calls.length=0;return {app,calls}};
- const a=make();a.app.dispatch('deselect-object');assert.deepEqual(a.calls,['prop:music-cabinet']);
- a.app.dispatch('deselect-object');assert.equal(a.calls.length,1,'only once');
- const b=make();b.app.dispatch('select-object','prop:tea-set');b.app.dispatch('deselect-object');assert.deepEqual(b.calls,['prop:tea-set']);
+// Round 27, and again in round 38. After the bear slept nothing led on; then closing its paper jumped to a cabinet by
+// itself. Now the paper names the next thing, and the cross only closes.
+test('round 38: the sleeping bear offers the cabinet by name, and its cross only closes',()=>{
+ const s=looked();s.story.chapter=1;s.story.step=0;const next=sceneObjectAction(s,'prop:noor-bear');
+ assert.deepEqual([next.action,next.value],['select-object','prop:music-cabinet']);
+ for(const l of ['ar','en'])assert.match(translate(l,next.label),/خزانة الموسيقى|music cabinet/);
+ const calls=[];storyCommands['deselect-object']({dispatch:(...a)=>calls.push(a),storyUI:{clear(){}},world:{clearObjectSelection(){}}});
+ assert.deepEqual(calls,[]);s.story.step=1;assert.notEqual(sceneObjectAction(s,'prop:noor-bear')?.value,'prop:music-cabinet');
+});
+test('round 38: the sleeping bear lies on the bed: no gap under its rump or its head, chin down, no stitch on its face',t=>{
+ textureCanvas(t);const h=createHouse(new T.Group()),p=createStoryProps(h.root),s=looked();s.story.chapter=1;s.story.step=0;
+ s.settings.reducedMotion=true;p.update(s);h.root.updateWorldMatrix(true,true);const bear=p.root.getObjectByName('story-mended-bear');
+ const shown=o=>{for(let q=o;q;q=q.parent)if(!q.visible)return false;return true},within=(o,g)=>{for(let q=o;q;q=q.parent)if(q===g)return true;return false};
+ const bed=[];h.root.traverse(o=>{if(o.isMesh&&shown(o)&&!within(o,bear))bed.push(o)});
+ const ray=new T.Raycaster(),v=new T.Vector3(),gap=ours=>{let least=9;bear.traverse(o=>{if(!o.isMesh||!shown(o))return;const a=o.geometry.attributes.position;
+  for(let i=0;i<a.count;i+=3){v.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld);if(!ours(v))continue;ray.set(v.clone().setY(v.y+.15),new T.Vector3(0,-1,0));
+   const hit=ray.intersectObjects(bed,false)[0];if(hit)least=Math.min(least,v.y-hit.point.y)}});return least};
+ // The pillow begins behind z -.77; the quilt lies before -.62.
+ const all=gap(v=>v.z>-.62),top=gap(v=>v.z<-.78);
+assert.ok(all<.012&&all>-.05,`rump ${all.toFixed(3)}`);assert.ok(top<.045&&top>-.05,`head ${top.toFixed(3)}`);
+ assert.ok(CHIN_DOWN>.3,'its closed eyes are seen');assert.ok(belly(.22)<.085&&belly(.16)===.085);
 });
 test('round 27: no other key lies about while the cabinet\'s key is lost; it is there when it is needed',()=>{
  const s=looked();s.story.chapter=1;s.story.step=0;assert.equal(sim.musicStatus(s).out,false);

@@ -95,15 +95,22 @@ function buildBasin(root,staticParts){
  return {water,ripple};
 }
 
-// Torn, it sits on the quilt in plain view; mended, it lies back on the pillow, asleep. Neither is behind a bedpost.
-export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.56,.955,-.46],BEAR_LIES=-1.18;
+// Torn, it sits on the quilt in plain view; mended, it lies back on the pillow, asleep, its rump on the
+// quilt and its head in the pillow (it hung 6 and 10 cm above them until 2026-12-28). Neither is behind a bedpost.
+export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.56,.915,-.46],BEAR_LIES=-1.46;
 function bearBody(bear){
  const cloth=craftMaterial(0xc19778,'fabric');
- ball(bear,0,.16,0,.115,.15,.085,cloth);ball(bear,0,.35,0,.14,.12,.095,cloth);
- for(const x of [-.10,.10]){ball(bear,x,.435,0,.052,.052,.034,cloth);
- ball(bear,x,.045,.035,.063,.046,.063,cloth);ball(bear,x*1.40,.19,.01,.038,.075,.04,cloth)}
- ball(bear,0,.31,.085,.062,.041,.025,P.cream);
- ball(bear,0,.324,.109,.015,.011,.008,P.ink);
+ ball(bear,0,.16,0,.115,.15,.085,cloth);
+ for(const x of [-.10,.10]){ball(bear,x,.045,.035,.063,.046,.063,cloth);ball(bear,x*1.40,.19,.01,.038,.075,.04,cloth)}
+}
+// Its head, turned at the neck: asleep the chin is on the chest, so the closed eyes are seen from the foot of the bed.
+export const CHIN_DOWN=.50;
+const NECK=.27;
+function bearHead(bear,asleep=false){
+ const head=new T.Group(),cloth=craftMaterial(0xc19778,'fabric');head.name='story-bear-head';bear.add(head);
+ ball(head,0,.35,0,.14,.12,.095,cloth);for(const x of [-.10,.10])ball(head,x,.435,0,.052,.052,.034,cloth);
+ ball(head,0,.31,.085,.062,.041,.025,P.cream);ball(head,0,.324,.109,.015,.011,.008,P.ink);eyes(head,asleep);
+ const a=asleep?CHIN_DOWN:0;head.rotation.x=a;head.position.set(0,NECK*(1-Math.cos(a)),-NECK*Math.sin(a));
 }
 // Open by day and on Sami's board; closed in two small curves once it sleeps.
 function eyes(bear,asleep){
@@ -112,14 +119,14 @@ function eyes(bear,asleep){
 }
 // The same bear on Sami's board when its seam is closed (sewing-play.js).
 export function buildMendedBear(parent,name){
- const bear=group(parent,name);bearBody(bear);eyes(bear);buildClosedSeam(bear);finish(bear);return bear;
+ const bear=group(parent,name);bearBody(bear);bearHead(bear);buildClosedSeam(bear);finish(bear);return bear;
 }
 function buildBear(root,staticParts){
  const bear=anchor(root,'story-mended-bear','bedroom',BEAR_HOME);bear.rotation.y=-.22;bearBody(bear);
  // Before: an open seam with the stuffing out, and four red cross stitches still holding at one end.
- const torn=group(bear,'story-bear-torn');buildSeam(torn);eyes(torn);
+ const torn=group(bear,'story-bear-torn');buildSeam(torn);bearHead(torn);
  finish(torn);const earned=group(bear,'story-bear-mended');
- buildClosedSeam(earned);eyes(earned,true);finish(earned);finish(bear);
+ buildClosedSeam(earned);bearHead(earned,true);finish(earned);finish(bear);
  return {bear,torn,earned};
 }
 

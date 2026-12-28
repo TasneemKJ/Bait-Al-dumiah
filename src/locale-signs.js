@@ -83,6 +83,7 @@ export default {
   "story-lost-song-2-short-seen-flower-cloth":"Which flower first?",
   "story-lost-song-2-short-seen-both":"To Sami's machine",
   "story-lost-song-0-help-1":"Look between the cushions of the sitting room sofa.",
+  "story-lost-song-0-look":"Show me the music cabinet",
   "story-lost-song-0-short":"Where is the key?",
   "story-lost-song-0-ask":"The music cabinet is locked, and its key is lost. Where does a small thing slip out "+
     "of sight?",
@@ -194,6 +195,7 @@ export default {
   "story-lost-song-2-short-seen-flower-cloth":"أيّ زهرة أولاً؟",
   "story-lost-song-2-short-seen-both":"إلى ماكينة سامي",
   "story-lost-song-0-help-1":"انظر بين وسائد الأريكة في غرفة الجلوس.",
+  "story-lost-song-0-look":"أرني خزانة الموسيقى",
   "story-lost-song-0-short":"أين المفتاح؟",
   "story-lost-song-0-ask":"خزانة الموسيقى مقفلة، ومفتاحها ضائع. أين يختفي شيء صغير؟",
   "story-mended-friend-0-ask":"انفكّت درزة دبّ نور. أيّ خيط كان فيها؟",

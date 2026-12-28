@@ -45,7 +45,10 @@ const TIN_SPOOLS={red:[-.135,.34,.03],blue:[0,.36,.05],ochre:[.135,.34,.03]};
 export function buildTinSpools(tin){for(const [id,p] of Object.entries(TIN_SPOOLS))spool(tin,...p,THREAD_COLORS[id])}
 // One seam down the bear's front. Torn: open below with the stuffing out, and the top stitches still holding.
 // Mended: the same seam, closed, with the same red cross stitches all the way down.
-const cross=(p,y)=>{for(const d of [-1,1])box(p,0,y,.094,.011,.046,.010,THREAD_COLORS.red).rotation.z=d*.75};
+// Each stitch lies on the round of the belly and the last one ends below the muzzle: a straight strip of them stood off
+// the bear and ran over its mouth when it lay down (blind play, 2026-12-28).
+export const belly=y=>.085*Math.sqrt(Math.max(0,1-((y-.16)/.15)**2));
+const cross=(p,y)=>{for(const d of [-1,1])box(p,0,y,belly(y)+.005,.011,.046,.010,THREAD_COLORS.red).rotation.z=d*.75};
 export function buildSeam(torn){
  const dot=(x,y,z,rx,ry,rz,color)=>{const m=new T.Mesh(new T.SphereGeometry(1,10,7),mat(color));
   m.position.set(x,y,z);m.scale.set(rx,ry,rz);torn.add(m)};
@@ -57,5 +60,6 @@ export function buildSeam(torn){
  for(const y of [.212,.248])cross(torn,y);
 }
 export function buildClosedSeam(earned){
- line(earned,[0,.070,.086],[0,.262,.086],.005,0x8a5f48);for(let i=0;i<6;i++)cross(earned,.076+i*.0344);
+ for(let i=0;i<6;i++){const y=.066+i*.030,b=y+.030;line(earned,[0,y,belly(y)],[0,b,belly(b)],.005,0x8a5f48);
+  cross(earned,y+.004)}
 }

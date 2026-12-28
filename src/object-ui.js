@@ -33,6 +33,10 @@ export function sceneObjectAction(s,key){
    icon:'music'}:null;
  if(o.prop&&!quiet&&story.next?.object===o.id)return {action:'story-interact',value:key,
    label:`story-${story.chapter.id}-${story.step}-action`,icon:story.next.icon};
+ // The bear sleeps: its paper offers the next thing by name. Closing it used to jump there by itself, and three
+ // strangers did not know why they stood before a cabinet (blind play, 2026-12-28).
+ if(o.id==='noor-bear'&&story.index===1&&story.step===0)return {action:'select-object',value:'prop:music-cabinet',
+  label:'story-lost-song-0-look',icon:'music'};
  if(o.sign&&!(o.id==='noor-bear'&&story.held?.endsWith('-thread')))return null;
  if(o.id==='doorstep'&&story.index===2&&quiet)return null;
  if(o.prop&&story.held)return {action:'story-interact',value:key,label:'storyUseHeld',item:story.held,icon:'arrow'};
