@@ -8,7 +8,7 @@ import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/qu
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
-import {storyCommands} from '../src/cmd-story.js';
+import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -178,4 +178,19 @@ test('round 27: no other key lies about while the cabinet\'s key is lost; it is 
  const s=looked();s.story.chapter=1;s.story.step=0;assert.equal(sim.musicStatus(s).out,false);
  s.story.step=1;assert.equal(sim.musicStatus(s).out,false);s.story.step=2;assert.equal(sim.musicStatus(s).out,true);
  s.story.step=0;s.music.nights=1;assert.equal(sim.musicStatus(s).out,true,'the boxes have run down: it is needed');
+});
+
+// Round 28. The basket of yarn is where anyone looks for a thread; it hopped, and said nothing about the thread.
+test('round 28: while a thread is looked for, the places that hold thread say what is in them',()=>{
+ const run=(s,...a)=>{const said=[];houseCommands[a[0]]({state:s,ui:{t:k=>translate('ar',k)},answer:x=>said.push(x),say:x=>said.push(x),
+  audio:{effect(){}},world:{nudgeThing(){},rattleBox:()=>true},save(){}},a[1]);return said};
+ const s=looked('noor-bear');assert.deepEqual(run(s,'touch-thing','yarn-basket'),[translate('ar','seek-yarn-basket')]);
+ assert.deepEqual(run(s,'touch-thing','thread-jars'),[translate('ar','seek-thread-jars')]);
+ assert.deepEqual(run(s,'touch-thing','studio-flowers'),[],'the rest answer with a movement and a sound');
+ for(const l of ['ar','en'])for(const k of ['seek-yarn-basket','seek-thread-jars'])assert.doesNotMatch(translate(l,k),/نعنع|علبة|mint|\btin\b/i);
+ // The night's hiding place lies over the basket: by day the touch is the basket's.
+ assert.deepEqual(sim.nookTouch(s,'yarn'),{thing:'yarn-basket'});
+ s.mischief.item='spoon';assert.deepEqual(sim.nookTouch(s,'yarn'),{search:'yarn'});s.mischief.item='';
+ s.story.step=1;assert.deepEqual(run(s,'touch-thing','yarn-basket'),[],'nobody is asking any more');
+ assert.deepEqual(run(s,'turn-key',{doll:'sami',turns:.25}),[translate('ar','musicBoxLocked')]);
 });

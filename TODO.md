@@ -14,6 +14,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 25: the first question came with a girl nobody had met, two questions in one line and a button that said only "hint". Now it is one question, it stays up, its button shows Noor's bear and Noor's name stands over her.
 - [x] Round 26: "Noor says it is asleep", and the bear sat upright with open eyes, half behind a purple book. Now it lies on the pillow with its eyes closed, and the book stands clear of it.
 - [x] Round 27: after the bear slept nothing led on, and the cabinet with the lost key had a big brass key lying on it and no lock. Now leaving the bed shows the cabinet once, its lock can be seen, and the winding key stays away until it is needed.
+- [x] Round 28: the basket of yarn, where anyone looks for a thread, gave no answer to a tap (the visitor's hiding place lay over it). Now it hops and says it holds wool; Sami's spools name their colours, the music box says it is locked by day.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

@@ -64,6 +64,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - What is in the hand is given by one touch on the doll whose work it is, or on the place. A finger may land 60 px away.
 <!-- check: src/render/world-pointers.js :: export const HAND_SLOP=60; -->
 - From the whole house a touch opens the room it lands in.
+- While the first story looks for a thread, the two places that hold thread say what is in them; a music box says it is locked by day
+  (2026-12-28). With nothing missing, a hiding place that is itself a small thing answers as that thing.
+<!-- check: src/cmd-house.js :: const THREAD_PLACES=['yarn-basket','thread-jars']; -->
 - **The app stops talking.** Until the first story is over nothing is said about milestones, bonds, a full house or keys.
   After it they are told without sums: the counter shows a gain. A first cup or cloth is not marked.
 <!-- check: src/app-feedback.js ::   if(APP_NEWS.has(event.type)&&storyStatus(app.state).index===0)return; -->

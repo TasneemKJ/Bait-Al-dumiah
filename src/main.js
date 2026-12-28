@@ -90,6 +90,7 @@ function pickFromScene(data){
   if(data.nook&&focused!==data.room)return dispatch('focus-room',data.room);
   const nook=data.nook&&sim.nookTouch(app.state,data.nook);
   if(nook?.search)return dispatch('search',nook.search);
+  if(nook?.thing)return dispatch('touch-thing',nook.thing);
   if(nook?.object)data={...data,object:nook.object};
   const spot=data.object&&sim.spotForObject(data.object);
   if(spot&&focused===spot.room&&sim.missing(app.state)?.spot===spot.id)return dispatch('search',spot.id);

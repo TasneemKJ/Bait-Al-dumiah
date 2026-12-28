@@ -20,6 +20,7 @@ function offerFifthRoom(app){
  s.hints.fifthOffer=true;app.save();if(app.openStore)app.openStore();else app.ui.open('store');
  return true;
 }
+const THREAD_PLACES=['yarn-basket','thread-jars'];
 export const houseCommands={
 'select':(app,value,origin)=>{return;},
 'care':(app,value,origin)=>{
@@ -98,7 +99,8 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
 'turn-key':(app,value)=>{const r=sim.turnKey(app.state,value?.doll,value?.turns);
    if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));
     // By day the box is locked: it rattles.
-    else if(r.reason==='musicResting'&&app.world?.rattleBox?.(value?.doll))app.audio.effect('door-locked');return}
+    else if(r.reason==='musicResting'&&app.world?.rattleBox?.(value?.doll)){
+     app.audio.effect('door-locked');app.answer(app.ui.t('musicBoxLocked'))}return}
    if(r.already)return;
    const now=performance.now();
    if(r.wound){app.audio.effect('musicbox');app.say(app.ui.t('musicWound-'+r.doll));app.save()}
@@ -118,7 +120,9 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    return app.dispatch('care',{id,action:wish});
   },
 'touch-thing':(app,id)=>{const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
-   app.world?.nudgeThing?.(id);app.audio.effect(x.sound);return;},
+   app.world?.nudgeThing?.(id);app.audio.effect(x.sound);
+   // While a thread is looked for, the two places that hold thread say what is in them (blind play, 2026-12-28).
+   if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id))app.answer(app.ui.t('seek-'+id));return;},
 'greet-doll':(app,value,origin)=>{app.world?.greet?.(value);app.audio.effect('mobile');
    app.ui.setSelected?.(value);
    // Touched herself, she says what she would like; when she has had it, the wave is enough.

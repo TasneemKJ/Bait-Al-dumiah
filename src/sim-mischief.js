@@ -32,6 +32,8 @@ export const spotDef=id=>MISCHIEF_SPOTS.find(p=>p.id===id)??null;
 export function nookTouch(s,spotId){
  const spot=spotDef(spotId);if(!spot)return null;
  const seeking=spot.searchedFirst&&s.mischief?.item;
+ // With nothing missing the basket is a basket: the search lay over it, and a touch gave a breath of dust (2026-12-28).
+ if(spot.thing&&!s.mischief?.item)return {thing:spot.thing};
  return spot.opens&&!seeking&&s.mischief?.spot!==spot.id?{object:'prop:'+spot.opens}:{search:spot.id};
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>p.prop&&'prop:'+p.prop===key)??null;
