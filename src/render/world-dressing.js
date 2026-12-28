@@ -55,7 +55,7 @@ function folded(g,x,z){
   ring(g,x-.095,top,z+.03+s*.044,.038,.011,WOOD,true);rod(g,[x-.065,top,z+.03+s*.028],[x-.015,top,z+.03],.011,IRON)}
  box(g,x+.10,top-.010,z+.09,.036,.007,.11,LEMON);box(g,x+.10,top-.115,z+.150,.036,.21,.007,LEMON);
 }
-// The picture book Noor stood up half open, beside the bear, so as not to lose the page.
+// The picture book Noor stood up half open, at the foot of the bed, so as not to lose the page.
 function story(g,x,z){
  for(const s of [-1,1]){const half=new T.Group();half.position.set(x,0,z);half.rotation.y=s*.62;g.add(half);
   box(half,s*.125,.17,0,.25,.34,.014,PLUM);box(half,s*.116,.17,-.018,.225,.315,.020,LINEN);
@@ -76,7 +76,7 @@ export const THINGS={
  kitchen:[[lemons,-2.05,.30,.102]],
  parlor:[[knitting,-.36,-.45,.672]],
  studio:[[rolls,-2.05,-1.12,.102],[folded,-2.04,.28,.102]],
- bedroom:[[story,.02,.10,.884],[boat,1.49,-.74,.687]],
+ bedroom:[[story,.17,.34,.853],[boat,1.49,-.74,.687]],
 };
 export function dressWorld(parent,room){
  for(const [make,x,z,y] of THINGS[room.id]??[]){

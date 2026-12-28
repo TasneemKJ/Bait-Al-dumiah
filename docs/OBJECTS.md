@@ -58,8 +58,9 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
 <!-- check: src/render/levantine-setting.js ::  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door'; -->
 
 - **Noor's bear** (`noor-bear`): torn on the quilt until the first story mends it, in the
-  hand while carried, then by the pillow. One seam down its front: open below with cream stuffing and two red cross
+  hand while carried, then asleep on the pillow: on its back, eyes closed in two small curves (2026-12-28). One seam down its front: open below with cream stuffing and two red cross
   stitches `0xa8383a` holding above, then the same seam closed with six.
+<!-- check: src/render/story-props.js :: export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.56,.955,-.46],BEAR_LIES=-1.18; -->
 - **Sami's thread board** (`thread-board`): five brass-backed pegs, three empty, one toothed mint leaf `0x3f9669` left
   behind; the three threads hang there again after the story. The whole board answers a touch: its spools are also a hiding
   place (`spools`), which opens the board unless a thing is missing.

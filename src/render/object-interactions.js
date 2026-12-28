@@ -17,7 +17,7 @@ function makeRing(inner,outer,color,opacity,parent,name){
 function syncStoryTargets(state,selected,picks,bear){
  const st=storyStatus(state),first=st.index===0,room=ROOMS.find(r=>r.id==='bedroom'),at=first?BEAR_TORN:BEAR_HOME;
  const open=storyPicks(state)?.key;picks.update(open===selected?open:null);
- bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+.225,at[2]);
+ bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+(first?.225:.09),at[2]-(first?0:.18));
 }
 // The bookcase stands before the cabinet from the house's usual side; it is looked at from the other.
 const EYES={'prop:music-cabinet':[-9,5.6,20]};

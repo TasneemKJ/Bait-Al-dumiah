@@ -73,6 +73,16 @@
   "max": 60,
   "settle": 3000
  },
+ "bear-asleep": {
+  "is": "The mended bear is laid in Noor's bed: seen close, lying on the pillow with its eyes closed; then the music cabinet",
+  "query": "",
+  "from": "bear-in-hand",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(document.querySelector('[data-scene-action=\"held\"]')){tap(/· (سرير نور القمري|Noor’s moon bed)/);const a=document.querySelector('[data-scene-action=\"activate\"]');if(a){a.click();window.__passed=1}}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 1200
+ },
  "last-stitch": {
   "is": "Sewing Noor's bear with the last stitch left: sew it and the bear is shown mended, then carried home",
   "query": "?debug=1",

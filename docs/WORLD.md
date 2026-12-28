@@ -43,7 +43,7 @@ and water").
 
 **Left here** (owner, 2026-12-27: "world dressing"; `src/render/world-dressing.js`). In every room lies what its doll put down a
 moment ago: Lina's basket of lemons in the kitchen, her half-knitted scarf on the sofa; Sami's rolls of cloth in the corner and
-his folded pile with the shears and the tape; Noor's picture book stood half open beside the bear and a paper boat under her
+his folded pile with the shears and the tape; Noor's picture book stood half open at the foot of the bed, clear of the bear, and a paper boat under her
 lamp. Off the dolls' lane, off the places of the player's own and earned things, nothing to tap, no words, no glow.
 <!-- check: src/render/world-dressing.js :: export const LANE={x:[-1.45,1.75],z:[.55,1.25]}; // dolls.js -->
 

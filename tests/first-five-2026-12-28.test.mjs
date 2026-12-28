@@ -7,6 +7,7 @@ import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaVie
 import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
+import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -148,4 +149,16 @@ test('round 25: the first question stays up until the bear, the board or a hint 
  const h=looked();h.story.help=1;assert.equal(sim.opening(h),null);assert.equal(sim.opening(looked('thread-board')),null);
  const later=looked();later.story.step=1;assert.equal(sim.opening(later),null);
  const night=looked();night.settings.locale='ar';night.story.chapter=1;assert.equal(sim.opening(night),null);
+});
+
+// Round 26. «Noor says it is asleep»: the bear sat bolt upright with open eyes, half behind a book.
+test('round 26: the mended bear lies on the pillow, and nothing stands between it and the eye',t=>{
+ textureCanvas(t);const root=new T.Group(),v=createStoryProps(root),s=looked(),bear=()=>root.getObjectByName('story-mended-bear');
+ v.update(s);assert.equal(bear().rotation.x,0,'torn, it sits');
+ s.story.chapter=1;s.story.step=0;v.update(s);assert.equal(bear().rotation.x,BEAR_LIES);assert.ok(BEAR_LIES<-1,'on its back');
+ root.updateWorldMatrix(true,true);const box=new T.Box3().setFromObject(bear()),size=box.getSize(new T.Vector3());
+ assert.ok(size.z>size.y,'lying, not sitting');
+ const [make,x,z,y]=THINGS.bedroom[0],book=new T.Group();make(book,x,z);book.position.y=y;
+ const bedroom=bear().position.clone().sub(new T.Vector3(-.56,.955,-.46));book.position.add(bedroom);
+ const b=new T.Box3().setFromObject(book);assert.ok(b.min.x>box.max.x,'the book stands clear of it');
 });
