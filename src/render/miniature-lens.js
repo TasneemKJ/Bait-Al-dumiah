@@ -10,7 +10,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 // device that cannot keep up goes without glow and blur, and keeps the rest: plain and lens are two sets of shaders.
 export const GLOW={strength:.15,radius:.45,threshold:.72};
 // How fast things blur behind the plane in focus, and how much at most, as shares of the picture's width.
-export const DEPTH={doll:.016,room:.003,most:.012,clear:.30};
+export const DEPTH={doll:.016,most:.012,clear:.30};
 const swap=(text,from,to)=>{
  if(!text.includes(from))throw new Error('three.js changed: '+from);
  return text.replace(from,to);

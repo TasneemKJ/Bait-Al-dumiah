@@ -79,12 +79,12 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
  lamps.update(st.look==='full');
  const still=st.pixels.resting()&&dt>0&&!st.resized;st.resized=false;return !still;
 }
-// The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
-// a thing, works at a table or chooses a place: then all is sharp.
+// Behind a doll seen close it is soft. An open room is sharp to its back wall (owner, 2026-12-29), and so is all while
+// the player searches a thing, works at a table or chooses a place.
+export const softBehind=(st,busy)=>!busy&&!st.lean&&!st.placement&&!st.homeStage&&st.focusedDoll?DEPTH.doll:0;
 const DOLL_PLANE=.88,plane=new T.Vector3();
 function drawThroughLens({st,renderer,lens,camera,controls,house,working},state,dt){
- const sharp=working()||st.lean||st.placement||st.homeStage,
-   goal=sharp?0:st.focusedDoll?DEPTH.doll:st.focusedRoom?DEPTH.room:0;
+ const goal=softBehind(st,working());
  st.soft=st.reducedMotion?goal:T.MathUtils.damp(st.soft??0,goal,4,dt);
  plane.set(0,0,DOLL_PLANE);house.root.localToWorld(plane);plane.set(controls.target.x,controls.target.y,plane.z);
  st.smooth??=renderer.getContextAttributes().antialias;

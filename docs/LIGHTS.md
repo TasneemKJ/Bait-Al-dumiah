@@ -23,11 +23,12 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
   lights every surface a little from all round; it is what bisque, glass eyes and brass reflect. It gives most of the soft
   light by day, the hemisphere the rest.
 <!-- check: src/render/world-scene.js ::  scene.environment=warmStudio(renderer); -->
-- **The lens** (v3, `src/render/miniature-lens.js`): while a room or a doll is looked at, what stands behind the dolls goes softly
-  out of focus (the whole house and the tables stay sharp); the brightest places
+- **The lens** (v3, `src/render/miniature-lens.js`): while a doll is looked at, what stands behind her goes softly out of focus.
+  The whole house, an open room and the tables are sharp (an open room since 2026-12-29: the blur hid the cloths); the brightest places
   glow a very little (0.15), the film curve comes last. Nothing in front of the dolls is blurred. The painted wall and sky keep
   their own colours through it (`src/render/film-curve.js`) and never glow. Low goes without the lens; a phone on Auto
   has no glow, and a device that cannot keep up has neither glow nor blur (STYLE.md §6).
+<!-- check: src/render/world-frame.js :: export const softBehind=(st,busy)=>!busy&&!st.lean&&!st.placement&&!st.homeStage&&st.focusedDoll?DEPTH.doll:0; -->
 <!-- check: src/render/miniature-lens.js :: export const GLOW={strength:.15,radius:.45,threshold:.72}; -->
 <!-- check: src/render/atmosphere.js :: unfilm(c,film) -->
 - Room practicals: one point light per room, found by its `userData.room` tag, never by list position
@@ -176,7 +177,7 @@ counter and the floor in front, wide near the glass and fading into the room (`s
   +2.2 by night; the bed's pillows +11.5 by day and +2.5 by night. Frame time on a phone: NOT ASSESSED.
 <!-- check: src/render/window-light.js :: export const softNear=f=>f/(1+6*f); -->
 <!-- check: src/render/window-light.js :: export const DAY_GAIN=12,NIGHT_GAIN=4; -->
-<!-- check: src/render/window-light.js :: const BOX={half:2.36,y0:0,y1:3.2,z0:-1.675,z1:1.7}; -->
+<!-- check: src/render/window-light.js :: const BOX={half:2.38,y0:0,y1:3.2,z0:-1.675,z1:1.7}; -->
 <!-- check: src/render/window-light.js :: {room:'bedroom',x:.5,y:1.315,day:2.3,night:5.5}]; -->
 <!-- check: src/render/window-light.js :: if(!T.ShaderChunk.lights_fragment_end.includes('wlP=transpose('))T.ShaderChunk.lights_fragment_end+=TERM; -->
 <!-- check: src/render/world-lighting.js :: windowLook(nightMix,state.clock,renderer.shadowMap?.enabled); -->
@@ -250,3 +251,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v4 · 2026-12-27: the owner asked for a reflection probe: the shiny things of each room reflect that room, by day with the window of the room outside (§6c).
 - v4.1 · 2026-12-27: the owner asked for area light: the sky through each window lights its room by the size of the glass (§6d).
 - v4.2 · 2026-12-27: the owner asked for global illumination: a lit thing gives some of its colour to what stands beside it (§6e).
+- v4.3 · 2026-12-29: the owner's yes to "remove the blur when a room is open" ("do what u recommend"): an open room is sharp, a doll seen close keeps her soft background (§2). The window light ends inside the side walls, not on their faces: that left dark specks (§6d).

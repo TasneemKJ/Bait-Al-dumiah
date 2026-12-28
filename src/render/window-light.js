@@ -11,7 +11,9 @@ import {duskGlow,nightSky} from './visual-policy.js';
 export const FRAME_Y=.26;            // the house root sits this high (house.js); the windows are in its frame
 // the glass of house.js's window(): 0.87 wide, its straight part 1.035 high
 const GLASS={half:.435,high:1.035,z:-1.515};
-const BOX={half:2.36,y0:0,y1:3.2,z0:-1.675,z1:1.7}; // a room's inside, in its own frame: the floor to the next floor
+// A room's inside, in its own frame: from the floor to the next one. Its sides end inside the walls: exactly on their
+// faces, rounding lit one pixel and not the next.
+const BOX={half:2.38,y0:0,y1:3.2,z0:-1.675,z1:1.7};
 // The glass of each window: its room, and the centre and foot of the glass in that room's frame (house.js).
 export const WINDOWS=[{room:'kitchen',x:-1.45,y:1.235,day:1,night:1},{room:'studio',x:-1.35,y:1.385,day:1,night:1},
  {room:'bedroom',x:.5,y:1.315,day:2.3,night:5.5}]; // the bedroom's bed and curtains take more of its sky
