@@ -5,6 +5,8 @@ import {isNight} from '../simulation.js';
 // a moment later, now and then not at all. After dusk each, at her own time and very slowly, looks towards the house's
 // one closed door, and sometimes comes round to whoever is watching. Only the head moves; between turns it is still.
 // Radians, and radians a second. Any further and the hair and the far eye show how they are made.
+// A look aside, longer and farther than the looks of the day: she was asked something.
+export const GLANCE=Object.freeze({yaw:.95,seconds:3.2});
 export const DAY_LOOK=.6,NIGHT_LOOK=.62,NIGHT_SPEED=.2;
 export const DOOR=Object.freeze([0,1.2,-1.36]);         // closed-walnut-door, levantine-setting.js
 const DAY_TURN=15,NIGHT_TURN=30;                        // seconds that hold one look each
@@ -38,7 +40,10 @@ export function turnHead(v,d,state,{index,mates,selected,yaw,pitch,still,dt}){
  // Looking for her lost thing (mischief.js) turns her head too: this takes over from where that left it.
  if(v.seekYaw!==undefined){s.yaw=v.seekYaw;s.speed.yaw=0}
  let y=0,x=0,quiet=0;
- if(free&&night){
+ const aside=v.glance&&state.elapsed-v.glance.from<GLANCE.seconds&&d.action==='idle'&&!v.carry?v.glance.side:0;
+ if(!aside)v.glance=null;
+ if(aside){y=aside*GLANCE.yaw;quiet=1}
+ else if(free&&night){
   const at=v.root.position,to=nightLook(index,state.elapsed);quiet=1;
   if(to==='door'){const dx=DOOR[0]-at.x,dz=DOOR[2]-at.z;y=clamp(Math.atan2(dx,dz),-NIGHT_LOOK,NIGHT_LOOK);
    x=clamp(Math.atan2(at.y+1.1-DOOR[1],Math.hypot(dx,dz)),0,.2)}

@@ -90,7 +90,10 @@ const musicApi=(boxes,canvas,camera)=>({holdKey:on=>boxes.hold(on),
  musicPoint(kind,id){const p=boxes.point(kind,id);if(!p)return null;p.project(camera);
   const r=canvas.getBoundingClientRect();return {x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height}}});
 // Things that answer a touch by themselves: the fountain's water and the beads of the tune.
-const answersApi=({storyProps,courtyard})=>({strumPins:storyProps.strum,stirWater:courtyard.stirWater});
+// Her tin stands on the shelf to the left of where she stands.
+const TIN_SIDE=-1;
+const answersApi=({storyProps,courtyard,residents})=>({strumPins:storyProps.strum,
+ stirWater:courtyard.stirWater,tellTin(){storyProps.tinStirs();residents.glance('lina',TIN_SIDE)}});
 // Home's own framing and room backdrop (house-framing.js, home-backdrop.js); null on Play glides back.
 const homeStageApi=({st,working,resize,cameraMove,focusPose})=>({setHomeStage(stage){
  const was=JSON.stringify(st.homeStage??null);st.homeStage=stage?{rtl:Boolean(stage.rtl)}:null;

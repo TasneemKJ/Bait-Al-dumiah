@@ -3,7 +3,7 @@
 // a touch on it does (main.js accessPick). It shows only while it holds keyboard focus, so a touch player sees
 // nothing new; VoiceOver reads it in either language.
 import {INTERACTIVE_PROPS,ROOMS,MUSIC_BOXES} from './content.js';
-import {missing,musicStatus,slateMark,storyStatus,storyPicks} from './simulation.js';
+import {missing,musicStatus,slateMark,storyStatus,storyPicks,tuneInBloom} from './simulation.js';
 
 // A story sign is read as it looks (the stitches left in the bear, the leaf on the board), and an open
 // place offers what lies in it, so the stories can be worked out by ear (2026-12-22).
@@ -16,7 +16,9 @@ function propEntries(s,r,selected){
   if(p.slate)e.seen='slate-'+(slateMark(s,r.id)??'blank');
   if(p.id==='doorstep'&&st.index===2)e.seen='object-doorstepMarksStory';out.push(e);
   if(picks?.key!==e.pick.object||selected!==picks.key)continue;
-  picks.picks.forEach((id,i)=>out.push({room:r.id,label:'pick-'+id,pick:{pick:id,at:picks.key,room:r.id},
+  const bloom=tuneInBloom(s);
+  picks.picks.forEach((id,i)=>out.push({room:r.id,label:'pick-'+(bloom?id.replace('pin','bloom'):id),
+   pick:{pick:id,at:picks.key,room:r.id},
    ...(picks.play?{seen:'pick-stem-'+s.story.pins[i]}:{})}));
  }
  return out;

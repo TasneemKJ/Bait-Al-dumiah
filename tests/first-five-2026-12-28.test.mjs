@@ -9,7 +9,8 @@ import {shortOf} from '../src/tea-view.js';import {opensFirst} from '../src/obje
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
-import {createStoryProps,TUCKED,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
+import {accessEntries} from '../src/house-access.js';import {teaThanks} from '../src/tea-to-her.js';
+import {createStoryProps,AJAR,tinAjar,TUCKED,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
 import {belly} from '../src/render/thread-props.js';import {createHouse} from '../src/render/house.js';import {sceneObjectAction} from '../src/object-ui.js';
 import {THINGS} from '../src/render/world-dressing.js';
 import {nextDoor,withFullHand} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
@@ -69,7 +70,7 @@ test('round 22: the tea she wished for is seen: the table is left by itself and 
  const {s,app,calls}=serveAtTable();app.updateWorkUI(.1);assert.ok(sim.serveTea(s).wish);
  app.updateWorkUI(.5);assert.ok(app.physicalActivity(),'the tray is seen going first');
  for(let i=0;i<10;i++)app.updateWorkUI(.1);
- assert.equal(app.physicalActivity(),null);assert.deepEqual(calls,[['focusDoll','lina'],['answer','teaSuccess']]);
+ assert.equal(app.physicalActivity(),null);assert.deepEqual(calls,[['focusDoll','lina'],['answer','teaSuccessFirst']]);
  assert.equal(sim.teaDrunkBy(s),'lina');for(let i=0;i<50;i++)sim.step(s,.1);assert.equal(sim.teaDrunkBy(s),null);
 });
 test('round 22: when her cup is empty the whole house is seen again, unless the player went somewhere',()=>{
@@ -353,4 +354,32 @@ test('after the rounds: the tune has one paper, and every other place keeps the 
  const tune=storyMarkup(s,{t,held,object:at('sewing-machine')});assert.match(tune,/object-ribbon tune-paper/);assert.doesNotMatch(tune,/held-item/);
  const other=storyMarkup(s,{t,held,object:at('music-cabinet')});assert.match(other,/held-item/);assert.doesNotMatch(other,/tune-paper/);
  assert.match(storyMarkup(s,{t,held}),/held-item/);
+});
+
+// The owner's word on what was left (2026-12-28): the tune's card spoke of flowers over four red beads; Lina, asked who took the
+// thread, only waved; two lines would have fitted any house.
+test('the last three: the beads are the string\'s flowers once it was read, and the words match what is there',t=>{
+ textureCanvas(t);const s=looked();s.story.chapter=1;s.story.step=2;const props=createStoryProps(new T.Group());
+ const pins=()=>{props.update(s,0,'prop:sewing-machine');const all=n=>{const o=[];props.root.traverse(x=>x.name===n&&o.push(x.visible));return o};return [all('bead'),all('bloom')]};
+ const says=l=>storyMarkup(s,{t:k=>translate(l,k),object:{...objectInfo(s,'prop:sewing-machine'),id:'sewing-machine',room:'sewing',title:'x',story:'y'}});
+ const names=()=>accessEntries(s,'prop:sewing-machine').filter(e=>/^pick-(pin|bloom)/.test(e.label??'')).map(e=>e.label);
+ s.story.seen=['sewing-machine','flower-cloth'];assert.deepEqual(pins(),[[true,true,true,true],[false,false,false,false]]);
+ assert.doesNotMatch(says('ar'),/زهرة/);assert.doesNotMatch(says('en'),/flower/i);assert.deepEqual(names(),[0,1,2,3].map(i=>'pick-pin-'+i));
+ s.story.seen=['sewing-machine','flower-string'];assert.deepEqual(pins(),[[false,false,false,false],[true,true,true,true]]);
+ assert.match(says('ar'),/زهرة/);assert.match(says('en'),/flower/i);assert.deepEqual(names(),[0,1,2,3].map(i=>'pick-bloom-'+i));
+ for(const l of ['ar','en'])for(const k of names())assert.notEqual(translate(l,k),k);
+});
+test('the last three: asked who took the thread, Lina looks at her tin; before and after she waves',()=>{
+ const ask=(seen,step=0)=>{const calls=[],s=sim.createState();s.cares=1;s.story.step=step;s.story.seen=seen;
+  houseCommands['greet-doll']({state:s,ui:{t:k=>k},answer:x=>calls.push('says'),audio:{effect(){}},
+   world:{greet:()=>calls.push('waves'),tellTin:()=>calls.push('looks')}},'lina','doll');return calls};
+ assert.deepEqual(ask(['noor-bear','thread-board']),['looks']);assert.equal(ask(['noor-bear'])[0],'waves');
+ assert.equal(ask(['noor-bear','thread-board'],1)[0],'waves');
+ assert.equal(tinAjar(9,false),AJAR);assert.equal(tinAjar(0,true),AJAR);assert.equal(tinAjar(0,false),0);
+});
+test('the last three: the thanks for the tea is a sum, and none is said when none was given',()=>{
+ for(const l of ['ar','en']){const line=n=>teaThanks(k=>translate(l,k),l,n,false);
+  assert.doesNotMatch(line(12),/\{n\}/);assert.match(line(12),l==='ar'?/١٢ زرّاً/:/12 buttons/)}
+ const {s,app,calls}=serveAtTable();s.activities.completed.tea=99;assert.ok(sim.serveTea(s).wish);
+ for(let i=0;i<13;i++)app.updateWorkUI(.1);assert.deepEqual(calls,[['focusDoll','lina']]);
 });

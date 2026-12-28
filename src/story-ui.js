@@ -1,5 +1,5 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
-import {storyStatus,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
+import {storyStatus,tuneInBloom,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
   physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
@@ -73,7 +73,7 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
  const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
  // The tune has one paper: a second one naming the same thing lifted it over the last bead (2026-12-28).
- const tune=Boolean(prompt&&storyPicks(s).play);
+ const tune=Boolean(prompt&&storyPicks(s).play),picking=tune&&tuneInBloom(s)?'blooms':object?.id;
  const asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
@@ -90,7 +90,7 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
          t(tune?'object-tune':object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':asks?'class="sign-asks" role="status"':''}>${feedback?
-      t(feedback.message):prompt?t('storyPick-'+object.id):asks?storyObjective(s,raw).copy:object.sign?'':
+      t(feedback.message):prompt?t('storyPick-'+picking):asks?storyObjective(s,raw).copy:object.sign?'':
       t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"
       data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
     'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"

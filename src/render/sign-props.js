@@ -22,7 +22,7 @@ export function buildDancer(g){
  for(const d of [-1,1]){line(g,[d*.034,.262,0],[d*.085,.315,.01],.010,0xe9c4ac);
   line(g,[d*.085,.315,.01],[d*.030,.405,.012],.009,0xe9c4ac)}
 }
-// The three stems, drawn the same on the cloth and behind the pins, so one leads to the other.
+// The three stems of the cloth.
 const STEM_X=[-1,0,1];
 function stems(parent,z,half,bottom,top,color){
  for(const x of STEM_X){let from=[0,bottom,z];
@@ -123,13 +123,24 @@ export function buildPaperMarks(g){
 }
 // The bent cylinder on Sami's table: it stands upright, four pins from the top down, each on one of the three stems.
 export const FRAME_AT=[-.98,.83,-.42],PIN_Y=[.47,.36,.25,.14],PIN_X=[-.13,0,.13];
+// Behind the beads each stem stands straight under its own place, so a bead is seen to sit on one (2026-12-28: fanned
+// as on the cloth they met behind the lowest beads, and nobody took them for stems).
+export const STEM_FOOT=.045,STEM_UP=.105;
+function standingStems(parent,z,half,top,color){
+ for(const x of STEM_X){line(parent,[0,STEM_FOOT,z],[x*half,STEM_UP,z],.011,color);
+  line(parent,[x*half,STEM_UP,z],[x*half,top,z],.011,color);
+  if(x)ball(parent,x*half,STEM_UP,z,.011,.011,.011,color)}
+}
 export function buildPinFrame(g){
  box(g,0,.02,0,.52,.04,.20,P.wood);for(const x of [-.23,.23])box(g,x,.32,-.02,.035,.60,.05,P.wood);
  box(g,0,.62,-.02,.52,.04,.07,P.wood);
- stems(g,-.030,.13,.06,.555,0x6f8a5c);cylinder(g,0,.32,-.17,.10,.56,P.gold);
+ standingStems(g,-.030,PIN_X[2],.585,0x6f8a5c);cylinder(g,0,.32,-.17,.10,.56,P.gold);
  for(const y of PIN_Y)line(g,[-.21,y,0],[.21,y,0],.007,P.gold);
- const pins=PIN_Y.map(y=>{const pin=new T.Group();pin.position.set(0,y,.012);g.add(pin);
-  ball(pin,0,0,0,.040,.040,.036,0x9c3f50);ball(pin,-.010,.012,.030,.010,.008,.006,0xf0c4c8);return pin});
+ // A red bead until Noor's string was read; then the flower that hangs in the same place on it.
+ const pins=PIN_Y.map((y,i)=>{const pin=new T.Group();pin.position.set(0,y,.012);g.add(pin);
+  const bead=new T.Group(),bloom=new T.Group();bead.name='bead';bloom.name='bloom';pin.add(bead,bloom);
+  ball(bead,0,0,0,.040,.040,.036,0x9c3f50);ball(bead,-.010,.012,.030,.010,.008,.006,0xf0c4c8);
+  flower(bloom,TUNE_ORDER[i],0,0,.012,.115);return pin});
  return pins;
 }
 export const CUPS_Y=.765,CUPS_Z=.30,CUP_X=[-.95,-.74,-.53,-.32,-.11];

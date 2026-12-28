@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.5 · 2026-12-27 · changes need the owner
+Locked: v1.8 · 2026-12-28 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -77,11 +77,16 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
   dolls' own skin `0xf0cdb3` (`DOLL_SKIN`), hair and dress colours, a marked cup each (Sami in his
   overalls), a fourth chair with no one. It replaced a blank face with two dots.
 - **The pin frame** on Sami's table (only while the tune is asked): walnut frame, brass rods, four red beads `0x9c3f50`,
-  the cloth's three stems behind them. **Five marked cups** on the tea table, **two paper marks** on the doorstep, marks
+  three stems standing behind them, one under each place a bead can sit. Once Noor's string has been read the beads are its
+  four flowers, in its order (2026-12-28).
+<!-- check: src/render/sign-props.js :: export const STEM_FOOT=.045,STEM_UP=.105; -->
+  **Five marked cups** on the tea table, **two paper marks** on the doorstep, marks
   `0x7a3b52`. **The brass key** between the sofa cushions. **The dancer** stands on top of the cabinet, in rose.
 - **The beads play** (2026-12-28): the button plays the player's own tune; each bead comes forward on its note, from the top down, and only
   after the last note is the tune judged.
 <!-- check: src/render/story-props.js :: export const STRUM=Object.freeze({gap:.42,seconds:.34,reach:.055}); -->
+- **The tin tells** (2026-12-28): Lina asked who took the thread, its lid knocks and stays a little open.
+<!-- check: src/render/story-props.js :: export const AJAR=.34; -->
 - No red spool anywhere but in the tin: a second one was a second answer (blind reader, 2026-12-22).
 <!-- check: src/render/sign-props.js :: export const FLOWERS={mint:{color:0x4f8f6d,petals:3,long:.42,wide:.24},rose:{color:0xc4708a,petals:5,long:.32,wide:.20}, -->
 <!-- check: src/render/thread-props.js :: export const THREAD_COLORS={red:0xa8383a,blue:0x7fa3c8,ochre:0xe3bd6a}; -->
@@ -195,6 +200,8 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.8 · 2026-12-28: the pin frame wears the string's flowers, its stems stand straight (§3); the lid of the mint tin lifts
+  `AJAR` when Lina is asked (§3).
 - v1.7 · 2026-12-28: the same word; the bear lies on its bed, tucked in (§3), the beads play the tune (§3), one gold
   ring on a cup (§5b).
 - v1.6 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a short, a good and a full cup look different (§5b).

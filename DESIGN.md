@@ -32,6 +32,10 @@ Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, wa
 
 ## The first five minutes, 2026-12-28
 Twenty rounds of a stranger's play and a repair (`studio/design/2026-12-28-first-five-rounds.md`). What the player sees now:
+- At Sami's machine the four beads are red until Noor's string has been read, then they are its flowers, each on a stem that stands
+  behind it. The stems' answer stays on the cloth: two clues, combined by the player.
+- Asked who took the thread, Lina says nothing and looks round at her tin; its lid stands a little open.
+- The title line and the thanks for the tea are facts of this house: the empty fourth chair, and the sum she gave.
 - **Tea:** cups seen from nearer on a phone, one gold ring on each, a short, a good and a full cup told apart by eye, each pour answered. The tray goes to Lina and she is seen drinking.
 - **A question at a time:** the first question shows Noor's bear; a sign asks the next question where the player stands; the folded paper follows it, and goes to a place when it names one.
 - **The bear:** its seam is seen from near, ends by itself, the mended bear is looked at, then sleeps on Noor's bed, tucked in. Its paper offers the music cabinet by name.

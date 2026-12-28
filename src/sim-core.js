@@ -112,6 +112,10 @@ export function helpShows(s){
 export const opening=s=>{const {chapter,index,step}=storyStatus(s);
  return chapter&&s.cares&&index===0&&step===0&&!s.story.help&&!s.story.seen?.length?'noor':null};
 export const seekingThread=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===0&&step===0};
+// Both signs read: the next to ask is the one whose leaf it is.
+export const askingWho=s=>seekingThread(s)&&storySigns(s).every(k=>s.story.seen?.includes(k));
+// What Noor's string gave is kept on the cylinder: its beads are her flowers from then on.
+export const tuneInBloom=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-string'));
 export const seekingTune=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===2};
 // The thing that is not the one sought but looks like it, and says so.
 export const answersNow=s=>seekingTune(s)?'embroidery-hoop':null;

@@ -1,5 +1,16 @@
 # TODO
 
+## What was left of the first five minutes — 2026-12-28
+The owner's words: "Do what u recommend /better", to four questions and the hardest spots.
+- 5w2h. What: the tune at Sami's machine, Lina's answer, two lines. Why: strangers wanted to stop or were told nothing. Who: the same kind of strangers check it. Where: Arabic at 393 by 852, then four sizes, two languages. How: words that match the picture. How much: no new event, no new system.
+- IDEAL. Identify: the card spoke of flowers over four red beads. Define: does a stranger who read the string know what to do at the machine. Explore: flowers on the beads, or both clues pinned beside it (that gives the answer away, G3). Act: flowers only. Look back: strangers, below.
+- /better: a pro cuts before adding; raw material: the presses at the tune, at Lina and at the tea; method: one cause, one test, one look; shown right by: strangers who were told nothing.
+- Devil's advocate: "flowers on the machine do half the puzzle." They keep what the player already read; which stem each stands on is still only on the cloth.
+- [x] The beads become the string's flowers once it was read; the card says beads or flowers, whichever is there; the stems behind them stand straight.
+- [x] Lina, asked while «من أخذه؟» is open, looks at her tin and its lid lifts. No word was added to the story.
+- [x] The title line and the thanks for the tea: facts of this house in place of two lines called cheesy.
+- [ ] Blind strangers on this build.
+
 ## The first five minutes, twenty rounds (21 to 40 of forty) — 2026-12-28
 The owner's words: "for al ejar and bait al dumya, Start a studio playtest with a fresh save like a brand new player, play the first 5 mins, list every moment i would wait, get lost or nor know what to do with a time and a fix /better. Then fix them based on what u recommend. Iterate 40 times". Twenty rounds went to the other house, twenty are this one's.
 Each round: a blind stranger, a new save, five minutes, a list checked against the log and the pictures, the heaviest cause repaired with a test, a look, a commit. Three strangers before and the same three characters after.

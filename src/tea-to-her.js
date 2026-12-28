@@ -2,16 +2,21 @@
 // whole house is seen again (blind play, 2026-12-28: four of four never saw anyone drink it). A tea poured for practice
 // stays at the table, to pour again.
 import * as sim from './simulation.js';
+import {buttonsWord,number} from './locale-data.js';
 
 export const TRAY_SECONDS=1.1;
+// The picture shows her drinking; the line says only what it cannot: what she gave, and once what that is for.
+export const teaThanks=(t,locale,earned,first)=>t(first?'teaSuccessFirst':'teaSuccess')
+ .replace('{n}',number(locale,earned)+' '+buttonsWord(locale,earned));
 export function createTeaToHer(app){
  let servedFor=0,watched=null;
  function carry(dt){
   const {phase,result}=sim.teaStatus(app.state)??{},wish=phase==='served'&&result?.wish;
   servedFor=wish?servedFor+dt:0;if(!wish||servedFor<TRAY_SECONDS)return;
+  const earned=(result.reward??0)+(result.bonus??0),first=app.state.cares===1;
   servedFor=0;app.leaveWork('tea');
   if(app.world?.focusDoll?.(wish)){app.host.dataset.focusDoll=watched=wish;app.host.dataset.focusRoom=''}
-  app.roomViews.update();app.answer(app.ui.t('teaSuccess'));
+  app.roomViews.update();if(earned)app.answer(teaThanks(app.ui.t,app.state.settings.locale,earned,first));
  }
  // Unless the player has already gone somewhere.
  function backToTheHouse(){

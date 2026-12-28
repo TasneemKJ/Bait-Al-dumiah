@@ -131,7 +131,11 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    // Sami's hoop has three stems too: told of an embroidered cloth, a player stood before it and got nothing.
    if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id)||sim.answersNow(app.state)===id)
     app.answer(app.ui.t('seek-'+id));return;},
-'greet-doll':(app,value,origin)=>{app.world?.greet?.(value);app.audio.effect('mobile');
+'greet-doll':(app,value,origin)=>{
+   // Asked who took the thread, Lina does not wave: she looks round at her tin, and its lid is not quite shut.
+   if(origin==='doll'&&value==='lina'&&sim.askingWho(app.state)){
+    app.world?.tellTin?.();app.audio.effect('mint-tin');app.ui.setSelected?.(value);return}
+   app.world?.greet?.(value);app.audio.effect('mobile');
    app.ui.setSelected?.(value);
    // Touched herself, she says what she would like; when she has had it, the wave is enough.
    if(origin==='doll'&&!sim.wishGranted(app.state,value))

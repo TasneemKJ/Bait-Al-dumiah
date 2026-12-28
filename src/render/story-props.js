@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {ROOMS} from '../content.js';
-import {storyStatus,storyPicks} from '../simulation.js';
+import {storyStatus,storyPicks,tuneInBloom} from '../simulation.js';
 import {palette as P,box,cylinder,ring,line,mat,glaze,cup,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {mintLeaf,buildBoard,buildTinSpools,buildSeam,
@@ -173,10 +173,18 @@ function buildSigns(root){
  put('story-flower-cloth','parlor',[1.28,2.00,-1.43],buildFlowerCloth);
  put('story-flower-string','bedroom',[-1.84,1.34,-1.44],buildFlowerString);
  const frame=anchor(root,'story-pin-frame','studio',FRAME_AT),pins=buildPinFrame(frame);
- for(const pin of pins){pin.userData.noBatch=true;finish(pin)}finish(frame);
+ for(const o of pins.flatMap(p=>[p,...p.children]))o.userData.noBatch=true;
+ pins.flatMap(p=>[...p.children]).forEach(finish);finish(frame);
  return {frame,pins,key:put('story-sofa-key','parlor',KEY_AT,buildSofaKey).g,
   cups:put('story-five-cups','kitchen',[0,CUPS_Y,CUPS_Z],buildCups).g,
   marks:put('story-paper-marks','parlor',[.2,.16,2.02],buildPaperMarks).g};
+}
+// Lina was asked who took the thread: the lid of her tin knocks twice and stays a little open.
+export const AJAR=.34;
+export const tinAjar=(t,still)=>still||t>1.2?AJAR:AJAR*Math.min(1,t/.5)+Math.sin(t*Math.PI*5)*.10*(1-t/1.2);
+function lidStands(open,story,now,stirred,still){
+ if(open)return -2.1;
+ return stirred!==null&&story.index===0&&story.step===0?-tinAjar(now-stirred,still):0;
 }
 // As the tune plays, each bead comes forward on its own note, from the top down.
 export const STRUM=Object.freeze({gap:.42,seconds:.34,reach:.055});
@@ -185,7 +193,9 @@ function updateSigns({frame,pins,key,cups,marks},state,story,looking,still,strum
  const open=storyPicks(state)?.key;
  frame.visible=open==='prop:sewing-machine'&&looking===open;key.visible=open==='prop:parlor-sofa';
  cups.visible=open==='prop:tea-set'&&looking===open;marks.visible=story.index===2;
- pins.forEach((pin,i)=>{const to=PIN_X[state.story.pins[i]],by=still||!frame.visible?1:.28;
+ const bloom=tuneInBloom(state);
+ pins.forEach((pin,i)=>{pin.children[0].visible=!bloom;pin.children[1].visible=bloom;
+  const to=PIN_X[state.story.pins[i]],by=still||!frame.visible?1:.28;
   pin.position.x+=(to-pin.position.x)*by;const out=still?0:strumAt(strum,i);
   pin.position.z=.012+out;pin.scale.setScalar(1+out*4)});
 }
@@ -195,17 +205,16 @@ export function createStoryProps(parent){
  const staticParts=landmark=>{finish(landmark);root.updateWorldMatrix(true,true);
  for(const mesh of [...landmark.children])staticArt.attach(mesh)};
  const {tinLid,tinSpools}=buildTin(root,staticParts),{leaf,back}=buildBoard(anchor(root,...BOARD_AT),group,finish,
-   staticParts),{door,mechanism,dancer}=buildCabinet(root,
-   staticParts),{blooms}=buildJasmine(root,staticParts);
+   staticParts),{door,mechanism,dancer}=buildCabinet(root,staticParts),{blooms}=buildJasmine(root,staticParts);
  const {water,ripple}=buildBasin(root,staticParts),{bear,torn,earned}=buildBear(root,staticParts);
  const {tea,guest,glow,shade}=buildDoorstep(root,staticParts);
- finish(staticArt);const signs=buildSigns(root);
+ finish(staticArt);const signs=buildSigns(root),bearRoom=ROOMS.find(r=>r.id==='bedroom');
  const all=[tinLid,tinSpools,leaf,back,torn,earned,door,mechanism,dancer,blooms,bear,tea,guest];
- all.forEach(g=>g.userData.noBatch=true);
+ all.forEach(g=>g.userData.noBatch=true);let visualTime=null,strummed=-9,stirred=null;
  let snapshot={tinOpen:false,cabinetOpen:false,bearVisible:false,musicRepaired:false,
    jasmineBloomed:false,guestVisible:false};
- let visualTime=null,strummed=-9;const bearRoom=ROOMS.find(r=>r.id==='bedroom');
- return {root,cupsOut:()=>signs.cups.visible,strum(){strummed=visualTime??-9},update(state,nightMix=0,looking=null){
+ return {root,cupsOut:()=>signs.cups.visible,strum(){strummed=visualTime??-9},tinStirs(){stirred=visualTime??0},
+  update(state,nightMix=0,looking=null){
   const story=storyStatus(state),still=state.settings.reducedMotion,strum=(visualTime??0)-strummed;
   updateSigns(signs,state,story,looking,still,strum);
   // Initialize from the save even when the first frame is paused. Reduced
@@ -241,7 +250,8 @@ export function createStoryProps(parent){
   water.material.opacity=.78+.04*mix;glow.material.opacity=.16+.19*mix;shade.material.emissiveIntensity=.38+.65*mix;
   // Story input leaves a physical response as well as the lasting earned pose.
   const response=active?Math.sin(phase/2.2*Math.PI)*.04:0;
-  tinLid.rotation.x=(snapshot.tinOpen?-2.1:0)-(state.story?.lastAction==='prop:mint-tin'?response:0);
+  tinLid.rotation.x=lidStands(snapshot.tinOpen,story,visualTime,stirred,still)-
+   (state.story?.lastAction==='prop:mint-tin'?response:0);
   blooms.rotation.z=state.story?.lastAction==='prop:jasmine-window'?response:0;
   const bearCue=state.story?.lastAction==='prop:moon-bed'?response:0;
   bear.rotation.x=first?0:BEAR_LIES;bear.rotation.z=bearCue;const lies=first?BEAR_TORN:BEAR_HOME;

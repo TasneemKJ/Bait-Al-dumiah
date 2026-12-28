@@ -229,5 +229,27 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 3000
+ },
+ "tune-blooms": {
+  "is": "The tune at Sami's machine after Noor's string was read: the beads are its four flowers",
+  "query": "",
+  "from": "story2-tune",
+  "lang": "bait-al-dumiah.v1:settings.locale",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);window.__k=window.__k||0;if(window.__k===0&&tap(/· (خيط أزهار نور|Noor.s string of flowers)/)){window.__k=1}else if(window.__k===1&&tap(/· (ماكينة خياطة سامي|Sami.s sewing machine)/)){window.__k=2;window.__passed=1}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 9000
+ },
+ "who-took-it": {
+  "is": "Both signs seen, the kitchen in view, «who took it?» open: touch Lina and she looks at her tin",
+  "query": "",
+  "from": "first-question",
+  "lang": "bait-al-dumiah.v1:settings.locale",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);window.__k=window.__k||0;if(window.__k===0&&tap(/· (دبّ نور|Noor.s bear)/)){window.__k=1}else if(window.__k===1&&tap(/· (لوح خيوط سامي|Sami.s thread board)/)){window.__k=2}else if(window.__k===2&&tap(/^(مطبخ الشاي|The tea kitchen)$/)){window.__k=3;window.__passed=1}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 4000
  }
 }

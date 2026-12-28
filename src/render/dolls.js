@@ -59,6 +59,16 @@ function stepLegs(v,walks,beat){
   leg.position.y=HIP+Math.max(0,phase)*.022*strength});
 }
 const WALK=.5; // how fast a doll makes room for another, in house units a second
+// What a resident was asked to do since the last frame: look aside at something, or wave.
+function answerCalls(dolls,t,motion){
+ for(const v of dolls){
+  if(v.glanceNow){v.glance={side:v.glanceNow,from:t};v.glanceNow=0;v.greetedAt=-Infinity}
+  if(v.greetNow){v.greetNow=false;v.greetedAt=motion?t:-Infinity}
+ }
+}
+const callsTo=dolls=>({glance(id,side){const v=dolls.find(x=>x.id===id);if(v)v.glanceNow=side},
+ greet(id){const v=dolls.find(x=>x.id===id);if(v)v.greetNow=true},
+ greetAll(times){dolls.forEach((v,i)=>{if(Number.isFinite(times[i]))v.greetedAt=times[i]})}});
 export function createDolls(parent){
  const dolls=DOLLS.map((def,i)=>{const v=makeDoll(def);parent.add(v.root);
  const r=ROOMS.find(x=>x.id===def.room);v.root.position.set(r.x+.85,r.y+.12,.88);v.breathAt=i*2.2;return v});
@@ -69,13 +79,12 @@ export function createDolls(parent){
   setLookedAt(value){lookedAt=value},
   setVisit(value){visit=value?{id:value.id,room:value.room}:null},
   ...playerHand(dolls,id=>{if(paused)return false;if(visit?.id===id)visit=null;return true}),
-  greet(id){const v=dolls.find(x=>x.id===id);if(v)v.greetNow=true},greetAll(times){dolls.forEach((v,
-   i)=>{if(Number.isFinite(times[i]))v.greetedAt=times[i]})},update(state,dt,selected,viewerYaw=0,viewerPitch=0){
+  ...callsTo(dolls),update(state,dt,selected,viewerYaw=0,viewerPitch=0){
   dolls.forEach(v=>{v.halo.visible=selected===v.id&&!v.carry});paused=state.paused;if(paused)return;
   const motion=!state.settings.reducedMotion&&!state.paused,t=state.elapsed;
   if(previousSelection!==null&&previousSelection!==selected){const doll=dolls.find(v=>v.id===selected);
   if(doll)doll.greetedAt=motion?t:-Infinity}previousSelection=selected;
-  for(const v of dolls)if(v.greetNow){v.greetNow=false;v.greetedAt=motion?t:-Infinity}
+  answerCalls(dolls,t,motion);
   dolls.forEach((v,i)=>{
    const d=state.dolls.find(x=>x.id===v.id),at=shownRoom(state,d),r=ROOMS.find(x=>x.id===at),
      mates=state.dolls.filter(x=>shownRoom(state,x)===at),order=mates.indexOf(d);
