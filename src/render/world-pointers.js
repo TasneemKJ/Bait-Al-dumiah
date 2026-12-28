@@ -29,6 +29,14 @@ export function roomUnder(ray,house){
  if(!ray.ray.intersectPlane(facade,crossing))return null;house.root.worldToLocal(crossing);
  return ROOMS.find(r=>Math.abs(crossing.x-r.x)<2.3&&crossing.y>=r.y&&crossing.y<r.y+3.2)?.id??null;
 }
+// In a room, a touch on the veiled room beside it goes there. It used to open things through the veil, or make the
+// doll here wave, and four strangers went out to the whole house for every room (blind play, 2026-12-28).
+// A thing in the hand is still given to whoever is touched, and a close look keeps the touch.
+export function nextDoor({focused,looking,holding,under,hitRoom}){
+ return focused&&!looking&&under&&under!==focused&&hitRoom!==focused&&!(holding&&hitRoom)?{roomTap:under}:null;
+}
+const standsIn=(o,house)=>{o.getWorldPosition(at);house.root.worldToLocal(at);
+ return ROOMS.find(r=>Math.abs(at.x-r.x)<2.4&&at.y>=r.y-.1&&at.y<r.y+3.1)?.id??null};
 // Touch and pointer input on the canvas: taps pick residents, objects, the ghost or a placement slot.
 // The music box key's two gestures (src/render/music-boxes.js): a drag that carries the key to another room, and
 // a circle of the finger round a box that winds it. Both hold the camera still while the finger is down.
@@ -123,6 +131,8 @@ export function bindScenePointers(w,{onPick,onError}){
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.
   // Residents and the ghost still answer at once. A touch that hits nothing opens the room under it.
   const whole=!st.focusedRoom&&!st.focusedDoll;
+  const beside=nextDoor({focused:st.focusedRoom,looking:st.lean,holding:st.holding,under:roomUnder(ray,house),
+   hitRoom:hit&&standsIn(hit,house)});if(beside)return onPick(beside);
   if(hit&&!(whole&&(hit.userData.object||hit.userData.thing)))onPick(hit.userData);
   else if(whole){const room=roomUnder(ray,house);
    if(room)onPick({roomTap:room});else if(hit)onPick(hit.userData)}

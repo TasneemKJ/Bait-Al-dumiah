@@ -8,7 +8,7 @@ import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/qu
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
-import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
+import {nextDoor} from '../src/render/world-pointers.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -193,4 +193,14 @@ test('round 28: while a thread is looked for, the places that hold thread say wh
  s.mischief.item='spoon';assert.deepEqual(sim.nookTouch(s,'yarn'),{search:'yarn'});s.mischief.item='';
  s.story.step=1;assert.deepEqual(run(s,'touch-thing','yarn-basket'),[],'nobody is asking any more');
  assert.deepEqual(run(s,'turn-key',{doll:'sami',turns:.25}),[translate('ar','musicBoxLocked')]);
+});
+
+// Round 29. The sofa opened under a pale veil; and every room was reached only by way of the whole house.
+test('round 29: from one room a touch on the room beside it goes there',()=>{
+ const from=(o={})=>nextDoor({focused:'bedroom',looking:null,holding:false,under:'parlor',hitRoom:null,...o});
+ assert.deepEqual(from(),{roomTap:'parlor'});assert.deepEqual(from({hitRoom:'parlor'}),{roomTap:'parlor'},'not the sofa through the veil');
+ assert.equal(from({under:'bedroom'}),null);assert.equal(from({under:null}),null,'the garden is no room');
+ assert.equal(from({hitRoom:'bedroom'}),null,'a thing of this room that stands before the next is still this room\'s');
+ assert.equal(from({looking:'prop:moon-bed'}),null);assert.equal(from({holding:true,hitRoom:'parlor'}),null,'a thing in the hand is given');
+ assert.equal(from({focused:null}),null);
 });

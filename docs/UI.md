@@ -63,7 +63,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   the others' care happens where they stand. After that she waves.
 - What is in the hand is given by one touch on the doll whose work it is, or on the place. A finger may land 60 px away.
 <!-- check: src/render/world-pointers.js :: export const HAND_SLOP=60; -->
-- From the whole house a touch opens the room it lands in.
+- From the whole house a touch opens the room it lands in. So does a touch on the veiled room beside the one in view (2026-12-28):
+  no way round by the whole house. A thing in the hand is still given to whoever is touched.
+<!-- check: src/render/world-pointers.js :: export function nextDoor({focused,looking,holding,under,hitRoom}){ -->
 - While the first story looks for a thread, the two places that hold thread say what is in them; a music box says it is locked by day
   (2026-12-28). With nothing missing, a hiding place that is itself a small thing answers as that thing.
 <!-- check: src/cmd-house.js :: const THREAD_PLACES=['yarn-basket','thread-jars']; -->
@@ -197,7 +199,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
 - v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
-  a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b).
+  a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b),
+  the places that hold thread answer and a touch goes to the room beside (§2c).
 - v1.8 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.
