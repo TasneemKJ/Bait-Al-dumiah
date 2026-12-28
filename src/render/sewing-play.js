@@ -127,6 +127,14 @@ function updateSewingFeedback(stitch,state,guideBead,spoolBody,feedback,threadMa
    finishLinen.emissiveIntensity=done?(state.settings.reducedMotion?.18:.12+.10*Math.sin(state.elapsed*3.5)):0;}
 }
 
+// The brass bead the words speak of: on a phone it was a speck of three points, brass on tan, and a tailor could not
+// find it (blind play, 2026-12-28). It is a real bead now, on a dark seat.
+export const BEAD=.026;
+function buildGuideBead(root,brass,dark){
+ const bead=mesh(root,new T.SphereGeometry(BEAD,16,10),brass.clone(),[0,.021,0],'stitch-next-guide-point');
+ const seat=mesh(bead,new T.CylinderGeometry(BEAD*1.55,BEAD*1.55,.004,24),dark,[0,-.012,0],'stitch-bead-seat');
+ seat.castShadow=false;return bead;
+}
 // The bead marks the next point the needle should reach, until the pattern is complete.
 function placeGuideBead(bead,point,complete,scale){
  bead.visible=Boolean(point)&&!complete;
@@ -205,7 +213,7 @@ export function createSewingPlay(parent){
    'stitch-bear-mending-patch');mendPatch.rotation.x=-Math.PI/2;mendPatch.scale.set(1.45,.70,1);
  const guide=mesh(root,emptyGeometry(),guideMaterial,[0,0,0],'stitch-contour-guide');
  const trail=mesh(root,emptyGeometry(),threadMaterial,[0,0,0],'stitch-accepted-thread');
- const guideBead=mesh(root,new T.SphereGeometry(.014,10,6),brass.clone(),[0,.021,0],'stitch-next-guide-point');
+ const guideBead=buildGuideBead(root,brass,guideMaterial);
  const feedback={section:null,at:-Infinity};
  const {needle,grip,tipAnchor,cueObj}=buildNeedle(root,table,{brass});
  const spoolBody=buildSpool(root,table),pulled=buildPulledThread(root);

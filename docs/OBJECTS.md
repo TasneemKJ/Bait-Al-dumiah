@@ -133,6 +133,9 @@ lay on the locked cabinet while the story asked for the cabinet's lost key. The 
 - **The mended bear on the board** (2026-12-28): when Noor's bear is sewn, the bear itself sits on the hoop, its red seam closed, in place
   of the patch and the thread: the same model as on her bed (`buildMendedBear`), leaning back to the eye above it.
 <!-- check: src/render/sewing-play.js :: export const BEAR_ON_BOARD=Object.freeze({scale:1.75,z:.10,lean:-.42}); -->
+- **The seam's brass bead** (2026-12-28): the bead the words speak of is `BEAD` wide on a dark plum seat, at the end of the line being
+  sewn. It was a speck of three points on a phone.
+<!-- check: src/render/sewing-play.js :: export const BEAD=.026; -->
 - **The sewing needle** (redrawn 2026-12-22): a turned walnut handle `0x7d4a35` with a brass collar on a steel needle. It was a
   gold ball. The finger's target round it is the old wide sphere, unseen.
 <!-- check: src/render/sewing-play.js ::   [0,table.gripHeight,0],'stitch-needle-handle');handle.castShadow=true; -->

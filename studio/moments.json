@@ -207,5 +207,15 @@
   "until": "window.__passed",
   "max": 60,
   "settle": 1500
+ },
+ "half-seam": {
+  "is": "Half the bear's seam: the thread stops at a corner and the brass bead shows where the line goes",
+  "query": "?debug=1",
+  "from": "half-seam",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(!document.querySelector('.stitch-playfield:not([hidden])')){tap(/· (ماكينة خياطة سامي|Sami's sewing machine)/);const a=document.querySelector('[data-scene-action=\"activate\"]');if(a)a.click()}else window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 3000
  }
 }

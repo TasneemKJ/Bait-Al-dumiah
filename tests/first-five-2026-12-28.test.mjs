@@ -8,7 +8,7 @@ import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/qu
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
-import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
+import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -229,4 +229,15 @@ test('round 31: first where to go, then the riddle, and a wrong tune says its fl
   assert.match(card().folded,/سامي|Sami/);
  }
  const old=sim.createState();old.story.chapter=1;old.story.step=2;old.story.pins=[0,0,0,0];assert.equal(sim.placeFirst(old),null);
+});
+
+// Round 32. The second half of the seam took four drags: the bead was a speck, and the reason went as the finger lifted.
+test('round 32: the bead is a bead one can see, and a needle that left the line says so with the way back',t=>{
+ textureCanvas(t);const s=sim.createState();s.cares=1;s.story.step=1;s.story.pick='red';sim.interactStory(s,'prop:sewing-machine');
+ const play=createSewingPlay(new T.Group());play.update(s);const bead=play.root.getObjectByName('stitch-next-guide-point');
+ bead.geometry.computeBoundingSphere();assert.ok(bead.geometry.boundingSphere.radius>=.025);assert.ok(bead.getObjectByName('stitch-bead-seat'));
+ const said=[],app={state:s,stitchUI:{respond:m=>said.push(m)},save(){},ui:{tick(){}}};
+ const a=s.activities.active;a.section=1;a.distance=.2;a.passFrom={section:1,distance:.2};a.pressed=true;a.loose=true;
+ activitiesCommands['stitch-release'](app,{stroke:{dx:-.3,dy:.4}});assert.deepEqual(said,['stitchLeftLine']);
+ for(const l of ['ar','en'])assert.match(translate(l,'stitchLeftLine'),/خرزة|bead/);
 });

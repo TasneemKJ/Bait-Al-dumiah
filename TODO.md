@@ -18,6 +18,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 29: a touch on the room beside the one in view opened its things under a pale veil or made the wrong doll wave, so every room was reached by way of the whole house. Now it goes there.
 - [x] Round 30: three messages came at once as the music cabinet opened, and «nothing is urgent» stood over an open riddle. The house's news now waits while the story turns or a thing is carried; the calm line is told only when no question is open.
 - [x] Round 31: the bent cylinder's card gave an order, a riddle and two questions at once, and folded it forgot the place; three of four strangers wanted to stop there. Now the card says where to take it and shows the machine; the riddle comes once the machine was seen, and a wrong tune says its flowers hang in the house.
+- [x] Round 32: the second half of the seam took a tailor four drags: the brass bead was a speck, and the reason went as the finger lifted. The bead can be seen now, on a dark seat, and a needle that left the line says so with the way back.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.
