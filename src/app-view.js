@@ -1,10 +1,11 @@
 // Keeps the DOM shell, the physical ritual surfaces and the pause state in step with the game state.
 import * as sim from './simulation.js';
 import {ACTIVITY_ROOM} from './content.js';
+import {createTeaToHer} from './tea-to-her.js';
 
 export function installView(app){
  const {session,audio,canvas,host}=app;
- const physicalActivity=()=>sim.physicalActivity(app.state);
+ const physicalActivity=()=>sim.physicalActivity(app.state),toHer=createTeaToHer(app);
  function cancelWorkInput(){app.teaUI?.cancel();app.stitchUI?.cancel();app.chimeUI?.cancel()}
  // Inactive adapters restore their canvas attributes before the active owner
  // updates them. A rapid tea/sewing transition must keep the correct shortcuts.
@@ -12,6 +13,7 @@ export function installView(app){
   const active=physicalActivity(),adapters={tea:app.teaUI,stitch:app.stitchUI,lullaby:app.chimeUI};
   for(const [id,adapter] of Object.entries(adapters))if(id!==active)adapter?.update(0);
   if(active)adapters[active]?.update(dt);
+  toHer.tick(active,dt);
   const chime=sim.chimeStatus(app.state);
   if(chime?.tone&&chime.tone!==app.lastChimeTone)audio.chime(chime.sounding);
   app.lastChimeTone=chime?.tone??null;

@@ -3,7 +3,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey} from '../src/tea-ui.js';
-import {TEA_TABLE} from '../src/content.js';import {textureCanvas} from './helpers/render-node.mjs';
+import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
  return {s,cups:s.activities.active.cups,v,get:(i,n)=>v.root.getObjectByName('tea-cup-'+i).getObjectByName(n)}}
@@ -42,4 +42,37 @@ test('round 21: the strip is written again when the finger lifts, not only when 
  const s=sim.createState();sim.beginActivity(s,'tea');s.activities.active.cups[0].fill=.3;
  const key=()=>teaViewKey(s,sim.teaStatus(s),'pointer',null);
  s.activities.active.pressed=true;const held=key();s.activities.active.pressed=false;assert.notEqual(key(),held);
+});
+
+// Round 22. Four of four served the tea and saw nobody drink it; the next question stood on the picture at once.
+function serveAtTable(day=1){
+ const s=sim.createState();s.day=day;sim.beginActivity(s,'tea');for(const c of s.activities.active.cups){c.fill=c.target;s.activities.active.poured+=c.fill}
+ const calls=[],ok=n=>(...a)=>{calls.push([n,...a]);return true};
+ const quiet={update(){},cancel(){},clear(){},respond(){}};
+ const app={state:s,session:{entered:true},audio:{effect(){},setPaused(){}},canvas:{focus(){}},host:{dataset:{},querySelector:()=>null},
+  world:{setTeaActive(){},setStitchActive(){},setChimeActive(){},setEnabled(){},focusDoll:ok('focusDoll')},roomViews:{update(){}},
+  objectControls:{update(){}},storyUI:quiet,teaUI:quiet,ui:{tick(){},t:k=>k},save(){},answer:ok('answer'),dispatch:ok('dispatch')};
+ installView(app);return {s,app,calls}}
+test('round 22: the tea she wished for is seen: the table is left by itself and the view goes to her while she drinks',()=>{
+ const {s,app,calls}=serveAtTable();app.updateWorkUI(.1);assert.ok(sim.serveTea(s).wish);
+ app.updateWorkUI(.5);assert.ok(app.physicalActivity(),'the tray is seen going first');
+ for(let i=0;i<10;i++)app.updateWorkUI(.1);
+ assert.equal(app.physicalActivity(),null);assert.deepEqual(calls,[['focusDoll','lina'],['answer','teaSuccess']]);
+ assert.equal(sim.teaDrunkBy(s),'lina');for(let i=0;i<50;i++)sim.step(s,.1);assert.equal(sim.teaDrunkBy(s),null);
+});
+test('round 22: when her cup is empty the whole house is seen again, unless the player went somewhere',()=>{
+ for(const [went,want] of [['lina',1],['noor',0]]){const {s,app,calls}=serveAtTable();sim.serveTea(s);
+  for(let i=0;i<13;i++)app.updateWorkUI(.1);app.updateWorkUI(.1);assert.ok(!calls.some(c=>c[0]==='dispatch'),'she is still drinking');
+  app.host.dataset.focusDoll=went;for(let i=0;i<50;i++)sim.step(s,.1);for(let i=0;i<5;i++)app.updateWorkUI(.1);
+  assert.equal(calls.filter(c=>c[0]==='dispatch'&&c[1]==='camera').length,want)}
+});
+test('round 22: a tea poured for practice stays at the table, to pour again',()=>{
+ const {s,app,calls}=serveAtTable();s.wishes.push('lina');assert.ok(sim.serveTea(s).ok);
+ for(let i=0;i<40;i++)app.updateWorkUI(.1);assert.equal(app.physicalActivity(),'tea');assert.equal(calls.length,0);
+});
+test('round 22: words that came while something covered them are shown after it, with their whole time',()=>{
+ const q=createQuiet();q.tick(0,{text:'one'});q.touch(20);q.tick(20,{text:'one',busy:true});
+ q.tick(20.2,{text:'two',busy:true});q.tick(24,{text:'two',busy:true});
+ q.away(24.1);assert.equal(q.tick(24.2,{text:'two'}).paper,true,'the touch that closed the close look folded the new line');
+ assert.equal(q.tick(28,{text:'two'}).paper,true);
 });

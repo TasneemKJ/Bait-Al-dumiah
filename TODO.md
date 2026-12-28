@@ -8,6 +8,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - /better: a pro watches one person at a time and repairs before the next; raw material: every press, line and picture; method: RITE; shown right by: strangers who never saw the list.
 - Devil's advocate: "a stranger who is a machine waits differently from a person." So a moment counts only when the log or the picture shows it; the tool's own delays are marked and left out.
 - [x] Round 21: nobody could tell a short cup from a good one or a full one. The gold line of a good cup now lies on its tea, a full cup stands at the rim and runs down its side, and the strip answers each pour (UI §4c, OBJECTS §5b).
+- [x] Round 22: four of four served the tea and saw nobody drink it. Now the tray goes to Lina, she is seen with her cup, then the whole house with the next question. And a line that came behind a close look is no longer folded by the touch that closed it.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

@@ -88,3 +88,6 @@
  .tea-work-detail{display:none}
  .tea-exit{min-height:44px}
 }
+/* The tray is on its way to her, and she drinks before the next question (2026-12-28). */
+.tea-playfield[data-going=true] .tea-work-strip{visibility:hidden}
+#ui[data-sipping=true] .objective{display:none}

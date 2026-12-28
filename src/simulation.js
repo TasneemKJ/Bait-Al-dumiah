@@ -28,7 +28,7 @@ export {controlStitch,finishStitch,finishReadyStitch,releaseStitch,stitchSection
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus,storyPointing,
   askStoryHelp,helpShows,storyPicks,storySigns,lookAtSign} from './sim-core.js';
-export {controlTea,emptyTeaCup,releaseTea,serveTea,teaStatus} from './sim-tea.js';
+export {controlTea,emptyTeaCup,releaseTea,serveTea,teaDrunkBy,teaStatus} from './sim-tea.js';
 export {interactStory,playStoryKeepsake} from './sim-story.js';
 export {SAVE_VERSION,migrate,readSave,restore} from './save-codec.js';
 // The first-launch intro plays once: true the first time a house claims it, false ever after.

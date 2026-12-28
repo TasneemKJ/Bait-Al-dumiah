@@ -48,6 +48,8 @@ export function drinkServedTea(s){
  const a=teaActive(s);if(a?.phase!=='served'||a.mode==='guest')return;
  const d=s.dolls.find(x=>x.id===activityDef('tea').resident);d.action='tea';d.actionUntil=s.elapsed+4;
 }
+// Who is drinking the tea just poured for her: the next question waits for her.
+export const teaDrunkBy=s=>s.dolls.find(d=>d.action==='tea'&&d.actionUntil>s.elapsed)?.id??null;
 export function emptyTeaCup(s,id){
  const blocked=teaCommand(s);if(blocked)return blocked;
  const a=teaActive(s),cup=Number.isInteger(id)?a.cups.find(c=>c.id===id):null;

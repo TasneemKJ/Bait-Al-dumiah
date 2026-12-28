@@ -6,7 +6,7 @@ export const COUNTERS=5,ASKED=1.5;
 export const readSeconds=text=>Math.min(PAPER.max,PAPER.min+(text?.length??0)*.05);
 export function createQuiet(){
  let copy=null,open=true,byHand=false,openedAt=0,touchedAt=0,reminded=null,seen=null;
- let countersUntil=-Infinity,last=0,held=false,opening=false,askedAt=-Infinity;
+ let countersUntil=-Infinity,last=0,held=false,opening=false,askedAt=-Infinity,behind=null;
  const show=(now,hand)=>{open=true;byHand=hand;openedAt=now};
  return {
   touch(now){touchedAt=askedAt=now},
@@ -22,7 +22,10 @@ export function createQuiet(){
    if(busy)openedAt+=Math.max(0,now-last);last=now;held=first||busy;opening=first;
    // Words the player asked for stay until they turn to the house: a help folded itself under the finger that was
    // about to press «show me the place» (two of three players, 2026-12-24).
-   if(text!==copy){copy=text;show(now,now-askedAt<ASKED);reminded=null}
+   // Words that came while a close look or a table covered them are shown when it is gone: the touch that closed the
+   // look folded a line nobody had seen (blind play, 2026-12-28).
+   if(text!==copy){copy=text;show(now,now-askedAt<ASKED);reminded=null;behind=busy?{hand:byHand}:null}
+   else if(behind&&!busy){show(now,behind.hand);behind=null}
    else if(open&&!byHand&&!first&&!busy&&now-openedAt>readSeconds(copy))open=false;
    if(!open&&!busy&&reminded!==copy&&now-touchedAt>PAPER.idle){reminded=copy;show(now,false)}
    if(counters!==seen){if(seen!==null)countersUntil=now+COUNTERS;seen=counters}

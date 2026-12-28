@@ -1,5 +1,5 @@
 import {nextStep} from './objective-ui.js';
-import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity} from './simulation.js';
+import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity,teaDrunkBy} from './simulation.js';
 import {houseWaits} from './sim-queries.js';
 import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
@@ -81,9 +81,11 @@ export function createPaper(host,getState,{setClue,busy}){
  const touched=e=>{if(e.target?.closest?.('.objective,dialog'))quiet.touch(clock());else quiet.away(clock())};
  doc?.addEventListener?.('pointerdown',touched,true);
  return {speaking:()=>quiet.speaking(),hush:()=>quiet.hush(),turn(open){quiet.set(clock(),open);setClue(open)},
-  tick(){const s=getState(),view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
+  tick(){const s=getState(),sip=Boolean(teaDrunkBy(s));
+   host.dataset.sipping=String(sip);
+   const view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
     first:!s.cares,counters:[s.settings.locale,s.buttons,s.day].join('|'),
-    busy:busy()||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
+    busy:busy()||sip||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
    host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)},
   dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }

@@ -125,6 +125,11 @@ the player just did is told at once.
 <!-- check: src/render/tea-table.js :: v.band.material.color.set(c.ready?LINE_READY:LINE); -->
 - When the finger lifts, the strip says how the cups stand: a little short, that one is right, or it ran over. While it pours, the rule stays.
 <!-- check: src/tea-view.js :: const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed; -->
+- **A tea she wished for is seen drunk** (2026-12-28): the tray goes, the view is hers while she drinks, then the whole house comes
+  back with the next question. No choice is offered at the table on the way. A tea for practice stays there, to pour again.
+<!-- check: src/tea-to-her.js :: export const TRAY_SECONDS=1.1; -->
+- Words that come while a close look or a table covers them are shown when it is gone, with their whole time.
+<!-- check: src/quiet-hud.js ::    else if(behind&&!busy){show(now,behind.hand);behind=null} -->
 
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a

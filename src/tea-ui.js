@@ -15,6 +15,8 @@ function markTeaSurface(root,tea,inputMode,holding){
  setAttribute(root,'data-phase',tea.phase);setAttribute(root,'data-mode',tea.mode);
  setAttribute(root,'data-input',inputMode);setAttribute(root,'data-ready',String(tea.ready));
  root.classList.toggle('tea-holding',holding);
+ // A tea she wished for is on its way to her: no choice is offered at the table (app-view.js carries it).
+ setAttribute(root,'data-going',String(Boolean(tea.phase==='served'&&tea.result?.wish)));
 }
 // Input still advances every frame. Rebuild number formatting and visible
 // text only when something a player can read has actually changed.
