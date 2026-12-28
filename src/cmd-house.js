@@ -20,6 +20,11 @@ function offerFifthRoom(app){
  s.hints.fifthOffer=true;app.save();if(app.openStore)app.openStore();else app.ui.open('store');
  return true;
 }
+// A small thing hides «near water» as well as anywhere: while the key is lost, the fountain says it is not there.
+function touchWater(app){
+ app.world?.stirWater?.(app.state.elapsed);app.audio.effect('mint-tin');
+ if(sim.seekingKey(app.state))app.answer(app.ui.t('seek-fountain'));
+}
 const THREAD_PLACES=['yarn-basket','thread-jars'];
 export const houseCommands={
 'select':(app,value,origin)=>{return;},
@@ -119,7 +124,8 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    if(!again||sim.wishGranted(app.state,id))return app.dispatch('greet-doll',id,'doll');
    return app.dispatch('care',{id,action:wish});
   },
-'touch-thing':(app,id)=>{const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
+'touch-thing':(app,id)=>{if(id==='fountain')return touchWater(app);
+   const x=HOUSE_THINGS.find(v=>v.id===id);if(!x)return;
    app.world?.nudgeThing?.(id);app.audio.effect(x.sound);
    // While a thread is looked for, the two places that hold thread say what is in them (blind play, 2026-12-28).
    if(sim.seekingThread(app.state)&&THREAD_PLACES.includes(id))app.answer(app.ui.t('seek-'+id));return;},

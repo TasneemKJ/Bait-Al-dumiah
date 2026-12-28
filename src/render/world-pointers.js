@@ -120,8 +120,10 @@ export function bindScenePointers(w,{onPick,onError}){
    const near=firstHit(ray.intersectObjects(shown,false))??nearestTarget(shown,camera,rect,e.clientX,e.clientY,64);
    const pick=placingPick({focused:st.focusedRoom,room:roomUnder(aim(e),house),near:near?.userData.slot});
    if(pick)onPick(pick);return}
+  const whole=!st.focusedRoom&&!st.focusedDoll;
   const targets=[...residents.targets,...objects.targets,...mischief.targets,
-    ...musicBoxes.targets,...(courtyard?.doorHit?[courtyard.doorHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
+    ...(whole&&!st.music?.open?[]:musicBoxes.targets),
+    ...(courtyard?[courtyard.doorHit,courtyard.fountainHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
   // With a full hand the finger is meant for a doll or a place, so it reaches further and passes over the small things.
   const small=st.holding?[]:things?.targets??[];
   const exact=firstHit(ray.intersectObjects([...targets,...(lanterns?.targets??[])],false))??
@@ -130,7 +132,6 @@ export function bindScenePointers(w,{onPick,onError}){
   // On the whole house a prop is a few pixels wide, so a touch on or near one opens its room first
   // (iOS QA: a near touch snapped to the basin and the room never opened); in the room it selects.
   // Residents and the ghost still answer at once. A touch that hits nothing opens the room under it.
-  const whole=!st.focusedRoom&&!st.focusedDoll;
   const beside=nextDoor({focused:st.focusedRoom,looking:st.lean,holding:st.holding,under:roomUnder(ray,house),
    hitRoom:hit&&standsIn(hit,house)});if(beside)return onPick(beside);
   if(hit&&!(whole&&(hit.userData.object||hit.userData.thing)))onPick(hit.userData);

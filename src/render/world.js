@@ -157,7 +157,7 @@ export function createWorld(canvas,{onPick,onError}){
   setPreview(pose){st.previewPose=pose},picture:(s,use)=>takePicture(w,s,use),stirCurtain:parts.roomEffects.stir,
   ...mischiefApi(parts,canvas,camera,house,objects),
   ...canaryApi(parts.canary,canvas,camera,house),setVisit:parts.residents.setVisit,
-  ...musicApi(parts.musicBoxes,canvas,camera),
+  ...musicApi(parts.musicBoxes,canvas,camera),stirWater:at=>parts.courtyard.stirWater(at),
   render(state,dt,selected){renderFrame(w,state,dt,selected)},
   dispose(){st.disposed=true;portraitCache.dispose();controls.dispose();
   controls.removeEventListener('start',cancelCameraMove);unbindPointers();parts.mirrors.dispose();

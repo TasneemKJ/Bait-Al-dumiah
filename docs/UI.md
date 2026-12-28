@@ -70,7 +70,8 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
   no way round by the whole house. A thing in the hand is still given to whoever is touched.
 <!-- check: src/render/world-pointers.js :: export function nextDoor({focused,looking,holding,under,hitRoom}){ -->
 - While the first story looks for a thread, the two places that hold thread say what is in them; a music box says it is locked by day
-  (2026-12-28). With nothing missing, a hiding place that is itself a small thing answers as that thing.
+  (2026-12-28). While the key is lost the fountain, whose water gives a ring
+  when touched, says it is not there. With nothing missing, a hiding place that is itself a small thing answers as that thing.
 <!-- check: src/cmd-house.js :: const THREAD_PLACES=['yarn-basket','thread-jars']; -->
 - **The app stops talking.** Until the first story is over nothing is said about milestones, bonds, a full house or keys.
   After it they are told without sums: the counter shows a gain. A first cup or cloth is not marked.

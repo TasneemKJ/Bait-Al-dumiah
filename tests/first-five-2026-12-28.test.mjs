@@ -9,7 +9,7 @@ import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeam
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
 import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
-import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
+import {stirred,STIR} from '../src/render/levantine-setting.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -259,4 +259,16 @@ test('round 33: the bear\'s seam is seen near, with the hoop, the lifted grip an
   assert.ok(p.height<=stitchFraming(w,h).height+1e-9);
   if(w<700&&h>w){const l=px(at(-.58*k,0,0))[0],r=px(at(.58*k,0,0))[0];assert.ok(r-l>=w*.38,`${name}: ${Math.round(r-l)} points of seam`)}
  }
+});
+
+// Round 34. The little fountain, touched for the lost key, was told of as a music box.
+test('round 34: the fountain answers as a fountain; by day no music box catches a touch on the whole house',()=>{
+ const s=sim.createState(),said=[],heard=[];let stirs=0;s.cares=1;
+ const app={state:s,world:{stirWater:()=>{stirs++}},audio:{effect:k=>heard.push(k)},ui:{t:k=>k},answer:m=>said.push(m)};
+ houseCommands['touch-thing'](app,'fountain');assert.deepEqual([stirs,heard.length,said],[1,1,[]]);
+ s.story.chapter=1;s.story.step=0;houseCommands['touch-thing'](app,'fountain');assert.deepEqual(said,['seek-fountain']);
+ for(const l of ['ar','en'])assert.notEqual(translate(l,'seek-fountain'),'seek-fountain');
+ assert.equal(stirred(0).opacity>.5,true);assert.ok(stirred(STIR*.9).scale*.191<=.55,'the ring stays in the basin');assert.equal(stirred(STIR),null);
+ const src=readFileSync(new URL('../src/render/world-pointers.js',import.meta.url),'utf8');
+ assert.match(src,/whole&&!st\.music\?\.open\?\[\]:musicBoxes\.targets/);
 });
