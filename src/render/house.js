@@ -193,6 +193,8 @@ function buildRoof(staticRoot){
  line(staticRoot,[0,8.31,-2.08],[0,8.31,2.0],.07,P.gold);layRidge(staticRoot,mat);
 }
 
+// The big pots beside the house: x, y, z and size. No leaf goes through a wall (tests/leaves-outside-2026-12-29).
+export const OUTSIDE_POTS=[[-5.49,.045,-.56,1.48],[5.37,.045,-.65,1.25],[-5.4,.045,.79,.8]];
 export function createHouse(scene){
  const root=new T.Group();root.position.y=.26;scene.add(root);const staticRoot=new T.Group();
  root.add(staticRoot);const lights=[];let originalTeaSet=null,studioChair=null;
@@ -218,7 +220,7 @@ export function createHouse(scene){
  const moon=new T.Mesh(crescentGeometry(.29),mat(P.gold));moon.name='hanging-crescent';
  moon.userData.noBatch=true;moon.position.set(.13,7.42,1.73);moon.rotation.z=-.18;
  moon.castShadow=true;staticRoot.add(moon);
- plant(staticRoot,-5.37,.045,-.56,1.48);plant(staticRoot,5.34,.045,-.65,1.25);plant(staticRoot,-5.4,.045,.79,.8);
+ for(const p of OUTSIDE_POTS)plant(staticRoot,...p);
  // Twelve tiny outside steps make the two-storey miniature legible.
  for(let i=0;i<12;i++)box(staticRoot,5.02,.13+i*.266,1.48-i*.23,.52,.20,.31,0xc5ac94);
  line(staticRoot,[5.29,.55,1.62],[5.29,3.60,-1.18],.023,P.cream);
