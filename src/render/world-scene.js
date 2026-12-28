@@ -60,7 +60,7 @@ export function buildScene(canvas){
  scene.add(key.target);
  key.castShadow=true;key.shadow.mapSize.set(2048,2048);
  Object.assign(key.shadow.camera,{near:14,far:46});
- key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78;
+ key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.92;
   key.shadow.radius=12;key.shadow.focus=KEY_HOUSE;softShadows(key);scene.add(key);
  const fill=new T.DirectionalLight(0xbfbadb,1.8);fill.position.copy(BACK_FROM);scene.add(fill);
  const house=createHouse(scene), residents=createDolls(house.root),ghost=createGhost(house.root);

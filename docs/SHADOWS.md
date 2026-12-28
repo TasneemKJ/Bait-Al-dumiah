@@ -15,9 +15,9 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 
 ## 2. The shadow map: soft directional shadows (every tier but the player's own Low, v3)
 - One caster: the key lamp, up at the front left (LIGHTS.md), map 2048 x 2048 fitted to the house, near 14, far 46;
-  normal bias 0, bias -0.0003, strength 0.78 (`buildScene`, `src/render/world-scene.js`).
+  normal bias 0, bias -0.0003, strength 0.92 (`buildScene`, `src/render/world-scene.js`).
 <!-- check: src/render/world-scene.js ::  key.castShadow=true;key.shadow.mapSize.set(2048,2048); -->
-<!-- check: src/render/world-scene.js ::  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78; -->
+<!-- check: src/render/world-scene.js ::  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.92; -->
 - The edge is crisp where a thing touches and widens by 0.075 each way for every unit the shadow falls, never past 0.34
   (`src/render/soft-shadow.js`, in place of three.js's own soft filter, so every surface has it).
 <!-- check: src/render/soft-shadow.js :: export const SUN=.075 -->
@@ -90,8 +90,9 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
   suggest a presence without drawing a person"). Timing is `nightFrame` in `src/night-score.js` (ATMOSPHERE.md); it is
   0 under reduced motion.
 <!-- check: src/night-score.js ::   shadow: reducedMotion ? 0 : night*.18*passage, -->
-- **Room veils**: when one room is focused the others dim behind a veil to 0.33, tinted from day to night colour
-  (`tint`, `src/render/room-frame.js`).
+- **The other rooms dim**: when one room is focused the others keep about 57 of every 100 parts of their light by day and 44 by
+  night, a little bluer (`tint`, `src/render/room-frame.js`). What stands there is multiplied, never painted over (v3.6).
+<!-- check: src/render/room-frame.js :: export const DIM={day:new T.Color().setRGB(.58,.55,.57),night:new T.Color().setRGB(.42,.40,.50)}; -->
 
 ## 5. The vignette and grain
 - One CSS layer, `#app::after`, between the canvas and the HUD: a radial darkening to `#4a32301f` at the edge plus
@@ -117,7 +118,7 @@ Gate: `npm test` (architecture and triangle budget in `tests/`), then `python sc
 triangles, 388 draw calls) and `python scripts/art_check.py` on Low and High.
 
 ### Recipe: Change shadow strength for the whole house
-1. Shadow-map shade: `key.shadow.intensity` (0.78 under the one warm lamp of v3.2; under the old sun three blind readers chose 0.6) and the key light
+1. Shadow-map shade: `key.shadow.intensity` (0.92 since v3.6, 0.78 under the one warm lamp of v3.2; under the old sun three blind readers chose 0.6) and the key light
    intensity in `lighting()` (LIGHTS.md). Softness: `SUN` in `src/render/soft-shadow.js`.
 2. Blob shade: the dolls' `SHADE` (0.94, `doll-carry.js`) and the plinths' 0.17 together, so dolls stay darker than furniture.
 3. Screen shade: `#app::after` opacity 0.5 by day and 0.64 at night.
@@ -129,6 +130,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.6 · 2026-12-28: the owner asked for what the look study recommends: deeper shadow (§2), the other rooms dim instead of a veil (§4).
 - v3.5 · 2026-12-28: the dolls' own contact shadow is as strong as the furniture's (§3; the owner's dolls, pass 39).
 - v3.4 · 2026-12-27: the dolls' soft shadows from lamps and windows (§2b; owner: "penumbra").
 - v3.3 · 2026-12-27: contact shadows at the feet of all that stands on a floor (§3a; owner: "contact shadows").

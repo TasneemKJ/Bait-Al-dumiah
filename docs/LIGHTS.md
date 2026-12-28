@@ -41,9 +41,9 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - `nightMix` eases toward 0 or 1 with `damp(..., 2.2, dt)`; under reduced motion it switches at once
   (`renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-frame.js ::  else st.nightMix=state.settings.reducedMotion?Number(night):T.MathUtils.damp(st.nightMix,Number(night),2.2,dt); -->
-- `lighting(mix)` lerps day to night: ambient 0.26 to 0.30, the warm room 0.62 to 0.20, key 3.1 to 0.50, rim
-  (fill) 1.25 to 1.70, lamp energy to 8.4 at night, exposure 1.05 (the owner's number).
-<!-- check: src/render/visual-policy.js :: return {ambient:lerp(.26,.30),room:lerp(.62,.20),key:lerp(3.1,.50),rim:lerp(1.25,1.70), -->
+- `lighting(mix)` lerps day to night: ambient 0.16 to 0.30, the warm room 0.52 to 0.20, key 3.5 to 0.50, rim
+  (fill) 0.90 to 1.70: by day the one lamp gives more than twice what comes from all round, so things have a dark side; lamp energy to 8.4 at night, exposure 1.05 (the owner's number).
+<!-- check: src/render/visual-policy.js :: return {ambient:lerp(.16,.30),room:lerp(.52,.20),key:lerp(3.5,.50),rim:lerp(.9,1.70), -->
 - Colours: the hemisphere goes from `0xe9e0d5` to moon blue `0x849bc9`; the key from `0xffe5c2` through dusk amber
   `0xffa860` to `0xb8caff`; the fill from `0xb8cbd5` to `0x829bdb` (`applyLighting`).
 - Fog thickens from 0.0012 to 0.0105 and turns from `0xe7d8c8` to `0x252943` (`fog`, `visual-policy.js`).
@@ -249,3 +249,4 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - v4 · 2026-12-27: the owner asked for a reflection probe: the shiny things of each room reflect that room, by day with the window of the room outside (§6c).
 - v4.1 · 2026-12-27: the owner asked for area light: the sky through each window lights its room by the size of the glass (§6d).
 - v4.2 · 2026-12-27: the owner asked for global illumination: a lit thing gives some of its colour to what stands beside it (§6e).
+- v5 · 2026-12-28: the owner asked for what the look study recommends: one strong lamp and a dark side (§3).

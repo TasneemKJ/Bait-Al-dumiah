@@ -40,8 +40,8 @@ test('the map is drawn again every other frame, and at once when the shadows com
 });
 test('a cloth that faces inwards does not shade itself, and a shadow is never black',()=>{
  // the apron's cloth is drawn from both sides and faces the skirt: moved along its face, it stood in the skirt's shade
- assert.match(read('world-scene.js'),/key\.shadow\.normalBias=0;key\.shadow\.bias=-\.0003;key\.shadow\.intensity=\.78;/,
-  'deeper since the 45 degree studio lamp (owner, 2026-12-27)');
+ assert.match(read('world-scene.js'),/key\.shadow\.normalBias=0;key\.shadow\.bias=-\.0003;key\.shadow\.intensity=\.92;/,
+  'one strong lamp and a dark side (owner, 2026-12-28)');
 });
 test('choosing Low, or leaving it, takes hold at once on every surface',async()=>{
  const {setShadows}=await import('../src/render/soft-shadow.js');
@@ -68,5 +68,5 @@ test('the settings line says what Low really does, in both languages',()=>{
  assert.match(text[0],/Gentle on battery/);assert.match(text[1],/أخفّ على البطارية/,'called by the name the player sees in the list');
 });
 test('the house itself is lit through the soft filter, before anything is drawn',()=>{
- assert.match(read('world-scene.js'),/key\.shadow\.intensity=\.78;\s+key\.shadow\.radius=12;key\.shadow\.focus=KEY_HOUSE;softShadows\(key\);scene\.add\(key\);/);
+ assert.match(read('world-scene.js'),/key\.shadow\.intensity=\.92;\s+key\.shadow\.radius=12;key\.shadow\.focus=KEY_HOUSE;softShadows\(key\);scene\.add\(key\);/);
 });

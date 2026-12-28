@@ -4,7 +4,7 @@ import {coziness,secretCozyNeeded} from '../sim-queries.js';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,Number.isFinite(v)?v:a));
 export function lighting(mix){
  const t=clamp(mix,0,1),lerp=(a,b)=>a+(b-a)*t;
- return {ambient:lerp(.26,.30),room:lerp(.62,.20),key:lerp(3.1,.50),rim:lerp(1.25,1.70),
+ return {ambient:lerp(.16,.30),room:lerp(.52,.20),key:lerp(3.5,.50),rim:lerp(.9,1.70),
   lamps:lerp(2.2,8.4),exposure:1.05};
 }
 // The rain night (src/sim-arc.js): cooler and dimmer daylight-sky, more haze; the room lamps stay warm.

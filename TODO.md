@@ -1,5 +1,13 @@
 # TODO
 
+## Real light, and ten techniques — 2026-12-28
+The owner's words: "Also apply what you recommend based on the study" and "For bait spawn agents to apply: 1. Cloth and texture simulation 2.inverse kinematics 3.secondary motion 4. Physics 5.skeletal animation 6. PBR materials 7. Procedural geometry 8. Depth of field 9. Bevelled geometry 10. Collision engineering".
+- 5w2h. What: the study's steps, then the ten. Why: the house should look like a small real thing that is lit and alive. Who: one builder at a time, then a stranger who tries to break it. Where: `src/render`. When: 28 December. How: test first, old beside new. How much: inside the budgets of ARCHITECTURE.md, no new dependency, no new event.
+- IDEAL. Identify: a white wash over three rooms, light from everywhere, feet that slide, cloth that turns like a board, razor edges. Define: the study's numbers and a measure for each movement. Explore: three light balances, the gentlest that passes was taken. Act: below. Look back: below.
+- /better: a pro lights with one source and lets the rest fall; raw material: the frame's own dark and bright values, the foot's place in the world; method: multiply instead of paint, solve instead of wave; shown right by: numbers before and after, strips of frames, a stranger.
+- Devil's advocate: "darker is moody, not better." The brightest parts stay where they were (0.90) and the whole house loses only 0.05 in the middle.
+- [x] The wash is gone; the other rooms stand in less light. One lamp leads by day (2.2 times the rest, was 1.5). Kitchen by day: darkest 0.22 to 0.14, middle 0.73 to 0.55, brightest 0.90 both. Night light as before.
+
 ## Instancing — 2026-12-28
 The owner's words: "For bait, do instancing professionally /better".
 - 5w2h. What: each repeated shape is drawn once with all its places. Why: fewer drawing orders for the phone. Who: nobody should see it. Where: the front nails, the cage, the slates, the hand prints; placed keepsakes are joined. When: 28 December. How: measured per pass first, then one helper in `batching.js`. How much: the picture stays as it was.
