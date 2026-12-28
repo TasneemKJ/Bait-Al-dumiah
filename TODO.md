@@ -1,5 +1,15 @@
 # TODO
 
+## Study: game visuals engineering — 2026-12-28
+The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.
+- [x] Every effect switched off one at a time, timed twice, its change in the picture measured; page with switches made for the owner; a fresh reader's 20 points answered.
+- [ ] Told, not built: the sharpness rule takes Low Power Mode (30 frames a second on purpose) for a slow phone and drops to 1x without the lens in 14 s.
+- [ ] Told, not built: at night plain shadow edges and no glow, -4.3 of 16.4 ms, 0.2% of the picture clearly changed.
+- [ ] Told, not built: the dolls' shadow test only where a doll can reach (up to -2.1 ms, untried); bounced colour stronger (owner's look decision, open since 28 December).
+- [ ] Needs the owner: an iPhone plugged into the Mac to measure real times. NOT ASSESSED until then.
+  Retro. Wrong or slow: the first bench kept one page for every view and it stuck, so its first numbers were void; the picture check found it. Cost most: a judge that could not tell a room without its shadow
+  from the same room. Where the lesson lives: the bench draws the full game beside each version, and ends with a picture check (top of `studio/perf/visual-bench/run.mjs`); hidden identical pairs showed the judge could not be used (the study, NOT ASSESSED).
+
 ## Eleven effects, one agent each — 2026-12-27
 The owner's words: Spawn agent to apply "...". Each is built beside the game, then landed one at a time by the producer. At most 3 at once (W3).
 In the order they start: alpha mask before the foliage that needs it, instancing before what adds things (the house is at 398,000 of 400,000 triangles), global illumination last (it measures the finished house).
