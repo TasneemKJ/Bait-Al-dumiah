@@ -3,7 +3,8 @@
 ## Speed on the phone — 2026-12-28
 
 - [x] Owner: "Bait is too slow on my phone do a study on performance": `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off.
-- [ ] Owner, the same day: "Do" remove the freeze; a lighter look on phones (the middle picture); remember the sharpness that worked; later: less memory, a faster start, a test that stops new effects from slowing the game.
+- [x] Owner, the same day: "Do" remove the freeze; a lighter look on phones (the middle picture); remember the sharpness that worked. Better: a pro starts light and adds, never full and removes; raw material: frame times and the programs built; right when the picture is the chosen one dot for dot and a slowed browser shows no stop. Attack: "phones that could carry the full look lose it": High in Settings brings it.
+- [ ] The rest of the same words, "Later: use less memory, start faster, and add a test that stops new effects from slowing the game again".
 
 ## Instancing — 2026-12-28
 The owner's words: "For bait, do instancing professionally /better".

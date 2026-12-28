@@ -43,13 +43,19 @@ const focusWeight=f=>f===true?1:Number.isFinite(f)?Math.min(1,Math.max(0,f)):0;
 // Only the player's own Low goes without shadows (owner, 2026-12-27: soft shadows on phones too). Sharpness is the
 // device's own up to 3x (a 3x iPhone draws every pixel), unless the player chose Low. The pixel governor below steps it
 // down only while frames are actually slow.
-export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25;
+// Three looks (owner, 28 December 2026: "Give phones a lighter look"). A phone left on Auto draws the light one, at 2x:
+// narrow shadow edges, no glow, no second shade of the dolls before the lamps, no reflection in the table and the
+// water. That is less than half the work of a frame. The full one is for tablets, desks and whoever chooses High.
+export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25,LIGHT_PIXELS=2;
 export function detail(width,height,preference='auto',dpr=1){
  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high';
- return {level,pixelRatio:clamp(dpr,1,preference==='low'?LOW_PIXELS:PIXEL_CEILING),shadows:preference!=='low'};
+ const look=preference==='low'?'low':level==='low'?'light':'full';
+ const most={low:LOW_PIXELS,light:LIGHT_PIXELS,full:PIXEL_CEILING};
+ return {level,look,pixelRatio:clamp(dpr,1,most[look]),shadows:preference!=='low'};
 }
-// The lens (miniature-lens.js) is for High and for devices that keep up: never on Low, and gone for the session once
-// frames were slow enough to cost two fifths of the sharpness.
+// The lens's glow and blur (miniature-lens.js) are for devices that keep up: never on Low, and gone for the session
+// once frames were slow enough to cost two fifths of the sharpness. The lens itself stays: to take it away builds every
+// shader again in one frame, and the game stood still for it.
 export const lensKeeper=()=>{let slow=false;
  return (preference,ratio,top)=>{slow||=ratio<top*.6;return !slow&&preference!=='low'}};
 // Adaptive sharpness: a smoothed frame time over 20 ms for 1.5 s drops a quarter step; under 17.5 ms (60 fps
@@ -66,28 +72,35 @@ export const lensKeeper=()=>{let slow=false;
 export const PIXEL_STEP=.25,SLOW_FRAME=.020,FAST_FRAME=.0175,SLOW_HOLD=1.5,FAST_HOLD=6,WARM_UP=2;
 export const ASK_FRAMES=[.031,.060],HELD_FAST=.035,HELD_SLOW=.040,HELD_CRAWL=.048,HELD_FLOOR=2/3;
 export const QUICK_FRAME=.025,QUICK_RUN=15,REST_FRAMES=8,HELD_FOR=180;
-export function pixelGovernor(){
- let scale=null,ema=null,slow=0,fast=0,seen=0,held=false,heldFor=0,rest=0,quick=0,paced=0;
- const failed=new Map(),key=v=>Math.round(v*100);
- const wait=v=>FAST_HOLD*2**Math.min(5,failed.get(key(v))??0);
+// `start`: the sharpness that worked last time. It begins there, and the next step up waits as long as one that has
+// failed often. `keep` is told what works: a lower level at once, a higher one after ten good seconds, nothing while
+// the pace is held.
+const PROVEN=10,OFTEN=5;
+export function pixelGovernor({start=null,keep=()=>{}}={}){
+ const from=Number.isFinite(start)&&start>=PIXEL_FLOOR&&start<=PIXEL_CEILING?start:null;
+ let kept=from,good=0,scale=null,ema=null,slow=0,fast=0,seen=0,held=false,heldFor=0,rest=0,quick=0,paced=0;
+ const failed=new Map(),key=v=>Math.round(v*100);if(from!==null)failed.set(key(from+PIXEL_STEP),OFTEN);
+ const tell=()=>{if(kept!==scale)keep(kept=scale)};
+ const wait=v=>FAST_HOLD*2**Math.min(OFTEN,failed.get(key(v))??0);
  const stepDown=()=>{failed.set(key(scale),(failed.get(key(scale))??0)+1);
-  scale=Math.max(PIXEL_FLOOR,scale-PIXEL_STEP);slow=0;ema=null};
+  scale=Math.max(PIXEL_FLOOR,scale-PIXEL_STEP);slow=good=0;ema=null;if(!held)tell()};
  const askRest=()=>{rest=REST_FRAMES;quick=paced=0};
  const answer=dt=>{if(dt<QUICK_FRAME)quick++;else if(dt<HELD_SLOW)paced++;rest--;if(quick<2&&rest>0)return;
   const wasSlow=slow>=SLOW_HOLD;held=quick<2&&paced>REST_FRAMES/2;rest=quick=heldFor=slow=fast=0;ema=null;
   if(!held&&wasSlow)stepDown()};
  return {resting:()=>rest>0,ratio(max,dt){
-  const top=clamp(max,PIXEL_FLOOR,PIXEL_CEILING);if(scale===null||scale>top)scale=top;
+  const top=clamp(max,PIXEL_FLOOR,PIXEL_CEILING);if(scale===null)scale=Math.min(top,from??top);if(scale>top)scale=top;
   if(Number.isFinite(dt)&&dt>0){dt=Math.min(dt,.1);seen+=dt;if(rest>0)answer(dt);else if(seen>WARM_UP){
    ema=ema===null?dt:ema+(dt-ema)*.12;const ask=!held&&ema>=ASK_FRAMES[0]&&ema<=ASK_FRAMES[1];
    if(held){heldFor+=dt;quick=dt<QUICK_FRAME?quick+1:0;held=quick<QUICK_RUN}
    const limit=!held?SLOW_FRAME:scale-PIXEL_STEP<top*HELD_FLOOR-.01?HELD_CRAWL:HELD_SLOW;
+   good=held||ema>limit?0:good+dt;if(good>=PROVEN&&(kept!==null||scale<top))tell();
    if(ema>limit){slow+=dt;fast=0}
    else if(ema<(held?HELD_FAST:FAST_FRAME)){fast+=dt;slow=0}else{slow=0;fast=0}
    if(held&&heldFor>=HELD_FOR&&scale>PIXEL_FLOOR)askRest();
    else if(slow>=SLOW_HOLD&&scale>PIXEL_FLOOR){if(ask)askRest();else stepDown()}
    else if(scale<top&&fast>=wait(Math.min(top,scale+PIXEL_STEP))){
-    scale=Math.min(top,scale+PIXEL_STEP);fast=0;ema=null}}}
+    scale=Math.min(top,scale+PIXEL_STEP);fast=good=0;ema=null}}}
   return Math.round(scale*100)/100;
  }};
 }

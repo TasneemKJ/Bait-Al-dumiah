@@ -203,7 +203,7 @@ test('the painted wall keeps its colours through the lens',()=>{
  assert.match(sky,/film>0\.\?unfilm\(c,film\):c/);
  assert.match(read('src/render/world-scene.js'),/createLens\(renderer,scene,camera,atmosphere\.table\)/,'the lens is told which paint');
 });
-test('Low goes without the lens, and High brings it back; a device that was too slow keeps it off',()=>{
+test('Low goes without glow and blur, and High brings them back; a device that was too slow keeps them off',()=>{
  const on=lensKeeper();assert.deepEqual(['high','low','high'].map(q=>on(q,2,2)),[true,false,true]);
  assert.equal(on('high',1,2),false,'too slow');assert.equal(on('high',2,2),false,'for the rest of the session');
 });

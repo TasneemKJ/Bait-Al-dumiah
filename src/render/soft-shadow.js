@@ -7,7 +7,8 @@ import * as T from 'three';
 export const SUN=.075;    // how wide the edge grows, each way, for every unit a shadow falls
 export const WIDEST=.34;  // the widest edge, each way, in house units
 const LOOKS=10,TAPS=20;   // points that search, points that blur, each set turned a little from pixel to pixel
-const FROM='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',TO='#elif defined( SHADOWMAP_TYPE_VSM )';
+const FIRST='#if defined( SHADOWMAP_TYPE_PCF )',FROM='#elif defined( SHADOWMAP_TYPE_PCF_SOFT )';
+const TO='#elif defined( SHADOWMAP_TYPE_VSM )';
 const f=n=>n.toFixed(6);
 const filter=(wide,most,lamp)=>`${FROM}
    // z falls or climbs across a slope: without this a floor would shade itself
@@ -29,9 +30,11 @@ const filter=(wide,most,lamp)=>`${FROM}
    shadow-=dFdx(shadow)*nzOdd.x;shadow-=dFdy(shadow)*nzOdd.y;
    shadow=clamp(shadow,0.,1.); // a phone may read the slope of only one row
   `;
-// Shadows on or off. A surface keeps the way it was built until it is told: else Low would freeze the last map.
-export function setShadows(map,scene,on){
- if(map.enabled===on)return;map.enabled=on;map.needsUpdate=on;
+// Shadows on or off, and their edge: `wide` is the filter above, else three.js's own narrow one (the light look, for
+// phones). A surface keeps the way it was built until it is told: else Low would freeze the last map.
+export const edge=wide=>wide?T.PCFSoftShadowMap:T.PCFShadowMap;
+export function setShadows(map,scene,on,wide=true){
+ if(map.enabled===on&&map.type===edge(wide))return;map.enabled=on;map.type=edge(wide);map.needsUpdate=on;
  scene.traverse(o=>{for(const m of [o.material??[]].flat())m.needsUpdate=true});
 }
 // How much of the house the shadow map holds, each way: a box for a sun, the width of the cone for a lamp.
@@ -47,14 +50,16 @@ export function softShadows(key){
  const lamp=key.isSpotLight?`float nzFar=${f(near*far)}/(${f(far)}-shadowCoord.z*${f(far-near)});
     nzSum*=nzFar*nzFar/${f(near*far)};`:'';
  const open=/shadowCoord\.xyz\s*\/=\s*shadowCoord\.w;/;
- const from=all.indexOf(FROM),to=all.indexOf(TO),fn=all.indexOf('float getShadow(');
- if(fn<0||from<fn||to<from||!open.test(all.slice(fn,from)))throw new Error('three.js changed its shadow filter');
+ const from=all.indexOf(FROM),to=all.indexOf(TO),fn=all.indexOf('float getShadow('),first=all.indexOf(FIRST,fn);
+ if(fn<0||first<fn||from<first||to<from||!open.test(all.slice(fn,first)))
+  throw new Error('three.js changed its shadow filter');
  T.ShaderChunk.shadowmap_pars_fragment=all.slice(0,fn)+
   `vec2 nzDisk(int i,float n,float turn){float a=float(i)*2.3999632+turn;
   return sqrt((float(i)+.5)/n)*vec2(cos(a),sin(a));}
  // how far above the surface, at this offset, the thing nearest the light is, read at the middle of the map's own cell
  float nzOver(sampler2D map,vec2 size,vec3 at,vec2 tilt,vec2 o){vec2 c=(floor((at.xy+o)*size)+.5)/size;
   return at.z+dot(tilt,c-at.xy)-length(o)*.02-unpackRGBAToDepth(texture2D(map,c));}
- `+all.slice(fn,from).replace(open,'$&vec3 nzDx=dFdx(shadowCoord.xyz),nzDy=dFdy(shadowCoord.xyz);')+
+ `+all.slice(fn,first).replace(open,'$&vec3 nzDx=dFdx(shadowCoord.xyz),nzDy=dFdy(shadowCoord.xyz);')+
+  FIRST+all.slice(from+FROM.length,to)+ // the narrow edge, in the place of a filter the game never used
   filter(box.map(w=>(far-near)*SUN/w),box.map(w=>WIDEST/w),lamp)+all.slice(to);
 }

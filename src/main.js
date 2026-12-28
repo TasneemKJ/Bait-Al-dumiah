@@ -1,6 +1,7 @@
 import './render/doll-ready.js';
 import {createFilmUI} from './film-ui.js';
 import {createHomeSession} from './home-session.js';
+import {createSharpness} from './sharpness.js';
 import {createHomeUI} from './home-ui.js';
 import {createStoryUI} from './story-ui.js';
 import {sceneObjectAction} from './object-ui.js';
@@ -132,7 +133,8 @@ function buildViews(){
   app.bell=createPorterBell(host,getState,{t:key=>app.ui.t(key),sound:()=>app.audio.effect('mobile'),
     onTap:call=>dispatch('answer-bell',call)});
   try{
-    app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError});
+    app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError,
+     quality:getState().settings.quality,sharpness:createSharpness(storage)});
     app.world.setEnabled(false);app.world.setHomeStage?.({rtl:getState().settings.locale==='ar'});
     app.homeUI.ready();document.querySelector('#loading')?.remove();
   }catch(error){console.error('Dollhouse renderer could not start:',error);app.showError('webgl')}

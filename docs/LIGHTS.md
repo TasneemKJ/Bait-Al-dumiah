@@ -26,7 +26,8 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - **The lens** (v3, `src/render/miniature-lens.js`): while a room or a doll is looked at, what stands behind the dolls goes softly
   out of focus (the whole house and the tables stay sharp); the brightest places
   glow a very little (0.15), the film curve comes last. Nothing in front of the dolls is blurred. The painted wall and sky keep
-  their own colours through it (`src/render/film-curve.js`) and never glow. Low, and a device that cannot keep up, go without.
+  their own colours through it (`src/render/film-curve.js`) and never glow. Low goes without the lens; a phone on Auto
+  has no glow, and a device that cannot keep up has neither glow nor blur (STYLE.md §6).
 <!-- check: src/render/miniature-lens.js :: export const GLOW={strength:.15,radius:.45,threshold:.72}; -->
 <!-- check: src/render/atmosphere.js :: unfilm(c,film) -->
 - Room practicals: one point light per room, found by its `userData.room` tag, never by list position

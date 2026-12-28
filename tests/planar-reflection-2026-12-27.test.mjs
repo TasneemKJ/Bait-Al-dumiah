@@ -132,7 +132,7 @@ test('the water\u2019s own shader takes the mirror in: every place it is sewn to
  assert.match(shader.fragmentShader,/uniform sampler2D wetMirror;[^]*wetSeen=texture2D[^]*#include <opaque_fragment>/);
  assert.ok(shader.uniforms.wetMirror&&shader.uniforms.wetEye&&shader.uniforms.wetSheen);
 });
-test('each frame feeds the mirror last, after the view has moved, and not in Low',()=>{
+test('each frame feeds the mirror last, after the view has moved, and in the full look only',()=>{
  const frame=readFileSync(new URL('../src/render/world-frame.js',import.meta.url),'utf8');
- assert.match(frame,/updateAndClampPhonePan\(w\);w\.mirrors\.update\(\{renderer,camera,uniforms:atmosphere\.table,\s*on:state\.settings\.quality!=='low',/);
+ assert.match(frame,/updateAndClampPhonePan\(w\);w\.mirrors\.update\(\{renderer,camera,uniforms:atmosphere\.table,\s*on:st\.look==='full',/);
 });

@@ -25,7 +25,8 @@ import {createHouseThings} from './house-things.js';
 import {handmade} from './surface-noise.js';
 import {shadeFrom,HOUSE} from './surface-shade.js';
 import {bounceFrom} from './bounce-light.js';
-import {softShadows} from './soft-shadow.js';
+import {softShadows,edge} from './soft-shadow.js';
+import {detail} from './visual-policy.js';
 import {createMirrors,handMarks} from './mirror.js';
 import {createCaustics} from './caustics.js';
 import {createLens} from './miniature-lens.js';
@@ -40,12 +41,18 @@ export const KEY_AT=new T.Vector3(0,3.6,0),KEY_CONE=.90,KEY_HOUSE=.40;
 // The cool light at the back of the house, high on the right: the dolls' edges answer it (rim-light.js).
 export const BACK_FROM=new T.Vector3(7,6,-6);
 export const KEY_FROM=KEY_AT.clone().add(new T.Vector3(-1,Math.SQRT2,1).normalize().multiplyScalar(30));
-// Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
-export function buildScene(canvas){
+function createRenderer(canvas,quality){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;
  renderer.toneMappingExposure=1.15;
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;
+ // The look of the first frame, so that nothing is built twice at the start.
+ renderer.shadowMap.type=edge(detail(canvas.clientWidth,canvas.clientHeight,quality).look==='full');
+ return renderer;
+}
+// Builds the Three.js scene graph: renderer, camera, controls, lights, house, residents and every prop layer.
+export function buildScene(canvas,quality='auto'){
+ const renderer=createRenderer(canvas,quality);
  const scene=new T.Scene(), camera=new T.OrthographicCamera(-10,10,6,-6,.1,100);
  scene.environment=warmStudio(renderer);
  const depthFog=new T.FogExp2(0xe7d8c8,.0012);scene.fog=depthFog;

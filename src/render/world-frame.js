@@ -63,28 +63,32 @@ function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boole
 const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,renderer,house:house?.root??house});
 // Sharpness and shadows, as the player chose and the device can carry. False: nothing is drawn this frame and the last
 // picture stays, because the governor asks how fast frames come without it. A resized canvas is empty, so it is drawn.
-function fitDetail({st,canvas,renderer,scene,resize,lamps},state,dt){
+function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
  const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
- st.pixels??=pixelGovernor();const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
- st.keepLens??=lensKeeper();st.lens=st.keepLens(state.settings.quality,budget.pixelRatio,top);
+ // Another look is another picture to carry: it begins at the sharpness that worked for it last time.
+ if(st.look!==budget.look){const look=st.look=budget.look;
+  st.pixels=pixelGovernor({start:sharpness?.recall(look),keep:v=>sharpness?.remember(look,v)})}
+ const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
+ st.keepLens??=lensKeeper();st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,top);
  const densityChanged=st.pixelRatio!==budget.pixelRatio;
  if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
  renderer.setPixelRatio(budget.pixelRatio);resize()}
  // The dolls breathe slowly: their shadows are drawn again every other frame, which is half the cost.
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
- setShadows(renderer.shadowMap,scene,budget.shadows);
- lamps.update(budget.shadows);
+ setShadows(renderer.shadowMap,scene,budget.shadows,st.look==='full');
+ lamps.update(st.look==='full');
  const still=st.pixels.resting()&&dt>0&&!st.resized;st.resized=false;return !still;
 }
 // The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
 // a thing, works at a table or chooses a place: then all is sharp.
 const DOLL_PLANE=.88,plane=new T.Vector3();
-function drawThroughLens({st,lens,camera,controls,house,working},dt){
+function drawThroughLens({st,lens,camera,controls,house,working},state,dt){
  const sharp=working()||st.lean||st.placement||st.homeStage,
    goal=sharp?0:st.focusedDoll?DEPTH.doll:st.focusedRoom?DEPTH.room:0;
  st.soft=st.reducedMotion?goal:T.MathUtils.damp(st.soft??0,goal,4,dt);
  plane.set(0,0,DOLL_PLANE);house.root.localToWorld(plane);plane.set(controls.target.x,controls.target.y,plane.z);
- lens.draw({on:st.lens,focus:plane.sub(camera.position).dot(camera.getWorldDirection(viewDir)),soft:st.soft});
+ lens.draw({on:state.settings.quality!=='low',glow:st.fine&&st.look==='full',soft:st.fine?st.soft:0,
+   focus:plane.sub(camera.position).dot(camera.getWorldDirection(viewDir))});
 }
 // A doll seen close who goes to another room takes the camera along, once she stands there.
 export function followPortrait({st,scene,residents,cameraMove,focusPose}){
@@ -146,8 +150,8 @@ export function renderFrame(w,state,dt,selected){
  ghost.update(state.elapsed,night,state.settings.reducedMotion||state.paused,state.journal.length);
  if(working())ghost.root.visible=false;
  updateAndClampPhonePan(w);w.mirrors.update({renderer,camera,uniforms:atmosphere.table,
-  on:state.settings.quality!=='low',light:st.nightMix+duskGlow(state.clock)});
+  on:st.look==='full',light:st.nightMix+duskGlow(state.clock)});
  w.caustics.update({renderer,camera,time:st.reducedMotion?0:state.elapsed,
   on:state.settings.quality!=='low',night:st.nightMix});
- openFront(w,dt);st.wall=(st.wall??0)+dt;w.contact.update(state,st.wall);drawThroughLens(w,dt);
+ openFront(w,dt);st.wall=(st.wall??0)+dt;w.contact.update(state,st.wall);drawThroughLens(w,state,dt);
 }

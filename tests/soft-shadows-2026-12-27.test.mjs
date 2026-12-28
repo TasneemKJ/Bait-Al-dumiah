@@ -17,10 +17,10 @@ test('phones draw the real shadows; only a player who chose Low goes without',()
  assert.equal(detail(390,844,'low',3).shadows,false);assert.equal(detail(1440,1000,'low',2).shadows,false);
  assert.equal(detail(390,844,'auto',3).level,'low','the rest of the phone budget stays');
 });
-test('the soft filter takes the place of the fixed one and leaves the others alone',()=>{
+test('the soft filter takes the place of the fixed one, which moves to the light look; the others are left alone',()=>{
  const key=new T.DirectionalLight();Object.assign(key.shadow.camera,{left:-9,right:9,top:12,bottom:-5,near:1,far:35});
  softShadows(key);const now=T.ShaderChunk.shadowmap_pars_fragment;assert.notEqual(now,plain);
- const at=[now,plain].map(s=>['float getShadow(','#elif defined( SHADOWMAP_TYPE_PCF_SOFT )','#elif defined( SHADOWMAP_TYPE_VSM )'].map(k=>s.indexOf(k)));
+ const at=[now,plain].map(s=>['float getShadow(','#if defined( SHADOWMAP_TYPE_PCF )','#elif defined( SHADOWMAP_TYPE_VSM )'].map(k=>s.indexOf(k)));
  assert.ok(at.flat().every(i=>i>0));assert.ok(now.slice(at[0][2])===plain.slice(at[1][2]),'after it, nothing differs');
  const added=/vec3 nzDx=dFdx\(shadowCoord\.xyz\),nzDy=dFdy\(shadowCoord\.xyz\);/;assert.match(now,added,'the slope is read outside every choice');
  assert.ok(now.slice(at[0][0],at[0][1]).replace(added,'')===plain.slice(at[1][0],at[1][1]),'nor before it, in the same function');
@@ -47,11 +47,11 @@ test('choosing Low, or leaving it, takes hold at once on every surface',async()=
  const {setShadows}=await import('../src/render/soft-shadow.js');
  const scene=new T.Scene(),one=new T.MeshStandardMaterial(),two=new T.MeshStandardMaterial();
  scene.add(new T.Mesh(new T.BoxGeometry(),one),new T.Mesh(new T.BoxGeometry(),[one,two]));
- const map={enabled:true,needsUpdate:false},was=one.version;
+ const map={enabled:true,type:T.PCFSoftShadowMap,needsUpdate:false},was=one.version;
  setShadows(map,scene,true);assert.equal(one.version,was,'nothing to do, nothing rebuilt');
  setShadows(map,scene,false);assert.equal(map.enabled,false);assert.ok(one.version>was&&two.version>0,'drawn without them');
  const low=one.version;setShadows(map,scene,true);assert.equal(map.enabled,true);assert.ok(one.version>low);assert.ok(map.needsUpdate);
- assert.match(read('world-frame.js'),/\n setShadows\(renderer\.shadowMap,scene,budget\.shadows\);/,'asked every frame, not only when the size changes');
+ assert.match(read('world-frame.js'),/\n setShadows\(renderer\.shadowMap,scene,budget\.shadows,/,'asked every frame, not only when the size changes');
 });
 test('neighbours sharing an answer never leave the range from shade to light',()=>{
  assert.match(T.ShaderChunk.shadowmap_pars_fragment,/dFdy\(shadow\)\*nzOdd\.y;\s*shadow=clamp\(shadow,0\.,1\.\);/);

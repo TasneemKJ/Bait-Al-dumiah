@@ -38,7 +38,22 @@ The game's own sharpness rule, run against model phones (frame = k x the Mac's):
 The start: one stop of 1.2 s (the house, its baked light, the dolls' 6.7 MB of files) and one of 1.0 s (80 programs) on this Mac; 4.3 and 1.3 s with the processor slowed four times.
 Graphics memory at 3x: 373 MB counted, and about 103 MB more for the canvas's own smoothing (worked out, not read), which nothing uses while the lens draws.
 
-## Proposed, in this order (none built)
+## Built the same day (owner: "Do"): rows 1, 2 and 3
+Same probe, before and after, on this Mac; the picture of a phone on Auto is the middle one the owner chose, dot for dot.
+
+| | Before | After |
+|---|---|---|
+| A frame, house by day / kitchen by day / house by night | 19.8 / 22.1 / 44.0 ms | 9.4 / 10.3 / 18.3 ms |
+| Drawing orders, house by day | 596 | 488 |
+| Shader programs, house by day | 147 | 76 |
+| Slow phone (`slow.mjs`): longest frame when glow and blur go | 622 ms, 55 programs rebuilt | 11 ms, none |
+| The next start of that phone | from the greatest sharpness, five steps down again | at the sharpness that worked, no step |
+
+House by night was read while the Mac was busy: compare within the pair only. All ten views, by day and night, old beside new:
+`studio/play/evidence/2026-12-28-lighter-phone/every-room-old-new.jpg`; the middle brightness of each moved by at most 4 of 255.
+A real iPhone: NOT ASSESSED.
+
+## Proposed, in this order
 | # | Change | Expected, by the numbers above | Risk |
 |---|---|---|---|
 | 1 | The lens stays in place; slow devices only lose its glow and blur | no freeze (622 to 16 ms) | very small |

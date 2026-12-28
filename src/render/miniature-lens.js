@@ -6,8 +6,8 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 
 // The lens of a macro photograph (owner, 2026-12-27): what stands behind the dolls goes softly out of focus, the
-// brightest places glow a very little, and the film curve (ACES) comes last. Low, and a device that cannot keep up,
-// draws the plain picture instead.
+// brightest places glow a very little, and the film curve (ACES) comes last. Low draws the plain picture instead. A
+// device that cannot keep up goes without glow and blur, and keeps the rest: plain and lens are two sets of shaders.
 export const GLOW={strength:.15,radius:.45,threshold:.72};
 // How fast things blur behind the plane in focus, and how much at most, as shares of the picture's width.
 export const DEPTH={doll:.016,room:.003,most:.012,clear:.30};
@@ -45,24 +45,24 @@ class Glow extends UnrealBloomPass{
  }
 }
 export function createLens(renderer,scene,camera,paint={film:{value:0}}){
- let composer=null,blur=null,drawn=null;const size=new T.Vector2(),was=new T.Vector2();
+ let composer=null,blur=null,glow=null,drawn=null;const size=new T.Vector2(),was=new T.Vector2();
  const build=()=>{
   renderer.getDrawingBufferSize(size);
   const target=new T.WebGLRenderTarget(size.x,size.y,{type:T.HalfFloatType,samples:renderer.getPixelRatio()<2?4:2,
    depthTexture:new T.DepthTexture(size.x,size.y)});
   composer=new EffectComposer(renderer,target);composer.setPixelRatio(1);
   composer.addPass(new RenderPass(scene,camera));composer.addPass(blur=new Blur(scene,camera));
-  const glow=new Glow(size.clone());glow.depth=()=>drawn;composer.addPass(glow);
+  glow=new Glow(size.clone());glow.depth=()=>drawn;composer.addPass(glow);
   composer.addPass(new OutputPass());was.copy(size);
  };
  const drop=()=>{composer?.passes.forEach(p=>p.dispose());composer?.dispose();composer=null};
  return {
   // `focus`: how far away the dolls stand; `soft`: how fast things blur behind them (0: all sharp).
-  draw({on,focus=1,soft=0}){
+  draw({on,focus=1,soft=0,glow:shine=true}){
    if(!on){if(composer)drop();renderer.render(scene,camera);return}
    if(!composer)build();renderer.getDrawingBufferSize(size);
    if(!size.equals(was)){composer.setSize(size.x,size.y);was.copy(size)}
-   blur.enabled=soft>1e-4;blur.uniforms.focus.value=focus;blur.uniforms.aperture.value=soft;
+   blur.enabled=soft>1e-4;glow.enabled=shine;blur.uniforms.focus.value=focus;blur.uniforms.aperture.value=soft;
    drawn=composer.readBuffer.depthTexture;
    paint.film.value=renderer.toneMappingExposure;composer.render();paint.film.value=0;
   },

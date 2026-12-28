@@ -19,12 +19,13 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 <!-- check: src/render/world-scene.js ::  key.castShadow=true;key.shadow.mapSize.set(2048,2048); -->
 <!-- check: src/render/world-scene.js ::  key.shadow.normalBias=0;key.shadow.bias=-.0003;key.shadow.intensity=.78; -->
 - The edge is crisp where a thing touches and widens by 0.075 each way for every unit the shadow falls, never past 0.34
-  (`src/render/soft-shadow.js`, in place of three.js's own soft filter, so every surface has it).
+  (`src/render/soft-shadow.js`, in place of three.js's own soft filter, so every surface has it). A phone on Auto draws three.js's
+  own narrow edge instead (STYLE.md §6, the light look).
 <!-- check: src/render/soft-shadow.js :: export const SUN=.075 -->
 - Lamps and the fill light are in no shadow map; what a doll does to the lamps and the windows is §2b.
 - `detail()` (`src/render/visual-policy.js`) gives the map to phones and tablets alike; "Gentle on battery" (Low) goes
   without. `setShadows` rebuilds the surfaces when that changes, so nothing keeps an old shadow.
-<!-- check: src/render/world-frame.js ::  setShadows(renderer.shadowMap,scene,budget.shadows); -->
+<!-- check: src/render/world-frame.js ::  setShadows(renderer.shadowMap,scene,budget.shadows,st.look==='full'); -->
 - The map is drawn again every other frame, for half the cost (`renderFrame`, `src/render/world-frame.js`).
 <!-- check: src/render/world-frame.js ::  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged; -->
 - What casts: every mesh made by `primitives.js` `mesh()` casts and receives by default; doll parts cast, their loose hairs do not.
@@ -34,7 +35,7 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 <!-- check: src/render/restoration.js ::   // out of the shadow pass leaves the full house within its geometry budget. -->
 - Doll portraits are rendered with the shadow map turned off and then restored (`src/render/doll-portraits.js`).
 
-## 2b. Penumbra: the dolls before the lamps and the windows (every tier but Low, v3.4)
+## 2b. Penumbra: the dolls before the lamps and the windows (the full look only, v3.5)
 - A light with a size throws a dark core and a half-lit border that widens the farther the shadow falls. A doll stands in the way
   as four balls (`BALLS`, `src/render/penumbra.js`): by day her shadow falls away from the window, at night away from each lamp
   that reaches the place. No shadow map, nothing drawn twice.

@@ -12,7 +12,7 @@ export const CUT={
  penumbra:[[S,'lamps:lampShadows(residents.dolls.map(d=>d.root))','lamps:{update(){}}']],
  arealight:[['window-light.js','const TERM=`\n{','const TERM=`\n#if 0\n{'],['window-light.js','material.diffuseColor.rgb*wlSum;}\n','material.diffuseColor.rgb*wlSum;}\n#endif\n']],
  probes:[['reflection-room.js','export function reflectRooms(m){','export function reflectRooms(m){return m;'],['reflection-probe.js','update({nightMix,dt=0}){','update({nightMix,dt=0}){return;']],
- mirror:[[F,/(w\.mirrors\.update\(\{[^}]*?on:)state\.settings\.quality!=='low'/,'$1false']],
+ mirror:[[F,/(w\.mirrors\.update\(\{[^}]*?on:)st\.look==='full'/,'$1false']],
  caustics:[[F,/(w\.caustics\.update\(\{[^}]*?on:)state\.settings\.quality!=='low'/,'$1false']],
  sss:[['translucent.js','export function letThrough(m,what=m.userData.through){','export function letThrough(m,what=m.userData.through){if(SOLID[what]||THIN[what])return m;']],
  sheer:[['translucent.js','export function letThrough(m,what=m.userData.through){','export function letThrough(m,what=m.userData.through){if(CLOTH[what])return m;']],
@@ -23,7 +23,7 @@ export const CUT={
  alphamask:[['leaf-mask.js','map:maskTexture(teeth),alphaTest:.5,alphaToCoverage:true,','']],
  bloom:[[L,'composer.addPass(glow);','']],
  blur:[[L,'blur.enabled=soft>1e-4;','blur.enabled=false;']],
- lens:[[F,'lens.draw({on:st.lens,','lens.draw({on:false,']],
+ lens:[[F,"lens.draw({on:state.settings.quality!=='low',",'lens.draw({on:false,']],
  batching:[['batching.js','export function compactStatic(root){','export function compactStatic(root){return root;']],
  studio:[['world-lighting.js','scene.environmentIntensity=look.room','scene.environmentIntensity=0']],
  film:[[S,'renderer.toneMapping=T.ACESFilmicToneMapping','renderer.toneMapping=T.LinearToneMapping']],
@@ -51,5 +51,5 @@ CUT.floor=[...CUT.everything];DENSITY.floor=1;
 CUT.p5=[...CUT.p3,...CUT.arealight,...CUT.probes];DENSITY.p5=2;
 CUT.p6=[...CUT.p1,...CUT.mirror];DENSITY.p6=2;
 CUT.p7=[...CUT.p1,...CUT.lens];DENSITY.p7=2;
-CUT.stay=[[L,'if(!on){if(composer)drop();renderer.render(scene,camera);return}','for(const p of composer?.passes??[])if(p.isGlow)p.enabled=on;soft=on?soft:0;'],[L,'glow.depth=()=>drawn;','glow.depth=()=>drawn;glow.isGlow=true;']];
-CUT.p8=[...CUT.p1,...CUT.mirror,...CUT.stay,[F,'lens.draw({on:st.lens,','lens.draw({on:false,']];DENSITY.p8=2;
+// `phone`: the game as a phone on Auto draws it (since 28 December the lens stays in place by itself: `stay` is the game).
+CUT.phone=[];DENSITY.phone=2;export const QUALITY={phone:'auto'};

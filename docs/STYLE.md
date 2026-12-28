@@ -106,7 +106,7 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   The wax is satin, no glass: clearest where the house touches it, softer with height, broken by the grain, gone above the
   ground floor. Where the house does not stand in it the table keeps its plain colour, and the paper cards on it stay easy to read. The lower the eye, the stronger it shows. Boards step a little from one to the next;
   a joint is a dark groove without wax. By day it is a sheen, at night the lamp, the windows and the lanterns stand in it.
-  Floors, tiles, the wall mirror and brass get none. The player's own Low has none and keeps the table as it was.
+  Floors, tiles, the wall mirror and brass get none. The player's own Low and a phone on Auto (§6) have none: the table is wood without a mirror.
 <!-- check: src/render/home-backdrop.js :: const WAX=.55; // how much of a true mirror the wax is -->
 <!-- check: src/render/mirror.js :: export const REACH=5.2;                 // the wax holds what stands this high at most: the ground floor, no roof -->
 - **The soft mask**: one shared 128 px radial gradient (`softTexture`) feeds every glow, pool, mote, puff and blob
@@ -165,6 +165,12 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - `detail(width, height, preference, dpr)` in `src/render/visual-policy.js`: Auto is "low" when the screen's short
   side is under 700 px, "high" otherwise; High and Low can be chosen in Settings. Shadow maps in all but the player's
   own Low (SHADOWS.md). Pixel ratio up to 3 (`PIXEL_CEILING`), 1.25 when the player picks Low (`LOW_PIXELS`).
+- **Three looks** (owner, 2026-12-28: "Give phones a lighter look"). A phone on Auto draws the light one at 2x (`LIGHT_PIXELS`):
+  narrow shadow edges, no glow, no second shade of the dolls before the lamps, no reflection in the table and the water. It is
+  less than half the work of a frame (`studio/perf/phone-speed-2026-12-28.md`). Tablets, desks and High draw the full one.
+<!-- check: src/render/visual-policy.js ::  const look=preference==='low'?'low':level==='low'?'light':'full'; -->
+- A device that cannot keep up loses the glow and the blur; the lens itself stays, because taking it away stopped the game.
+- The sharpness that worked is kept on the device (`src/sharpness.js`), for each look apart, and the next start begins there.
 <!-- check: src/render/visual-policy.js ::  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high'; -->
 - `pixelGovernor()` steps the pixel ratio down by 0.25 after 1.5 s of frames over 20 ms and back up after 6 s under
   17.5 ms, with a growing wait for a level that already failed.
