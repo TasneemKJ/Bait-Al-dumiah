@@ -1,0 +1,283 @@
+{
+ "designs": [
+  {
+   "key": "lamps",
+   "title": "Only four rooms: the light in none of them (rough chapter, test build only)",
+   "question": "Whose light is it? One light stands outside all four rooms, and the player must find it and prove it is the only one.",
+   "walkthrough": "1. Dusk. The house waits as it does now. The player touches the house's own night lamp, and the existing line stays: \"Evening is here. Touch the lamp when the day is done.\" Night comes. The four rooms are dark, the dolls sit still, and no lamp in the rooms is lit.\n2. A card reads: \"There are only four rooms. One light is in none of them.\" It stays until the player moves on.\n3. The player taps each room's lamp: the parlor lamp, the bedroom lamp, and one lamp each in the kitchen and the studio. Each lamp lights and lays a warm pool on the floor of its own room. A tap again puts it out. Nothing else changes; the card stays.\n4. A second card: \"Whose light is it?\"\n5. The player turns the house to see its right side. Beside the bedroom's outer wall, twelve small outside steps climb from the courtyard level to the height of the bedroom floor. A lantern stands lit at the top. Faint small prints lie on the steps, one set, from the foot of the stair to the top.\n6. The player taps the lantern. Its card reads: \"The lantern was lit for supper.\" The prints are laid again, one after another, each with a soft wooden tap, from the foot of the steps to the top beside the lantern.\n7. The camera holds on the landing. The card reads: \"Nobody came down.\" The lantern stays lit. Under the closed walnut door, a warm line of light rises slowly.\nNo figure is shown. The dolls do not move. No sound is a scare.",
+   "answer": "The lantern at the top of the outside stair, beside the bedroom's outer wall. It is the one light in none of the four rooms: its pool lies on the top step, outside every room's floor. The small prints on the steps end beside it, so the light belongs to the one who went up and stayed out of every room. The answer is never spoken; the player reaches it by the rule below.",
+   "whyOnlyOneAnswer": "Clue one, inside: four room lamps (parlor lamp at world x about 0.73, bedroom lamp about 3.68, a kitchen lamp and a studio lamp added in the test). Each lamp's pool is clipped to its own room: the kitchen floor spans x -4.75 to -0.05, the parlor 0.05 to 4.75, the studio and the bedroom likewise on the upper floor. Four lamps, four pools, each inside one room, so the rule the solver works out is: a light lies in the room its pool lies on. Clue two, outside: the lantern stands at world x about 5.02, z about -1.05, y about 3.1, outside the house's right wall at x 4.83, so its pool lies on no room's floor. The closed-door glow is off in this chapter (it sits at x 0, between two rooms, and would be a second light in no room). The lights of the house are then exactly five: four inside, one outside. Exactly one light is in no room, so exactly one answer, the lantern. The prints are not a light and add no second candidate.",
+   "whyNotTapping": "Tapping every lamp in the four rooms shows four pools and no lantern; the lantern is out of the front view (x 5.02 is beyond the house's right wall), so only a turn of the house brings it into sight. Tapping the house, the rooms and the dolls does nothing new: no tap there lights or moves anything outside. The payoff is reached only by turning the view and then tapping the lantern, after the solver has seen that the four pools stop at the walls. Honest limit: a random turn plus a tap can still find it, see weakest.",
+   "wrongTries": "No wrong try costs anything and no card scolds. A room lamp toggles only its own pool. A tap on the house or a room changes nothing. The lantern answers at once, so a lucky tap reaches the payoff early; the card \"Whose light is it?\" stays, and the solver is left to say why, which the critic checks in its words. A second tap on the lantern replays the prints (no gate, no penalty).",
+   "whatHappenedShown": "The prints climb the twelve outside steps, one small set, a doll's foot in size, from the courtyard to the top, and stop beside the lantern. Nothing comes back down. What the house shows: someone went up to hide at a place no room owns, the lantern was lit for supper, and the one who went up stayed. The dolls are not shown; the hider is not shown; the prints are plainly small and warm.",
+   "lastPicture": "The camera holds on the landing: the lantern lit and steady, the prints ending beside it, and under the closed walnut door a warm line of light rising slowly. No figure, no sound that frightens. The line under the door is the room the whispers already say has its lamp on, so the next chapter opens on a light nobody has entered.",
+   "wordsEn": [
+    "Evening is here. Touch the lamp when the day is done. (existing, unchanged)",
+    "There are only four rooms. One light is in none of them.",
+    "Whose light is it?",
+    "The lantern was lit for supper.",
+    "Nobody came down."
+   ],
+   "wordsAr": [
+    "لا توجد إلا أربع غرف. وضوء واحد ليس في أيّ منها.",
+    "لمن هذا الضوء؟",
+    "أُشعل الفانوس للعشاء.",
+    "ولم ينزل أحد."
+   ],
+   "build": [
+    "Test overlay only: a new folder studio/rough/<name>/ with one module, laid into the test build the way studio/rough/heard/build.mjs lays heard.js (its OVER list and the debug seam). Nothing in src/ changes; npm run build puts the real game back.",
+    "Dusk and night: the existing night switch, a lamp tap that dispatches 'light' (src/main.js pickFromScene, data.lampTap; src/cmd-house.js 'light'; sim.changeLight in src/simulation.js). Current night lighting lights the house lamps by itself (src/render/levantine-setting.js, nightFrame lamp cue), so in the test the four room lamps are held dark and toggled by their own touch.",
+    "Mischief silenced: clear the visitor's missing item in the state (src/cmd-house.js 'light' branch, the lampAsk lines 90 to 92), or the night switch asks twice for a thing the chapter does not use.",
+    "Parlor lamp: src/render/house.js parlor(), lamp at room-local (-1.67, -.83), world x about 0.73, its pool lamp-pool-static (createLampPool, radius 1.8). Clip the pool to the parlor floor: at radius 1.8 it crosses the centre wall into the kitchen, and the rule fails.",
+    "Bedroom lamp: src/render/house.js bedroom(), bedside lamp at room-local (1.28, .70, -.98), world x about 3.68. Its pool clipped to the bedroom floor.",
+    "Kitchen and studio lamps: none exist in src/. Add with makeFurniture('lamp') (src/render/house.js) on a low surface in each room (kitchen low cabinet top near room-local x 1.25; studio low table top near room-local x 1.50, height about .70), pools from createLampPool (src/render/lamp-pool.js), clipped to each room's floor.",
+    "Lantern: a new small emissive sphere with its own small pool at the top of the outside stair, the twelve steps built in createHouse (src/render/house.js): steps at world x 5.02, z from 1.48 to -1.05, y from .13 to about 3.06. Top beside the bedroom's outer wall at x 4.83. Its touch target exists only from the right side; from the front view it must not be reachable (engineer checks by a shot).",
+    "Prints: the footprint builder in src/render/mischief.js (footprints) laid on the twelve steps, one set; replayed on a lantern touch by the existing layPrints step-by-step mechanism (WALK_SECONDS 1.8).",
+    "Door light: closed-door-light (src/render/levantine-setting.js, doorGlow) forced to 0 until the answer, then raised slowly as the last picture.",
+    "Card text: a DOM slip in the way studio/rough/heard/heard.js lays its slips (lay()), English and Arabic from wordsEn and wordsAr; no new font, no panel.",
+    "Writer: checks the four new lines (fusha, no exclamation mark, no long dash, no word from the root for touch, tap is the ordinary word) before they are laid."
+   ],
+   "minutes": "Estimate, not a promise: 4 to 7 minutes for a stranger (dusk and the four lamps about 1 to 2 minutes, turning and finding the lantern 2 to 3 minutes, the touch and the prints about 1 minute, the held landing about 1 minute). Measure for the rough, decided before the play: at least 3 of 5 simulated solvers reach the lantern by reasoning (their words name the pools or the rooms) within 6 minutes with at most one hint each; time to first payoff under 4 minutes; it dies if fewer than 3 solve it, or if 2 or more say \"read off\" or \"guessing\". Real players: NOT ASSESSED (no outside testers; simulated solvers only, and they judge a premise and a tested build, not a feel).",
+   "newEvents": "Four new things, all in the test build only: (1) a lantern at the top of the outside stair, lit at night; (2) faint small prints on the twelve outside steps, replayed as a climb on the lantern touch; (3) the card \"The lantern was lit for supper.\", a new canon fact the owner decides; (4) the closed door's light rising after the answer, which the whisper canon already says (\"its lamp is on\"), shown for the first time, owner decides. Nothing else is added: no new doll, no scene in the fifth room, no spoken line, and the hider is never shown.",
+   "weakest": "The puzzle is thin: three actions after dusk (four lamps, one turn, one tap), and a careful stranger may finish in under three minutes; the real work is the rule (a light lies in the room its pool lies on), not the search. A random turn and tap can find the lantern, so \"cannot be won by tapping everything\" holds only for taps from the front view, and the engineer must confirm the lantern is out of the front view by a shot. The rule breaks unless the parlor pool is clipped; the current art spills across the wall into the kitchen. The room lamps are lit by the night switch in the current game, so holding them dark is a visible change in the test. The paper's reflection angle was checked and not used: the courtyard water is a small basin, and a true reflection of the stair top (z about -1.05) would fall off the courtyard floor (z 2.1 to 3.75), so the other side replaces it. The paper row \"four lamps, eight windows\" is not in the game: the house draws four windows (the kitchen, studio and bedroom windows, and the jasmine prop in the parlor, whose glass is not verified), and the chapter does not count windows. The thing that would make this a masterpiece is a second night or a second clue about who went up; the owner decides whether to add one. Owner items: the lantern and its line are new canon; the door light is the owner's; the locked bible changes only by the owner (A5). Not assessed: whether the lantern is seen at all on a phone (needs a shot), the Arabic with a blind reader, the sound of the prints, and real players."
+  },
+  {
+   "key": "event",
+   "title": "Supper was called",
+   "question": "Whose turn was it to seek when supper was called?",
+   "walkthrough": "You start in the kitchen. A card on the tea table reads: 'Two were found before supper. Supper stops the count.' Nothing else moves yet.\n\n1. Tap the tea table. The tray has four saucers in a row. Three have a cup poured, and one of those cups is steaming. The fourth saucer is bare. Each saucer carries one small painted mark. Tapping the tray shows a card: 'Whoever did not come to supper has no cup on the tray.'\n\n2. Walk to the sitting room. Look close at the family portrait. Three small marks are painted on it, and the chair beside them is empty with no mark. A card reads: 'Each mark belongs to one doll.'\n\n3. Go to a doll's room and tap the doll you think was still seeking. A wrong choice gets no words; that doll's mark on the portrait fades and stays faded for the rest of the chapter.\n\n4. The right choice: the bare saucer fills with a poured cup, steaming. On the portrait, the empty chair gets a faint chalk moon. One soft wood tap. A line appears: 'The count is still open.'\n\n5. Small floury footprints leave the tray, cross the sitting room toward the hearth, and stop there.\n\n6. The whisper 'A cup for our guest' is read in full, word for word as it is today.\n\nSounds: a clock ticks in the kitchen, one wood tap for each answer. No music.",
+   "answer": "Noor: the doll with no cup on the tray (the bare saucer carries the star mark), the one of the three who was not at supper. On the portrait the star belongs to Noor.",
+   "whyOnlyOneAnswer": "Three dolls, one absent. Tray: four saucers, heart with a cup, button with a cup, moon with a cup (steaming), star with no cup. Card rule: a doll not at supper has no cup, so the bare saucer's doll is the one absent. Portrait marks, from CUP_OWNERS in src/content.js line 145: heart = Lina, button = Sami, star = Noor. Killed: Lina (cup poured), Sami (cup poured), moon (not a doll; GUEST_CUP = 'moon', content.js line 145, poured). Each clue alone is not enough: the tray gives a mark, not a name; the portrait gives three names with no absence. Solutions: 1. Caveat: a tap on one of three dolls is a three-way choice (see whyNotTapping).",
+   "whyNotTapping": "NOT MET as drafted. Tapping the three dolls is a three-way choice and can win in at most three taps. The only cost is a faded mark, which does not stop a third try. The finish needs a second step (for example the order of the two finds, or where each doll hid) that a tap cannot guess. Owner or designer decides; see weakest.",
+   "wrongTries": "Tapping Lina or Sami: no words, the doll does not turn, that doll's portrait mark fades for the chapter. Tapping the moon cup or the bare saucer: the card repeats, nothing changes. No timer, no loss, no reset.",
+   "whatHappenedShown": "Noor was still seeking when supper was called. Her cup now stands poured on the tray, so she came in to supper at last. The empty chair on the portrait holds a chalk moon: the count is still open, and the fourth is still not found. Nothing is said about the fourth.",
+   "lastPicture": "The tea tray with four saucers, all with cups now, the moon cup steaming. Floury footprints run from the tray across the sitting room to the hearth and stop there, low by the hearth nook.",
+   "wordsEn": [
+    "Two were found before supper. Supper stops the count.",
+    "Whoever did not come to supper has no cup on the tray.",
+    "Each mark belongs to one doll.",
+    "The count is still open."
+   ],
+   "wordsAr": [
+    "وُجد اثنان قبل العشاء. والعشاء يوقف العدّ.",
+    "من لم يحضر العشاء، لا فنجان له على الصينية.",
+    "لكلّ علامة دمية واحدة.",
+    "العدّ ما زال مفتوحاً."
+   ],
+   "build": [
+    "Kitchen, tea table (TEA_TABLE in src/content.js: x -0.53, y 0.779, z 0.10; prop tea-set): four saucers in a row, three with cup() poured (src/render/primitives.js, already imported by studio/rough/heard/heard.js), one bare; one flat painted mark per saucer. Mark art: reuse if cup marks exist; NOT CHECKED.",
+    "Kitchen, tea table: tap opens the card (same slip pattern as studio/rough/heard/heard.js: .heard css, app.world.project).",
+    "Sitting room, family-portrait (INTERACTIVE_PROPS, room parlor, position .35, 2.08, -1.44, size .88 x 1.03 x .12, sign true): three flat marks drawn on the portrait face (heart, button, star); the empty chair has none. Close view by the existing look-close (src/render/look-close.js lookApi). Figure positions on the painting NOT CHECKED.",
+    "Doll answer: tap on a doll through the existing touch-doll command (src/cmd-house.js, hooked the same way as heard.js). Right doll: payoff. Wrong doll: that doll's portrait mark fades (opacity).",
+    "Payoff: the bare saucer gets a cup() poured with steam; a faint chalk moon on the empty chair; one wood tap (app.audio.effect, as heard.js uses 'search-dust').",
+    "Last picture: small footprints from the tea table to the parlor hearth (MISCHIEF_SPOTS 'hearth', parlor -1.32, 0.45, -1.12). Reuse footprints() from src/render/mischief-art.js (imported by mischief.js; body NOT CHECKED).",
+    "Night card and dark fade: the heard-night overlay pattern in studio/rough/heard/heard.js. Built only in a test overlay (a studio/rough/<name>/build.mjs), never in src/."
+   ],
+   "minutes": "Estimate, not measured: about 4 to 6 minutes for a stranger (tea table, portrait, one choice, payoff), plus the whisper read. Real minutes only when strangers play it.",
+   "newEvents": "Provisional, for the owner: (a) a rule of the rough only: 'a doll not at supper has no cup on the tray', and 'Two were found before supper'; (b) the payoff puts a poured cup on Noor's saucer, so she comes in to supper, a detail the truth does not state; (c) the chalk moon on the empty chair is the guest's mark, not a figure; whether it reads as the fourth is the owner's call; (d) the footprints from the tray to the hearth are a trace of the fourth, not an event. Canon rows changed: none. Canon used: CUP_OWNERS and GUEST_CUP (src/content.js line 145), the portrait marks (docs/STORY.md section 5), Sami counts in the flour whisper (src/locale-house.js), the fourth cup whisper text.",
+   "weakest": "Verdict: CONCERNS. (1) Not met: the brief says it cannot be won by tapping everything; with three dolls it can, in three taps. (2) Read off: the join is a mark lookup plus a card that states the rule, the kind of thing solvers called read off for the flour. (3) The question is thin: nobody wants anything, and who was seeking has no stake in the house. (4) The angle is half-used: who counted, where each hid and who was found first are not reconstructed; only who was absent. (5) Calling the steaming moon cup the fourth's is an inference the owner must make; the chapter does not say it. (6) The whisper is read after the puzzle, so its question (whose is the fourth cup?) is not answered here and may read as a loose end. (7) Not checked: src/main.js, src/render/levantine-setting.js and src/story-ui.js were not read; portrait figure positions and cup mark art are NOT CHECKED. (8) No simulated player has played this; test-build limits must be written before any round."
+  },
+  {
+   "key": "hands",
+   "title": "The far corner: one rough chapter in the test build (where the spool went)",
+   "question": "Where did the visitor hide Sami's spool, and how do we know it is there and nowhere else?",
+   "walkthrough": "It is night. The journal says: \"Sami's spool of thread is missing from his tray.\" Nothing else is marked: no footprints, no chalk mark on any slate.\n\nFrom above, the house is four rooms in a square: the embroidery room top left, the moon bedroom top right, the tea kitchen bottom left, the jasmine sitting room bottom right. Each room has places to hide at three heights, low, middle and high. A place is a shelf, a basket, a sofa corner or a board on the wall.\n\nTap a room to open it. Then tap a place. The first tap in a room opens the room; the next tap searches the place. A wrong place gives a puff of dust if the spool is in another room, and a cold breath if it is in this room. The first wrong place says: \"The visitor heard that. One more wrong place and it carries the thing away.\" A second wrong place takes the spool until dawn.\n\nIn the embroidery room, a chalk slate hangs on the wall at waist height. Tap it to look at it close. It reads: \"Whoever hides goes to the room farthest from where the count was said, and to the highest place that room allows.\"\n\nIn the jasmine sitting room, a rug lies on the floor. Tap it and it rolls back from its far edge. Under it, on the bare boards, ten chalk strokes stand in a ring. No words. You can lay the rug back and lift it again.\n\nYou can open any room, read the slate again, lift the rug again. Nothing is timed.\n\nWhen the spool is found, it lifts out of its place and is carried back to Sami's tray: \"The spool is home again.\" Then go to the tea kitchen. The tea table now holds four cups. The fourth has a crescent mark and still steams. No words.",
+   "answer": "The spool is on the highest place of the embroidery room (the spools on the thread board). Two clues from two places make it: (A) the ten-stroke ring under the sitting room rug shows where the count was said; (B) the slate in the embroidery room says the hider goes to the room farthest from the count and to the highest place there. Neither alone gives the answer. Pass mark: of 5 first-time solvers, at least 3 solve clean (no hint, at most one wrong place, no win by tapping alone), and no clean solve is 100 percent clean under 1.5 minutes. Real players: NOT ASSESSED until they play. Gate (npm test, game repo): tests/far-corner-chapter.test.mjs, which fails today because the logic module and the ring do not exist. Its assertions: (a) with the count in the sitting room and the rule, the candidates are exactly ['spools']; (b) with the rule and no count room, the candidates are exactly ['curtain','jars','portrait','spools']; (c) with the count in the tea kitchen, the candidates are exactly ['curtain'] (mutation check: moving the ring changes the answer); (d) every room has exactly one high place; (e) with the cold breath, a blind tapper wins at most 31/132 (about 23 percent), and tapping all 12 places ends with the spool taken away after the second wrong place; (f) the on-screen words total 49 in English, no exclamation mark, no long dash, and no form of the root l-m-s in the Arabic. Scope: one rough chapter in the test overlay only, not the real game, not the other chapters, not the ending. Nothing shows or names the fourth.",
+   "whyOnlyOneAnswer": "Twelve places in four rooms (src/content.js MISCHIEF_SPOTS). Each room has one high, one middle and one low place. Room centres (ROOMS in src/content.js): sitting room (2.4, 0); tea kitchen (-2.4, 0), 4.80 away from the sitting room; moon bedroom (2.4, 3.2), 3.20 away; embroidery room (-2.4, 3.2), 5.77 away. So the farthest room from the count is the embroidery room alone. Check with the ring's real spot, room-local (-0.95, 0.35), which is world (1.45, 0.35): embroidery room 4.79, tea kitchen 3.85, bedroom 3.00, still the embroidery room alone. Its highest place is the spools (y 2.08), above books (0.62) and yarn (0.42). Result: {spools}. Clue B alone (no ring): the count could be in any of four rooms, and each gives a different answer: tea kitchen gives the bedroom's high (curtain), moon bedroom gives the tea kitchen's high (jars), sitting room gives the embroidery room's high (spools), embroidery room gives the sitting room's high (portrait). Four candidates, so B alone is not enough. Clue A alone (no rule): twelve places. Both are needed, and both are read from different places (the sitting room floor and the embroidery room slate).",
+   "whyNotTapping": "Twelve places, and the visitor allows one wrong place before the second carries the spool away (STIRS signs = 1 in src/sim-mischief.js). A random tapper wins with probability 2/12 (about 17 percent): the first tap is right (1/12), or the first is wrong and the second is right (11/12 times 1/11). A tapper who reads the cold breath does better: 31/132 (about 23 percent), because after a cold breath in the embroidery room the two places left there give a 1 in 2 guess. Tapping everything loses the spool after the second wrong place. The ring is a hand act (tap the rug, it rolls back), and the rule is read close on the slate; a tapper who never lifts the rug and never reads the slate does not know the rule.",
+   "wrongTries": "A wrong place in another room: a puff of dust, and the place does not answer where the spool is. A wrong place in the embroidery room: a cold breath, which says \"this room\" and nothing more. The first wrong place: the existing line \"The visitor heard that. One more wrong place and it carries the thing away.\" That line is the \"not yet\". The second wrong place: the spool is carried off (the existing lost line for the visitor), Sami goes quiet the next day, and the spool returns at dawn, so nothing is lost for good. No penalty for opening rooms, reading the slate or lifting the rug.",
+   "whatHappenedShown": "The house shows, with no words beyond the rule: a count of ten was said on the floor of the sitting room (the ring). The one who hides chose the room farthest from that count and the highest place there (the rule on the slate). Supper was called: the tea table holds four cups, the fourth with the moon mark (the canon guest cup) and still steaming. No doll is drawn for the fourth, and nobody says whose cup it is.",
+   "lastPicture": "The tea kitchen at night: four cups on the table, the fourth still steaming. On the kitchen floor by the table, a new ring of ten chalk strokes, the same as the one under the sitting room rug. No words. Someone has started counting again.",
+   "wordsEn": [
+    "Sami's spool of thread is missing from his tray.",
+    "Whoever hides goes to the room farthest from where the count was said, and to the highest place that room allows.",
+    "The visitor heard that. One more wrong place and it carries the thing away.",
+    "The spool is home again."
+   ],
+   "wordsAr": [
+    "بكرة خيط سامي ليست في صينيّته.",
+    "يذهب من يختبئ إلى الغرفة الأبعد عن المكان الذي قيل فيه العدّ، وإلى أعلى موضع تتيحه تلك الغرفة.",
+    "سمع الزائر ذلك. مكان خاطئ آخر، فيحمل ما أخذه بعيداً.",
+    "عادت بكرة الخيط إلى مكانها."
+   ],
+   "build": [
+    "studio/rough/far-corner/build.mjs (new, the pattern of studio/rough/heard/build.mjs, test build only): hide the trail (src/render/mischief.js, trail visibility), no marks (src/render/mischief.js markedPlaces returns []), no where-card (src/mischief-ui.js whereKey returns 'mischief-missing-spool'), slates opened (src/object-ui.js line 19 and the slate filter), night set with nights = 2 so one wrong place is allowed (src/sim-mischief.js scopeFor).",
+    "studio/rough/far-corner/far.js (new, installed as the debug seam like studio/rough/heard/heard.js): sets the mischief record (item 'spool', spot 'spools', via the same Object.assign as heard.js set()); adds the rule text as the slate key 'slate-rule' for the embroidery room only (src/locale-signs.js overlay, src/object-ui.js line 19 chooses it for room 'studio').",
+    "Jasmine sitting room (room 'parlor'), room-local about [-0.95, 0.115, 0.35], under the rug: ten chalk strokes in a ring (box() from src/render/primitives.js), hidden until the rug is lifted. The rug is the parlor's rug plane made in src/render/house.js line 168 (texturedPlane). A capture pointer listener like the one in heard.js lifts it from its far edge over about 1.2 s and lays it back on a second tap.",
+    "Embroidery room (room 'studio'): no new mesh. The existing nook 'spools' in src/content.js MISCHIEF_SPOTS (high, at [0.50, 2.08, -1.36], opens the thread board, searchedFirst) is the answer; the existing slate 'slate-studio' in INTERACTIVE_PROPS (at [0.22, 1.05, -0.70]) is the clue.",
+    "Tea kitchen (room 'kitchen'): a fourth cup on the tea table beside the three of tea-set (INTERACTIVE_PROPS at [-0.53, 0.92, 0.10]), made with cup() from src/render/primitives.js and a crescent with ring(). The free place on the table is an estimate, room-local about [-0.53, 0.78, -0.20]: check it in the build. Steam optional from createKettleSteam in src/render/kettle-steam.js.",
+    "Tea kitchen floor, room-local about [0.20, 0.115, 0.60]: the second ring of ten strokes, hidden until the find, then shown (the last picture).",
+    "studio/rough/far-corner/logic.mjs (new, pure, no drawing): candidates(countRoom) returns the places from ROOMS and MISCHIEF_SPOTS (src/content.js) that the rule names, with the count room. The gate reads it.",
+    "tests/far-corner-chapter.test.mjs (new, game repo, the gate named in the answer), which imports studio/rough/far-corner/logic.mjs and src/sim-mischief.js (search, STIRS)."
+   ],
+   "minutes": "Estimate, not timed: 5 to 8 minutes for a stranger (read the journal line, open the rooms, find the slate, read it, lift the rug, search the likely place, see the cups). Real minutes: NOT ASSESSED until people play it. Length is not a claim: one chapter is not enough to sell (RULES G12).",
+   "newEvents": "None beyond the truth. The ring of ten strokes under the sitting room rug is the count said there. The fourth cup at supper is \"supper was called\" from the truth. The last ring in the tea kitchen is \"somebody starts looking again\" from the truth. No doll is drawn for the fourth, no new person, no new room, no added line in any story. The rule on the slate is a new line in the test overlay only.",
+   "weakest": "1. The ring of ten strokes may read as decoration, not as a count. If a stranger does not link it to \"the count\", clue A fails and the chapter becomes a room guess. Test: ask the first blind players what the ring means before they read the rule. 2. The rule is a trait of the hider: \"a list of traits, not a person\", the very complaint from round two. It explains why nobody found them, but it may read as a rule, not a person. 3. Tapping still wins: a tapper who reads the cold breath wins 31 times in 132 (about 23 percent). The guard is the loss after two wrong places, not the arithmetic. A tapper who wins this way is a failure of the design and must be counted. 4. The join is room plus height, the same family as the nightly room and mark join that players have already solved three times (\"the same riddle again\"). The room here is worked out from a rule, not seen, but this has not been played. 5. Placing the spool among the spools on the thread board is a wink; it may read as cute. Keep it plain or move it, to be judged. 6. The mischief loop is reused for the rough, and players said it felt like homework. The chapter needs a reason to care beyond the spool; that is the story, which is the owner's. 7. The four cups and the new ring are drawn, not said. A stranger may not read them as supper. Test with the blind read before any line is added (no new line is allowed without the owner). 8. NOT ASSESSED: the Arabic rule with a blind reader (fusha, no form of the root l-m-s), the sound of the rug and the ring, real players, and whether the house from above (four rooms in a square) is seen by a stranger on a phone."
+  }
+ ],
+ "judged": [
+  {
+   "reviews": [
+    {
+     "title": "Only four rooms: the light in none of them",
+     "myAnswer": "The light in none of the four rooms is the lantern outside, at the top of the side steps. I got it from the card plus turning the house; nothing else is needed. Whose it is: I'd say the fourth chair's person, the one who went up for supper and never came down. That is a story inference from the portrait line, and nothing on screen checks it.",
+     "sure": "half sure",
+     "joined": "Read off. 'Four rooms, one light is in none of them' already says to look outside. The four room lamps are a chore with no result. 'Whose light' is never something I answer.",
+     "oneWord": "thin",
+     "wantNext": "maybe",
+     "cringeCheesyCheap": "Cheesy: footprints appearing one by one with taps, then a glow creeping under a closed door. It is the standard haunted-house beat. 'Nobody came down' is the game telling me to shiver. Cheap: four lamps that switch on and off and change nothing look like filler.",
+     "unclear": "What 'Whose light is it?' wants from me. Whether the walnut door is one of the four rooms; if it is, its light seems to break the first card. 'The whispers already say' means nothing to me. Why supper, when I have been told nothing about one.",
+     "oneChange": "Make me answer 'whose' with something I do, such as matching the prints or an object by the lantern to one of the portrait people, and do not replay the prints for me."
+    },
+    {
+     "title": "Supper was called",
+     "myAnswer": "I can't derive it. Best guess: the doll whose mark is on the steaming cup, as the last one to sit down, so the seeker who came late. But the card says whoever missed supper has no cup, which points at the bare saucer. The bare saucer then fills as 'the moon cup' and the chalk moon goes on the empty chair, so the bare one seems to be the fourth person's and not a doll's. In that case all three dolls came to supper and the card rules nobody out.",
+     "sure": "cannot be solved from this",
+     "joined": "Neither cleanly. It wants a join of tray marks and portrait marks, but which mark is which doll, and which mark sits on the bare saucer, are never given. With three dolls and free wrong guesses I would just tap them in turn.",
+     "oneWord": "muddled",
+     "wantNext": "no",
+     "cringeCheesyCheap": "Cheesy: the chalk moon and the little floury footprints are the expected storybook touch. 'A cup for our guest' as a whisper sounds like any spooky tale. 'Supper stops the count' is riddle voice.",
+     "unclear": "Who was seeking, who was found, who is 'two'. What being 'still seeking' has to do with a cup. Why one cup steams. Four marks on the tray against three on the portrait. What the count is. Why the right answer pours a cup into the saucer that was supposed to mean absence.",
+     "oneChange": "Give one visible way to tell who is who (each doll's mark on their own things), and make the answer follow from exactly one rule, with no second reading from the steam."
+    },
+    {
+     "title": "The far corner (where the spool went)",
+     "myAnswer": "The embroidery room (top left), the highest place there. The ring of ten chalk strokes under the sitting room rug marks where the count was said, bottom right. The farthest room is the diagonal one, top left, where the slate hangs. Then take its high shelf or board.",
+     "sure": "sure",
+     "joined": "Joined. A rule in one room, a hidden mark in another, and a bit of floor-plan reasoning. It is the only one of the three that made me think. The one leap is that ten strokes means 'counted here', which is fair but should be earned.",
+     "oneWord": "solid",
+     "wantNext": "yes",
+     "cringeCheesyCheap": "Cheesy: 'The visitor heard that. One more wrong place and it carries the thing away.' is a villain warning that explains the penalty, and 'the thing' is limp. The puff of dust and cold breath are stock. The silent ring in the kitchen at the end is good and none of the three.",
+     "unclear": "Who the visitor is. What losing until dawn costs me. Whether the difference between cold breath and dust is ever explained; I'd miss it. Whether a room can have more than one high place, and why the rule says 'that room allows' if every room has a high one.",
+     "oneChange": "Cut the warning card and let the spool visibly shift or the room go cold on a wrong search. The slate is already a long sentence; do not add a second one."
+    }
+   ],
+   "order": [
+    "The far corner: one rough chapter in the test build (where the spool went)",
+    "Only four rooms: the light in none of them",
+    "Supper was called"
+   ],
+   "bestReason": "The spool chapter is the only one where I combine two things found in different places and can know I'm right before I tap. It never points me at the rug, and its ending sets up the next chapter without a word. Four Rooms is clear but has no real puzzle. Supper wants to be a puzzle but its clues contradict each other.",
+   "whatIsMissing": "A consistent picture of the game's rules: who the dolls are, how to tell them apart, what 'the count' is, and who the fourth is. Words like count, supper, visitor, guest and whispers arrive as if I already know them. I also never do anything but tap; I want to move, place or compare an object, especially on a 3D dollhouse where turning and opening could be the puzzle. Footprints, chalk, a warm glow and 'someone is still here' repeat across all three, so the mystery circles without giving me one firm answer. Three dolls and an empty chair is a good hook, and none of these chapters lets me learn one solid thing about that chair by my own reasoning. Judged from descriptions only: pacing, sound and feel are not assessed."
+  },
+  {
+   "reviews": [
+    {
+     "title": "Supper was called",
+     "myAnswer": "The doll whose mark is on the steaming cup. The bare saucer can't be the seeker's: it fills with the moon cup and the moon goes on the empty chair, so it belongs to the fourth. Three dolls then have three cups, two were found before supper, and the freshest cup should be the last one in, the seeker. I had to work backwards from the reward to get there. In play, my first move would be to match the bare saucer's mark to the portrait and find nothing that matches.",
+     "sure": "guess",
+     "joined": "I partly joined facts (steam, two found, marks on the portrait). The key link, steaming means came last, is my own assumption. The card about having no cup points straight at the bare saucer, which leads nowhere.",
+     "oneWord": "muddy",
+     "wantNext": "yes",
+     "cringeCheesyCheap": "Little of it. 'A cup for our guest' is the good kind of creepy-polite. The chalk moon plus soft tap plus 'The count is still open' is three rewards saying one thing, and the line is the weakest of them. Cheap risk: the footprints looking like a stamped decal trail.",
+     "unclear": "Nobody told me this is hide and seek, so 'seeking' and 'the count' mean nothing on first read. The moon mark appears from nowhere. 'Did not come to supper has no cup' reads as if one of my three dolls is missing. It isn't said what happens after two or three wrong taps, or when the guest whisper is heard. A wrong answer fading a mark is lovely, but with three dolls I can just try them all.",
+     "oneChange": "Make the cups tell the order in a way I can see (steaming, warm, cold with a skin on it) and say on the first card that they were playing hide and seek."
+    },
+    {
+     "title": "The far corner: one rough chapter in the test build (where the spool went)",
+     "myAnswer": "Embroidery room, top left, the high place. The ring of ten chalk strokes under the rug is where someone counted to ten, so the count was said in the sitting room (bottom right). The farthest room is the diagonal one, and the slate says to take the highest place there.",
+     "sure": "sure",
+     "joined": "Really joined: the slate gives the rule, the rug gives the starting point, the house plan gives the diagonal. This is the only one of the three that made me feel clever.",
+     "oneWord": "clever",
+     "wantNext": "yes",
+     "cringeCheesyCheap": "'The visitor heard that. One more wrong place and it carries the thing away' is a game rule read out in a ghost voice, and 'the thing' is flat. A puff of dust is stock. 'The spool is home again' is a bit twee. The new ring on the kitchen floor is none of the three and is the best moment here.",
+     "unclear": "Who is the visitor? It threatens me before I've met it. Why would a rule about 'whoever hides' apply to a spool? 'The highest place that room allows' sounds like there is a catch (allows what?). Dust versus cold breath is a lot to learn with only two tries. 'The tea table now holds four cups' is not news if I already filled the fourth at supper. The stake is a spool of thread, and losing it only costs until dawn.",
+     "oneChange": "Make the thing taken matter to a person: show Sami doing something because it's gone (sitting with a half-sewn face or a torn sleeve), so finding it changes him."
+    },
+    {
+     "title": "Only four rooms: the light in none of them (rough chapter, test build only)",
+     "myAnswer": "The lantern at the top of the outside steps. It was lit for supper, so it is for the fourth one, the guest who never came in to the table, or came up and did not come down. At first I might also say the night lamp I touched to start the evening, since that is in none of the rooms either.",
+     "sure": "half sure",
+     "joined": "Read off. I tap four lamps, none of it matters, I turn the house and there is the lit thing. 'Whose light' is never answered by anything I combine; it's a mood question, not a puzzle.",
+     "oneWord": "hushed",
+     "wantNext": "maybe",
+     "cringeCheesyCheap": "Mostly restrained and pretty. 'Whose light is it?' is a question any mystery could ask. A wooden tap for every print could turn into a slow metronome I wait through. 'Nobody came down' is good and earns its place.",
+     "unclear": "Where does the walnut door come from, and is it at the top of the stair? Came down from where? The rooms are called parlor and studio here but sitting room and embroidery room elsewhere. Do the four lamps do anything? The card that stays while I tap them made me think I was doing it wrong. Nothing happens to anyone: the dolls sit still the whole time, which is where I'd put the phone down unless the line under the door really got me.",
+     "oneChange": "Let the four lamps count for something: when all four are lit, one doll has turned its head toward the outside wall. That tells me to turn the house, and someone finally reacts."
+    }
+   ],
+   "order": [
+    "The far corner: one rough chapter in the test build (where the spool went)",
+    "Supper was called",
+    "Only four rooms: the light in none of them (rough chapter, test build only)"
+   ],
+   "bestReason": "It has the only puzzle I could solve by putting two things from different rooms together, and it ends on a new ring of chalk on the kitchen floor, which is creepy without a word. Supper has the warmer story hook but a muddled answer. Four rooms is the prettiest and gives me the least to do.",
+   "whatIsMissing": "Something happening to someone. The game promises three dolls and an empty chair, but across these chapters the dolls mostly sit there: no one is scared, pleased, hurt or changed, and I couldn't tell them apart or name more than Sami. I want one small consequence per chapter that I can see on a doll (a moved chair, a head turned, floury hands, one who won't go to bed). I also want to learn early, and plainly, that there was a game of hide and seek and someone was never found, because everything about counting depends on it. The order of the chapters also needs checking: the fourth cup gets poured twice."
+  },
+  {
+   "reviews": [
+    {
+     "title": "The far corner: one rough chapter in the test build (where the spool went)",
+     "myAnswer": "The embroidery room (top left), the highest place in it. The ten strokes in a ring under the sitting room rug are a hide-and-seek count, so the count was said bottom right. The slate says the hider goes to the farthest room, which is the diagonal one, and as high as it allows.",
+     "sure": "sure",
+     "joined": "Joined. The rug gives where the count was said and the slate gives the rule, and neither works alone. The one leap is reading ten strokes as a count. It is a short join: once both are seen it takes five seconds.",
+     "oneWord": "Tidy",
+     "wantNext": "yes",
+     "cringeCheesyCheap": "Little. 'The visitor heard that' is a stock spooky threat, and it threatens very little: the spool comes back at dawn. The slate reads like a rulebook written so the puzzle can exist. 'The spool is home again' is a bit soft and nursery-like. The steaming fourth cup is the standard ghost-guest touch.",
+     "unclear": "Who the visitor is, and who Sami is among three unnamed dolls. 'The highest place that room allows' hints at some restriction that never appears. The slate sits in the very room that holds the answer, at waist height, so a player may take it for a location clue. Losing until dawn has no stated cost. Twelve places invite guessing, and dust versus cold breath is never explained.",
+     "oneChange": "Make 'allows' mean something: the top shelf is too small or already occupied, so the player has to look at the room and not just pick the top."
+    },
+    {
+     "title": "Only four rooms: the light in none of them (rough chapter, test build only)",
+     "myAnswer": "The light in none of the rooms is the lantern outside, at the top of the outside steps by the bedroom wall. I got there from the card and the knowledge that a 3D house can be turned. I cannot say whose it is: one set of prints went up and nobody came down, so presumably the unseen visitor, now behind the walnut door.",
+     "sure": "half sure",
+     "joined": "Read off. 'Only four rooms, one light is in none of them' simply means look outside. Lighting the four lamps is busywork that changes nothing. There is no second clue to combine, and 'Whose light is it?' is a question the player is never asked to answer.",
+     "oneWord": "Hollow",
+     "wantNext": "maybe",
+     "cringeCheesyCheap": "'Whose light is it?' and 'Nobody came down' are portentous captions that announce the shiver. The second also tells me what the single line of prints already showed. A warm line under a closed door is a very familiar tease. Replaying the prints with a tap for each step is padding.",
+     "unclear": "Which room the walnut door belongs to. The rooms are dark and no lamp is lit, yet there is apparently a lit room behind a door, and I have no way to know why. 'Lit for supper' by whom? Whether turning the house has been taught. Whether putting lamps out matters.",
+     "oneChange": "Cut the second and last cards and make the player answer whose light it is from something in the rooms, such as a mark on the lantern matched to a print or a belonging."
+    },
+    {
+     "title": "Supper was called",
+     "myAnswer": "Read the mark on the bare saucer, find the same mark on the portrait, and tap the doll it belongs to, since that one missed supper and was still seeking. I cannot name the doll or the mark: the description gives no mark-to-doll link. With three dolls and no penalty, three taps would do it anyway.",
+     "sure": "half sure",
+     "joined": "Barely joined. It is one match, bare saucer to portrait, and the card about missing supper tells me outright how to do it. That is matching symbols, not reasoning.",
+     "oneWord": "Muddled",
+     "wantNext": "maybe",
+     "cringeCheesyCheap": "Floury footprints creeping to the hearth are the cute-spooky touch. 'The count is still open' is a solemn line with nothing behind it yet. 'A cup for our guest' could be sentimental. The fading portrait mark as a silent penalty is nice but toothless.",
+     "unclear": "The counting does not add up for me. Three dolls and three poured cups, yet one doll is absent, so someone else is drinking. There are four saucers with four marks but only three doll marks, and the chair has none. The bare saucer's doll is picked, then the empty chair gets a moon and the moon cup steams, so is the moon a doll or the guest? How do I know which doll owns which mark? 'Two were found' does not say who was hiding or seeking.",
+     "oneChange": "Show a clear tie between each doll and its mark somewhere in its room, and make the guest's cup a separate fact, so the player has to rule it out before naming the seeker."
+    }
+   ],
+   "order": [
+    "The far corner: one rough chapter in the test build (where the spool went)",
+    "Supper was called",
+    "Only four rooms: the light in none of them (rough chapter, test build only)"
+   ],
+   "bestReason": "The spool chapter is the only one with a real deduction: two separate finds, a rule and a place, that I have to put together, with a small cost for guessing and a quiet sting at the end. The other two mostly ask me to tap what a card has already pointed at.",
+   "whatIsMissing": "A reason to care about the three dolls: no names I can attach to faces, no wants, no difference between them. Also difficulty that grows, since each chapter is one step and about two minutes; consequences for being wrong; and something to do with my hands besides tapping and turning. The mystery keeps being deferred with another cup, ring or light under a door, and after three of those I would suspect there is no answer. Before paying I would want to know how many chapters there are and that the fourth chair is actually explained."
+  }
+ ],
+ "checked": {
+  "designs": [
+   {
+    "title": "Only four rooms: the light in none of them (lamps)",
+    "size": "large",
+    "claimsWrong": "(1) 'Exactly five lights: four inside, one outside' is false. Two garden lanterns already stand outside the rooms at x +/-5.62, z 1.22 (src/render/ornaments.js:211, lantern() at 164-174), lit at night by lanternGlow (visual-policy.js:145). (2) 'No lamp in the rooms is lit at night' is false: room-effects.js:12-17 already creates a static pool in kitchen (x -2.75), studio (y 3.328, x -2.65) and bedroom (x 3.55), plus the parlor pool (house.js:98); room-effects.js:40-41 keeps them on by day (opacity about .13) and night. Kitchen and studio have a pool and no lamp object. The build list does not override room-effects. (3) 'Each pool clipped to its room': the bedroom pool (x 3.55, r 1.5) reaches x 5.05, past the floor edge at 4.755 and over the top of the outside stair, so a pool already lies outside a room. (4) 'The house's own night lamp' is the garden-lantern lampTap (ornaments.js:173, main.js:71 dispatches 'light'), not named in the walkthrough. (5) 'Canon already says its lamp is on': no whisper says it (locale-house.js welcome-home text is 'Tonight the knock comes from between them'); it exists only in studio/design/2026-12-28-the-fourth-chair.md. (6) 'The house draws four windows': window() is called three times (house.js:83, 120, 133); the parlor has none. (7) 'Prints laid on the steps via the existing footprints()': mischief-art.js:124 is a straight 3.1-unit trail along x, not a stair path. Verified true: parlor lamp world x 0.73 (house.js:98); bedroom lamp x 3.68 (house.js:136); twelve steps at x 5.02, z 1.48 to -1.05, y 0.13 to 3.06 (house.js createHouse); door glow at (0,.12,-.94) (levantine-setting.js:131-132); the parlor pool crosses the wall into the kitchen.",
+    "answerCounted": "Under the design's own rule (a light lies in the room its pool lies on), lights lying in no room are: the new stair lantern, and the two garden lanterns at x +/-5.62 (halo, no floor pool). That is 3, not 1. The bedroom pool also crosses x 4.755 over the stair, so it is not clean either.",
+    "secondAnswers": "The garden lantern at x +5.62, z 1.22 stands beside the stair foot (stair z 1.48 to -1.05, x 5.02), so a stranger who touches the nearest lantern gets a lit, lampTap answer and cannot tell it from the stair lantern. Tapping a garden lantern runs the night switch (cmd-house 'light'), so the touch answers 'yes' without proving the rule.",
+    "hardestPart": "Making 'in no room' a test a stranger can do: every lit light needs a floor pool, but the garden lanterns have halo sprites only, and the existing bedroom pool crosses the wall.",
+    "breaksRule": "Fourth-chair paper: 'no new room' is met, but the last picture shows light under the closed door, which shows the fifth room before the owner's choice on it (the paper says its drawing is the owner's choice). The paper's hook was 'one window too many'; this design swaps in a lantern without saying so. 'Nobody came down' plus 'the one who went up stayed' can read as a child who died, which the paper forbids. New canon lines ('The lantern was lit for supper') are events the owner has not written (RULES A2). Pass mark differs from the paper's (3 of 5 by reasoning, not 2 of 3 with at most one 'read off')."
+   },
+   {
+    "title": "Supper was called (event)",
+    "size": "medium",
+    "claimsWrong": "(1) 'The tray has four saucers, three with a cup poured': the existing kitchen tea set has two cups and a plate (house.js kitchen(): cup at x -.73 and -.30, cylinder at -.49). Four saucers is a new build, not an existing object. (2) 'Tap the tea table opens the card': tea-set is a story object (content.js guest-tea step 3, object 'tea-set', gives guest-cup) and the tea activity (INTERACTIVE_PROPS tea-set activity:'tea'), so a tap there is a story-interact, which collides with the chapter. (3) 'The bare saucer fills with a steaming cup' contradicts the whisper canon (locale-house.js tea-for-four: 'The others are cold by midnight. That cup still gives off steam. No one will say whose it is'): the payoff gives a second steaming cup and says whose it is. (4) 'Noor was still seeking': no card says who was seeking; the cards say only 'no cup = did not come to supper'. The link is an unstated step. Verified true: the portrait marks on the three cups from CUP_OWNERS (sign-props.js:114-116: heart Lina, button Sami, star Noor), an empty fourth chair with no mark (sign-props.js:110-112), CUP_OWNERS and GUEST_CUP at content.js:145.",
+    "answerCounted": "One bare saucer, so one doll (Noor, star). But a blind tap has three dolls to choose from, so the answer is reachable in at most three taps. The design's own whyNotTapping says NOT MET.",
+    "secondAnswers": "Under the stated cards, none: the tray shows one bare saucer. The real second answer is the unstated link. If 'absent from supper' does not mean 'still seeking', the solver can pick another reading and still stay inside the cards. The design does not close that gap.",
+    "hardestPart": "Keeping the join (tray plus portrait) so that a three-way tap cannot skip it, and keeping the steaming-cup canon.",
+    "breaksRule": "G3: a three-way tap skips the join, so the puzzle can be won by guessing. A2: 'Noor was still seeking' and the payoff cup that brings her in to supper are events not in the owner's story, and must be shown to the owner first. G7 canon: the payoff contradicts the whisper's 'That cup still gives off steam. No one will say whose it is.'"
+   },
+   {
+    "title": "The far corner: where the spool went (hands)",
+    "size": "large",
+    "claimsWrong": "(1) 'The ring is 4.79, 3.85 and 3.00 from the rooms': the design puts the ring at world (1.45, 0.35), using the room-local z as a height. From the floor (1.45, 0), the embroidery room is 5.01, the tea kitchen 3.85, the moon bedroom 3.34. The conclusion (embroidery room farthest) holds; the numbers do not. (2) 'From above, four rooms in a square': this is a two-storey front cutaway (ROOMS y is storey height 0 and 3.2), not a plan. (3) '31/132 (about 23%)': a fixed-first tapper who uses the breath wins in 3 of 12 spool positions (first right 1/12; in-room breath then 1/2 of 2/12; dust then 1/9 of 9/12) = 33/132 = 25%. The figure 31/132 is not reproduced. (4) 'Slates show only the rule': slateMark (sim-mischief.js:67) returns the spool's mark 'high' for the studio slate (item home is studio). object-ui.js:19 and house-access.js:16 both read it, so the build must override both, not only object-ui. (5) 'markedPlaces returns []' is a required override: render/mischief.js:96 marks all places of the hiding room when not glint. (6) The 'spools' nook is flagged searchedFirst (content.js), so the existing game steers a missing spool to that nook: a habit route to the answer. (7) 'The tea kitchen has four cups' is a new build (the tea set has two cups). Verified true: 'first tap opens the room' (mischief-ui.js search works in the focused room); the spool, wrong-place and return lines exist (locale-mischief.js); the 49-word count is correct; the spools nook at (0.50, 2.08, -1.36) and the slate at (0.22, 1.05, -0.70) are as stated.",
+    "answerCounted": "Under the rule, with the count in the parlor: 1 (spools). If the count room is unknown: 4 (curtain, jars, portrait, spools). If 'far' is read horizontally (the house read left to right): the kitchen and studio tie, giving 2 (jars, spools). The rule does not define 'far'.",
+    "secondAnswers": "'Far' is undefined. A horizontal reading gives two rooms, and the rule does not exclude the second. The spools nook is also the existing searched-first place, so a player can reach the answer by habit with no rule at all.",
+    "hardestPart": "Suppressing the slate mark in both places it is read (object-ui.js:19 and house-access.js:16), so the height clause is not given away.",
+    "breaksRule": "A2 and the paper's 'no new events': the second ring ('someone has started counting again') and the slate's rule are new canon the owner has not approved. The paper's pass mark is 2 of 3 solve with at most 1 read off; this design writes its own (3 of 5 clean). G3: a tap-led win still reaches 25% for a player who reads the breath, and the design calls that a failure but does not stop it. The paper's clue table holds traits; a rule about where the visitor always goes is a mechanism, which the design's own weakest point names."
+   }
+  ]
+ }
+}

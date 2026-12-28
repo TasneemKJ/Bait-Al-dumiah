@@ -15,3 +15,46 @@ Five simulated players (Sonnet), told nothing but how to touch. One trial player
 - BETWEEN: it goes to the owner as it is, with the one thing that stood in the way. One round of changes at most (W14).
 - Price is asked and written down, not counted: five simulated players do not make a market.
 - NOT ASSESSED whatever comes: real people, real minutes, speed on an iPhone.
+
+## Step 1, the choice
+Three designs, three strangers, one builder (workflow of 28 December; full answers `studio/play/evidence/2026-12-28-supper-rough/designs.json`).
+- All three strangers put the one with a real join first ("the only one that made me think"). None could be built as written: the lantern had three answers, "Supper" was won in three taps, "The far corner" could be reached by habit and leaned on the nightly search.
+- Missing in all three, in their words: "nobody told me this is hide and seek"; "I never do anything but tap"; "something happening to someone".
+So none is taken whole. Taken: the join and the count (far corner), the event (supper), leaving out and turning to the house itself (four rooms), the hands (lifting a doll, which the game already does well).
+
+## The chapter: "Supper was called"
+The question: whose turn was it, and where was the fourth one?
+1. Evening, the whole house. A card: "Their last game of hide and seek. One counted, three hid, each alone in a room. One was never found. Put the dolls back where they were, then knock on the chalk."
+2. A touch on a doll brings her memory: Lina "Where I hid, the counting came up through the floor." Noor "Lina hid on the other side of my wall." Sami "Supper was called. None of us remembers whose turn it was."
+3. In the sitting room, low on the wall: ten chalk strokes. Here the count was said.
+4. The player lifts each doll into a room and knocks on the chalk. Ten knocks. Wrong: nobody stirs, the chalk stays, the dolls stay where they are; nothing says which is wrong.
+5. Right (Lina in the bedroom, Noor in the sewing room, Sami at the chalk): the three turn their heads to the one room that is empty, the kitchen, and its lamp stays while the others sink.
+6. The kitchen. The cloth of the supper table hangs to the floor. The player lifts it: a small cushion, a cup with the moon, still steaming, and in a row the little things that went missing. Small prints lead from there to the closed door.
+7. The last picture: the closed door. Its latch lifts once, and settles.
+What it shows happened: they ate supper at the very table the fourth one was hiding under; and it was Sami who should have gone on looking.
+
+One answer: `count.mjs`, see the correction below.
+Not by tapping: 24 ways, each costs up to three liftings and ten knocks, and a wrong one tells nothing.
+
+Ours, told to the owner, not decided by them: that Sami was the seeker, that the hiding place was the supper table, the ten strokes, the three memories, the cushion. Each follows from the truth they chose; each can be changed.
+Kept from the canon: the fourth cup that steams, "a guest cup with a moon", the closed door, "The latch lifts once and settles", three dolls and their rooms. Not used: light under the door (the fifth room is the owner's), any figure of the fourth.
+
+## Devil's advocate
+- "A logic grid in a dolls' coat." The three memories are places heard and felt, not statements about a grid, and the answer is made with the hand. If players call it homework, the charge is right and the limits stop it.
+- "It ends on another closed door." True, and on purpose: it is one chapter. It must give something first: the hiding place itself, and whose turn it was.
+- "Too short." Likely five minutes or less. Length is counted after the play, not before.
+
+## Attacked on paper before code, and the one correction
+Three new solvers (`studio/play/evidence/2026-12-28-supper-rough/paper-solvers.json`) and Gemini in the browser, 28 December.
+- All three solvers reached the right rooms, all three only "half sure": "the fourth one counted" fitted every line too. Gemini chose exactly that second answer. Fair: Sami's line placed nobody.
+- "Four played" was missing: "one counted, three hid" with three dolls read like a mistake.
+- "They recite clues." "None of us remembers whose turn it was" was called cringe by three of four.
+- Gemini: "reading exercise", next chapter "maybe". Wants of the next chapter on paper: maybe, maybe, yes.
+Changed, once: the card says four played; Sami "My eyes were shut. I got to ten, and then supper was called."; Noor "I could hear Lina laughing through the wall."
+Count after it: 1 of 24; without the chalk 2, without Lina 2, without Noor 2, without Sami 2. Every clue is needed.
+A wrong knock now says "Ten. Nobody stirs.", and, when two stand in one room, "Each was alone in a room."
+Not changed, and told: the empty chair, the steaming cup and the latch were called stock by most of them. They are the game's own canon.
+
+## Step 2, the rough version
+`studio/rough/supper/` (build.mjs, supper.js, play.mjs). `play.mjs` plays it from a new save with a real finger, wrong first and then right, in both languages: played to the end, no errors. Pictures: `studio/play/evidence/2026-12-28-supper-rough/`.
+Seen in the first pictures and corrected: the memories covered the dolls and had no name; the things under the table were too small; the latch was lost in the dark.
