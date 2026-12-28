@@ -72,20 +72,23 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
   feedback={...feedback,message:'storyNotHere'};
  const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
+ // The tune has one paper: a second one naming the same thing lifted it over the last bead (2026-12-28).
+ const tune=Boolean(prompt&&storyPicks(s).play);
  const asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
    icon('check'):''}<span>${t(feedback.message)}</span>${feedback.reward?
      `<small>+${number(s.settings.locale,feedback.reward)} ${icon('button')}</small>`:''}</p>`:'';
- return `${held?
+ return `${held&&!tune?
    `<button type="button" class="held-item" data-scene-action="held" data-held-item="${held.id}"
    aria-label="${t('held-'+held.id)}. ${hint}" title="${hint}"><span
    class="held-art">${icon(held.icon)}</span><span><small>${t('storyInHand')}</small><strong
      >${t('held-'+held.id)}</strong>${short}</span></button>`:''}
-  ${object?`<div class="object-ribbon" aria-label="${t('selectedObject')}"><span class="ribbon-emblem"
+  ${object?`<div class="object-ribbon${tune?' tune-paper':''}" aria-label="${t('selectedObject')}"><span
+    class="ribbon-emblem"
     aria-hidden="true">${icon(object.icon)}</span><div
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
-         t(prompt&&storyPicks(s).play?'object-tune':object.title)}</h2><p
+         t(tune?'object-tune':object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':asks?'class="sign-asks" role="status"':''}>${feedback?
       t(feedback.message):prompt?t('storyPick-'+object.id):asks?storyObjective(s,raw).copy:object.sign?'':
       t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"

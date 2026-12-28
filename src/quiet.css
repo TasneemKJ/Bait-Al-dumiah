@@ -70,5 +70,17 @@
 #app #ui .ribbon-copy .sign-asks.asked{animation:sign-asks .25s ease both}
 @keyframes sign-asks{from{opacity:0}to{opacity:1}}
 #app #ui .object-ribbon .scene-primary{font-size:15px;max-width:none}
+/* On its side, a phone keeps the tune's one line, under its beads; the thing in the hand hangs clear of the bell. */
+@media(max-height:560px) and (orientation:landscape){
+ #app #ui .tune-paper{bottom:max(10px,env(safe-area-inset-bottom));max-width:calc(100% - 290px)}
+ #app #ui .tune-paper .ribbon-copy p{display:block;font-size:15px;line-height:1.45}
+ #app #ui .tune-paper .scene-primary{width:auto;flex:none;white-space:nowrap}
+ #app #ui .held-item{inset-inline-end:calc(max(16px,env(safe-area-inset-right)) + 68px)}
+}
+/* The shortest phones: the paper rests on the keys, so all four beads stand over it. */
+@media(max-height:600px) and (orientation:portrait){
+ #app #ui .tune-paper{bottom:calc(env(safe-area-inset-bottom) + 88px);padding-block:8px;row-gap:4px}
+ #app #ui .tune-paper .ribbon-copy p{line-height:1.35}
+}
 /* An emptied message leaves at once: a blank slip of paper must never linger. */
 #app #toast:empty{display:none}

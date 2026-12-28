@@ -348,3 +348,9 @@ test('round 40: until both are seen the card names what is still to be found, an
   assert.equal(withFullHand(small,{holding:true,answers:null}).length,0);assert.equal(withFullHand(small,{holding:false}).length,2);
   assert.doesNotMatch(t('stitchMendFinishedShort'),/انقر|[Tt]ouch/,'it leaves by itself, so it asks for nothing')}
 });
+test('after the rounds: the tune has one paper, and every other place keeps the thing in the hand',()=>{
+ const s=looked();s.story.chapter=1;s.story.step=2;const t=k=>k,held={id:'cylinder',icon:'music'},at=id=>({...objectInfo(s,'prop:'+id)??{},id,room:'sewing',title:'x',story:'y'});
+ const tune=storyMarkup(s,{t,held,object:at('sewing-machine')});assert.match(tune,/object-ribbon tune-paper/);assert.doesNotMatch(tune,/held-item/);
+ const other=storyMarkup(s,{t,held,object:at('music-cabinet')});assert.match(other,/held-item/);assert.doesNotMatch(other,/tune-paper/);
+ assert.match(storyMarkup(s,{t,held}),/held-item/);
+});

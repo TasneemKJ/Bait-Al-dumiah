@@ -214,7 +214,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
 - v1.10 · 2026-12-28: the same word; the key and the bell carry names (§2), a paper that names a place goes there (§2b), pours answered
-  by how far they came and nearer cups (§4c).
+  by how far they came and nearer cups (§4c);
+  the tune has one paper, under its beads, on every phone (§2b).
 - v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
   a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b),
   the places that hold thread answer and a touch goes to the room beside (§2c),
