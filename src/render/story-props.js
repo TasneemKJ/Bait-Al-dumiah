@@ -57,7 +57,10 @@ function buildCabinet(root,staticParts){
  box(cabinet,0,.265,0,.63,.06,.42,P.cream);box(cabinet,0,.27,.21,.57,.022,.022,P.gold);
  staticParts(cabinet);
  const door=group(cabinet,'story-music-cabinet-door');door.position.set(-.325,.20,.25);
- box(door,.325,.30,0,.65,.60,.045,P.wood);box(door,.325,.30,.028,.48,.40,.025,P.wood);finish(door);
+ box(door,.325,.30,0,.65,.60,.045,P.wood);box(door,.325,.30,.028,.48,.40,.025,P.wood);
+ // The small lock its paper speaks of: a brass plate, and a dark hole for a small key.
+ ball(door,.54,.31,.046,.052,.070,.010,P.gold);ball(door,.54,.325,.056,.014,.014,.005,P.ink);
+ box(door,.54,.295,.057,.011,.038,.007,P.ink);finish(door);
  const mechanism=group(cabinet,'story-music-cylinder');mechanism.position.set(0,.48,0);
  const barrel=cylinder(mechanism,0,0,0,.115,.43,P.gold);barrel.rotation.z=Math.PI/2;
  for(let i=0;i<9;i++)box(mechanism,-.18+i*.045,.102,.025,.014,.022,.022,P.gold);

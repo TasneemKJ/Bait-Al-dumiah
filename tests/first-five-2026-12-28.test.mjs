@@ -8,6 +8,7 @@ import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/qu
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
+import {storyCommands} from '../src/cmd-story.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -161,4 +162,20 @@ test('round 26: the mended bear lies on the pillow, and nothing stands between i
  const [make,x,z,y]=THINGS.bedroom[0],book=new T.Group();make(book,x,z);book.position.y=y;
  const bedroom=bear().position.clone().sub(new T.Vector3(-.56,.955,-.46));book.position.add(bedroom);
  const b=new T.Box3().setFromObject(book);assert.ok(b.min.x>box.max.x,'the book stands clear of it');
+});
+
+// Round 27. After the bear slept nothing led on: a locked cabinet nobody had seen, with a big key lying on it.
+test('round 27: closing the look at the sleeping bear leads to the cabinet once, and any other touch lets it be',()=>{
+ const make=()=>{const s=looked();s.story.step=2;const calls=[],none=()=>{};const app={state:s,host:{dataset:{}},audio:{effect:none},save:none,
+   ui:{panel:null,tick:none,collapseTools:none},roomViews:{update:none},world:{focusRoom:none,clearObjectSelection:none,selectObject:none},
+   storyUI:{clear:none,respond:none,select:k=>{calls.push(k);return true}},dispatch:(a,v)=>storyCommands[a](app,v)};
+  app.dispatch('story-interact','prop:moon-bed');calls.length=0;return {app,calls}};
+ const a=make();a.app.dispatch('deselect-object');assert.deepEqual(a.calls,['prop:music-cabinet']);
+ a.app.dispatch('deselect-object');assert.equal(a.calls.length,1,'only once');
+ const b=make();b.app.dispatch('select-object','prop:tea-set');b.app.dispatch('deselect-object');assert.deepEqual(b.calls,['prop:tea-set']);
+});
+test('round 27: no other key lies about while the cabinet\'s key is lost; it is there when it is needed',()=>{
+ const s=looked();s.story.chapter=1;s.story.step=0;assert.equal(sim.musicStatus(s).out,false);
+ s.story.step=1;assert.equal(sim.musicStatus(s).out,false);s.story.step=2;assert.equal(sim.musicStatus(s).out,true);
+ s.story.step=0;s.music.nights=1;assert.equal(sim.musicStatus(s).out,true,'the boxes have run down: it is needed');
 });

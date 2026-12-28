@@ -125,7 +125,9 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 ## 6. The music boxes and the brass key
 One small box on the floor of each doll's room (kitchen, studio, bedroom) and one brass key that rests by day in
 the parlor on the music cabinet (`KEY_REST`): it lies on the wood, left of the house post, and hangs on nothing. Two full turns wind a box; a half-wound box slips back
-(`WIND_TURNS`, `WIND_SLIP`).
+(`WIND_TURNS`, `WIND_SLIP`). It is out of sight until the music cabinet is opened or the boxes first run down (2026-12-28): before, it
+lay on the locked cabinet while the story asked for the cabinet's lost key. The cabinet's own lock is a brass plate with a dark hole.
+<!-- check: src/sim-musicbox.js :: const keyOut=s=>{const {index,step}=storyStatus(s);return s.music.nights>0||index>1||index===1&&step>=2}; -->
 <!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
 
 - **The mended bear on the board** (2026-12-28): when Noor's bear is sewn, the bear itself sits on the hoop, its red seam closed, in place
@@ -185,6 +187,8 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 - v1.5 · 2026-12-27: owner's yes to the first-minutes fixes; the whole thread board answers (§3).
 - v1.4 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the key lies on the cabinet, no nail (§6), the oven
   says «close» on the first night (§5).
+- v1.4 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the bear sewn, shown and asleep (§3, §6), the
+  winding key kept away until needed, the cabinet's lock (§6).
 - v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the first trail, the print (§5) and the tea table (§5b).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-22: owner-delegated unlock (2026-12-21); Noor's bear, the thread board, the flowers, the portrait, the pins and the cups (§3, §4).

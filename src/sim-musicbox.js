@@ -3,7 +3,7 @@
 // with a circular motion. A box wound before midnight plays to its end and its doll dances in the dark; a box
 // left stops halfway through the tune and its doll stays still until morning. One key, three rooms, forty
 // seconds: which room first? Nothing is lost for good and nothing costs buttons; a dance is a little comfort.
-import {emit,growBond} from './sim-core.js';
+import {emit,growBond,storyStatus} from './sim-core.js';
 import {isNight} from './sim-queries.js';
 import {clamp,integer,fail} from './sim-util.js';
 import {DOLLS,ROOMS,MUSIC_BOXES,KEY_REST,MUSIC_MIDNIGHT,WIND_TURNS,WIND_SLIP,MUSIC_FIRST_DAY,
@@ -55,10 +55,13 @@ export function turnKey(s,doll,turns){
  const m=s.music;m.wind[doll]=Math.min(1,m.wind[doll]+Math.max(0,turns)/WIND_TURNS);
  return {ok:true,doll,wind:m.wind[doll],wound:m.wind[doll]>=1,already:false};
 }
+// The winding key comes to light with the cabinet it lies on, or with the first night of the boxes: it lay in plain
+// view on the locked cabinet while the story asked for the cabinet's lost key (2026-12-28).
+const keyOut=s=>{const {index,step}=storyStatus(s);return s.music.nights>0||index>1||index===1&&step>=2};
 // What the house shows (read-only): where the key is, each box's wind and tonight's outcome.
 export function musicStatus(s){
  const m=s.music;if(!m)return null;const tonight=m.night===s.day;
- return {key:m.key,open:windingOpen(s),wind:{...m.wind},
+ return {key:m.key,out:keyOut(s),open:windingOpen(s),wind:{...m.wind},
    result:tonight?{...m.result}:Object.fromEntries(DOLLS.map(d=>[d.id,''])),tonight};
 }
 export function restoreMusic(v,day){

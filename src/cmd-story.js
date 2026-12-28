@@ -4,6 +4,9 @@ import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {appStore,askForReview,quietFor} from './app-store.js';
 
 // What a story mended is shown close, not only told (three of three players, 2026-12-22: results never seen).
+// When the bear's bed is left, the thing the next story speaks of is looked at: a locked cabinet was announced that
+// nobody had been shown (blind play, 2026-12-28).
+const LEADS={'mended-friend':'prop:music-cabinet'};
 const SHOWS={'mended-friend':'prop:noor-bear','lost-song':'prop:music-cabinet','guest-tea':'prop:doorstep'};
 // The three stems sound low, middle and high; a tune is its four notes, one after another.
 const STEM_NOTE=[0,1,3],NOTE_GAP=420;
@@ -54,6 +57,7 @@ function interactStory(app,value){
  // A successful handoff changes the destination. Reveal its clue instead of
  // leaving a now-invalid source action as the largest control on a phone.
  app.storyUI?.clear();app.world?.clearObjectSelection();
+ app.leadTo=result.chapterComplete&&LEADS[result.chapterId]||null;
  const shown=result.chapterComplete&&SHOWS[result.chapterId];
  if(shown&&app.storyUI?.select?.(shown))app.world?.selectObject(shown,app.state);
  app.storyUI?.respond(result.message,result.chapterComplete,result.reward);app.audio.effect(storySound(result));
@@ -64,7 +68,7 @@ function interactStory(app,value){
 export const storyCommands={
 'select-object':(app,value,origin)=>{
    const o=objectInfo(app.state,value);if(!o||app.fatal||app.manualPause||app.panelOpen||app.ui.placement)return;
-   app.ui.collapseTools();
+   app.leadTo=null;app.ui.collapseTools();
    // A scene touch selects where the player touched. Only discovery controls
    // request a new room view; selection must not relocate its second tap.
    if(origin!=='scene')showRoom(app,o.room);
@@ -80,7 +84,8 @@ export const storyCommands={
    const o=objectInfo(app.state,value);if(!o||app.fatal||app.manualPause)return;
    app.ui.openObject(value);showRoom(app,o.room);app.roomViews.update();return;
   },
-'deselect-object':(app,value,origin)=>{app.storyUI?.clear(true);app.world?.clearObjectSelection();return;},
+'deselect-object':(app,value,origin)=>{const lead=app.leadTo;app.leadTo=null;
+   app.storyUI?.clear(true);app.world?.clearObjectSelection();if(lead)app.dispatch('select-object',lead);return;},
 'story-help':app=>{if(app.fatal||app.manualPause)return;
    const help=sim.askStoryHelp(app.state);if(!help.ok)return;
    if(help.show){if(app.ui.panel)app.ui.close();app.dispatch('select-object',help.show)}
