@@ -57,18 +57,35 @@ export const lensKeeper=()=>{let slow=false;
 // twice as long each time (up to about three minutes) before it is tried again, so a device never see-saws.
 // The first seconds (shader compiles) are ignored; one stall cannot move it, only a slow stretch can.
 // Pure: the caller passes each frame's dt and the ceiling, and gets the ratio to draw.
+// Low Power Mode holds a page to 30 frames a second on purpose, and a slow phone can stand at 30 too. So at 30 or a
+// little under it the governor asks before it steps down: while resting() the caller draws nothing. Frames that then
+// come at 30 mean the phone holds the pace, and slow is judged against 30; any other answer means the phone is slow.
+// A held pace is asked about again after three minutes, since the phone does not say when the mode ends. A chip left
+// idle for half of each frame slows itself down, so less sharpness gains nothing there: while held it stops at two
+// thirds, where the lens stays, unless frames fall below 21 a second.
 export const PIXEL_STEP=.25,SLOW_FRAME=.020,FAST_FRAME=.0175,SLOW_HOLD=1.5,FAST_HOLD=6,WARM_UP=2;
+export const ASK_FRAMES=[.031,.060],HELD_FAST=.035,HELD_SLOW=.040,HELD_CRAWL=.048,HELD_FLOOR=2/3;
+export const QUICK_FRAME=.025,QUICK_RUN=15,REST_FRAMES=8,HELD_FOR=180;
 export function pixelGovernor(){
- let scale=null,ema=null,slow=0,fast=0,seen=0;
+ let scale=null,ema=null,slow=0,fast=0,seen=0,held=false,heldFor=0,rest=0,quick=0,paced=0;
  const failed=new Map(),key=v=>Math.round(v*100);
  const wait=v=>FAST_HOLD*2**Math.min(5,failed.get(key(v))??0);
- return {ratio(max,dt){
+ const stepDown=()=>{failed.set(key(scale),(failed.get(key(scale))??0)+1);
+  scale=Math.max(PIXEL_FLOOR,scale-PIXEL_STEP);slow=0;ema=null};
+ const askRest=()=>{rest=REST_FRAMES;quick=paced=0};
+ const answer=dt=>{if(dt<QUICK_FRAME)quick++;else if(dt<HELD_SLOW)paced++;rest--;if(quick<2&&rest>0)return;
+  const wasSlow=slow>=SLOW_HOLD;held=quick<2&&paced>REST_FRAMES/2;rest=quick=heldFor=slow=fast=0;ema=null;
+  if(!held&&wasSlow)stepDown()};
+ return {resting:()=>rest>0,ratio(max,dt){
   const top=clamp(max,PIXEL_FLOOR,PIXEL_CEILING);if(scale===null||scale>top)scale=top;
-  if(Number.isFinite(dt)&&dt>0){dt=Math.min(dt,.1);seen+=dt;if(seen>WARM_UP){
-   ema=ema===null?dt:ema+(dt-ema)*.12;
-   if(ema>SLOW_FRAME){slow+=dt;fast=0}else if(ema<FAST_FRAME){fast+=dt;slow=0}else{slow=0;fast=0}
-   if(slow>=SLOW_HOLD&&scale>PIXEL_FLOOR){failed.set(key(scale),(failed.get(key(scale))??0)+1);
-    scale=Math.max(PIXEL_FLOOR,scale-PIXEL_STEP);slow=0;ema=null}
+  if(Number.isFinite(dt)&&dt>0){dt=Math.min(dt,.1);seen+=dt;if(rest>0)answer(dt);else if(seen>WARM_UP){
+   ema=ema===null?dt:ema+(dt-ema)*.12;const ask=!held&&ema>=ASK_FRAMES[0]&&ema<=ASK_FRAMES[1];
+   if(held){heldFor+=dt;quick=dt<QUICK_FRAME?quick+1:0;held=quick<QUICK_RUN}
+   const limit=!held?SLOW_FRAME:scale-PIXEL_STEP<top*HELD_FLOOR-.01?HELD_CRAWL:HELD_SLOW;
+   if(ema>limit){slow+=dt;fast=0}
+   else if(ema<(held?HELD_FAST:FAST_FRAME)){fast+=dt;slow=0}else{slow=0;fast=0}
+   if(held&&heldFor>=HELD_FOR&&scale>PIXEL_FLOOR)askRest();
+   else if(slow>=SLOW_HOLD&&scale>PIXEL_FLOOR){if(ask)askRest();else stepDown()}
    else if(scale<top&&fast>=wait(Math.min(top,scale+PIXEL_STEP))){
     scale=Math.min(top,scale+PIXEL_STEP);fast=0;ema=null}}}
   return Math.round(scale*100)/100;

@@ -169,6 +169,10 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - `pixelGovernor()` steps the pixel ratio down by 0.25 after 1.5 s of frames over 20 ms and back up after 6 s under
   17.5 ms, with a growing wait for a level that already failed.
 <!-- check: src/render/visual-policy.js :: export const PIXEL_STEP=.25,SLOW_FRAME=.020,FAST_FRAME=.0175,SLOW_HOLD=1.5,FAST_HOLD=6,WARM_UP=2; -->
+- Low Power Mode holds the page to 30 frames a second; that is not a slow phone. At 30 or a little under, the governor lets
+  the drawing rest for up to 8 frames: if they still come at 30 the pace is held, the sharpness stays, and slow is judged
+  against 30 (over 40 ms, never below two thirds of the sharpness unless under 21 frames a second).
+<!-- check: src/render/visual-policy.js :: export const ASK_FRAMES=[.031,.060],HELD_FAST=.035,HELD_SLOW=.040,HELD_CRAWL=.048,HELD_FLOOR=2/3; -->
 - Low tier also drops the near dust layer and two of the five moths (ATMOSPHERE.md).
 - Budgets (`ARCHITECTURE.md` rule 5): dist at most 7.5 MB, under 400k triangles and 388 draw calls on the phone
   profile. Static parts are merged into one draw per material (`batch`, `compactStatic`).

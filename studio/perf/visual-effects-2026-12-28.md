@@ -46,7 +46,7 @@ Drawing orders per frame, second drawings included: 531 on average in the kitche
 The budget in ARCHITECTURE.md (388 orders, 400,000 triangles) counts the frame itself only, so the two are not the same measure.
 One part of the house joins 816 things into 43; 1,139 leaves, roses and tufts are drawn in 9 orders.
 
-## Faults found on the way (told, not fixed)
+## Faults found on the way (told; the first was fixed the same day at the owner's word, see TODO.md)
 1. Low Power Mode: WebKit holds pages to 30 frames a second there, on purpose (https://bugs.webkit.org/show_bug.cgi?id=215745). `pixelGovernor` reads that as a slow phone: run at a steady 30 it goes from 3x to 1x in 14 s,
    and `lensKeeper` keeps the lens off for the rest of the session. Shown with the game's own functions; NOT ASSESSED on a real iPhone.
 2. The veil over the other rooms (`room-frame.js`, opacity .33) takes 69% of their contrast by day with the lens and 33% without it: it is mixed in before the film curve in one case, after it in the other.

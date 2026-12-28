@@ -134,7 +134,7 @@ export function createWorld(canvas,{onPick,onError}){
    st.stitchActive:st.chimeActive,isLost:()=>st.lost,sections:()=>st.stitchSections});
  const unbindPointers=bindScenePointers({...parts,st,canvas,camera,controls,ray,mouse,slots,tapGesture,
    scenePointers},{onPick,onError});
- const resize=()=>fitViewport(canvas,camera,renderer,focusPose().height);
+ const resize=()=>{st.resized=true;fitViewport(canvas,camera,renderer,focusPose().height)};
  let viewportWidth=0,viewportHeight=0;
  function syncViewport(){
   const w=canvas.clientWidth,h=canvas.clientHeight;if(w===viewportWidth&&h===viewportHeight)return false;

@@ -3,7 +3,10 @@
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.
 - [x] Every effect switched off one at a time, timed twice, its change in the picture measured; page with switches made for the owner; a fresh reader's 20 points answered.
-- [ ] Told, not built: the sharpness rule takes Low Power Mode (30 frames a second on purpose) for a slow phone and drops to 1x without the lens in 14 s.
+- [x] The sharpness rule took Low Power Mode (30 frames a second on purpose) for a slow phone and dropped to 1x without the lens in 13 s. Owner, 28 December: "Yes" to fixing it.
+  Now the drawing rests for up to 8 frames and the rule sees who sets the pace. Real WebKit, held at 30: before 1x, no lens; now 3x for 45 s, and 2x with the lens at worst when the chip slows itself. A slow chip still steps down.
+  Gate `tests/low-power-sharpness-2026-12-28.test.mjs` (5 deliberate breaks, all noticed); picture `studio/play/evidence/2026-12-28-low-power-sharpness.jpg`. Two reviewers: 3 small faults, 2 fixed, 1 accepted (a slow phone stands still 0.1 s about every 3 minutes).
+  NOT ASSESSED: a real iPhone in Low Power Mode. Retro: the first version passed its tests and still slid to 2x in 90 s of real running; only the long run in the browser showed that a half-idle chip slows itself.
 - [ ] Told, not built: at night plain shadow edges and no glow, -4.3 of 16.4 ms, 0.2% of the picture clearly changed.
 - [ ] Told, not built: the dolls' shadow test only where a doll can reach (up to -2.1 ms, untried); bounced colour stronger (owner's look decision, open since 28 December).
 - [ ] Needs the owner: an iPhone plugged into the Mac to measure real times. NOT ASSESSED until then.

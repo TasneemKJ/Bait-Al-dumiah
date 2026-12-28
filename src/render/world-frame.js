@@ -60,7 +60,8 @@ function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boole
 // mutable view state.
 // The table and the paper stay in play; `open` lets dusk and night into the room (home-backdrop.js).
 const homeRoomOf=({st,camera,renderer,house})=>({mix:1,open:1-st.homeMix,camera,renderer,house:house?.root??house});
-// Sharpness and shadows, as the player chose and the device can carry.
+// Sharpness and shadows, as the player chose and the device can carry. False: nothing is drawn this frame and the last
+// picture stays, because the governor asks how fast frames come without it. A resized canvas is empty, so it is drawn.
 function fitDetail({st,canvas,renderer,scene,resize,lamps},state,dt){
  const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
  st.pixels??=pixelGovernor();const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
@@ -72,6 +73,7 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps},state,dt){
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
  setShadows(renderer.shadowMap,scene,budget.shadows);
  lamps.update(budget.shadows);
+ const still=st.pixels.resting()&&dt>0&&!st.resized;st.resized=false;return !still;
 }
 // The dolls stand in focus. Behind them it is soft while a room or a doll is looked at, never while the player searches
 // a thing, works at a table or chooses a place: then all is sharp.
@@ -100,7 +102,7 @@ export function renderFrame(w,state,dt,selected){
  // The camera is presentation, not time: a glide finishes even while a sheet pauses the game (round 7: a glide
  // caught by a sheet used to stay frozen, and the house kept reporting itself as moving).
  cameraMove.tick(dt,st.reducedMotion);
- fitDetail(w,state,dt);
+ if(!fitDetail(w,state,dt))return;
  decorSync.add(state);
  decorSync.place(state,{reducedMotion:st.reducedMotion,nightMix:st.nightMix,hiddenId:st.previewPose?.moveId});
  objects.update(state,working());
