@@ -36,6 +36,12 @@
 #ui .key-ring-holder[data-open=true] .key-ring{max-width:calc(100% - 24px);background:#fbf1e1f0;border-radius:16px;padding-inline:8px}
 .night #ui .key-ring-holder[data-open=true] .key-ring{background:#292536f0}
 #ui:has(.key-ring-holder[data-open=true]) .porter-bell{visibility:hidden}
+#ui .key-ring-holder:not([data-open=true]) .key-ring{align-items:flex-end}
+/* The bell says who calls, on the same tag as the keys. */
+#ui .porter-bell{bottom:max(36px,calc(env(safe-area-inset-bottom) + 18px))}
+#ui .porter-bell .ring-tag{position:absolute;top:calc(100% - 5px);left:50%;transform:translateX(-50%);white-space:nowrap;
+ font:600 15px/1.2 Georgia,"Times New Roman",serif;color:#5d4250;background:#f7ecd9;border:1px solid #d9c3a5;border-radius:3px;padding:2px 5px}
+.night #ui .porter-bell .ring-tag{background:#2e273bf2;color:#f6e7d3;border-color:#9b8062}
 #ui .key-ring .ring-tag{font-size:15px;line-height:1.2;max-width:74px;padding:2px 5px}
 #ui .key-ring .ring-key{width:auto;flex:0 1 auto}
 /* One voice, one look: paper by day, dark cloth by night. */

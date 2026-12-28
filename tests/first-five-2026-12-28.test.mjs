@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey,createHoldPour} from '../src/tea-ui.js';
+import {keyRingMarkup,ringKeys} from '../src/key-ring.js';import {createPorterBell} from '../src/porter-bell.js';
 import {shortOf} from '../src/tea-view.js';import {opensFirst} from '../src/objective-ui.js';import {stepTea} from '../src/sim-tea.js';
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
@@ -320,4 +321,14 @@ test('round 36: «nearly there, one short touch» is true at every height of the
   pour.start(0);pour.release();for(let i=0;i<60;i++){pour.tick(1/60);stepTea(s,1/60)}
   assert.equal(sim.teaStatus(s).cups[0].ready,true,`line ${target}, ${left.toFixed(3)} short: ${c.fill}`)}
  assert.equal(shortOf({fill:.53,target:.65}),'teaNear');
+});
+
+// Round 39. Two keys and a bell, none of them named: asked about by most strangers, and the menu key was taken for the lost key.
+test('round 39: the key says what it opens and the bell says who calls',()=>{
+ for(const l of ['ar','en']){const t=k=>translate(l,k),html=keyRingMarkup(ringKeys(sim.createState()),t);
+  for(const [,button] of html.matchAll(/<button([\s\S]*?)<\/button>/g))assert.match(button,/class="ring-tag">[^<]{3,}</);
+  assert.match(html,l==='ar'?/>المزيد</:/>More</)}
+ const tag={textContent:''},made={style:{},classList:{toggle(){}},addEventListener(){},querySelector:()=>tag,setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]}};
+ const s=sim.createState(),bell=createPorterBell({ownerDocument:{createElement:()=>made},append(){}},()=>s,{t:k=>translate('en',k),onTap(){},now:()=>0});
+ bell.tick(false);assert.equal(tag.textContent,translate('en',bell.call.doll));assert.ok(made['aria-label'].startsWith(tag.textContent));
 });

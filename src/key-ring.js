@@ -26,7 +26,8 @@ export function keyRingMarkup(keys,t){
  return `<nav class="key-ring" aria-label="${t('keyRing')}"><span class="ring-hook" aria-hidden="true"></span>`+
   `<span class="ring-loop" aria-hidden="true"></span>`+
   `<button type="button" class="ring-key${keys.some(k=>k.news)?' has-news':''}" data-key="ring" aria-expanded="false"`+
-  ` aria-label="${t('keyRing')}">${keyArt}</button>`+keys.map((k,i)=>
+  ` aria-label="${t('key-ring')} · ${t('keyRing')}">${keyArt}`+
+  `<span class="ring-tag">${t('key-ring')}</span></button>`+keys.map((k,i)=>
    `<button type="button" class="ring-key${k.news?' has-news':''}"${k.entering?' data-entering="true"':''}`+
    ` data-key="${k.id}" data-action="${k.action}" style="--i:${i}" aria-label="${t('key-'+k.id)}">${keyArt}`+
    `<span class="ring-tag">${t('key-'+k.id)}</span></button>`).join('')+'</nav>';

@@ -25,6 +25,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 36: the tea. The line to fill to is the only gold on a cup (rim and handle were gold too); each short pour is answered by how far the cup has come; the mark that vanished in a second is gone when the tea is on its way to Lina.
 - [x] Round 37: the folded paper «to Sami's machine» goes to the machine at the first touch; before, it only opened itself and the player walked there by hand.
 - [x] Round 38: the sleeping bear hung 6 to 10 cm over the bed with its stitches across its mouth; it lies on quilt and pillow now, chin down, stitches on its belly. Closing its paper no longer jumps to a cabinet: the paper has a button that names it.
+- [x] Round 39: the resting key says «More» and the bell carries the name of who calls; both were bare drawings, and the key was taken for the lost one.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

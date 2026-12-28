@@ -28,6 +28,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - The porter's bell rings when someone waits: the visitor's night first, then a music box to wind, then a waiting
   wish. It waits `BELL_BEAT` 2 s after a ritual and repeats after `BELL_REPEAT` 25 s (`src/porter-bell.js`).
 <!-- check: src/porter-bell.js :: export const BELL_BEAT=2,BELL_NEW=4,BELL_REPEAT=25; -->
+- Nothing at the bottom is a bare drawing (2026-12-28): the one key at rest says «More», the bell carries the name of who calls, on the
+  same tag as «House».
+<!-- check: src/porter-bell.js ::  const tag=button.querySelector?.('.ring-tag'); -->
 - During a ritual a small work dock keeps Sound and Pause in reach (`work-dock`, `shell-markup.js`;
   `tests/bottom-bar.test.mjs` "a ritual keeps its touch Sound and Pause pair").
 <!-- check: src/shell-markup.js ::   <nav class="dock work-dock" data-expanded="false" aria-label="${t('sound')} · ${t('pause')}">${button('sound', -->
