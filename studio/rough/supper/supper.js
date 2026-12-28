@@ -15,7 +15,7 @@ const WORDS={
   sami:'My eyes were shut. I got to ten, and then supper was called.',
   still:'Ten. Nobody stirs.',shared:'Ten. Nobody stirs. Each was alone in a room.',look:'Look where they look.',
   end:'The end of this chapter.'},
- ar:{open:'تسكن هنا ثلاث دمى. وفي صورتهم كرسيّ رابع خالٍ. وفي كل ليلة يضيع من البيت شيء صغير.',
+ ar:{open:'تسكن هنا ثلاث دمى. وفي صورتها كرسيّ رابع خالٍ. وفي كل ليلة يضيع من البيت شيء صغير.',
   card:'لعب أربعة الغميضة. واحد عدّ، وثلاثة اختبؤوا، كلّ واحد وحده في غرفة. وواحد لم يجده أحد. '+
    'أعد الدمى الثلاث إلى حيث كانت، ثم انقر على خطوط الطباشير.',
   lina:'اختبأتُ، وكان صوت العدّ يصعد إليّ من تحت الأرض.',noor:'كنت أسمع لينا تضحك من وراء الجدار.',
@@ -106,7 +106,8 @@ export function installDebug(app){
    if(phase==='place'){app.audio.effect('moon-bed');note('cloth-early');return true}
    app.world.closeTo('supper-table');lifted=performance.now();app.audio.effect('moon-bed');go('under');return true}
   if(d.doll&&phase==='place'){told[d.doll]=performance.now();app.audio.effect('search-dust');app.world?.greet?.(d.doll);note('doll',d.doll);return true}
-  if(phase==='under'||phase==='door'||phase==='end')return true;
+  if(phase==='under'||phase==='door'||phase==='end'){built.touched=performance.now();return true}
+  if(phase==='look'&&focused==='kitchen'){built.stir=performance.now();app.audio.effect('search-dust');note('cloth-stirs');return true}
   const to=d.roomTap||(!focused&&ROOMS.find(r=>on([r.x-2.2,r.y+.1],[r.x+2.2,r.y+2.9],.9,0))?.id);
   if(to){if(to==='parlor')seenChalk=true;app.dispatch('focus-room',to);note('open',to)}else note('nothing',focused||'house',Object.keys(d)[0]);
   return true}
@@ -133,22 +134,24 @@ export function installDebug(app){
   s.clock=Math.min(s.clock,150);s.mischief.lastDay=s.day;
   if(phase==='open'){dark.firstChild.textContent=w().open;dark.dir=rtl()?'rtl':'ltr';dark.style.pointerEvents=t<6.5?'auto':'none';
    dark.style.opacity=t<6.5?1:Math.max(0,1-(t-6.5)/.9);if(t>7.4)go('place')}
-  if(knockAt>=0){const k=(now-knockAt)/430;
-   while(knocked<10&&k>=knocked){app.audio.introCue?.({kind:'wood',volume:.05});knocked++}
+  if(knockAt>=0){const k=(now-knockAt)/360;
+   while(knocked<10&&k>=knocked){app.audio.introCue?.({kind:'wood',volume:.05});knocked++;
+    say(knock,Array.from({length:knocked},(_,i)=>app.ui.n?.(i+1)??new Intl.NumberFormat(rtl()?'ar-EG':'en').format(i+1)).join('  '))}
    b.strokes.forEach((o,i)=>{const p=k-i;o.scale.setScalar(p>0&&p<1.4?1+.42*Math.sin(Math.PI*p/1.4):1)});
-   if(k>12){knockAt=-1;const right=DOLLS.every(id=>room(id)===RIGHT[id]);note('answer',right);
+   if(k>11.5){knockAt=-1;say(knock,'');const right=DOLLS.every(id=>room(id)===RIGHT[id]);note('answer',right);
     if(right){app.dispatch('camera');b.steps.visible=true;go('look')}
     else{const rooms=new Set(DOLLS.map(room));say(knock,w()[rooms.size<3?'shared':'still']);b.sayUntil=now+5200}}}
   if(b.sayUntil&&now>b.sayUntil){b.sayUntil=0;say(knock,'')}
+  if(phase==='look'&&b.stir){const q=(now-b.stir)/900;b.front.fold(q<1?.10*Math.sin(Math.PI*q):0);if(q>=1)b.stir=0}
   window.supperLook=phase==='look'||close?LOOK:null;
   const sink=phase==='look'?ease((t-1.2)/2.6):close?1:0;b.shades.forEach((o,i)=>{ // at the door the sitting room's own lamp is what one sees by
    const k=o.position.y<3&&(phase==='door'||phase==='end')?1-ease(t/.8):1;o.material.opacity=.66*sink*k;o.visible=o.material.opacity>0});
   b.steam.update(s.elapsed,b.under.visible,false);
-  if(phase==='under'){b.under.visible=t>.7;b.front.fold(ease((t-.7)/1.7));if(t>8.5){app.world.closeTo('supper-door');go('door')}}
+  if(phase==='under'){b.under.visible=t>.7;b.front.fold(ease((t-.7)/1.7));if(t>20||(t>3.5&&b.touched>since+3500)){app.world.closeTo('supper-door');go('door')}}
   else if(phase==='door'){ // it lifts once, and settles
-   const k=t-2.6;b.latch.rotation.z=k<0?0:k<.9?.42*ease(k/.9):k<1.9?.42:.42*(1-ease((k-1.9)/.35));
-   if(k>0&&!b.up){b.up=true;app.audio.effect('mint-tin')}if(k>2.2&&!b.down){b.down=true;app.audio.introCue?.({kind:'wood',volume:.04})}
-   if(k>5)go('end')}
+   if(!b.lifts&&(t>7||(t>1.8&&b.touched>since+1800)))b.lifts=now;const k=b.lifts?(now-b.lifts)/1000:-1;b.latch.rotation.z=k<0?0:k<.9?.42*ease(k/.9):k<3?.42:.42*(1-ease((k-3)/.35));
+   if(k>0&&!b.up){b.up=true;app.audio.effect('mint-tin')}if(k>3.3&&!b.down){b.down=true;app.audio.introCue?.({kind:'wood',volume:.04})}
+   if(k>6.5)go('end')}
   else if(phase==='end'){dark.firstChild.textContent=w().end;dark.style.opacity=Math.min(1,t/1.2)}
   say(card,phase==='place'?w().card:phase==='look'&&t>9&&!app.host.dataset.focusRoom?w().look:'');lay()}
  app.supper={pick};window.supperState=()=>({phase,knocks,rooms:DOLLS.map(room),focus:app.host.dataset.focusRoom,
