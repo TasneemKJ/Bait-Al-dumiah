@@ -61,8 +61,10 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
   hand while carried, then asleep on the pillow: on its back, eyes closed in two small curves (2026-12-28). One seam down its front: open below with cream stuffing and two red cross
   stitches `0xa8383a` holding above, then the same seam closed with six.
 <!-- check: src/render/story-props.js :: export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.56,.915,-.46],BEAR_LIES=-1.46; -->
-  It lies on the bed, not over it: rump on the quilt, head in the pillow, chin on its chest so the closed eyes are seen; the six stitches
-  follow the round of the belly and end below the muzzle (2026-12-28).
+  It lies on the bed, not over it: rump on the quilt, head in the pillow, chin on its chest so the closed eyes are seen. It is tucked in to
+  the chest under a small sage blanket `0x8fa58c` with a cream hem `0xf1e4cb`: from the foot of the bed the red stitches met its chin
+  and read as a tongue (2026-12-28). The seam is seen closed on Sami's board.
+<!-- check: src/render/story-props.js :: export const TUCKED=Object.freeze({top:.185,wool:0x8fa58c,hem:0xf1e4cb}); -->
 <!-- check: src/render/story-props.js :: export const CHIN_DOWN=.50; -->
 - **Sami's thread board** (`thread-board`): five brass-backed pegs, three empty, one toothed mint leaf `0x3f9669` left
   behind; the three threads hang there again after the story. The whole board answers a touch: its spools are also a hiding
@@ -193,6 +195,8 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.7 · 2026-12-28: the same word; the bear lies on its bed, tucked in (§3), the beads play the tune (§3), one gold
+  ring on a cup (§5b).
 - v1.6 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a short, a good and a full cup look different (§5b).
 - v1.5 · 2026-12-27: owner's yes to the first-minutes fixes; the whole thread board answers (§3).
 - v1.4 · 2026-12-24: studio decision under the owner's word of 2026-12-21; the key lies on the cabinet, no nail (§6), the oven

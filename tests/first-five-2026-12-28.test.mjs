@@ -9,7 +9,7 @@ import {shortOf} from '../src/tea-view.js';import {opensFirst} from '../src/obje
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
-import {createStoryProps,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
+import {createStoryProps,TUCKED,BEAR_LIES,BEAR_HOME,CHIN_DOWN,strumAt} from '../src/render/story-props.js';
 import {belly} from '../src/render/thread-props.js';import {createHouse} from '../src/render/house.js';import {sceneObjectAction} from '../src/object-ui.js';
 import {THINGS} from '../src/render/world-dressing.js';
 import {nextDoor,withFullHand} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
@@ -190,7 +190,9 @@ test('round 38: the sleeping bear lies on the bed: no gap under its rump or its 
  // The pillow begins behind z -.77; the quilt lies before -.62.
  const all=gap(v=>v.z>-.62),top=gap(v=>v.z<-.78);
 assert.ok(all<.012&&all>-.05,`rump ${all.toFixed(3)}`);assert.ok(top<.045&&top>-.05,`head ${top.toFixed(3)}`);
- assert.ok(CHIN_DOWN>.3,'its closed eyes are seen');assert.ok(belly(.22)<.085&&belly(.16)===.085);
+ assert.ok(CHIN_DOWN>.3,'its closed eyes are seen');
+ assert.ok(bear.getObjectByName('story-bear-mended').getObjectByName('story-bear-blanket'),'under its blanket');
+ assert.ok(TUCKED.top>.17&&TUCKED.top<.21,'to the chest: the stitches under it, the muzzle over it');assert.ok(belly(.22)<.085&&belly(.16)===.085);
 });
 test('round 27: no other key lies about while the cabinet\'s key is lost; it is there when it is needed',()=>{
  const s=looked();s.story.chapter=1;s.story.step=0;assert.equal(sim.musicStatus(s).out,false);

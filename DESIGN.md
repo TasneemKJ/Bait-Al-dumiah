@@ -30,6 +30,14 @@ Soft porcelain and cream paper, rose, mint and gold accents, terracotta roof, wa
 - Phone landscape collapses room tabs into an icon grid; verify at 844x390.
 - Check every change at 360x640, 390x844, 412x915, 844x390 in English and Arabic before shipping.
 
+## The first five minutes, 2026-12-28
+Twenty rounds of a stranger's play and a repair (`studio/design/2026-12-28-first-five-rounds.md`). What the player sees now:
+- **Tea:** cups seen from nearer on a phone, one gold ring on each, a short, a good and a full cup told apart by eye, each pour answered. The tray goes to Lina and she is seen drinking.
+- **A question at a time:** the first question shows Noor's bear; a sign asks the next question where the player stands; the folded paper follows it, and goes to a place when it names one.
+- **The bear:** its seam is seen from near, ends by itself, the mended bear is looked at, then sleeps on Noor's bed, tucked in. Its paper offers the music cabinet by name.
+- **The tune:** first where to go, then the riddle; the player's own tune is played bead by bead and judged after its last note; until both are seen the card names the string and the cloth and says they are in other rooms.
+- **The house answers:** wool basket, spools, fountain and Sami's hoop say they are not what is sought; a touch on the dimmed room beside goes there; the resting key says «More» and the bell carries the name of who calls; the house's news waits while the story turns.
+
 ## First-launch intro, 2026-10-10
 A first launch opens with 12 s of the real house, not a video: the camera rises out of a cream paper veil low and far (approach), sweeps up across the rooms (reveal), then settles into the kitchen exactly where play begins. One short line per beat, in English and Arabic (RTL): "A little house, waiting with its lamps lit." / "Three little souls live behind these walls." / "Start in the kitchen. Lina has the kettle on." The HUD waits behind the intro and the simulation holds still; nothing is saved but the claim that the intro was seen.
 

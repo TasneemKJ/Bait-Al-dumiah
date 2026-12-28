@@ -121,12 +121,22 @@ function eyes(bear,asleep){
 export function buildMendedBear(parent,name){
  const bear=group(parent,name);bearBody(bear);bearHead(bear);buildClosedSeam(bear);finish(bear);return bear;
 }
+// Asleep it is tucked in to the chest: from the foot of the bed its chin meets the seam, and the red stitches were read
+// as a tongue (four strangers, 2026-12-28). The seam is seen closed on Sami's board, before it is carried here.
+export const TUCKED=Object.freeze({top:.185,wool:0x8fa58c,hem:0xf1e4cb});
+function tuckIn(bear){
+ const g=new T.Group();g.name='story-bear-blanket';bear.add(g);const {top,wool,hem}=TUCKED;
+ ball(g,0,.060,.006,.215,.150,.120,craftMaterial(wool,'fabric'));
+ // The hem is folded back over the wool, one soft roll across the chest and down both sides.
+ const p=[-1,-.72,-.38,0,.38,.72,1].map(k=>new T.Vector3(k*.182,top-.022-.030*k*k,.004+.094*Math.sqrt(1-.80*k*k)));
+ g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p),24,.017,8,false),craftMaterial(hem,'fabric')));
+}
 function buildBear(root,staticParts){
  const bear=anchor(root,'story-mended-bear','bedroom',BEAR_HOME);bear.rotation.y=-.22;bearBody(bear);
  // Before: an open seam with the stuffing out, and four red cross stitches still holding at one end.
  const torn=group(bear,'story-bear-torn');buildSeam(torn);bearHead(torn);
  finish(torn);const earned=group(bear,'story-bear-mended');
- buildClosedSeam(earned);bearHead(earned,true);finish(earned);finish(bear);
+ buildClosedSeam(earned);bearHead(earned,true);tuckIn(earned);finish(earned);finish(bear);
  return {bear,torn,earned};
 }
 

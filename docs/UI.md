@@ -74,7 +74,7 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - From the whole house a touch opens the room it lands in. So does a touch on the veiled room beside the one in view (2026-12-28):
   no way round by the whole house. A thing in the hand is still given to whoever is touched.
 <!-- check: src/render/world-pointers.js :: export function nextDoor({focused,looking,holding,under,hitRoom}){ -->
-- While the first story looks for a thread, the two places that hold thread say what is in them; a music box says it is locked by day
+- While the first story looks for a thread, the two places that hold thread say what is in them; a music box says it is locked
   (2026-12-28). While the key is lost the fountain, whose water gives a ring
   when touched, says it is not there. With nothing missing, a hiding place that is itself a small thing answers as that thing.
 <!-- check: src/cmd-house.js :: const THREAD_PLACES=['yarn-basket','thread-jars']; -->
@@ -213,6 +213,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
+- v1.10 · 2026-12-28: the same word; the key and the bell carry names (§2), a paper that names a place goes there (§2b), pours answered
+  by how far they came and nearer cups (§4c).
 - v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
   a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b),
   the places that hold thread answer and a touch goes to the room beside (§2c),
