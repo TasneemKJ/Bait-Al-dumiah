@@ -23,7 +23,7 @@ test('a rug is flat where the dolls walk, bound at its edge, and lies on the flo
  const H=(x,z)=>D.rugHeight((x+1.8)/3.6,(1.3-(z-.15))/2.6,3.6,2.6); // house x and z; the rug lies 0.15 forward
  for(let x=-1.3;x<=1.35;x+=.05)assert.ok(H(x,.88)<1e-9,`a bump under a shoe at ${x}`);
  assert.ok(D.rugHeight(.5,D.RUG.wide/2/2.6,3.6,2.6)>.03);assert.ok(D.rugHeight(.5,0,3.6,2.6)<1e-9);
- const a=D.rugHeight(0,0,3.6,2.6),b=D.rugHeight(1,1,3.6,2.6);assert.ok(a>.05&&b>.03&&a-b>.02);
+ const a=D.rugHeight(0,0,3.6,2.6),b=D.rugHeight(1,1,3.6,2.6);assert.ok(a>.015&&a<.03&&b>.03&&b-a>.01); // the front one low: a keepsake stands there (2026-12-28)
 });
 test('the quilt is full between the seams and tight on them',()=>{
  assert.ok(D.quiltHeight(1/12,1/12)-D.quiltHeight(1/6,1/12)>.035);assert.ok(Math.abs(D.quiltHeight(.5,.3)-D.QUILT.base)<1e-6);

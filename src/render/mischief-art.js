@@ -96,7 +96,7 @@ export function hatbox(add){
 const DISC=new T.CircleGeometry(1,12).rotateX(-Math.PI/2);
 // The first night teaches the trail: it comes in at the left, crosses in front of the table and turns in to the stove,
 // where the thing lies (2026-12-24: two of two buyers followed prints that ended by a box). Room-local x, z.
-export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]);
+export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.40,1.18],[.82,.86],[1.02,.30],[1.05,-.12]]);
 export function trailSteps(points,every=.27){
  const steps=[],legs=points.slice(1).map((p,i)=>[points[i],p,Math.hypot(p[0]-points[i][0],p[1]-points[i][1])]);
  const total=legs.reduce((s,l)=>s+l[2],0),n=Math.floor(total/every);

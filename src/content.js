@@ -95,7 +95,7 @@ export const INTERACTIVE_PROPS=[
  {id:'flower-string',room:'bedroom',position:[-1.84,1.30,-1.40],size:[.52,1.12,.18],icon:'leaf',story:true,sign:true},
  {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.62,.80,.12],icon:'leaf',story:true,sign:true},
  {id:'family-portrait',room:'parlor',position:[.35,2.08,-1.44],size:[.88,1.03,.12],icon:'heart',story:true,sign:true},
- {id:'jasmine-window',room:'parlor',position:[-.90,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
+ {id:'jasmine-window',room:'parlor',position:[-.44,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
  // The visitor's slates: one by each owner's keeping place, looked at close like any sign.
  {id:'slate-kitchen',room:'kitchen',position:[-.02,1.72,-1.43],size:[.34,.44,.10],icon:'ghost',story:true,sign:true,
   slate:true},
@@ -188,8 +188,8 @@ export const MISCHIEF_ITEMS=[
 // `behind`: the story object that covers the place, so a touch on that object is a touch on it.
 // `hand`: where its floury handprint lies when the middle of the place is hidden or as pale as flour.
 export const MISCHIEF_SPOTS=[
- {id:'kettle',mark:'middle',room:'kitchen',at:[1.40,1.24,-1.13],size:[.44,.44,.40],opens:'tea-set'},
- {id:'jars',mark:'high',hand:[-.42,2.27,-1.10],room:'kitchen',at:[-.34,2.47,-1.32],size:[1.5,.38,.36]},
+ {id:'kettle',mark:'middle',room:'kitchen',at:[1.02,1.255,-.91],size:[.44,.44,.40],opens:'tea-set'},
+ {id:'jars',mark:'high',hand:[.12,2.27,-1.10],room:'kitchen',at:[.20,2.47,-1.32],size:[1.5,.38,.36]},
  {id:'oven',mark:'low',room:'kitchen',at:[1.25,.45,-.66],size:[.62,.50,.16]},
  {id:'hearth',mark:'low',hand:[-.92,.92,-.98],room:'parlor',at:[-1.32,.45,-1.12],size:[.62,.62,.22]},
  {id:'floor-lamp',mark:'middle',hand:[-1.60,1.50,-.30],room:'parlor',at:[-1.67,1.52,-.83],size:[.52,.44,.52]},

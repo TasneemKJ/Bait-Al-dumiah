@@ -74,9 +74,9 @@ function boat(g,x,z){
 // quilt, the night table).
 export const THINGS={
  kitchen:[[lemons,-2.05,.30,.102]],
- parlor:[[knitting,-.36,-.45,.672]],
+ parlor:[[knitting,-.36,-.385,.672]],
  studio:[[rolls,-2.05,-1.12,.102],[folded,-2.04,.28,.102]],
- bedroom:[[story,.17,.34,.853],[boat,1.49,-.74,.687]],
+ bedroom:[[story,.17,.34,.885],[boat,1.49,-.74,.70]],
 };
 export function dressWorld(parent,room){
  for(const [make,x,z,y] of THINGS[room.id]??[]){

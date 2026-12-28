@@ -106,7 +106,7 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   with "Not in the oven. Look above it.": without the second half six of six strangers found the thing by luck and called it guessing (2026-12-28). A touch on that floor lays the prints again one by one, from the door to the
   stove; whole steps, never faded or slid (2026-12-28).
 <!-- check: src/render/mischief.js :: export const WALK_SECONDS=1.8; -->
-<!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.55,1.18],[1.05,.86],[1.32,.30],[1.38,-.12]]); -->
+<!-- check: src/render/mischief-art.js :: export const FIRST_TRAIL=Object.freeze([[-1.30,1.18],[.40,1.18],[.82,.86],[1.02,.30],[1.05,-.12]]); -->
 - **A print** is a small shoe in flour `0xfff4dc` with an edge `0x6f5a58`: a sole and, behind it, a heel, leaning 0.38 rad
   toward the eye. Never toes: from the low camera they looked like fish.
 <!-- check: src/render/mischief-art.js :: const PRINT_LEAN=.38; -->

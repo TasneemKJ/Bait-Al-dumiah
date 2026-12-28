@@ -95,11 +95,11 @@ export function createLevantineSetting(parent){
  const stone=mat(0xe4ceb0),dark=mat(0x857666),wood=mat(P.wood),brass=mat(P.gold);
  const band=new T.MeshStandardMaterial({vertexColors:true,roughness:.91});
  let studioArch=null;
- for(const x of [-2.4,2.4])for(const y of [0,3.2]){const a=courtyardArch(band);
+ for(const x of [-2.34,2.34])for(const y of [0,3.2]){const a=courtyardArch(band);
  a.position.set(x,y,1.64);staticRoot.add(a);
   // This original front arch crosses the raised needle's work-camera rays.
   // Preserve its complete geometry and finish while keeping it independently hideable.
-  if(x===-2.4&&y===3.2){a.userData.noBatch=true;studioArch=a}
+  if(x===-2.34&&y===3.2){a.userData.noBatch=true;studioArch=a}
  }
  for(const x of [-4.68,0,4.68])for(const c of pierCourses(1227+Math.round(x*100))){
   const b=box(staticRoot,x+c.dx,c.y,1.69+c.dz,.24,c.h,.18,c.dark?dark:stone);
@@ -107,7 +107,7 @@ export function createLevantineSetting(parent){
  // A small, closed door between the two ground-floor rooms echoes the journal.
  const door=arch(staticRoot,0,.14,-1.40,.80,2.15,wood,.07);door.name='closed-walnut-door';
  for(const x of [-.22,.22])for(const y of [.57,1.19,1.81])box(staticRoot,x,y,-1.31,.26,.41,.035,dark,true);
- for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.265,.044,.009,brass);
+ for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.284,.044,.009,brass);
  // A brass plate with a keyhole: the door is a place you can see is locked (The Fifth Room in the app).
  box(staticRoot,.24,1.02,-1.285,.075,.13,.012,brass);box(staticRoot,.24,1.035,-1.277,.016,.016,.006,dark);
  box(staticRoot,.24,1.005,-1.277,.008,.03,.006,dark);

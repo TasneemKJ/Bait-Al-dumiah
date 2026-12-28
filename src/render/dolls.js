@@ -88,7 +88,8 @@ export function createDolls(parent){
   dolls.forEach((v,i)=>{
    const d=state.dolls.find(x=>x.id===v.id),at=shownRoom(state,d),r=ROOMS.find(x=>x.id===at),
      mates=state.dolls.filter(x=>shownRoom(state,x)===at),order=mates.indexOf(d);
-   const base=mates.length>1?(order-(mates.length-1)/2)*1.08:(i===1?1.35:.80);
+   const base=mates.length>1?(order-(mates.length-1)/2)*1.08:i!==1?.80:
+     state.decor.some(k=>k.room===at&&k.slot===2)?1.02:1.35; // further in when a keepsake has that corner
    const others=dolls.filter(o=>o!==v&&!o.carry&&o.room===at);
    if(v.room!==at&&!v.carry)v.root.position.set(r.x+base,r.y+.12,.88);v.room=at;
    const walk=motion&&d.action==='idle'?(mates.length>1?Math.sin(t*.13)*.10:Math.sin(t*.13+i*2)*.26):0;

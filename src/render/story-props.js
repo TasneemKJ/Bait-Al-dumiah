@@ -71,7 +71,7 @@ function buildCabinet(root,staticParts){
 }
 
 function buildJasmine(root,staticParts){
- const jasmine=anchor(root,'story-jasmine-window','parlor',[-.90,1.03,-1.43]);
+ const jasmine=anchor(root,'story-jasmine-window','parlor',[-.44,1.03,-1.43]);
  box(jasmine,0,.025,0,.62,.07,.34,P.wood);cylinder(jasmine,0,.145,0,.18,.24,P.rose,.73);
  line(jasmine,[0,.26,0],[-.02,.86,-.015],.012,P.mint);
  for(let i=0;i<6;i++){const y=.31+i*.082,sign=i%2?1:-1;line(jasmine,[0,y,0],[sign*.11,y+.045,0],.009,P.mint);

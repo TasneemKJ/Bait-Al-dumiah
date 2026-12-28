@@ -36,13 +36,13 @@ function borderShade(p){
  o.userData.noBatch=true;p.add(o);
 }
 function dressKitchen(g,room,halo){
-  vase(g,.56,1.04,-1.25,0xc48488);
+  vase(g,.56,1.04,-1.19,0xc48488);
   box(g,.60,1.93,-1.44,.48,.57,.04,P.gold);box(g,.60,1.93,-1.40,.39,.48,.02,0xebe1c7);
   rose(g,.60,1.96,-1.38,1.4);line(g,[.60,1.78,-1.38],[.60,1.94,-1.38],.012,0x7a956f);
-  for(let i=0;i<5;i++){const x=.02+i*.20;line(g,[x,2.9,-1.41],[x,2.71,-1.40],.007,P.gold);
+  for(let i=0;i<5;i++){const x=1.13+i*.12;line(g,[x,2.9,-1.41],[x,2.71,-1.40],.007,P.gold);
   for(let j=0;j<4;j++)ball(g,x+Math.sin(j)*.035,2.67-j*.04,-1.38,.055,.045,.025,0x749277)}
   const runner=craftMaterial(0x9bac99);box(g,-.53,.7665,.13,.38,.01,.69,runner);
-  for(let i=0;i<9;i++)line(g,[-.69+i*.04,.759,.49],[-.69+i*.04,.69,.49],.005,P.cream);
+  for(let i=0;i<9;i++)line(g,[-.69+i*.04,.759,.48],[-.69+i*.04,.69,.48],.005,P.cream);
   cylinder(g,2.03,.23,-.05,.23,.37,0xb29570,.85);for(let i=0;i<6;i++){const a=i*1.04;
   ball(g,2.03+Math.cos(a)*.13,.43,-.05+Math.sin(a)*.11,.075,.07,.07,i%2?0xd3a44d:0x99865c)}
 }
@@ -55,12 +55,12 @@ function dressParlor(g,room,halo,bulb){
   halo(room.x+x,.44,-.96,1.1,.19);
   ring(g,x,1.93,-1.43,.31,.048,P.gold);
   const mirror=cylinder(g,x,1.93,-1.45,.285,.016,0xa9b4b2);mirror.rotation.x=Math.PI/2;
-  vase(g,x+.35,1.29,-1.26,0x9eaba1);cylinder(g,x-.29,1.40,-1.29,.048,.27,0xf3d9b6);
-  ball(g,x-.29,1.58,-1.29,.023,.051,.023,bulb);
+  vase(g,x+.26,1.29,-1.26,0x9eaba1);cylinder(g,x+.46,1.40,-1.29,.048,.27,0xf3d9b6);
+  ball(g,x+.46,1.58,-1.29,.023,.051,.023,bulb);
   const throwMat=craftMaterial(0x78998c);box(g,1.20,.70,-.56,.53,.023,.76,throwMat,true);
   box(g,1.20,.50,-.16,.53,.40,.035,throwMat,true);
   for(let i=0;i<8;i++)line(g,[.98+i*.062,.32,-.13],[.98+i*.062,.25,-.13],.009,0xe2d2b3);
-  for(let j=0;j<3;j++)for(let i=0;i<6;i++)ball(g,-.53+i*.37,.79+j*.16,-.911,.018,.018,.015,P.gold);
+  for(let j=0;j<3;j++)for(let i=0;i<6;i++)ball(g,-.53+i*.37,.79+j*.16,-.918,.018,.018,.015,P.gold);
 }
 
 function dressStudio(g,room,halo){
@@ -70,8 +70,8 @@ function dressStudio(g,room,halo){
   box(g,-1.62,.29,-.37,.50,.40,.40,0xb59a81,true);ring(g,-1.62,.5,-.37,.2,.023,P.cream,true);
   for(let i=0;i<3;i++){const x=-1.74+i*.12;thing(g,'yarn-basket',[x,.49,-.37],p=>
    ball(p,x,.53,-.37,.094,.084,.09,[0xbd829e,0xa2b7ad,0xe2c392][i]))}
-  thing(g,'studio-flowers',[1.54,.75,-.66],p=>vase(p,1.54,.75,-.66,0xc391a8));
-  for(let i=0;i<6;i++)box(g,-.96+i*.06,.855,-.48,.044,.008,.10,[0xc48b9c,0xc49b76,0x859f97][i%3]);
+  thing(g,'studio-flowers',[1.54,.75,-.40],p=>vase(p,1.54,.75,-.40,0xc391a8));
+  for(let i=0;i<6;i++)box(g,-.96+i*.06,.833,-.48,.044,.008,.10,[0xc48b9c,0xc49b76,0x859f97][i%3]);
 }
 
 function dressBedroom(g,room,halo){
@@ -81,7 +81,7 @@ function dressBedroom(g,room,halo){
   ball(g,x,1.71,.67,.082,.10,.082,P.gold);rose(g,x,1.56,.70,1)}
   for(let i=0;i<6;i++)rose(g,-1.12+i*.26,1.28+Math.sin(i*.6)*.16,-1.30,.75);
   const pillow=craftMaterial(0xe9c9bb);box(g,-.86,.94,-1.08,.56,.13,.37,pillow,true).rotation.z=.08;
-  for(const x of [-.96,-.72])ball(g,x,.99,-.88,.015,.015,.015,P.gold);
+  for(const x of [-.96,-.72])ball(g,x,.945,-.897,.015,.015,.015,P.gold);
 }
 
 const ROOM_DRESSING={kitchen:dressKitchen,parlor:dressParlor,studio:dressStudio,bedroom:dressBedroom};
@@ -124,7 +124,7 @@ export function createCraftDetails(parent){
   for(const side of [-1,1])box(g,x+side*.30,.472,-1.555,.02,.55,.024,P.cream);
   for(const y of [.20,.75])box(g,x,y,-1.555,.62,.018,.024,P.cream)}
   box(g,0,1.01,-1.54,4.68,.023,.025,P.gold);box(g,0,3.00,-1.48,4.60,.04,.10,P.gold);
-  for(const x of [-2.296,2.296]){box(g,x,1.57,-1.54,.10,2.95,.12,P.cream);rosette(g,x,2.83,-1.45,.065)}
+  for(const x of [-2.296,2.296]){box(g,x,1.57,-1.54,.10,2.95,.12,P.cream);rosette(g,x,2.83,-1.468,.065)}
   sconce(g,room.id==='parlor'?-1.82:1.94,2.35,-1.43,room);
   // Contact shadows remain available even in battery-friendly shadowless mode.
   const shadow=new T.Mesh(new T.PlaneGeometry(3.7,2.75),new T.MeshBasicMaterial({map:glow,
@@ -144,14 +144,14 @@ export function createCraftDetails(parent){
   for(const y of [.19,3.39,6.54])for(const x of [0,sign*4.84]){const support=box(root,x,y-.18,1.62,.25,
     .35,.27,P.cream,true);support.rotation.z=sign*.10;rosette(root,x,y-.13,1.80,.074)}
  }
- // Attic dial and a strand of steady fairy lights (no strobing).
+ // Attic dial and a strand of steady fairy lights (no strobing), its ends behind the eaves, never through the roof.
  const dial=cylinder(root,0,7.15,-1.52,.45,.05,0xf1ddbd);dial.rotation.x=Math.PI/2;
  ring(root,0,7.15,-1.47,.47,.037,P.gold);
  for(let i=0;i<12;i++){const a=i*Math.PI/6;
  ball(root,Math.sin(a)*.36,7.15+Math.cos(a)*.36,-1.425,.018,.018,.012,0x795b63)}
  line(root,[0,7.15,-1.41],[.16,7.37,-1.41],.015,P.dark);line(root,[0,7.15,-1.41],[-.20,7.09,-1.41],.012,P.dark);
- for(let i=0;i<19;i++){const x=-4.46+i*.495,y=6.72-.18*Math.cos(x*.66);
- if(i)line(root,[x-.495,6.72-.18*Math.cos((x-.495)*.66),1.84],[x,y,1.84],.01,P.gold);
+ for(let i=2;i<17;i++){const x=-4.46+i*.495,y=6.72-.18*Math.cos(x*.66);
+ if(i>2)line(root,[x-.495,6.72-.18*Math.cos((x-.495)*.66),1.84],[x,y,1.84],.01,P.gold);
  ball(root,x,y-.06,1.84,.035,.058,.035,bulb);if(i%3===0)halo(x,y-.06,1.87,.66,.15)}
  vineOnPosts(root);
  batch(root);
@@ -162,7 +162,7 @@ export function createCraftDetails(parent){
 // A garden lantern: a brass post, four corner bars round one pane of glass, a small roof. It is the house's
 // lamp, so it is the thing to touch when the evening or the morning is let in.
 function lantern(g,x,z,glass,halos){
- line(g,[x,-.12,z],[x,1.14,z],.034,P.gold);cylinder(g,x,.0,z,.10,.05,P.gold);
+ line(g,[x,-.15,z],[x,1.14,z],.034,P.gold);cylinder(g,x,-.12,z,.10,.05,P.gold);
  box(g,x,1.16,z,.34,.05,.34,P.gold,true);box(g,x,1.364,z,.23,.35,.23,glass,true);
  for(const dx of [-.14,.14])for(const dz of [-.14,.14])line(g,[x+dx,1.17,z+dz],[x+dx,1.56,z+dz],.014,P.gold);
  box(g,x,1.57,z,.41,.05,.41,P.dark,true);box(g,x,1.62,z,.25,.06,.25,P.dark,true);ball(g,x,1.69,z,.045,.06,.045,P.gold);
@@ -206,6 +206,7 @@ export function createGarden(parent){
   ball(g,x,-.035,z,.34,.13,.28,i%2?0x7b977a:0x9ba782);
   if(i%2===0)pottedPlant(g,gf,rnd,x,.02,z,.50);else shrub(gf,rnd,x,z)}
   for(let i=0;i<20;i++){const x=sign*(5.10+(i%4)*.27),z=-1.65+Math.floor(i/4)*.68;gf.rose(x,.16+(i%3)*.04,z,.7);
+   if(Math.hypot(Math.abs(x)-5.62,z-1.22)>.3)gf.stem([x,-.15,z-.02],[x,.16+(i%3)*.04,z-.015],.008);
    if(i%2)tuft(gf,rnd,x+.13,z+.2,.16)}
   targets.push(lantern(g,sign*5.62,1.22,glass,halos));
  }

@@ -37,7 +37,8 @@ export function paving(w,h){
 }
 
 // A rug: a bound edge as thick as a finger, then flat; two opposite corners have been kicked up a little, not alike.
-const CORNERS=[[0,0,1],[1,1,.55]];
+// The front one stays low: a keepsake can stand on it (SLOTS), and a high corner came up through its foot.
+const CORNERS=[[0,0,.3],[1,1,.55]];
 export function rugHeight(u,v,w,h){
  const d=Math.min(u*w,(1-u)*w,v*h,(1-v)*h),bound=Math.sin(Math.PI*Math.min(1,Math.max(0,d/RUG.wide)));
  let curl=0;for(const [cu,cv,share] of CORNERS){

@@ -49,7 +49,7 @@ for(const a of [-1,1])for(const b of [-1,1])box(g,a*.17,.24,b*.16,.045,.5,.045,P
 for(let i=0;i<3;i++)box(g,-.12+i*.12,.9,-.162,.025,.4,.03,P.cream);return g}
 function kitchen(p){
  for(let i=0;i<3;i++){const x=-1.45+i*.83;box(p,x,.48,-1.1,.81,.92,.71,0x8bac9d,true);
- box(p,x,.5,-.722,.68,.71,.04,0xa7c5b2,true);ball(p,x+.20,.58,-.674,.035,.035,.025,P.gold)}
+ box(p,x,.5,-.722,.68,.71,.04,0xa7c5b2,true);ball(p,x+.20,.58,-.682,.035,.035,.025,P.gold)}
  box(p,-.60,.98,-1.08,2.66,.10,.82,P.cream,true);
  const sink=cylinder(p,-1.27,1.038,-1.06,.24,.025,0x6e8c89);sink.scale.z*=.68;
  ring(p,-1.27,1.055,-1.06,.24,.016,0xe2cfb6,true).scale.y*=.68;
@@ -57,16 +57,16 @@ function kitchen(p){
  line(p,[-1.27,1.32,-1.26],[-1.27,1.32,-1.08],.02,P.gold);
  line(p,[-1.27,1.32,-1.08],[-1.27,1.24,-1.08],.02,P.gold);
  box(p,1.25,.47,-1.1,.86,.94,.78,0xe9d9c0,true);
- box(p,1.25,.44,-.68,.62,.50,.04,0x594e59,true);box(p,1.25,.98,-1.1,.89,.06,.81,P.cream);
+ box(p,1.25,.44,-.692,.62,.50,.04,0x594e59,true);box(p,1.25,.98,-1.1,.89,.06,.81,P.cream);
  for(const x of [1.02,1.48])for(const z of [-1.32,-.91])ring(p,x,1.03,z,.12,.025,0x6a6368,true);
  const steamAnchor=new T.Group();steamAnchor.name='kettle-steam-anchor';
- steamAnchor.position.set(1.40,1.42,-1.13);steamAnchor.userData.noBatch=true;
- p.add(steamAnchor);ball(p,1.40,1.22,-1.13,.17,.18,.17,0xbc969f);
- cylinder(p,1.40,1.39,-1.13,.13,.035,P.gold);ring(p,1.40,1.38,-1.13,.14,.02,P.gold);
- line(p,[1.25,1.21,-1.13],[1.11,1.36,-1.13],.036,0xbc969f);
- box(p,-.3,2.26,-1.35,1.65,.085,.50,P.wood);
- for(let i=0;i<4;i++){cylinder(p,-.88+i*.36,2.44,-1.32,.12,.3,[0xe2baa5,0xb09cbd,0xe3d6af,0x9db9ad][i]);
- cylinder(p,-.88+i*.36,2.60,-1.32,.13,.04,P.wood)}
+ steamAnchor.position.set(1.02,1.435,-.91);steamAnchor.userData.noBatch=true;
+ p.add(steamAnchor);ball(p,1.02,1.235,-.91,.17,.18,.17,0xbc969f);
+ cylinder(p,1.02,1.405,-.91,.13,.035,P.gold);ring(p,1.02,1.395,-.91,.14,.02,P.gold);
+ line(p,[.87,1.225,-.91],[.73,1.375,-.91],.036,0xbc969f);
+ box(p,.24,2.26,-1.35,1.65,.085,.50,P.wood);
+ for(let i=0;i<4;i++){cylinder(p,-.34+i*.36,2.44,-1.32,.12,.3,[0xe2baa5,0xb09cbd,0xe3d6af,0x9db9ad][i]);
+ cylinder(p,-.34+i*.36,2.60,-1.32,.13,.04,P.wood)}
  box(p,-.53,.70,.1,1.12,.10,.75,P.wood,true);
  for(const x of [-.94,-.12])for(const z of [-.15,.36])box(p,x,.34,z,.06,.70,.06,P.wood);
  box(p,-.53,.758,.1,.34,.014,.73,0xe3b6bc);
@@ -88,11 +88,11 @@ function parlor(p){
  box(p,.42,.36,-.63,2.45,.39,.91,0xc88fa4,true);box(p,.42,.78,-1.04,2.45,.79,.22,0xd5a2b4,true);
  for(const x of [-.70,1.54])box(p,x,.6,-.55,.25,.61,1.02,0xc88fa4,true);
  for(let i=0;i<3;i++){box(p,-.24+i*.64,.59,-.55,.61,.16,.65,0xe4b8c4,true);
- ball(p,-.26+i*.66,.92,-.90,.032,.032,.02,P.cream)}
+ ball(p,-.26+i*.66,.92,-.918,.032,.032,.02,P.cream)}
  for(const x of [-.64,1.5])for(const z of [-.88,-.24])cylinder(p,x,.12,z,.045,.24,P.gold);
- box(p,-.46,.85,-.77,.4,.37,.12,0xf1dec8,true).rotation.z=.2;
- box(p,1.25,.85,-.75,.40,.37,.12,0x91b8aa,true).rotation.z=-.2;
- const table=cylinder(p,.15,.47,.45,.53,.07,P.wood);table.scale.z=.7;for(let i=0;i<3;i++){const a=i*2.1;
+ box(p,-.34,.85,-.77,.4,.37,.12,0xf1dec8,true).rotation.z=.2;
+ box(p,1.17,.85,-.75,.40,.37,.12,0x91b8aa,true).rotation.z=-.2;
+ const table=cylinder(p,.15,.47,.45,.53,.07,P.wood);table.scale.z=.64;for(let i=0;i<3;i++){const a=i*2.1;
  line(p,[.15+Math.cos(a)*.4,.04,.45+Math.sin(a)*.27],[.15+Math.cos(a)*.25,.45,
    .45+Math.sin(a)*.18],.035,P.wood)}cup(p,-.18,.51,.38);
  lamp(p,-1.67,0,-.83,1.65);createLampPool(p,-1.67,-.83,1.8,{y:.128,stat:true,
@@ -107,16 +107,16 @@ function studio(p){
  for(const x of [-1.3,.9])for(const z of [-1.07,-.53])box(p,x,.36,z,.08,.73,.08,P.wood);
  box(p,.56,.50,-.8,.52,.58,.65,0xb8a6c8);
  for(let i=0;i<2;i++){box(p,.56,.33+i*.27,-.45,.44,.23,.04,0xd0bfd8);ball(p,.56,.33+i*.27,-.41,.035,.035,.02,P.gold)}
- box(p,-.35,.89,-.78,.8,.07,.4,0x5d5664,true);
+ box(p,-.35,.8775,-.78,.8,.095,.4,0x5d5664,true);
  box(p,-.15,1.10,-.82,.20,.42,.27,0x5d5664,true);box(p,-.35,1.28,-.82,.55,.16,.26,0x5d5664,true);
- box(p,-.58,1.07,-.82,.05,.30,.05,P.gold);ring(p,.016,1.16,-.82,.13,.025,P.gold).rotation.y=Math.PI/2;
- for(let i=0;i<3;i++){const x=-1.10+i*.19;thing(p,'thread-jars',[x,.88,-.93],q=>{
-  cylinder(q,x,.98,-.93,.06,.20,[0xdaa3ad,0x88b5a9,0xe6d1ad][i]);cylinder(q,x,1.09,-.93,.075,.024,P.wood)})}
+ box(p,-.58,1.07,-.82,.05,.30,.05,P.gold);ring(p,-.03,1.16,-.82,.13,.025,P.gold).rotation.y=Math.PI/2;
+ for(let i=0;i<3;i++){const x=-1.10+i*.19;thing(p,'thread-jars',[x,.83,-.93],q=>{
+  cylinder(q,x,.93,-.93,.06,.20,[0xdaa3ad,0x88b5a9,0xe6d1ad][i]);cylinder(q,x,1.04,-.93,.075,.024,P.wood)})}
  const studioChair=chair(p,-.38,.28,0xad99bd);studioChair.name='studio-work-chair';
  // Batch this complete chair before excluding it from room-wide batching.
  // The work camera can hide and restore it without losing any upholstery.
  unifyPaintedColors(studioChair);batch(studioChair);studioChair.userData.noBatch=true;
- box(p,1.50,.35,-.63,.65,.68,.76,0xb99a81,true);box(p,1.50,.7,-.63,.70,.09,.8,P.cream);books(p,1.25,.75,-.62);
+ box(p,1.50,.35,-.63,.65,.68,.76,0xb99a81,true);box(p,1.50,.7,-.63,.70,.09,.8,P.cream);books(p,1.25,.75,-.84);
  window(p,-1.35,1.30,0xb1a2c3,[]);
  // The thread board on this wall is a story landmark (story-props.js): its pegs change with the save.
  return studioChair;
@@ -129,7 +129,7 @@ function bedroom(p){
  for(let i=0;i<6;i++)box(p,-1.25+i*.3,.868,-.02,.04,.006,1.13,0xe8d4d5);
  box(p,-.48,.70,.65,1.86,.75,.13,0xc496a0,true);
  box(p,1.28,.35,-.97,.74,.70,.67,P.cream,true);box(p,1.28,.41,-.613,.62,.26,.035,0xe0c9bc);
- ball(p,1.28,.41,-.58,.035,.035,.025,P.gold);lamp(p,1.28,.71,-.98,.58);
+ ball(p,1.28,.41,-.58,.035,.035,.025,P.gold);lamp(p,1.28,.702,-.98,.58);
  window(p,.5,1.23,0xc5a989,[]);
  const mobile=new T.Group();mobile.position.set(-1.7,2.55,-.6);p.add(mobile);ceilingMoons(mobile);
 }
@@ -139,12 +139,12 @@ export function makeFurniture(id){const g=new T.Group();
  if(id==='rug')texturedPlane(g,0,.025,0,1.02,.74,texture('rug',['#d4a7b5','#866477']),true);
  if(id==='bear'){const tan=craftMaterial(0xc19778,'fabric');
  ball(g,0,.33,0,.2,.23,.17,tan);ball(g,0,.62,0,.23,.21,.18,tan);
- for(const x of [-.17,.17]){ball(g,x,.79,0,.08,.08,.06,tan);ball(g,x,.12,.04,.1,.10,.12,tan);
+ for(const x of [-.17,.17]){ball(g,x,.79,0,.08,.08,.06,tan);ball(g,x,.10,.04,.1,.10,.12,tan);
  ball(g,x*1.3,.35,.01,.09,.13,.10,tan)}ball(g,0,.56,.16,.10,.08,.045,P.cream);
  for(const x of [-.073,.073])ball(g,x,.65,.169,.024,.028,.016,P.ink);
  ball(g,0,.588,.203,.032,.023,.015,P.ink);box(g,0,.42,.164,.19,.06,.015,craftMaterial(P.rose,'fabric'))}
  if(id==='musicbox'){const caseWood=craftMaterial(0x9b7068,'wood');
- box(g,0,.17,0,.55,.30,.44,caseWood,true);box(g,0,.33,-.17,.54,.28,.05,P.gold,true).rotation.x=-.5;
+ box(g,0,.16,0,.55,.32,.44,caseWood,true);box(g,0,.33,-.17,.54,.28,.05,P.gold,true).rotation.x=-.5;
  box(g,0,.336,0,.5,.04,.39,P.cream);cylinder(g,0,.39,0,.12,.07,P.gold);
  ball(g,0,.58,0,.08,.10,.08,glaze(P.cream));cylinder(g,0,.47,0,.14,.15,craftMaterial(P.rose,'fabric'),1.6);
  line(g,[.29,.21,0],[.39,.21,0],.02,P.gold);ball(g,.40,.23,0,.03,.05,.03,glaze(P.cream))}
@@ -218,8 +218,8 @@ export function createHouse(scene){
  plant(staticRoot,-5.37,.045,-.56,1.48);plant(staticRoot,5.34,.045,-.65,1.25);plant(staticRoot,-5.4,.045,.79,.8);
  // Twelve tiny outside steps make the two-storey miniature legible.
  for(let i=0;i<12;i++)box(staticRoot,5.02,.13+i*.266,1.48-i*.23,.52,.20,.31,0xc5ac94);
- line(staticRoot,[5.31,.55,1.62],[5.31,3.60,-1.18],.023,P.cream);
- for(let i=0;i<6;i++)line(staticRoot,[5.31,.18+i*.53,1.44-i*.46],[5.31,.73+i*.53,1.44-i*.46],.022,P.cream);
+ line(staticRoot,[5.29,.55,1.62],[5.29,3.60,-1.18],.023,P.cream);
+ for(let i=0;i<6;i++)line(staticRoot,[5.29,.18+i*.53,1.44-i*.46],[5.29,.73+i*.53,1.44-i*.46],.022,P.cream);
  const windows=new Set();
  staticRoot.traverse(o=>{
    if(o.material?.color?.getHex()===0xb9cacc)windows.add(o.material)});unifyPaintedColors(workCeiling);

@@ -9,13 +9,13 @@ const pieces=[];
 const group=name=>{const g=new T.Group();g.name=name;return g};
 export function pastryTray(){
  const g=group('pastry-tray');box(g,0,.025,0,.59,.05,.35,P.gold,true);box(g,0,.056,0,.54,.022,.30,0xecd4b6,true);
- for(let i=0;i<5;i++){const p=group('pastry');p.position.set((i%3-1)*.15,.09,(i<3?-.065:.07));g.add(p);
+ for(let i=0;i<5;i++){const p=group('pastry');p.position.set((i%3-1)*.15,.079,(i<3?-.065:.07));g.add(p);
  ball(p,0,.025,0,.065,.037,.055,i%2?0xc78c54:0xdaa968);
   for(let k=-1;k<=1;k++)line(p,[k*.023-.015,.055,-.029],[k*.023+.013,.055,.029],.0045,0xf0d5a5);
  }
  return g;
 }
-pieces.push({room:'kitchen',at:[.18,1.04,-.95],build:pastryTray});
+pieces.push({room:'kitchen',at:[.18,1.032,-.95],build:pastryTray});
 export function createKeepsakeDetails(parent){
  const root=group('handmade-room-keepsakes');parent.add(root);
  for(const piece of pieces){const room=ROOMS.find(r=>r.id===piece.room),node=piece.build();
@@ -32,7 +32,7 @@ export function spoonCrock(){
  line(spoon,[0,0,0],[0,.24,0],.009,0xc49c72);ball(spoon,0,.285,0,.032,.053,.012,0xc49c72)}
  return g;
 }
-pieces.push({room:'kitchen',at:[.58,1.04,-.85],build:spoonCrock});
+pieces.push({room:'kitchen',at:[.58,1.032,-.85],build:spoonCrock});
 let towelMaterial=null;
 export function teaTowel(){
  const g=group('kitchen-towel');
@@ -67,7 +67,7 @@ export function pantryJars(){
  }
  return g;
 }
-pieces.push({room:'kitchen',at:[0,0,0],build:pantryJars});
+pieces.push({room:'kitchen',at:[.54,0,0],build:pantryJars});
 let storyMaterial=null;
 export function storybook(){
  const g=group('open-storybook');const cover=box(g,0,.009,0,.40,.018,.29,0x8c6979,true);cover.name='storybook-binding';
@@ -101,7 +101,7 @@ export function cushionEmbroidery(){
  for(let j=-1;j<=1;j++)line(tassel,[0,-.008,0],[j*.010,-.05,.004],.003,0xc49a83)}
  g.rotation.z=.20;return g;
 }
-pieces.push({room:'parlor',at:[-.46,.85,-.701],build:cushionEmbroidery});
+pieces.push({room:'parlor',at:[-.34,.85,-.701],build:cushionEmbroidery});
 export function lavenderVase(){
  const g=group('lavender-vase');ball(g,0,.10,0,.10,.10,.095,glaze(0xdfc9b6));
  cylinder(g,0,.20,0,.055,.10,glaze(0xdfc9b6));
