@@ -37,3 +37,28 @@ Five new players, three nights each, from one save, told nothing. AI players: a 
 - **Dies** if 3 of 5 or more call it reading, homework or guessing, or if fewer than 3 of 5 solve the third night.
 - **Between:** one change, and one more round of new players. Then the call, either way (W14).
 - Nothing in it reaches a player of the game before that call: it opens only with a switch in the test build.
+
+# The rough version, built and played (28 December 2026, evening)
+
+## The rule that was built
+The first rule ("each doll says what she heard last") was dropped before building: a critic showed the answer was always the room two dolls agreed on, in 468 of 468 routes.
+Built instead: at ten, eleven and twelve the visitor moves one room, beside, above or below, and at twelve it hides the thing. Each doll was awake for one bell only.
+Counted (`studio/play/evidence/2026-12-28-rough-heard/bells.mjs`): 654 fair nights with one answer each, 622 need two dolls, 32 need all three; "take the latest room heard" wins 116 of them, "two dolls agree" wins 5.
+Gemini, before code: "reading homework", and night 2 has no answer. The second charge is wrong (one answer, by the count; it had misread a line, and the line was made clearer). The first was left to the players.
+It lives in `studio/rough/heard/` and `studio/saves/heard-1.json`. Nothing of it is in the game.
+
+## Five new players, three nights each (`players.md` in the same folder; AI players, a direction and not a proof)
+| | Limit | Result |
+|---|---|---|
+| Room worked out from two dolls on nights 2 and 3 | 4 of 5 | 5 of 5 |
+| Solved night 3 | 3 of 5 | 5 of 5 |
+| One word for it | dies at 3 of 5 "homework", "guessing" | fair, fair, fair, easy, easy; all five say "a little" homework |
+| Want a fourth night | 4 of 5 "yes" | **0 yes, 5 maybe** |
+
+**Call by the limits: between.** One change and one more round, then the call.
+- Why only maybe, 5 of 5 in their own words: the third night is the same riddle again. They would pay about 2 to 4 dollars once if later nights changed the rule. None would pay for these three.
+- Worst moment, 5 of 5: the last step. They knew the room, then tapped one thing after another (night 2, four of them) or met a blank slate (night 1, one of them). "Not solving", "tapping around, not thinking".
+- Best: the third line crossing off the last room; "the house itself is the map".
+- Also: words hide each other and the slate; "at each bell" is mixed up with the bell button; "2 / 3" and "The tune behind the wood" on every night's card mean nothing to them.
+
+**The one change:** each night brings its own kind of clue, for the room and for the place inside it, instead of the same three lines and the same slate. Not built yet.
