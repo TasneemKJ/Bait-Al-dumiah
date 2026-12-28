@@ -102,6 +102,10 @@ export function helpShows(s){
  let next=help+1;while(next<=signs.length&&seen.includes(signs[next-1]))next++;
  return next>=STORY_QUESTIONS[chapter.id][step]?left[0]:null;
 }
+// The first question of the first story, before anything was looked at. It speaks of a girl the player has not met: the
+// paper stays up, its button shows her bear and her name stands under her (blind play, 2026-12-28: «who is Noor?»).
+export const opening=s=>{const {chapter,index,step}=storyStatus(s);
+ return chapter&&s.cares&&index===0&&step===0&&!s.story.help&&!s.story.seen?.length?'noor':null};
 export function askStoryHelp(s){
  if(!storyStatus(s).chapter||storyPointing(s))return {ok:false,reason:'invalid'};
  const show=helpShows(s);if(show)return {ok:true,help:s.story.help??0,show:'prop:'+show};

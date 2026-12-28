@@ -63,6 +63,16 @@
   "max": 60,
   "settle": 3000
  },
+ "first-question": {
+  "is": "The first question of the story, just after Lina's tea: the paper up, Noor named under her, the button shows her bear",
+  "query": "",
+  "from": "first-question",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);if(document.querySelector('.objective[data-question=\"true\"]'))window.__passed=1",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 3000
+ },
  "last-stitch": {
   "is": "Sewing Noor's bear with the last stitch left: sew it and the bear is shown mended, then carried home",
   "query": "?debug=1",

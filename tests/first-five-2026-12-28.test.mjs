@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 // The first five minutes, played blind on a new save, one round after another (2026-12-28).
 // Each test is one moment a stranger waited, got lost or did not know what to do. The lists: studio/play/evidence/2026-12-28-first-five.
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
@@ -131,4 +132,20 @@ test('round 24: the good news is said once at the table',()=>{
  for(const locale of ['ar','en']){const s=sewn();s.settings.locale=locale;sim.finishStitch(s);const v=stitchView(s,sim.stitchStatus(s));
   assert.doesNotMatch(v.instructions+v.shortInstructions,/أصلح|mended/);
   assert.equal(v.status,translate(locale,'story-mended-friend-1-done'))}
+});
+
+// Round 25. The first question came with a girl nobody had met and a bear nobody had seen; the button said only «hint».
+test('round 25: the first question is one question, and its button shows the bear it speaks of',()=>{
+ for(const locale of ['ar','en']){const s=looked(),t=k=>translate(locale,k),o=storyObjective(s,t);
+  assert.equal(o.action,'select-object');assert.equal(o.value,'prop:noor-bear');assert.notEqual(o.label,t('storyHelp'));
+  assert.equal(o.copy.match(/[?؟]/g).length,1,o.copy);
+  sim.lookAtSign(s,'prop:noor-bear');const next=storyObjective(s,t);assert.equal(next.action,'story-help');assert.equal(next.label,t('storyHelp'))}
+});
+test('round 25: the first question stays up until the bear, the board or a hint is asked for',()=>{
+ const s=sim.createState();assert.equal(sim.opening(s),null,'the tea comes first');
+ s.wishes.push('lina');s.cares=1;assert.equal(sim.opening(s),'noor');
+ assert.match(readFileSync(new URL('../src/app-loop.js',import.meta.url),'utf8'),/asked\?1\.12:\.05/,'her name stands over her head');
+ const h=looked();h.story.help=1;assert.equal(sim.opening(h),null);assert.equal(sim.opening(looked('thread-board')),null);
+ const later=looked();later.story.step=1;assert.equal(sim.opening(later),null);
+ const night=looked();night.settings.locale='ar';night.story.chapter=1;assert.equal(sim.opening(night),null);
 });

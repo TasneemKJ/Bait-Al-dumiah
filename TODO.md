@@ -11,6 +11,7 @@ Each round: one new blind stranger, a new save, five minutes, a list checked aga
 - [x] Round 22: four of four served the tea and saw nobody drink it. Now the tray goes to Lina, she is seen with her cup, then the whole house with the next question. And a line that came behind a close look is no longer folded by the touch that closed it.
 - [x] Round 23: four of five got lost at the thread board with the clue already found: the close look only named the board. Now a sign asks the next question where the player stands, and the folded tag follows it.
 - [x] Round 24: six of six finished the seam and were asked for two more presses, and nobody saw the bear mended. Now the last stitch ends the seam, the mended bear is looked at, then goes home in the hand.
+- [x] Round 25: the first question came with a girl nobody had met, two questions in one line and a button that said only "hint". Now it is one question, it stays up, its button shows Noor's bear and Noor's name stands over her.
 
 ## Study: game visuals engineering — 2026-12-28
 The owner's words: "Study: I want u to make about game visuals engineering /better". A study, nothing in the game changed: `studio/perf/visual-effects-2026-12-28.md`, tool `studio/perf/visual-bench/`.

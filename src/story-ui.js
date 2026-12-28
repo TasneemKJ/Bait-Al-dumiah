@@ -1,5 +1,5 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
-import {storyStatus,storyPointing,storyPicks,storySigns,helpShows,physicalActivity} from './simulation.js';
+import {storyStatus,storyPointing,storyPicks,storySigns,helpShows,opening,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
@@ -22,7 +22,8 @@ export function storyObjective(s,t,focusedRoom=null){
   const tag=`${id}-short-${known}`,own=t(tag);
   return {copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
    label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
-   ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false}}
+   ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
+   ...(opening(s)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+signs[0]})}}
  const arrived=focusedRoom===prop.room;
  return {copy:t(`story-${status.chapter.id}-${status.step}-clue`),label:arrived?t('storyFindObject').replace('{object}',
    t('object-'+prop.id)):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
