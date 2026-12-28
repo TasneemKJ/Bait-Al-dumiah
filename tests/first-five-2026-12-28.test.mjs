@@ -8,7 +8,7 @@ import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/qu
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
-import {nextDoor} from '../src/render/world-pointers.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
+import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -203,4 +203,14 @@ test('round 29: from one room a touch on the room beside it goes there',()=>{
  assert.equal(from({hitRoom:'bedroom'}),null,'a thing of this room that stands before the next is still this room\'s');
  assert.equal(from({looking:'prop:moon-bed'}),null);assert.equal(from({holding:true,hitRoom:'parlor'}),null,'a thing in the hand is given');
  assert.equal(from({focused:null}),null);
+});
+
+// Round 30. As the music cabinet opened, three messages came at once and the new question went unread.
+test('round 30: the house\'s news waits while the story turns and while a thing is carried; an answer does not',()=>{
+ const s=sim.createState(),shown=[],app={state:s,session:{},host:{},ui:{toast:m=>shown.push(m)},physicalActivity:()=>false};
+ installFeedback(app);let now=1e12;const tick=()=>app.showNotice(now+=9999);
+ s.elapsed=100;s.story.chapter=1;s.story.step=0;s.story.lastActionAt=95;
+ app.tellNews('news');app.say('answer');tick();tick();assert.deepEqual(shown,['answer'],'the story has just turned');
+ s.elapsed=130;s.story.step=2;assert.ok(sim.storyStatus(s).held,'the bent cylinder is in the hand');tick();assert.deepEqual(shown,['answer']);
+ s.story.step=0;tick();assert.deepEqual(shown,['answer','news'],'told once the house is quiet');
 });

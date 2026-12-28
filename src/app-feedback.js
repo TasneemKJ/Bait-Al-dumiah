@@ -3,6 +3,11 @@ import {DOLLS} from './content.js';
 import {storyStatus} from './sim-core.js';
 // A notice owns the voice while it is up, and the same line is not said twice within this many milliseconds.
 export const NOTICE_MS=4600,REPEAT_MS=20000;
+// The house's news stands back while a thing is carried, and this long after the story has turned: three messages came
+// at once as the music cabinet opened, and the new question went unread (blind play, 2026-12-28).
+export const TURN=20;
+const storyTurns=s=>{const {held,index,step}=storyStatus(s);
+ return Boolean(held)||index+step>0&&s.elapsed-s.story.lastActionAt<TURN};
 
 // The line just said, one already waiting, or the one the object's paper is showing.
 const repeats=(app,message,now)=>(message===app.lastSaid?.message&&now-app.lastSaid.at<REPEAT_MS)||
@@ -37,7 +42,7 @@ export function installFeedback(app){
  app.notices=[];app.noticeAt=0;
  // News (a milestone, a new key) waits while the player looks close: two blind readers found it in the way.
  const news=new Set();
- app.dueNotice=()=>app.storyUI?.selected||app.ui?.placement?
+ app.dueNotice=()=>app.storyUI?.selected||app.ui?.placement||storyTurns(app.state)?
   app.notices.findIndex(m=>!news.has(m)):app.notices.length?0:-1;
  app.tellNews=message=>{news.add(message);say(message)};
  function say(message){if(repeats(app,message,performance.now()))return;

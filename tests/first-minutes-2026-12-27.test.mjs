@@ -56,9 +56,10 @@ test('the lamp still ends day one at once, mystery or not, and later days run as
 test('a save already in its first evening keeps it',()=>{
  const s=sim.createState();run(s,1);s.clock=sim.lightEdge(s);assert.equal(sim.houseWaits(s),true);run(s,30);assert.equal(sim.houseWaits(s),true);
 });
-test('«nothing is urgent» is not said during the first mystery; once it is solved the line comes, once, as before',()=>{
+test('«nothing is urgent» is not said while the story has a question open; once it is told the line comes, once',()=>{
  const s=sim.createState();s.cares=1;s.clock=100;assert.ok(!run(s,200).includes('calm'),'not even in a save already past its hour');
- s.story.chapter=1;assert.equal(run(s,200).filter(k=>k==='calm').length,1);
+ s.story.chapter=1;assert.ok(!run(s,60).includes('calm'),'the music cabinet is locked and its key is lost');
+ s.story.chapter=3;assert.equal(run(s,200).filter(k=>k==='calm').length,1);
 });
 test('nobody drifts to another room while the first mystery is open; afterwards they do',()=>{
  const s=sim.createState();for(const {id} of DOLLS)assert.equal(visitRoom(s,id),null,id);

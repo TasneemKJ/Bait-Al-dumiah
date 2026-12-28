@@ -197,5 +197,15 @@
   "until": "document.body.classList.contains('night')",
   "max": 240,
   "settle": 20000
+ },
+ "cabinet-opens": {
+  "is": "The key opens the music cabinet: the bent cylinder, one line, one question, and the house's own news waits",
+  "query": "",
+  "from": "key-in-hand",
+  "start": "tap(/واصل|Continue/)",
+  "act": "tap(/تخط|Skip/);const w=window;if(!w.__passed){w.__n=(w.__n||0)+1;if(w.__n>6){tap(/· (الخزانة|خزانة الموسيقى|Silent music|The silent music|Music cabinet)/)}const p=document.querySelector('.scene-primary');if(p&&w.__n>6){p.click();w.__passed=1}}",
+  "until": "window.__passed",
+  "max": 60,
+  "settle": 1500
  }
 }

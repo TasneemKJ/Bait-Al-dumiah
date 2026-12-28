@@ -124,7 +124,9 @@ and VoiceOver and show only while a key moves in them. No touch on the house is 
 <!-- check: src/story.css :: .placement-fields:not(:has(:focus-visible)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} -->
 
 **News waits.** A milestone or a new key is told only when nothing is being looked at up close (`tellNews`); an answer to what
-the player just did is told at once.
+the player just did is told at once. It also waits while a thing is carried and for 20 seconds after the story turns, so a new
+question is read alone (2026-12-28); «nothing is urgent» is said only when no question of the story is open.
+<!-- check: src/app-feedback.js :: export const TURN=20; -->
 <!-- check: src/app-feedback.js ::  app.tellNews=message=>{news.add(message);say(message)}; -->
 
 ## 4c. Pouring the tea (2026-12-22)
@@ -200,7 +202,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
 - v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
   a sign asks on the spot (§3), a seam ends by itself (§4d), the first question shows its bear (§2b),
-  the places that hold thread answer and a touch goes to the room beside (§2c).
+  the places that hold thread answer and a touch goes to the room beside (§2c),
+  the house's news waits while the story turns (§4b).
 - v1.8 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

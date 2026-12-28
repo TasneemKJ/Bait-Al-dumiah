@@ -92,7 +92,8 @@ test('a save from before the questions, at any step of any story, finishes the h
   assert.equal(sim.storyStatus(s).finished,true,`${c}/${st}`)}
 });
 test('news waits while a sign is being read; an answer to the player does not',()=>{
- const shown=[],app={session:{},host:{},ui:{toast:m=>shown.push(m)},physicalActivity:()=>false,storyUI:{selected:'prop:flower-string'}};
+ const shown=[],app={state:sim.createState(),session:{},host:{},ui:{toast:m=>shown.push(m)},physicalActivity:()=>false,
+  storyUI:{selected:'prop:flower-string'}};
  installFeedback(app);app.tellNews('news');app.say('answer');app.showNotice(1e12);app.showNotice(1e12+9999);
  assert.deepEqual(shown,['answer']);app.storyUI.selected=null;app.showNotice(1e12+99999);assert.deepEqual(shown,['answer','news']);
 });

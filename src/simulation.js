@@ -4,7 +4,7 @@ import {createTea,stepTea,releaseTea,drinkServedTea} from './sim-tea.js';
 import {stitchActive,stitchSections,createStitch,releaseStitch,hoopStitch} from './sim-stitch.js';
 import {stepChimes,cancelChime,replayChimes} from './sim-chimes.js';
 import {clamp,has,fail} from './sim-util.js';
-import {isNight,houseWaits,lightEdge,lightStands,firstMystery,wishFor,bondLevel,wishReward,currentStreak,
+import {isNight,houseWaits,lightEdge,lightStands,wishFor,bondLevel,wishReward,currentStreak,
   inFavoriteRoom,isContent,secretCozyNeeded,coziness,sharedRoomMates} from './sim-queries.js';
 import {moveStitch} from './stitch-path.js';
 import {ROOMS,DOLLS,CATALOG,SLOTS,SECRETS,ACTIONS,MILESTONES,SEW_SECONDS,DOOR_STEPS,GIFT_COST,
@@ -88,8 +88,8 @@ export function step(s,dt){
  // One gentle pointer the first time night falls, for a player who has not met the visitor yet.
  if(isNight(s)&&!s.hints.night){s.hints.night=true;emit(s,{type:'first-night'})}
  // Day one is front-loaded: after the opening burst, one calm line makes the quiet stretch feel intended. It says
- // nothing is urgent, so it is not said while the first mystery is open (2026-12-27).
- if(!s.hints.calm&&s.day===1&&s.clock>=90&&!firstMystery(s)){s.hints.calm=true;
+ // nothing is urgent, so it is not said while a question of the story waits (2026-12-27, 2026-12-28).
+ if(!s.hints.calm&&s.day===1&&s.clock>=90&&storyStatus(s).finished){s.hints.calm=true;
   if(s.clock<120&&s.cares>0)emit(s,{type:'calm'})}
  const comfortProtection=Math.min(.65,s.decor.length*.035);
  for(const d of s.dolls){
