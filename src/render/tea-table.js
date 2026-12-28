@@ -93,14 +93,16 @@ function buildTray(presentation,brass){
  batch(tray);
 }
 const LINE=0xb8740f,LINE_READY=0xffd873;
-function buildCup(presentation,i,{brass,cream}){
+// The line to fill to is the only gold on a cup: rim and handle were brass too, and five strangers could not tell which
+// ring was meant (blind play, 2026-12-28).
+function buildCup(presentation,i,{mint,cream}){
  const cup=group(presentation,`tea-cup-${i}`);
  const r=TEA_TABLE.cupOuterRadius,inner=TEA_TABLE.cupRadius,h=TEA_TABLE.cupHeight;
  const profile=[[.09,0],[.105,.015],[r,h-.02],[r,h],[inner,h],[inner-.008,.03],[.08,
    .018],[0,.018]].map(([x,y])=>new T.Vector2(x,y));
  const vessel=mesh(cup,new T.LatheGeometry(profile,20),cream);vessel.name='tea-open-cup';
- const handle=torus(cup,.058,.010,brass,[i===0?-.16:.16,.13,0]);handle.scale.y=1.18;
- torus(cup,r-.004,.006,brass,[0,h-.006,0],true);
+ const handle=torus(cup,.058,.010,cream,[i===0?-.16:.16,.13,0]);handle.scale.y=1.18;
+ torus(cup,r-.004,.006,mint,[0,h-.006,0],true);
  // The inner wall is paler than the cup, so the dark tea shows its height; the gold line is bright and thick on it.
  const lining=mesh(cup,new T.CylinderGeometry(inner-.004,.088,h-.034,24,1,true),
    new T.MeshStandardMaterial({color:0xf6ead2,roughness:.5,side:T.BackSide}),[0,(h+.018)/2,0]);
@@ -173,7 +175,7 @@ export function createTeaTable(parent){
  // One presentation root moves the complete served set and its real targets.
  const presentation=group(root,'tea-presented-service');
  buildTray(presentation,brass);
- const cupViews=[0,1,2].map(i=>buildCup(presentation,i,{brass,cream}));
+ const cupViews=[0,1,2].map(i=>buildCup(presentation,i,{mint,cream}));
  const {pot,tipOffset,spout}=buildPot(root,{brass,cream,mint}),potShadow=contactShadow(root,.36,.24);
  const stream=mesh(root,streamGeometry(),new T.MeshPhysicalMaterial({color:0x8a4014,roughness:.18,clearcoat:.6}));
  stream.name='tea-pouring-stream';stream.visible=false;stream.receiveShadow=false;

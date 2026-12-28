@@ -119,6 +119,7 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   tray with an oval inlay. The stream `0x8a4014` leaves the spout outward and thins as it falls. A spill lies under the
   cup that spilled; emptying that cup or serving wipes it. The lace leaves the table with the family's own cups.
 <!-- check: src/render/tea-table.js :: const LINE=0xb8740f,LINE_READY=0xffd873; -->
+- The line is the only gold on a cup (2026-12-28): the rim is mint glaze and the handle porcelain; both were brass, like the line.
 - **Three states, told apart by eye** (2026-12-28): a short cup shows its line on the wall above the tea; a good cup carries the bright
   line on the edge of its tea; past the line the tea climbs to the rim and two runs of it (`0x8a4014`, the stream's tone) go down the side
   that faces the player, until the cup is emptied.

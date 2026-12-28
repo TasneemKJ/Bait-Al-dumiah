@@ -7,6 +7,11 @@ const fill=(text,values)=>text.replace(/\{(\w+)\}/g,(_,key)=>values[key]??'');
 
 // A read-only description of the same visible cups. Percentages support a
 // keyboard player; no answer, score or ready flag is submitted by this UI.
+// How far a short cup has come, so two pours in a row are never answered alike (blind play, 2026-12-28:
+// «a little short» stood over a cup nearly empty, three times).
+// «Nearly there» is true to its word: one tap (.06 of a cup) makes it ready.
+export const ONE_TAP=.13;
+export const shortOf=c=>c.target-c.fill<=ONE_TAP?'teaNear':c.fill/c.target<.55?'teaLow':'teaMore';
 export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
  if(!tea)return null;
  const locale=state.settings.locale,t=key=>translate(locale,key),n=value=>number(locale,value);
@@ -17,8 +22,8 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
  const prefix=served?(guest?'teaGuestServed':'teaServed'):tea.ready?'teaReady':overfilled?'teaEmpty':'teaPointer';
  // Between two pours the strip says how the cups stand; while the finger pours, the rule.
  const between=!keyboard&&prefix==='teaPointer'&&!tea.pressed;
- const short=tea.cups.some(c=>c.fill>0&&!c.ready),good=tea.cups.some(c=>c.ready);
- const answer=between&&(short?'teaMore':good&&'teaNext');
+ const short=tea.cups.find(c=>c.fill>0&&!c.ready),good=tea.cups.some(c=>c.ready);
+ const answer=between&&(short?shortOf(short):good&&'teaNext');
  let instructions=t(keyboard?(prefix==='teaPointer'?'teaKeyboardInstructions':prefix+'Keyboard'):prefix+'Instructions');
  const shortInstructions=keyboard&&prefix==='teaPointer'?t('teaKeyboardShort'):keyboard?instructions:
   t((answer||prefix)+'Short');
@@ -29,7 +34,8 @@ export function teaView(state,tea,{inputMode='pointer',reason=null}={}){
   else{
    // A good hand is named; a hurried one is not (2026-12-24: a first cup was met with a mark). Sums and what the
    // next restoration costs are in the album, on the evenings' page.
-   progress=handLine(t,'tea',tea.result?.score??0,tea.best);status='';
+   // A tea on its way to her is gone in a second: no mark is begun that nobody can finish reading.
+   progress=tea.result?.wish?'':handLine(t,'tea',tea.result?.score??0,tea.best);status='';
   }
  }
  if(reason)status=t(reason);

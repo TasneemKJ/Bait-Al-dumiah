@@ -3,7 +3,8 @@ import {readFileSync} from 'node:fs';
 // Each test is one moment a stranger waited, got lost or did not know what to do. The lists: studio/play/evidence/2026-12-28-first-five.
 import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
-import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey} from '../src/tea-ui.js';
+import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey,createHoldPour} from '../src/tea-ui.js';
+import {shortOf} from '../src/tea-view.js';import {stepTea} from '../src/sim-tea.js';
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
@@ -38,12 +39,13 @@ test('round 21: after each pour the strip says how that cup stands',()=>{
   const s=sim.createState();s.settings.locale=locale;sim.beginActivity(s,'tea');const c=s.activities.active.cups,t=k=>translate(locale,k);
   const says=()=>teaView(s,sim.teaStatus(s)).shortInstructions;
   assert.equal(says(),t('teaPointerShort'));
-  c[0].fill=.3;assert.equal(says(),t('teaMoreShort'));
+  c[0].fill=.3;assert.equal(says(),t('teaLowShort'));c[0].fill=c[0].target*.7;assert.equal(says(),t('teaMoreShort'));
+  c[0].fill=c[0].target*.87;assert.equal(says(),t('teaNearShort'));
   s.activities.active.pressed=true;assert.equal(says(),t('teaPointerShort'),'while the finger pours the rule stays');s.activities.active.pressed=false;
   c[0].fill=c[0].target;assert.equal(says(),t('teaNextShort'));
   c[1].fill=1.1;assert.equal(says(),t('teaEmptyShort'));
   c[1].fill=c[1].target;assert.equal(says(),t('teaReadyShort'));
-  for(const k of ['teaMoreShort','teaNextShort'])assert.notEqual(t(k),k)}
+  for(const k of ['teaLowShort','teaNearShort','teaMoreShort','teaNextShort'])assert.notEqual(t(k),k)}
 });
 test('round 21: the strip is written again when the finger lifts, not only when a cup changes',()=>{
  const s=sim.createState();sim.beginActivity(s,'tea');s.activities.active.cups[0].fill=.3;
@@ -285,4 +287,22 @@ test('round 35: the button plays the player\'s own tune, the beads show it, and 
  assert.equal(said.at(-1),null,'a bead moved meanwhile: no verdict on the old tune');
  assert.equal(strumAt(.17,0)>.05,true);assert.equal(strumAt(.17,1),0);assert.equal(strumAt(9,3),0);
  assert.doesNotMatch(translate('ar','musicBoxLocked'),/نهار/);assert.match(translate('ar','storyPlayTune'),/لحنك/);
+});
+
+// Round 36. The tea: one gold ring on a cup, and no mark that is gone before it is read.
+test('round 36: the line is the only gold on a cup, and a tea on its way to her carries no mark',t=>{
+ const {v}=table(t),cup=v.root.getObjectByName('tea-cup-0'),golden=[];
+ cup.traverse(o=>{if(!o.isMesh)return;const {h,s,l}=o.material.color.getHSL({});if(h>.045&&h<.16&&s>.45&&l<.6)golden.push(o.name)});
+ assert.deepEqual(golden,['tea-target-band']);
+ const s=sim.createState();sim.beginActivity(s,'tea');const tea={...sim.teaStatus(s),phase:'served',result:{score:95,wish:'lina'},best:0};
+ assert.equal(teaView(s,tea).shownProgress,'');assert.notEqual(teaView(s,{...tea,result:{score:95}}).shownProgress,'');
+});
+test('round 36: «nearly there, one short touch» is true at every height of the line',()=>{
+ for(const target of [.60,.65,.70,.75,.80])for(let left=.071;left<=.30;left+=.004){
+  const s=sim.createState();sim.beginActivity(s,'tea');const c=s.activities.active.cups[0];c.target=target;c.fill=target-left;
+  if(shortOf(c)!=='teaNear')continue;
+  const pour=createHoldPour(()=>sim.teaStatus(s),(a,v)=>a==='tea-control'?sim.controlTea(s,v):sim.releaseTea(s));
+  pour.start(0);pour.release();for(let i=0;i<60;i++){pour.tick(1/60);stepTea(s,1/60)}
+  assert.equal(sim.teaStatus(s).cups[0].ready,true,`line ${target}, ${left.toFixed(3)} short: ${c.fill}`)}
+ assert.equal(shortOf({fill:.53,target:.65}),'teaNear');
 });
