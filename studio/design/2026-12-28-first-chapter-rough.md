@@ -79,3 +79,11 @@ Length: 2.5 to 4.5 minutes each. An AI's minutes, not a person's; people NOT ASS
 The one thing in the way, named by all five: the end gives nothing. They took the latch for something they had opened, and then it went black.
 Next, by how many said it: a drag that misses a doll turns the house (4), the prints look like paper discs (5), the look of the dolls is too small to read (3), one deduction only and then follow the light (5), the picture with the empty chair is named and cannot be found (2).
 What is behind the door is the owner's story. Nothing is changed until they answer.
+
+## Round 2: the ending and three repairs (owner, 28 December: "Yes"; test version only)
+Changed, and nothing else in the rules or the words:
+- **The end shows what the latch was for.** The latch lifts, the door opens a little, and stays open until the player touches: the small room of the game's own text (`door_openText`), a bed with jasmine sheets, the fourth chair pulled out, nobody in it. `studio/rough/supper/door.js`. The big lamp stands a step aside in the test build, or it hides the door.
+- **Prints**: small shoes in flour, sole and heel, grainy, no longer discs.
+- **A drag that misses a doll** moves the house by 0 (measured), and a finger close beside a doll takes her.
+- **Where they look**: the whole body turns to the kitchen, not only the head.
+Limits as in round 1. This is the one round of changes: if there is still no clear yes from three of five, the idea stops.

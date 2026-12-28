@@ -12,11 +12,14 @@ const OVER={
  // No ghost at the window, no prints, marks or slates, no music boxes, no song: they would name rooms.
  'src/render/dolls.js':[['root.visible=night;','root.visible=false;'],['hit.userData.ghost=true;','']],
  'src/render/mischief.js':[["trail.visible=Boolean(m)&&m.scope!=='first'",'trail.visible=false'],['const ids=markedPlaces(m)','const ids=[]']],
- 'src/render/mischief-art.js':[['function trail(parent,name,steps){','export function trail(parent,name,steps){'],
-  ["const g=new T.Group();g.name='visitor-slate';","const g=new T.Group();g.name='visitor-slate';g.visible=false;"]],
+ 'src/render/mischief-art.js':[["const g=new T.Group();g.name='visitor-slate';","const g=new T.Group();g.name='visitor-slate';g.visible=false;"]],
  'src/render/music-boxes.js':[["const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),","const boxes=MUSIC_BOXES.map(def=>{const b=buildBox(root,def);b.g.traverse(o=>o.layers.disableAll());return b}),"]],
- 'src/render/doll-turning.js':[[' const time=free&&night?.9:.32',' const want=globalThis.supperLook?.[v.id];if(want){y=want[0];x=want[1];quiet=1}\n const time=free&&night?.9:.32'],
+ 'src/render/doll-turning.js':[[' const time=free&&night?.9:.32',' const want=globalThis.supperLook?.[v.id];if(want){y=want[0];x=want[1];quiet=1}\n v.root.rotation.y+=((want?.[2]??0)-v.root.rotation.y)*Math.min(1,dt*1.6);\n const time=free&&night?.9:.32'],
   ['most=free&&night?NIGHT_SPEED:1.5','most=want?.55:free&&night?NIGHT_SPEED:1.5']],
+ // A finger beside a doll still takes her, and one that takes nobody does not turn the house (four of five players).
+ 'src/render/world-pointers.js':[['const id=cast(e,residents.targets)?.userData.doll;if(!id)return;\n   g={','const id=cast(e,residents.targets)?.userData.doll??window.supperNear?.(e);if(!id)return void window.supperStill?.(controls);\n   g={']],
+ // The big lamp stands a step further from the door, so that the open door is seen (this test only).
+ 'src/render/house.js':[['lamp(p,-1.67,0,-.83,1.65);createLampPool(p,-1.67,-.83,1.8,','lamp(p,-1.32,0,-.66,1.65);createLampPool(p,-1.32,-.66,1.8,']],
  'src/render/look-close.js':[["return {selectObject(key,state){","return {closeTo(key){if(!st.lean)st.back=ownView(w);st.lean=key;glide(focusPose())},selectObject(key,state){"]],
  'src/render/object-interactions.js':[['closeUp:key=>closeUpOf(key,targets,picks),','closeUp:key=>window.supperClose?.[key]??closeUpOf(key,targets,picks),']],
 };

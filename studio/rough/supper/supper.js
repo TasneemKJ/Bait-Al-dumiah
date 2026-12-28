@@ -4,8 +4,9 @@ import * as T from 'three';
 import {ROOMS} from '../../../src/content.js';
 import {box,ball,cup,mat,palette} from '../../../src/render/primitives.js';
 import {mark} from '../../../src/render/sign-props.js';
-import {buildItem,trail,trailSteps} from '../../../src/render/mischief-art.js';
+import {buildItem,trailSteps} from '../../../src/render/mischief-art.js';
 import {createKettleSteam} from '../../../src/render/kettle-steam.js';
+import {createDoorway,flourPrints} from './door.js';
 
 const WORDS={
  en:{open:'Three dolls live here. In their portrait, a fourth chair is empty. Every night, one small thing goes missing from the house.',
@@ -24,11 +25,11 @@ const WORDS={
   end:'نهاية هذا الفصل.'}};
 const DOLLS=['lina','noor','sami'],START={lina:'kitchen',noor:'bedroom',sami:'studio'};
 const RIGHT={lina:'bedroom',noor:'studio',sami:'parlor'};
-// Where each turns her head at the tenth knock: aside, and down (radians). All three to the kitchen.
-const LOOK={lina:[-.72,.30],noor:[-.12,.42],sami:[-.95,0]};
+// Where each turns at the tenth knock: the head aside, the head down, the whole body (radians). All three to the kitchen.
+const LOOK={lina:[-.35,.30,-.95],noor:[-.10,.50,-.35],sami:[-.35,0,-1.15]};
 const TABLE={x:-.53,z:.1,w:1.24,d:.87,top:.757,foot:.135};
 const CLOSE={'supper-table':{at:[-2.4-.53,.36,.4],size:[.86,.62,.5],room:'kitchen'},
- 'supper-door':{at:[.02,.93,-1.27],size:[.62,.75,.2],room:'parlor'}};
+ 'supper-door':{at:[.0,.82,-1.27],size:[.74,.98,.2],room:'parlor'}};
 const css=`.objective,.house-status,.time-tools,.porter-bell,.visitor-hint,.object-ribbon,.resident-name,.scene-caption,
 .scene-response,.object-controls,.toast,.key-ring .ring-key:not([data-key=house]){display:none!important}
 .sup{position:absolute;z-index:4;background:#2e273bf2;color:#f3e5d2;border:1px solid #7d6577;pointer-events:none;margin:0;
@@ -93,7 +94,10 @@ export function installDebug(app){
  // Is the finger on this patch of the house (two corners, in the house's own measures), give or take a few pixels?
  const on=(a,b,z,slop=12)=>{const [x1,y1]=screen(a[0],b[1],z),[x2,y2]=screen(b[0],a[1],z);
   return point[0]>Math.min(x1,x2)-slop&&point[0]<Math.max(x1,x2)+slop&&point[1]>Math.min(y1,y2)-slop&&point[1]<Math.max(y1,y2)+slop};
- addEventListener('pointerup',e=>{point=[e.clientX,e.clientY]},true);
+ let held=null;window.supperNear=e=>{if(phase!=='place')return null;let best=null,far=46;
+  for(const id of DOLLS){const p=app.world.project(id,.75);if(!p)continue;const d=Math.hypot(p.x-e.clientX,(p.y-e.clientY)*.7);if(d<far){far=d;best=id}}return best};
+ window.supperStill=c=>{if(!built||app.host.dataset.focusRoom)return false;c.enabled=false;held=c;return true};
+ for(const type of ['pointerup','pointercancel'])addEventListener(type,e=>{point=[e.clientX,e.clientY];if(held){held.enabled=true;held=null}},true);
  function startKnock(){if(knockAt>=0)return;knocks++;knocked=0;knockAt=performance.now();say(knock,'');
   note('knock',knocks,DOLLS.map(room).join(' '))}
  function pick(d){
@@ -117,12 +121,10 @@ export function installDebug(app){
   s.replaceChildren(...lines.map(id=>{const l=document.createElement('span'),n=document.createElement('b');n.textContent=app.ui.t(id)+': ';l.append(n,w()[id]);return l}))}
  function build(house){const root=new T.Group();root.name='supper';root.userData.noBatch=true;house.add(root);
   const cloth=supperCloth(root),strokes=chalk(root);
-  const steps=trail(root,'supper-prints',trailSteps([[-2.55,.78],[-1.0,1.12],[-.25,.35],[-.05,-.85]],.27));steps.position.y=.12;
+  const steps=flourPrints(root,trailSteps([[-2.55,.78],[-1.0,1.12],[-.25,.35],[-.05,-.95]],.27)),doorway=createDoorway(root);
   const shades=ROOMS.filter(r=>r.id!=='kitchen').map(r=>{const o=new T.Mesh(new T.PlaneGeometry(4.62,3.02),
     new T.MeshBasicMaterial({color:0x0d0a18,transparent:true,opacity:0,depthWrite:false}));o.position.set(r.x,r.y+1.62,1.70);o.renderOrder=9;root.add(o);return o});
-  const latch=new T.Group();latch.position.set(-.15,.86,-1.275);root.add(latch);box(latch,.15,0,0,.34,.05,.03,0xd9ae66,true);
-  ball(root,-.15,.86,-1.262,.030,.030,.016,palette.gold);box(root,.13,.845,-1.268,.045,.085,.040,palette.gold,true);
-  return {house,root,...cloth,strokes,steps,shades,latch}}
+  return {house,root,...cloth,strokes,steps,shades,doorway}}
  function begin(){const s=app.state,m=s.mischief;s.introSeen=true;s.settings.paused=false;
   s.clock=130;s.dayTime=130;s.elapsed+=1;Object.assign(m,{item:'',spot:'',lastDay:s.day,due:false});
   for(const id of DOLLS)Object.assign(s.dolls.find(d=>d.id===id),{room:START[id],action:'idle'});
@@ -148,12 +150,14 @@ export function installDebug(app){
    const k=o.position.y<3&&(phase==='door'||phase==='end')?1-ease(t/.8):1;o.material.opacity=.66*sink*k;o.visible=o.material.opacity>0});
   b.steam.update(s.elapsed,b.under.visible,false);
   if(phase==='under'){b.under.visible=t>.7;b.front.fold(ease((t-.7)/1.7));if(t>20||(t>3.5&&b.touched>since+3500)){app.world.closeTo('supper-door');go('door')}}
-  else if(phase==='door'){ // it lifts once, and settles
-   if(!b.lifts&&(t>7||(t>1.8&&b.touched>since+1800)))b.lifts=now;const k=b.lifts?(now-b.lifts)/1000:-1;b.latch.rotation.z=k<0?0:k<.9?.42*ease(k/.9):k<3?.42:.42*(1-ease((k-3)/.35));
-   if(k>0&&!b.up){b.up=true;app.audio.effect('mint-tin')}if(k>3.3&&!b.down){b.down=true;app.audio.introCue?.({kind:'wood',volume:.04})}
-   if(k>6.5)go('end')}
+  else if(phase==='door'){ // the latch lifts, the door opens a little, and stays so until the player has seen it
+   if(!b.lifts&&(t>7||(t>1.8&&b.touched>since+1800)))b.lifts=now;const k=b.lifts?(now-b.lifts)/1000:-1;
+   b.lift=k<0?0:ease(k/.8);b.open=k<1.1?0:ease((k-1.1)/2.6);
+   if(k>0&&!b.up){b.up=true;app.audio.effect('mint-tin')}if(k>1.1&&!b.creak){b.creak=true;app.audio.introCue?.({kind:'wood',volume:.03})}
+   if(k>16||(k>5.5&&b.touched>b.lifts+5500))go('end')}
   else if(phase==='end'){dark.firstChild.textContent=w().end;dark.style.opacity=Math.min(1,t/1.2)}
-  say(card,phase==='place'?w().card:phase==='look'&&t>9&&!app.host.dataset.focusRoom?w().look:'');lay()}
+  if(b.doorway.pane.visible=close)b.doorway.draw(app.world.renderer,app.world.camera,{open:b.open??0,lift:b.lift??0});
+  say(card,phase==='place'?w().card:phase==='look'&&t>5.5&&!app.host.dataset.focusRoom?w().look:'');lay()}
  app.supper={pick};window.supperState=()=>({phase,knocks,rooms:DOLLS.map(room),focus:app.host.dataset.focusRoom,
   at:{chalk:screen(2.8,1.37,-1.47),table:screen(-2.93,.45,.53)},dolls:Object.fromEntries(DOLLS.map(id=>[id,app.world.project(id,.7)]))});
  requestAnimationFrame(frame);
