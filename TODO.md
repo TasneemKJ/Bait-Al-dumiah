@@ -16,7 +16,7 @@ The owner's words: "make bait al dumia ready to sell, do studies before doing/ch
 - [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
 - [x] Five similar games at the price (`studio/sell/length-and-content-2026-12-28.md`): the middle is 2 hours, at $0.99 to $4.99. Bait's stories took an AI player under 10 minutes. By G12 it is not ready to sell.
 - Told, not built: two of three buyers say the cards and the "Show me" buttons lead them by the hand; the ewer's tag at night is pale on cream; a night whisper has the music-box key in Lina's pocket while the story looks for a lost key.
-- [x] The release check: `studio/sell/release-2026-12-28.md`. NOT READY: length, buyers, old store pictures; five items not assessed.
+- [x] The release check: `studio/sell/release-2026-12-28.md`. NOT READY: length, buyers, old store pictures. Second look: largest text and button names pass on five screens; the bell covered the zoom button on iPad, fixed with a test. Not assessed: a real iPhone, VoiceOver on a device, four screens at the largest text, a full play timed by a person.
 - [ ] The half-done edits of the first five minutes are set aside in `git stash` and wait for the owner's word.
 - Retro. Wrong: my test for the held-back line used an order of events the game never has, and passed; the buyers' frames showed it. Dear: three tries and nine players on one line of text. Lives in: the test now plays the game's own events (`tests/first-night-answers-2026-12-28.test.mjs`); paper before code for the next puzzle (`studio/design/2026-12-28-what-they-heard.md`).
 
