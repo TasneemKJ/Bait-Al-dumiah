@@ -7,7 +7,7 @@ import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaVie
 import {TEA_TABLE,ROOMS,STITCH_TABLE,STITCH_PATTERNS} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
 import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
 import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
-import {createStoryProps,BEAR_LIES} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
+import {createStoryProps,BEAR_LIES,strumAt} from '../src/render/story-props.js';import {THINGS} from '../src/render/world-dressing.js';
 import {nextDoor} from '../src/render/world-pointers.js';import {installFeedback} from '../src/app-feedback.js';import {stitchFraming,MEND_VIEW} from '../src/render/stitch-camera.js';
 import {stirred,STIR} from '../src/render/levantine-setting.js';import {activitiesCommands} from '../src/cmd-activities.js';import {storyCommands} from '../src/cmd-story.js';import {houseCommands} from '../src/cmd-house.js';
 import {textureCanvas} from './helpers/render-node.mjs';
@@ -271,4 +271,18 @@ test('round 34: the fountain answers as a fountain; by day no music box catches 
  assert.equal(stirred(0).opacity>.5,true);assert.ok(stirred(STIR*.9).scale*.191<=.55,'the ring stays in the basin');assert.equal(stirred(STIR),null);
  const src=readFileSync(new URL('../src/render/world-pointers.js',import.meta.url),'utf8');
  assert.match(src,/whole&&!st\.music\?\.open\?\[\]:musicBoxes\.targets/);
+});
+
+// Round 35. «Listen to the tune» was read as the right tune, and the verdict fell as the button was pressed.
+test('round 35: the button plays the player\'s own tune, the beads show it, and the verdict waits for the last note',t=>{
+ t.mock.timers.enable({apis:['setTimeout']});
+ const s=sim.createState(),said=[];let strums=0;s.cares=1;s.story.chapter=1;s.story.step=2;
+ const ui={selected:'prop:sewing-machine',respond:m=>said.push(m)},app={state:s,storyUI:ui,world:{strumPins:()=>{strums++}},save(){},ui:{tick(){}}};
+ const play=()=>storyCommands['story-interact'](app,{key:'prop:sewing-machine',pick:'play'});
+ play();assert.deepEqual(said,[null]);assert.equal(strums,1);t.mock.timers.tick(1200);assert.equal(said.length,1);
+ t.mock.timers.tick(700);assert.equal(said.at(-1),'story-lost-song-wrong-look');
+ play();storyCommands['story-interact'](app,{key:'prop:sewing-machine',pick:'pin-0'});t.mock.timers.tick(3000);
+ assert.equal(said.at(-1),null,'a bead moved meanwhile: no verdict on the old tune');
+ assert.equal(strumAt(.17,0)>.05,true);assert.equal(strumAt(.17,1),0);assert.equal(strumAt(9,3),0);
+ assert.doesNotMatch(translate('ar','musicBoxLocked'),/نهار/);assert.match(translate('ar','storyPlayTune'),/لحنك/);
 });

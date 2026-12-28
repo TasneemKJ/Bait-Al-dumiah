@@ -13,9 +13,14 @@ const STEM_NOTE=[0,1,3],NOTE_GAP=420;
 function playTune(app,tune){tune.forEach((p,i)=>setTimeout(()=>app.audio?.chime?.(STEM_NOTE[p]),i*NOTE_GAP))}
 // A touch that stays where the player is looking: a pin moved, a tune tried, a cup put back.
 function stayThere(app,result){
- if(result.tune)playTune(app,result.tune);
-   else if(Number.isInteger(result.note))app.audio?.chime?.(STEM_NOTE[result.note]);
- app.storyUI?.respond(result.message??null);app.save();app.ui.tick();app.access?.update?.();
+ const run=app.tuneRun=(app.tuneRun??0)+1;
+ if(result.tune){playTune(app,result.tune);app.world?.strumPins?.();app.storyUI?.respond(null);
+  // The tune is heard to its end, and only then judged (blind play, 2026-12-28: «listening felt like being wrong»).
+  setTimeout(()=>{if(app.tuneRun===run&&app.storyUI?.selected==='prop:sewing-machine')
+   app.storyUI.respond(result.message)},NOTE_GAP*result.tune.length);
+ }else{if(Number.isInteger(result.note))app.audio?.chime?.(STEM_NOTE[result.note]);
+  app.storyUI?.respond(result.message??null)}
+ app.save();app.ui.tick();app.access?.update?.();
 }
 // The view goes to a room only when it is not there already, and it glides: a cut is never made for the player.
 function showRoom(app,room){

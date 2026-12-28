@@ -161,12 +161,16 @@ function buildSigns(root){
   cups:put('story-five-cups','kitchen',[0,CUPS_Y,CUPS_Z],buildCups).g,
   marks:put('story-paper-marks','parlor',[.2,.16,2.02],buildPaperMarks).g};
 }
-function updateSigns({frame,pins,key,cups,marks},state,story,looking,still){
+// As the tune plays, each bead comes forward on its own note, from the top down.
+export const STRUM=Object.freeze({gap:.42,seconds:.34,reach:.055});
+export const strumAt=(t,i)=>{const k=(t-i*STRUM.gap)/STRUM.seconds;return k>0&&k<1?Math.sin(k*Math.PI)*STRUM.reach:0};
+function updateSigns({frame,pins,key,cups,marks},state,story,looking,still,strum){
  const open=storyPicks(state)?.key;
  frame.visible=open==='prop:sewing-machine'&&looking===open;key.visible=open==='prop:parlor-sofa';
  cups.visible=open==='prop:tea-set'&&looking===open;marks.visible=story.index===2;
  pins.forEach((pin,i)=>{const to=PIN_X[state.story.pins[i]],by=still||!frame.visible?1:.28;
-  pin.position.x+=(to-pin.position.x)*by});
+  pin.position.x+=(to-pin.position.x)*by;const out=still?0:strumAt(strum,i);
+  pin.position.z=.012+out;pin.scale.setScalar(1+out*4)});
 }
 export function createStoryProps(parent){
  const root=new T.Group();root.name='hidden-house-stories';root.userData.noBatch=true;parent.add(root);
@@ -183,10 +187,10 @@ export function createStoryProps(parent){
  all.forEach(g=>g.userData.noBatch=true);
  let snapshot={tinOpen:false,cabinetOpen:false,bearVisible:false,musicRepaired:false,
    jasmineBloomed:false,guestVisible:false};
- let visualTime=null;const bearRoom=ROOMS.find(r=>r.id==='bedroom');
- return {root,get cupsOut(){return signs.cups.visible},update(state,nightMix=0,looking=null){
-  const story=storyStatus(state),still=state.settings.reducedMotion;updateSigns(signs,state,story,looking,still);
-  const mix=Math.max(0,Math.min(1,nightMix));
+ let visualTime=null,strummed=-9;const bearRoom=ROOMS.find(r=>r.id==='bedroom');
+ return {root,cupsOut:()=>signs.cups.visible,strum(){strummed=visualTime??-9},update(state,nightMix=0,looking=null){
+  const story=storyStatus(state),still=state.settings.reducedMotion,strum=(visualTime??0)-strummed;
+  updateSigns(signs,state,story,looking,still,strum);
   // Initialize from the save even when the first frame is paused. Reduced
   // motion changes poses, never the age of a deliberate story interaction.
   if(visualTime===null||!state.paused)visualTime=state.elapsed;
@@ -201,8 +205,8 @@ export function createStoryProps(parent){
   const first=story.index===0,choosing=first&&story.step===0&&looking==='prop:mint-tin';
   bear.visible=!(first&&story.step===2);torn.visible=first;earned.visible=!first;
   leaf.visible=first;back.visible=!first;tinSpools.visible=choosing;
-  if(choosing)snapshot.tinOpen=true;blooms.visible=snapshot.jasmineBloomed;tea.visible=snapshot.guestVisible;
-  dancer.visible=snapshot.musicRepaired;mechanism.visible=snapshot.musicRepaired;
+  if(choosing)snapshot.tinOpen=true;blooms.visible=snapshot.jasmineBloomed;
+  tea.visible=snapshot.guestVisible;dancer.visible=mechanism.visible=snapshot.musicRepaired;
   const phase=Math.max(0,visualTime-(state.story?.lastActionAt??-10)),active=phase<2.2&&!still;
   const musicPlaying=snapshot.musicRepaired&&state.story?.lastAction==='prop:music-cabinet'&&phase<6&&!still;
   // The repaired cabinet is a replayable keepsake. Two cylinder turns and one
@@ -216,6 +220,7 @@ export function createStoryProps(parent){
   }
   ripple.visible=active&&state.story?.lastAction==='prop:wash-basin';ripple.scale.setScalar(.8+phase*.8);
   ripple.material.opacity=Math.max(0,.4*(1-phase/2.2));
+  const mix=T.MathUtils.clamp(nightMix,0,1);
   water.material.opacity=.78+.04*mix;glow.material.opacity=.16+.19*mix;shade.material.emissiveIntensity=.38+.65*mix;
   // Story input leaves a physical response as well as the lasting earned pose.
   const response=active?Math.sin(phase/2.2*Math.PI)*.04:0;

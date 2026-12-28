@@ -74,6 +74,9 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
 - **The pin frame** on Sami's table (only while the tune is asked): walnut frame, brass rods, four red beads `0x9c3f50`,
   the cloth's three stems behind them. **Five marked cups** on the tea table, **two paper marks** on the doorstep, marks
   `0x7a3b52`. **The brass key** between the sofa cushions. **The dancer** stands on top of the cabinet, in rose.
+- **The beads play** (2026-12-28): the button plays the player's own tune; each bead comes forward on its note, from the top down, and only
+  after the last note is the tune judged.
+<!-- check: src/render/story-props.js :: export const STRUM=Object.freeze({gap:.42,seconds:.34,reach:.055}); -->
 - No red spool anywhere but in the tin: a second one was a second answer (blind reader, 2026-12-22).
 <!-- check: src/render/sign-props.js :: export const FLOWERS={mint:{color:0x4f8f6d,petals:3,long:.42,wide:.24},rose:{color:0xc4708a,petals:5,long:.32,wide:.20}, -->
 <!-- check: src/render/thread-props.js :: export const THREAD_COLORS={red:0xa8383a,blue:0x7fa3c8,ochre:0xe3bd6a}; -->
