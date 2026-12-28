@@ -59,3 +59,14 @@ If the owner says yes: a picture of the patch and the sampler first, then the ro
 
 ## Ours, not the owner's yet
 The quilt, the left hand, the place under the table, the cloth with four marks, that each sews for the one opposite, that Noor sat opposite the fourth one, the blue stitch, and that the thefts are for sewing.
+
+## Can the stitches be read on a phone? (a picture only, before the owner's answer; nothing of the chapter is built)
+The patch and the sampler in the game's own cloth, thread and light, filling a phone's width, shown at 393 pixels across, half as sharp as a real iPhone. Three new readers, told nothing.
+Limit, written before they looked: all three say the patch leans right; at least 2 of 3 mention the knots without being asked; at least 2 of 3 say by themselves that the second picture's sampler is the back. Otherwise the sign is changed.
+
+**Result.** Seen: held, 3 of 3 on the lean, 3 of 3 on the knots, 3 of 3 on the turned sampler (`readers.json`, picture `stitches-first-picture.jpg`). Real people and a real iPhone: NOT ASSESSED.
+**Understood: no.** Asked who sewed the patch, 0 of 3 came to "another hand"; one said it could be none of them. All three were stuck on the same thing: is the patch showing its front or its back? No limit had been set for this; it is written down because it matters more than the limit.
+In the text test two of three had found it, so words had carried what the picture does not.
+**The change, on paper:** the patch can be turned over as the sampler can. Its front then has no knots and leans left, beside three fronts that lean right. Nothing is asked of the player's head but the comparison, and the turning stays an act of the hand. Not tested yet.
+Named as cheap by all three, for the rough version: stitches that are copies of one another and lie on the cloth (they need holes, a pull in the cloth, small differences, a hand of its own for each doll), flat stock shapes for the marks, a back with no running threads.
+Gemini was not asked about this picture: it is a reading test, thrown away.
