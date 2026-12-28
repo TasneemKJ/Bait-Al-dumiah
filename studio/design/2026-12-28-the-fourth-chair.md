@@ -62,3 +62,7 @@ Held to: the hider is plainly a doll, warm and lit, never a child who died; no b
 - Nobody has played one. First, one rough chapter in the test build, five new players, limits written first. Then the rest.
 - The fifth room exists only in words; the last chapter needs it drawn, and the fourth doll seen or not seen: the owner's choice.
 - The story bible is locked: the owner's yes changes it.
+
+# The owner's decision, 28 December 2026
+Asked: "Should I make hide and seek the truth behind the fourth chair, and build one rough chapter in a test version only?" Answer: "Yes".
+So: the truth is decided. One rough chapter, in the test build only. Not covered by this yes: the other chapters, the real game, the ending text in the real game, the words of docs/STORY.md beyond this one truth.
