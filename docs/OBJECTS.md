@@ -127,6 +127,9 @@ the parlor on the music cabinet (`KEY_REST`): it lies on the wood, left of the h
 (`WIND_TURNS`, `WIND_SLIP`).
 <!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
 
+- **The mended bear on the board** (2026-12-28): when Noor's bear is sewn, the bear itself sits on the hoop, its red seam closed, in place
+  of the patch and the thread: the same model as on her bed (`buildMendedBear`), leaning back to the eye above it.
+<!-- check: src/render/sewing-play.js :: export const BEAR_ON_BOARD=Object.freeze({scale:1.75,z:.10,lean:-.42}); -->
 - **The sewing needle** (redrawn 2026-12-22): a turned walnut handle `0x7d4a35` with a brass collar on a steel needle. It was a
   gold ball. The finger's target round it is the old wide sphere, unseen.
 <!-- check: src/render/sewing-play.js ::   [0,table.gripHeight,0],'stitch-needle-handle');handle.castShadow=true; -->

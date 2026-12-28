@@ -2,10 +2,12 @@
 import * as sim from './simulation.js';
 import {ACTIVITY_ROOM} from './content.js';
 import {createTeaToHer} from './tea-to-her.js';
+import {createSeamDone} from './seam-done.js';
 
 export function installView(app){
  const {session,audio,canvas,host}=app;
- const physicalActivity=()=>sim.physicalActivity(app.state),toHer=createTeaToHer(app);
+ const physicalActivity=()=>sim.physicalActivity(app.state),toHer=createTeaToHer(app),
+   seamDone=createSeamDone(app);
  function cancelWorkInput(){app.teaUI?.cancel();app.stitchUI?.cancel();app.chimeUI?.cancel()}
  // Inactive adapters restore their canvas attributes before the active owner
  // updates them. A rapid tea/sewing transition must keep the correct shortcuts.
@@ -13,7 +15,7 @@ export function installView(app){
   const active=physicalActivity(),adapters={tea:app.teaUI,stitch:app.stitchUI,lullaby:app.chimeUI};
   for(const [id,adapter] of Object.entries(adapters))if(id!==active)adapter?.update(0);
   if(active)adapters[active]?.update(dt);
-  toHer.tick(active,dt);
+  toHer.tick(active,dt);seamDone.tick(active,dt);
   const chime=sim.chimeStatus(app.state);
   if(chime?.tone&&chime.tone!==app.lastChimeTone)audio.chime(chime.sounding);
   app.lastChimeTone=chime?.tone??null;
@@ -42,11 +44,13 @@ export function installView(app){
  // Leaves the active ritual; a surface that names its ritual only leaves its own.
  function leaveWork(only=null){
   const id=physicalActivity();if(!id||(only&&only!==id))return;
+  // The table has just said it, beside the mended bear.
+  const seam=sim.stitchStatus(app.state),told=seam?.mode==='mend'&&seam.phase==='finished';
   cancelWorkInput();const {storyResult}=sim.endActivity(app.state);app.world?.setTeaActive(false);
   app.world?.setStitchActive(false);app.world?.setChimeActive(false);
   app.world?.setEnabled(!app.panelOpen&&!app.manualPause&&!app.fatal);updateWorkUI();
   host.dataset.focusRoom=ACTIVITY_ROOM[id];host.dataset.focusDoll='';app.storyUI?.clear();
-  if(storyResult)app.storyUI?.respond(storyResult.message);
+  if(storyResult&&!told)app.storyUI?.respond(storyResult.message);
   app.roomViews.update();app.objectControls?.update();app.ui.tick();canvas.focus({preventScroll:true});app.save();
  }
  Object.assign(app,{physicalActivity,cancelWorkInput,updateWorkUI,refreshUI,syncPause,enterWork,leaveWork});

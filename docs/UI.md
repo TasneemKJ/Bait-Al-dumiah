@@ -134,6 +134,13 @@ the player just did is told at once.
 - Words that come while a close look or a table covers them are shown when it is gone, with their whole time.
 <!-- check: src/quiet-hud.js ::    else if(behind&&!busy){show(now,behind.hand);behind=null} -->
 
+## 4d. The end of a seam (2026-12-28)
+
+- The last stitch ends the seam by itself, 0.7 s after the finger lifts: no press on the cloth is asked for (`src/seam-done.js`).
+<!-- check: src/seam-done.js :: export const LAST_STITCH=.7,BEAR_SHOWN=3.2; -->
+- Noor's bear is then looked at, mended, for 3.2 s and goes home in the hand; a touch takes it sooner. The paper gives the news once.
+- An embroidery stays on the table when it is done, to look at or to sew again, and waits for the player.
+
 ## 5. The store card (iPhone app only)
 `src/store-ui.js`: says what each product opens before paying, prints the App Store's own price inside a
 left-to-right span in both languages, and keeps Restore, Manage subscription, Terms and Privacy on the card. "What
@@ -182,7 +189,8 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
-- v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c).
+- v1.9 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); the strip answers each pour (§4c),
+  a sign asks on the spot (§3), a seam ends by itself (§4d).
 - v1.8 · 2026-12-27: owner's yes to the first-minutes fixes; the first goal is not folded by Play or Skip (§2b).
 - v1.4 · 2026-12-22: owner-delegated unlock (2026-12-21); the quiet house (§2b): one key, a folding paper, no counters
   at rest, one voice, words in place of bars.

@@ -188,7 +188,7 @@ export default {
   "story-lost-song-1-short":"ما المقفل؟",
   "story-lost-song-1-ask":"مفتاح نحاسيّ صغير. ما الذي له قفل صغير في هذا البيت؟",
   "story-lost-song-1-help-1":"المفتاح لخزانة الموسيقى الصغيرة في غرفة الجلوس.",
-  "story-mended-friend-2-ask":"أُصلح الدبّ. أين ينام؟",
+  "story-mended-friend-2-ask":"صار الدبّ سليماً. أين ينام؟",
   "story-mended-friend-2-help-1":"ضعه في سرير نور القمري.",
   "storyNeedsSewing":"الخيط وحده لا يغلق الدرزة. يحتاج الدبّ إلى من يخيط.",
   "story-mended-friend-took-red":"خيط أحمر.",

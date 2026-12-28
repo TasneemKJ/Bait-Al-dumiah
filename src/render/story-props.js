@@ -94,15 +94,21 @@ function buildBasin(root,staticParts){
 
 // Torn, it lies on the quilt in plain view; mended, it sleeps before the pillow. Neither is behind a bedpost.
 export const BEAR_TORN=[-.62,.90,-.22],BEAR_HOME=[-.36,.90,-.62];
-function buildBear(root,staticParts){
- const bear=anchor(root,'story-mended-bear','bedroom',BEAR_HOME),cloth=craftMaterial(0xc19778,'fabric');
- bear.rotation.y=-.22;
+function bearBody(bear){
+ const cloth=craftMaterial(0xc19778,'fabric');
  ball(bear,0,.16,0,.115,.15,.085,cloth);ball(bear,0,.35,0,.14,.12,.095,cloth);
  for(const x of [-.10,.10]){ball(bear,x,.435,0,.052,.052,.034,cloth);
  ball(bear,x,.045,.035,.063,.046,.063,cloth);ball(bear,x*1.40,.19,.01,.038,.075,.04,cloth)}
  ball(bear,0,.31,.085,.062,.041,.025,P.cream);
  for(const x of [-.043,.043])ball(bear,x,.37,.088,.011,.013,.009,P.ink);
  ball(bear,0,.324,.109,.015,.011,.008,P.ink);
+}
+// The same bear on Sami's board when its seam is closed (sewing-play.js).
+export function buildMendedBear(parent,name){
+ const bear=group(parent,name);bearBody(bear);buildClosedSeam(bear);finish(bear);return bear;
+}
+function buildBear(root,staticParts){
+ const bear=anchor(root,'story-mended-bear','bedroom',BEAR_HOME);bear.rotation.y=-.22;bearBody(bear);
  // Before: an open seam with the stuffing out, and four red cross stitches still holding at one end.
  const torn=group(bear,'story-bear-torn');buildSeam(torn);
  finish(torn);const earned=group(bear,'story-bear-mended');

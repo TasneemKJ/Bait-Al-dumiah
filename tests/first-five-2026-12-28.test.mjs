@@ -4,6 +4,8 @@ import test from 'node:test';import assert from 'node:assert/strict';import * as
 import * as sim from '../src/simulation.js';import {translate} from '../src/i18n.js';
 import {createTeaTable} from '../src/render/tea-table.js';import {teaView,teaViewKey} from '../src/tea-ui.js';
 import {TEA_TABLE} from '../src/content.js';import {createQuiet} from '../src/quiet-hud.js';import {installView} from '../src/app-view.js';import {storyObjective,storyMarkup,signAsks} from '../src/story-ui.js';import {objectInfo} from '../src/object-ui.js';
+import {createSewingPlay} from '../src/render/sewing-play.js';import {createSeamDone,LAST_STITCH,BEAR_SHOWN} from '../src/seam-done.js';
+import {stitchView} from '../src/stitch-view.js';import {fillStitch} from './tea-test-helpers.mjs';
 import {textureCanvas} from './helpers/render-node.mjs';
 
 function table(t){textureCanvas(t);const s=sim.createState();sim.beginActivity(s,'tea');const v=createTeaTable(new T.Group());v.update(s);
@@ -96,4 +98,37 @@ test('round 23: the folded tag asks what is open now',()=>{
   const tags=[tag(),tag('noor-bear'),tag('noor-bear','thread-board')];
   assert.equal(new Set(tags).size,3,tags.join(' / '));for(const x of tags)assert.ok(!x.startsWith('story-'),x);
   assert.equal(tag('thread-board'),tag())}
+});
+
+// Round 24. Six of six sewed the whole seam and were asked for one more press, then another; and nobody ever saw the bear mended.
+function sewn(){const s=sim.createState();s.wishes.push('lina');s.cares=1;s.story.step=1;s.story.pick='red';
+ assert.equal(sim.interactStory(s,'prop:sewing-machine').startedActivity,'stitch');fillStitch(s);return s}
+function seam(s){const calls=[],app={state:s,dispatch:a=>{calls.push(a);if(a==='stitch-finish')sim.finishStitch(s)},
+  leaveWork:id=>{calls.push('leave:'+id);sim.endActivity(s)}};return {calls,done:createSeamDone(app)}}
+test('round 24: the last stitch ends the seam by itself, the bear is shown, then it goes home in the hand',()=>{
+ const s=sewn(),{calls,done}=seam(s);s.activities.active.pressed=true;done.tick('stitch',LAST_STITCH*3);assert.deepEqual(calls,[],'never under the finger');
+ s.activities.active.pressed=false;done.tick('stitch',LAST_STITCH*.6);assert.deepEqual(calls,[]);done.tick('stitch',LAST_STITCH*.6);
+ assert.deepEqual(calls,['stitch-finish']);done.tick('stitch',BEAR_SHOWN*.6);assert.equal(calls.length,1);
+ done.tick('stitch',BEAR_SHOWN*.6);assert.deepEqual(calls,['stitch-finish','leave:stitch']);assert.equal(sim.storyStatus(s).held,'mended-bear');
+});
+test('round 24: an embroidery stays on the table when it is done, to look at or to sew again',()=>{
+ const s=sim.createState();sim.beginActivity(s,'stitch');fillStitch(s);const {calls,done}=seam(s);
+ for(let i=0;i<200;i++)done.tick('stitch',.1);assert.deepEqual(calls,['stitch-finish']);
+});
+test('round 24: when the bear is mended the board holds the bear, not a scrap of cloth',t=>{
+ textureCanvas(t);const s=sewn(),v=createSewingPlay(new T.Group()),get=n=>v.root.getObjectByName(n);
+ v.update(s);assert.equal(get('stitch-mended-bear').visible,false);
+ sim.finishStitch(s);v.update(s);assert.equal(get('stitch-mended-bear').visible,true);
+ for(const n of ['stitch-bear-mending-patch','stitch-accepted-thread','stitch-finished-tableau'])assert.equal(get(n).visible,false,n);
+ const e=sim.createState();sim.beginActivity(e,'stitch');fillStitch(e);sim.finishStitch(e);v.update(e);
+ assert.equal(get('stitch-mended-bear').visible,false);assert.equal(get('stitch-finished-tableau').visible,true);
+});
+test('round 24: a closed seam asks only for the finger to lift, in the words the screen really shows',()=>{
+ assert.match(translate('ar','stitchReadyShort'),/ارفع إصبعك/);assert.match(translate('en','stitchReadyShort'),/lift your finger/);
+ for(const l of ['ar','en'])for(const k of ['Short','Instructions'])
+  assert.doesNotMatch(translate(l,'stitchReady'+k),/الطوق|hoop/)});
+test('round 24: the good news is said once at the table',()=>{
+ for(const locale of ['ar','en']){const s=sewn();s.settings.locale=locale;sim.finishStitch(s);const v=stitchView(s,sim.stitchStatus(s));
+  assert.doesNotMatch(v.instructions+v.shortInstructions,/أصلح|mended/);
+  assert.equal(v.status,translate(locale,'story-mended-friend-1-done'))}
 });
