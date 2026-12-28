@@ -7,6 +7,12 @@ The owner's words: "Also apply what you recommend based on the study" and "For b
 - /better: a pro lights with one source and lets the rest fall; raw material: the frame's own dark and bright values, the foot's place in the world; method: multiply instead of paint, solve instead of wave; shown right by: numbers before and after, strips of frames, a stranger.
 - Devil's advocate: "darker is moody, not better." The brightest parts stay where they were (0.90) and the whole house loses only 0.05 in the middle.
 - [x] The wash is gone; the other rooms stand in less light. One lamp leads by day (2.2 times the rest, was 1.5). Kitchen by day: darkest 0.22 to 0.14, middle 0.73 to 0.55, brightest 0.90 both. Night light as before.
+- [x] Movement (skeletal animation, inverse kinematics). A planted foot slid at up to 0.20 units a second, now under 0.002 (60 s, one, two and three dolls); one foot at a time, no sole under the floor, knees forward only.
+- [x] Secondary motion: skirt and plaits on springs, moved by the body and by each landing foot; the sine on the clock is gone, a doll who stands still is still.
+- [x] Collision: whole drifts swept against every triangle of the house. Found, and there before: in the sitting room dolls stood inside the low table, in the bedroom skirts went through the foot of the bed. They go round both now, also when set down by hand. 0 overlaps in 12 cases.
+- [ ] Still open in collision: Noor's music box stands on the dolls' line in the bedroom (x -.75, z 1.0; there before today). The sweep builds walls, furniture and keepsakes only; it must also build what `world-scene.js` adds.
+- [ ] Owner, 2026-12-28: "Bait is too slow on my phone do a study on performance". Study first, in `studio/perf/`.
+- [x] Physics: the hoop on its nail, the canary's cage and the bedroom's moons swing as pendulums of their own length; the last two feel a doll set down in their room. The cage turned about its floor before, now about its cord.
 
 ## Instancing — 2026-12-28
 The owner's words: "For bait, do instancing professionally /better".

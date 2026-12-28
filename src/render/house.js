@@ -131,7 +131,10 @@ function bedroom(p){
  box(p,1.28,.35,-.97,.74,.70,.67,P.cream,true);box(p,1.28,.41,-.613,.62,.26,.035,0xe0c9bc);
  ball(p,1.28,.41,-.58,.035,.035,.025,P.gold);lamp(p,1.28,.71,-.98,.58);
  window(p,.5,1.23,0xc5a989,[]);
- const mobile=new T.Group();mobile.position.set(-1.7,2.55,-.6);p.add(mobile);ceilingMoons(mobile);
+ // It hangs from its top line, so it turns about that.
+ const mobile=new T.Group(),moons=new T.Group();mobile.name='bedroom-mobile';mobile.position.set(-1.7,2.80,-.6);
+ mobile.userData={noBatch:true,hangs:{room:'bedroom',length:.40,swing:.10}};moons.position.y=-.25;
+ p.add(mobile);mobile.add(moons);ceilingMoons(moons);batch(mobile);
 }
 export function makeFurniture(id){const g=new T.Group();
  if(id==='plant')plant(g,0,0,0,.8);

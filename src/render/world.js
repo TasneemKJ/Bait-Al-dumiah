@@ -69,7 +69,7 @@ function screenPoint(canvas,camera,house,p){if(!p)return null;house.root.updateW
 // The canary (the App Store's answer, never saved): present or not, a song, and a point above its cage.
 const canaryApi=(canary,canvas,camera,house)=>({setCanary(on){canary.setPresent(on)},
  canarySing(t,soft){canary.sing(t,soft)},canaryPoint(){return canary.root.visible?screenPoint(canvas,camera,house,
-  canary.root.position.clone().add(new T.Vector3(0,.55,0))):null}});
+  canary.at.clone().add(new T.Vector3(0,.55,0))):null}});
 // The midnight visitor: a found thing flies home, a wrong place puffs; points are for the caption.
 function mischiefApi({mischief},canvas,camera,house,objects){
  // A story object that doubles as a hiding place (the quilt) answers from its own touch volume.

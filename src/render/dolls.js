@@ -1,10 +1,12 @@
 import * as T from 'three';
-import {ARM_REST,HIP,SMALL} from './doll-measures.js';
+import {ARM_REST,SMALL} from './doll-measures.js';
 import {createBody} from './doll-body.js';
 import {closeEyes} from './doll-expression.js';
 import {levelCup,balanceWalk,gaze,express,carePose,greeting,
-  hairFollow,clothFollow,groundWalkingFeet,CHIN_UP} from './doll-acting.js';
+  CHIN_UP} from './doll-acting.js';
+import {sway} from './doll-sway.js';
 import {turnHead} from './doll-turning.js';
+import {stepFeet,wayRound} from './doll-steps.js';
 import {playerHand,carryStep,dangle,createContact,layContact} from './doll-carry.js';
 import {wishGlowStrength,wishGlowOpacity} from '../wish-glow.js';
 import {createTeaSteam,createComfortHearts,createSleepCrescent} from './resident-effects.js';
@@ -53,11 +55,6 @@ export function stepAside(x,at){
  const sides=[at.x-need,at.x+need].filter(v=>Math.abs(v)<=ROOM_REACH).sort((a,b)=>Math.abs(a-x)-Math.abs(b-x));
  return sides[0]??(at.x>0?-ROOM_REACH:ROOM_REACH);
 }
-function stepLegs(v,walks,beat){
- v.legs.forEach((leg,j)=>{const phase=Math.sin(beat+j*Math.PI),strength=walks?Math.min(1,v.walkSpeed*15):0;
-  leg.rotation.x=phase*.16*strength;leg.shin.rotation.x=Math.max(0,phase)*.22*strength;
-  leg.position.y=HIP+Math.max(0,phase)*.022*strength});
-}
 const WALK=.5; // how fast a doll makes room for another, in house units a second
 // What a resident was asked to do since the last frame: look aside at something, or wave.
 function answerCalls(dolls,t,motion){
@@ -98,8 +95,8 @@ export function createDolls(parent){
    else if(!motion)v.root.position.x=r.x+stand;
    else{const x=T.MathUtils.damp(previousX,r.x+stand,near?7:3,dt),step=near?Infinity:WALK*dt;
     v.root.position.x=T.MathUtils.clamp(x,previousX-step,previousX+step)}
+   if(!v.carry)v.root.position.z=wayRound(at,v.root.position.x-r.x,.88);
    layContact(v);v.walkSpeed=v.carry?0:Math.abs(v.root.position.x-previousX)/Math.max(dt,.001);
-   stepLegs(v,motion&&d.action==='idle',t*3.2+i);
    const k=wishGlowStrength(state,d.id);v.wishGlow.visible=k>0&&!v.carry;
    v.wishGlow.material.opacity=wishGlowOpacity(k,t,!motion);
    v.halo.visible=selected===d.id&&!v.carry;v.tea.visible=d.action==='tea';v.steam.update(t,d.action==='tea',!motion);
@@ -119,12 +116,13 @@ export function createDolls(parent){
      Math.sin(t*4)*.18:0):d.action==='soothe'?.50:d.action==='rest'?.46:ARM_REST);
    a.rotation.x=d.action==='tea'&&j===1?-1.2:d.action==='rest'?(j===0?-.88:-.68):0});
    // The hand carries the cup; wrist pitching must not spill its surface or tilt steam sideways.
-   balanceWalk(v,d,t,i,motion);groundWalkingFeet(v,d,motion);
+   balanceWalk(v,d,motion);
    gaze(v,selected,viewerYaw,motion,dt,d);express(v,d,!motion,dt);carePose(v,d,t,!motion);
    greeting(v,d,t,!motion);
+   stepFeet(v,{dt,from:previousX,walking:motion&&d.action==='idle'&&!v.carry&&!v.musicPosed});
    turnHead(v,d,state,{index:i,mates:mates.map(m=>dolls.find(o=>o.id===m.id)).filter(o=>!o.carry),selected,
      yaw:viewerYaw,pitch:viewerPitch,still:!motion,dt});
-   dangle(v);hairFollow(v,t,!motion,dt);clothFollow(v,d,t,!motion,dt);levelCup(v);
+   dangle(v);sway(v,!motion,dt);levelCup(v);
   });
  },position(id){return dolls.find(v=>v.id===id)?.root.position.clone()}};
 }

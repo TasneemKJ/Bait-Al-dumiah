@@ -62,12 +62,15 @@ function ghostReaction(t){const turn=Math.floor(t/13),age=t-turn*13;
 export function createCanary(parent){
  const room=ROOMS.find(r=>r.id==='parlor'),root=new T.Group();root.name='canary';root.userData.noBatch=true;
  // By the jasmine window, clear of the lamp; a little larger to read on a phone.
- root.position.set(room.x+.38,room.y+1.72,-1.0);root.scale.setScalar(1.3);root.visible=false;parent.add(root);
+ // Its cord ends at the ceiling, and there it turns.
+ const hook=new T.Group(),cord=.9*1.3;hook.name='canary-hook';hook.userData.noBatch=true;
+ hook.userData.hangs={room:'parlor',length:cord,swing:.07};hook.position.set(room.x+.38,room.y+1.72+cord,-1.0);
+ root.position.y=-cord;root.scale.setScalar(1.3);root.visible=false;hook.add(root);parent.add(hook);
  buildCage(root);repeat(root);const {bird,head,body}=buildBird(root),notes=buildNotes(root);
  const cover=ball(root,0,.17,0,.215,.25,.215,CLOTH);cover.material=mat(CLOTH,{roughness:.95});
  root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true;o.raycast=()=>{}}});
  let present=false,songAt=-Infinity,soft=false;
- return {root,
+ return {root,at:new T.Vector3(room.x+.38,room.y+1.72,-1.0),
   setPresent(on){present=Boolean(on)},
   sing(t,quiet=false){songAt=t;soft=Boolean(quiet)},
   update(state,still){
@@ -78,7 +81,7 @@ export function createCanary(parent){
    const age=!watch&&!asleep&&!still?t-songAt:-1,singing=age>=0&&age<1.6;showNotes(notes,age<2.5?age:-1,soft);
    if(pose){// Silent and still, feathers sleeked, facing the room: the warning reads only by looking at it.
     bird.position.set(pose.x,pose.y,0);bird.rotation.set(pose.lean,pose.yaw,0);head.rotation.set(pose.pitch,0,0);
-    body.scale.set(.04,.042,.064);root.rotation.z=0;return}
+    body.scale.set(.04,.042,.064);return}
    const react=night&&!still?ghostReaction(t):null,dusk=!night&&state.clock>=CANARY_DUSK;
    bird.position.set(0,.15+(singing?Math.abs(Math.sin(t*14))*.008:0),0);bird.rotation.set(0,0,0);
    const puff=react?.kind==='ruffle'?1+.22*react.k:1;body.scale.set(.045*puff,.04*puff,.06*(1+.08*(puff-1)));
@@ -86,6 +89,5 @@ export function createCanary(parent){
    head.rotation.x=singing?-.35+Math.sin(t*28)*.08:still?0:react?.kind==='tilt'?-.55*react.k:Math.sin(t*.9)*.12;
    head.rotation.y=still?0:react?.kind==='tilt'?.5*react.k:Math.sin(t*(dusk?.5:.37))*.5;
    head.rotation.z=react?.kind==='tilt'?.45*react.k:0;
-   root.rotation.z=still?0:Math.sin(t*.6)*.02;
   }};
 }

@@ -23,7 +23,10 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 <!-- check: src/render/doll-measures.js :: export const LEG_X=.098,HIP=.40,KNEE=.342,WAIST=.655,NECK=.895; -->
 - Arms are posed by a two-link solver in body space (`aimArm`): upper arm 0.158, forearm 0.152, elbow pole out
   and down.
-- Feet are kept on the floor each frame by measuring the sole's lowest vertex (`groundWalkingFeet`).
+- **Steps that hold** (`src/render/doll-steps.js`, v1.4): a foot has its place on the floor and stays there while the body drifts over it.
+  Falls it 0.028 behind the hip, it is lifted 0.02, carried over and set down 0.03 ahead in 0.4 s (0.18 s when she hurries), one foot
+  at a time; the leg reaches it by two links, the knee bends forward only, and the sole's lowest point stands on the floor.
+<!-- check: src/render/doll-steps.js :: export const STEP=Object.freeze({at:.028,ahead:.03,seconds:.4,lift:.02,bend:.5,blend:.2,calm:.6,still:.006,home:.004, -->
 
 ## 3. Idle life of a doll
 - **Breath**: one slow breath in 4.8 s (`BREATH`), chest up 1.4 percent, arms following, on the 12 fps clock
@@ -31,7 +34,10 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
 <!-- check: src/render/doll-acting.js :: export const stopMotionTime=(t,fps=12)=>Number.isFinite(t)&&fps>0?Math.floor(t*fps)/fps:0; -->
 <!-- check: src/render/doll-acting.js :: BREATH -->
 - **Wander**: an idle doll drifts sideways by up to 0.26 (0.10 when sharing a room) on a slow sine (`t*.13`), eased
-  with `damp(..., 3, dt)`; legs step only while she actually moves (`walkSpeed`), so a still doll never walks in place.
+  with `damp(..., 3, dt)`; she takes a step only when a foot falls behind; body and arms sway with the steps, never with the clock.
+- **Round the furniture** (`wayRound`, v1.4): her line is z 0.88; before the sitting room's oval table and the foot of the bed she goes
+  round, clear by the reach of her skirt (0.25). A test sweeps whole drifts against every triangle in the house.
+<!-- check: src/render/doll-steps.js :: const REACH=.25,TABLE={x:.15,z:.45,wide:.53,deep:.70},BED={x:-.48,front:.73,half:.93}; -->
 - **Blink**: once every 4.8 s, 0.18 s long, offset per doll (`blinkOpen`, `src/render/dolls.js`).
 <!-- check: src/render/dolls.js ::  if(phase<4.48||phase>4.66)return 1;return Math.max(.1,1-.9*Math.sin((phase-4.48)/.18*Math.PI)**2); -->
 - **Head**: a slow sway (0.04 rad); the selected doll turns her head and eyes toward the viewer (clamped to 0.25
@@ -43,13 +49,15 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
   Between turns the head is quite still. No sound, no change of face, no sudden move: calm, and only then strange.
 <!-- check: src/render/doll-turning.js :: export const DAY_LOOK=.6,NIGHT_LOOK=.62,NIGHT_SPEED=.2; -->
 - A care, a greeting, being picked or being carried ends a look; the turn eases out from where the head is.
-- **Hair and cloth** follow the head and the walk (`hairFollow`, `clothFollow`), damped, clamped to small angles.
+- **Skirt and plaits** hang on springs (`src/render/doll-sway.js`, v1.4): the body's lean, a change of speed, a landing foot and the
+  swing in the hand move them; at rest in about a second; at most 0.04 and 0.075 rad; a doll who stands still is still.
+<!-- check: src/render/doll-sway.js :: export const SKIRT_LIMIT=.04,PLAIT_LIMIT=.075; -->
 
 ## 3b. In the player's hand (`src/render/doll-carry.js`)
 - She hangs from the crown of her head (1.34 above her soles, in her own size): a damped pendulum whose pivot is the hand. One swing
   takes 0.85 s and never passes 0.6 rad (34 degrees); feet and arms hang a little behind it, the head stays nearer upright.
 <!-- check: src/render/doll-carry.js :: export const MOST=.6; -->
-<!-- check: src/render/doll-carry.js :: const WEIGHT=54.6,DRAG=2.2,PULL=.55; -->
+<!-- check: src/render/doll-carry.js :: const DRAG=2.2,PULL=.55; -->
 - She comes out of the open front before she may leave her room, so she never passes a wall or a floor; let go, she glides
   before her new place, waits up to 4 s for it to be free, goes in and is set down.
 - Reduced motion: no swing and no glide; she stays under the finger and is set down at once.
@@ -122,6 +130,8 @@ Gate: `npm test` (`tests/intro.test.mjs`, `tests/film.test.mjs`, `tests/idle-lif
 <!-- check: src/render/dolls.js :: // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged. -->
 
 ## Changelog
+- v1.4 · 2026-12-28: the owner asked for skeletal animation, inverse kinematics, secondary motion and collision: steps that hold, springs,
+  a way round the furniture (§2, §3).
 - v1.3 · 2026-12-27: the dolls from Blender on the same joints and movements; tea and sleep fitted to their arms (§2, §3).
 - v1.2 · 2026-12-27: the owner asked for a gentle breath out of step, a swing when dragged, looks between two by day and slow turns to
   the door or the viewer after dusk (§3, §3b). `roommateChemistry` and `nightCuriosity` are gone; breath back to 1.4%.

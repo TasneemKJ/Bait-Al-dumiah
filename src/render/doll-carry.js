@@ -1,6 +1,7 @@
 import {SMALL,LEG_X} from './doll-measures.js';
 import * as T from 'three';
 import {ROOMS} from '../content.js';
+import {wayRound} from './doll-steps.js';
 
 // A doll in the player's hand (owner, 2026-12-27). She is held by the crown of her head, comes forward out of the
 // open front, and hangs: a damped pendulum whose pivot is the hand, so her feet lag, swing past and settle. Let go, she
@@ -10,19 +11,20 @@ export const CROWN=HANG*SMALL;   // and in the house's
 export const CLEAR=2.16;  // from here on her skirt is before the pillars and she may leave her room
 export const MOST=.6;     // the widest swing, in radians
 const BACK=.88,FRONT=2.5,LIFT=.16,HOVER=.14,FASTEST=18;
-const WEIGHT=54.6,DRAG=2.2,PULL=.55; // a swing takes .85 s and is at rest in three
+export const WEIGHT=54.6;
+const DRAG=2.2,PULL=.55; // a swing takes .85 s and is at rest in three
 const clamp=T.MathUtils.clamp,damp=T.MathUtils.damp;
 
 // `p` is the pivot and the swing. The hand pulls the pivot by a spring, so a jerky finger gives a smooth acceleration.
-export function swingStep(p,goal,dt,{hold=18,drag=DRAG,still=false}={}){
+export function swingStep(p,goal,dt,{hold=18,drag=DRAG,weight=WEIGHT,still=false}={}){
  const n=Math.max(1,Math.round(dt*240)),h=dt/n;
  for(let i=0;i<n;i++){
   const vx=p.vx,vy=p.vy;
   p.vx+=(hold*hold*(goal.x-p.x)-2*hold*p.vx)*h;p.vy+=(hold*hold*(goal.y-p.y)-2*hold*p.vy)*h;
   const fast=Math.hypot(p.vx,p.vy);if(fast>FASTEST){p.vx*=FASTEST/fast;p.vy*=FASTEST/fast}
   p.x+=p.vx*h;p.y+=p.vy*h;if(still){p.angle=p.spin=0;continue}
-  const ax=(p.vx-vx)/h,ay=(p.vy-vy)/h,heavy=clamp(1+ay*PULL/WEIGHT,.3,2);
-  p.spin+=(-WEIGHT*heavy*Math.sin(p.angle)-PULL*ax*Math.cos(p.angle)-drag*p.spin)*h;p.angle+=p.spin*h;
+  const ax=(p.vx-vx)/h,ay=(p.vy-vy)/h,heavy=clamp(1+ay*PULL/weight,.3,2);
+  p.spin+=(-weight*heavy*Math.sin(p.angle)-PULL*ax*Math.cos(p.angle)-drag*p.spin)*h;p.angle+=p.spin*h;
   if(Math.abs(p.angle)>MOST){p.angle=Math.sign(p.angle)*MOST;p.spin*=-.2}
  }
 }
@@ -47,30 +49,33 @@ function within(goal,c){const r=c.z<CLEAR?c.room:null;
   {x:clamp(goal.x,-5.2,5.2),y:clamp(goal.y,.15+CROWN,8)}}
 // One frame in the hand or on the way back. `free` says that nobody stands in her place.
 export function carryStep(v,{room,x,free,still,dt}){
- const c=v.carry,floor=room.y+.12;let goal,feel;
+ const c=v.carry,floor=room.y+.12,back=wayRound(room.id,x-room.x,BACK);let goal,feel;
  if(c.held){
   c.z=still?FRONT:damp(c.z,FRONT,7,dt);const hand=under(c.ray,c.z);
   goal={x:hand.x+c.grip.x,y:hand.y+c.grip.y+LIFT};feel={still};
  }else{
-  if(still)return setDown(v,x,floor);
+  if(still)return setDown(v,x,floor,back);
   c.waited+=dt;if(c.room!==room)c.inside=false; // sent elsewhere on her way in: out again first
   const before=floor+CROWN+HOVER;
   const there=Math.abs(c.x-x)<.2&&Math.abs(c.y-before)<.12&&Math.abs(c.angle)<.25&&(c.z>=CLEAR||c.room===room);
   if(!c.inside&&there&&(free||c.waited>4)){c.inside=true;c.room=room}
-  if(c.inside)c.z=damp(c.z,BACK,5,dt);else if(c.z>=CLEAR||c.room!==room)c.z=damp(c.z,FRONT,10,dt);
-  const down=c.inside&&c.z-BACK<.04;goal={x,y:floor+CROWN+(down?0:HOVER)};feel={hold:down?9:6,drag:6};
-  if(down&&c.z-BACK<.01&&Math.abs(c.y-floor-CROWN)<.004&&Math.abs(c.angle)<.012&&Math.abs(c.spin)<.06&&
-    Math.abs(c.x-x)<.03)return setDown(v,c.x,floor);
+  if(c.inside)c.z=damp(c.z,back,5,dt);else if(c.z>=CLEAR||c.room!==room)c.z=damp(c.z,FRONT,10,dt);
+  const down=c.inside&&c.z-back<.04;goal={x,y:floor+CROWN+(down?0:HOVER)};feel={hold:down?9:6,drag:6};
+  if(down&&c.z-back<.01&&Math.abs(c.y-floor-CROWN)<.004&&Math.abs(c.angle)<.012&&Math.abs(c.spin)<.06&&
+    Math.abs(c.x-x)<.03)return setDown(v,c.x,floor,back);
  }
  swingStep(c,within(goal,c),dt,feel);
  v.root.position.set(c.x,c.y-CROWN,c.z);v.hang.rotation.z=c.angle;
  v.hang.position.set(HANG*Math.sin(c.angle),HANG*(1-Math.cos(c.angle)),0);
 }
-function setDown(v,x,y){v.carry=null;v.root.position.set(x,y,BACK);v.hang.rotation.z=0;v.hang.position.set(0,0,0)}
+// `thud`: what hangs in the room feels it (house-things.js).
+function setDown(v,x,y,z){
+ v.carry=null;v.thud=true;v.root.position.set(x,y,z);v.hang.rotation.z=0;v.hang.position.set(0,0,0)}
 // Strung limbs hang a little behind the swing; the head stays nearer upright.
 export function dangle(v){
- const c=v.carry,late=c?clamp(-c.spin*.09,-.3,.3):0;v.legs.forEach(leg=>{leg.rotation.z=late});
- if(!c)return;v.arms.forEach(arm=>{arm.rotation.z+=late});v.head.rotation.z-=c.angle*.4;
+ const c=v.carry;if(!c)return;
+ const late=clamp(-c.spin*.09,-.3,.3);v.legs.forEach(leg=>{leg.rotation.z=late});
+ v.arms.forEach(arm=>{arm.rotation.z+=late});v.head.rotation.z-=c.angle*.4;
 }
 
 // The contact shadow: dark and close under each shoe, inside a wide faint one. x across, z towards the viewer.

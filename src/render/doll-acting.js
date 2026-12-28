@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {UPPER,ARM_REST,ELBOW_REST,HAND_REST,LEG_X,HIP} from './doll-measures.js';
+import {UPPER,ARM_REST,ELBOW_REST,HAND_REST,LEG_X} from './doll-measures.js';
 import {wearMood} from './doll-expression.js';
 const rotation=new T.Quaternion();
 const cupForward=new T.Vector3(),cupPoint=new T.Vector3();
@@ -13,12 +13,14 @@ export function levelCup(doll){
  doll.tea.parent.getWorldQuaternion(rotation);doll.tea.quaternion.copy(rotation).invert();
 }
 
-export function balanceWalk(v,d,t,index,motion){
- const strength=motion&&d.action==='idle'?Math.min(1,(v.walkSpeed||0)*15):0;
- v.body.rotation.y=Math.sin(t*3.2+index)*.024*strength;
- v.body.position.x=Math.sin(t*3.2+index)*.006*strength;
+// The body and the arms sway with the steps: `gait` runs a half turn per step, and `calm` is 1 while a foot is on the
+// move and fades out over STEP.calm seconds after it lands, so a still doll never sways (doll-steps.js).
+export function balanceWalk(v,d,motion){
+ const s=v.steps,gait=s?.gait??0,calm=motion&&d.action==='idle'?(s?.calm??0):0;
+ v.body.rotation.y=Math.sin(gait)*.024*calm;
+ v.body.position.x=Math.sin(gait)*.006*calm;
  v.legs.forEach((leg,j)=>{leg.position.x=(j===0?-LEG_X:LEG_X)-v.body.position.x});
- if(d.action==='idle')v.arms.forEach((arm,j)=>arm.rotation.x=-Math.sin(t*3.2+index+j*Math.PI)*.13*strength);
+ if(d.action==='idle')v.arms.forEach((arm,j)=>arm.rotation.x=-Math.sin(gait+j*Math.PI)*.13*calm);
 }
 
 export function gaze(v,selected,yaw,motion,dt,resident){
@@ -110,34 +112,4 @@ export function greeting(v,d,t,still){
  v.head.rotation.z+=Math.sin(age*8)*.06*weight;
  aimArm(v.arms[1],[.360,.905,.060],weight);
  v.arms[1].hand.rotation.set(0,HAND_REST*(1-weight),Math.sin(age*12)*.22*weight);
-}
-
-export function hairFollow(v,t,still,dt){
- v.hairStyle.tails.forEach((tail,i)=>{const z=still?
-   0:T.MathUtils.clamp(-v.head.rotation.z*.60+Math.sin(t*1.9+i)*.016,-.075,.075),x=still?
-   0:T.MathUtils.clamp(-v.head.rotation.y*.13,-.055,.055);
-   tail.rotation.z=still?0:T.MathUtils.damp(tail.rotation.z,z,5,dt);
-   tail.rotation.x=still?0:T.MathUtils.damp(tail.rotation.x,x,5,dt)});
-}
-
-export function clothFollow(v,d,t,still,dt){
- if(!v.skirt)return;const strength=still?0:d.action==='play'?1:Math.min(.55,(v.walkSpeed||0)*10+.10);
- const target=Math.sin(t*2.3)*.037*strength;
- v.skirt.rotation.z=still?0:T.MathUtils.damp(v.skirt.rotation.z,target,6,dt);
- v.skirt.rotation.x=still?0:Math.sin(t*1.4)*.016*strength;
-}
-
-const soleTransform=new T.Matrix4();
-// Evaluate the existing sole vertices in body space. No scene bounds or new
-// geometry are allocated during a frame; a lifted step keeps its authored lift.
-export function groundWalkingFeet(v,d,motion){
- if(!motion||d.action!=='idle')return;
- for(const leg of v.legs){
-  const foot=leg.foot,sole=foot.sole,lift=Math.max(0,leg.position.y-HIP);
-  leg.updateMatrix();leg.shin.updateMatrix();foot.updateMatrix();sole.updateMatrix();
-  soleTransform.multiplyMatrices(leg.matrix,leg.shin.matrix).multiply(foot.matrix).multiply(sole.matrix);
-  const p=sole.geometry.attributes.position,m=soleTransform.elements;let minimum=Infinity;
-  for(let i=0;i<p.count;i++)minimum=Math.min(minimum,m[1]*p.getX(i)+m[5]*p.getY(i)+m[9]*p.getZ(i)+m[13]);
-  leg.position.y+=Math.max(0,lift-minimum);
- }
 }

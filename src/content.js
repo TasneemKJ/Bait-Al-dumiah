@@ -112,7 +112,7 @@ export const HOUSE_THINGS=[
  {id:'yarn-basket',room:'studio',position:[-1.62,.36,-.37],size:[.56,.58,.46],sound:'moon-bed',swing:.30,hop:.15},
  {id:'thread-jars',room:'studio',position:[-.91,1.0,-.93],size:[.60,.34,.26],sound:'care:play',swing:.20,hop:.07},
  {id:'studio-flowers',room:'studio',position:[1.52,.86,-.62],size:[.66,1.1,.7],sound:'paper',swing:.12},
- {id:'embroidery-hoop',room:'studio',position:[1.48,1.83,-1.40],size:[.52,.60,.16],sound:'stitch',swing:.22},
+ {id:'embroidery-hoop',room:'studio',position:[1.48,1.83,-1.40],size:[.52,.60,.16],sound:'stitch',swing:.22,hangs:.26},
  {id:'lavender',room:'parlor',position:[1.94,1.98,-.85],size:[.40,.72,.36],sound:'paper',swing:.12},
 ];
 // Stable story steps define the only carried item; saved progress derives inventory.

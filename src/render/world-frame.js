@@ -54,7 +54,9 @@ function updateAndClampPhonePan(w){
 }
 
 // The small things a touch has rocked, and whether the hand is full (world-pointers.js reaches further then).
-function handAndThings(w,state,dt){w.things?.update(state,dt);w.st.holding=Boolean(storyStatus(state).held);
+function handAndThings(w,state,dt){
+ for(const v of w.residents.dolls)if(v.thud){v.thud=false;w.things?.setDown(v.room)}
+ w.things?.update(state,dt);w.st.holding=Boolean(storyStatus(state).held);
  w.st.answers=answersNow(state)}
 
 // One animation frame: sync every layer with the state, then draw. `w` holds the scene parts and the world's

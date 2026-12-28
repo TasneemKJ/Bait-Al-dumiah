@@ -70,6 +70,10 @@ house, and any direct camera input cancels a glide at once (`renderFrame`, `src/
 <!-- check: src/render/house-things.js :: export const NUDGE=Object.freeze({seconds:1.1,rate:15,decay:4.2,delay:.07}); -->
 - The teapot stands on the table until a hand holds it: up in 0.11 s, down in 0.22 s.
 <!-- check: src/render/tea-table.js :: export const POT_REST=Object.freeze({x:0,y:.13,back:-.17,seconds:.22}); -->
+- **What hangs swings** (v1.6, `src/render/hanging.js`): the hoop on its nail when it is touched; the canary's cage on its cord and the
+  bedroom's moons when a doll is set down in their room. It is the carried doll's pendulum with the thing's own length, so a short
+  thing swings quicker; at rest in about 3 s. Nothing hangs restless by itself. Reduced motion: still.
+<!-- check: src/render/hanging.js :: export const hangingPeriod=length=>2*Math.PI/Math.sqrt(pull(length)); -->
 
 ## 3c. A doll in the hand (2026-12-27)
 - A finger that goes down on a doll and moves more than 12 px lifts her; less than that is still a tap and picks her. The
@@ -157,6 +161,7 @@ motion on in Settings.
   one frame per shot (`still:settings.reducedMotion`, `src/film-ui.js`), which agrees.
 
 ## Changelog
+- v1.6 · 2026-12-28: the owner asked for physics: what hangs swings as a pendulum of its own length (§3b).
 - v1.5 · 2026-12-28: the owner's word of that day (first five minutes, fix what is found); a nearer view of the bear's seam (§2).
 - v1.4 · 2026-12-27: the owner asked for dolls that swing when dragged (§3c).
 - v1.3 · 2026-12-24: studio decision under the owner's word of 2026-12-21; a touched thing, and the pot at rest (§3b).

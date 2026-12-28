@@ -26,7 +26,7 @@ function arm(body,id,sign){
  upper.hand=group(fore,'articulated-hand',0,-(FORES[id]??FORE),.010);fill(upper.hand,id,side+'Hand');
  upper.rotation.z=sign*ARM_REST;return upper;
 }
-// Only the points that can touch the floor: the walk looks at them in every frame (groundWalkingFeet).
+// Only the points that can touch the floor: the walk looks at them in every frame (doll-steps.js).
 const soles=new WeakMap();
 function sole(shoe){
  const g=shoe.geometry;if(!soles.has(g)){const p=g.attributes.position,low=g.boundingBox.min.y+.02,keep=[];

@@ -2,6 +2,7 @@
 // contact shadow; breath out of step, a pendulum when carried, a look at each other by day, a slow turn after dusk.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {wayRound} from '../src/render/doll-steps.js';
 import * as T from 'three';
 import {textureCanvas} from './helpers/render-node.mjs';
 import {createState,moveDoll} from '../src/simulation.js';
@@ -107,7 +108,7 @@ test('carried over the house she passes no wall, floor or pillar, and never jump
   if(p.z<carry.CLEAR)assert.ok(ROOMS.some(r=>Math.abs(p.x-r.x)<=1.95&&p.y>=r.y+.1199&&p.y<=r.y+1.75),`through a wall at ${p.toArray().map(n=>n.toFixed(2))}`)};
  view.carryTo(finger(2.4,5.2));run(1.2,check);view.release();moveDoll(state,'lina','bedroom');run(5,check);
  assert.ok(jump<.35,'a jump of '+jump);
- const r=ROOMS.find(q=>q.id==='bedroom');assert.equal(v.carry,null,'let go');assert.equal(v.root.position.z,.88);assert.equal(v.root.position.y,r.y+.12);
+ const r=ROOMS.find(q=>q.id==='bedroom');assert.equal(v.carry,null,'let go');assert.equal(v.root.position.z,wayRound('bedroom',v.root.position.x-r.x,.88),'before the bed');assert.equal(v.root.position.y,r.y+.12);
  assert.ok(Math.abs(v.root.position.x-doll('noor').root.position.x)>.9,'each has her own place');
 });
 test('let go beside another doll she waits until there is room, and the other walks aside',t=>{const {view,doll,state,run}=house(t);run(.3);
