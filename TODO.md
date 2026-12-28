@@ -11,7 +11,7 @@ The owner's words: "Also apply what you recommend based on the study" and "For b
 - [x] Secondary motion: skirt and plaits on springs, moved by the body and by each landing foot; the sine on the clock is gone, a doll who stands still is still.
 - [x] Collision: whole drifts swept against every triangle of the house. Found, and there before: in the sitting room dolls stood inside the low table, in the bedroom skirts went through the foot of the bed. They go round both now, also when set down by hand. 0 overlaps in 12 cases.
 - [ ] Still open in collision: Noor's music box stands on the dolls' line in the bedroom (x -.75, z 1.0; there before today). The sweep builds walls, furniture and keepsakes only; it must also build what `world-scene.js` adds.
-- [ ] Owner, 2026-12-28: "Bait is too slow on my phone do a study on performance". Study first, in `studio/perf/`.
+- [x] Owner, 2026-12-28: "Bait is too slow on my phone do a study on performance". Study: `studio/perf/phone-speed-2026-12-28.md`. 1.4.5 draws a frame in 24 ms where 10 December took 6; a freeze when the lens goes off. Six changes proposed, none built; the ten techniques wait for them.
 - [x] Physics: the hoop on its nail, the canary's cage and the bedroom's moons swing as pendulums of their own length; the last two feel a doll set down in their room. The cage turned about its floor before, now about its cord.
 
 ## Instancing — 2026-12-28
