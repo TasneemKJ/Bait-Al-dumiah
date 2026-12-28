@@ -11,13 +11,14 @@ The owner's words: "make bait al dumia ready to sell, do studies before doing/ch
   - "Look above it" gave the place away to all three, so it was cut; then six new strangers in two rounds all found the spoon and all called it luck or unfair, also with the visitor's floury hand on the kettle, which none of them noticed. Stopped: loop, three tries at one thing. The proven line is back, the hand stays to confirm it. On the night that teaches, too easy is better than unfair.
   - Learned for the next puzzle: nobody reads which way the prints walk, and a small mark is not seen on a phone. A riddle cannot rest on either.
   - Told, not built (2 to 4 of the 6): "Try your tune" shows no answer until the tune has played; an old bubble stays over a new touch; the locked music box in the kitchen reads as the thing the key is for.
-- [ ] Step 3, one new puzzle as good as the flower tune, rough, five blind players; stop if it cannot be made. The idea goes to the owner before it is built.
+- [ ] Step 3, one new puzzle as good as the flower tune: four paper puzzles, three solvers. "What the dolls heard" came first with all three, the flower tune last (`studio/design/2026-12-28-what-they-heard.md`). Counted: 60 nights that need two dolls when all are awake; with dolls who sleep through a part, thousands on paper, 48 that need all three. Waits for the owner's yes, since the dolls would speak new words. Then the rough version in the game and five strangers.
 - [ ] Step 4, how people find the game (251 page views in four weeks). Drafts only; the store is the owner's.
 - [ ] Step 5, only then: more puzzles, harder nights, the paid version, page and price.
 - [x] Five similar games at the price (`studio/sell/length-and-content-2026-12-28.md`): the middle is 2 hours, at $0.99 to $4.99. Bait's stories took an AI player under 10 minutes. By G12 it is not ready to sell.
 - Told, not built: two of three buyers say the cards and the "Show me" buttons lead them by the hand; the ewer's tag at night is pale on cream; a night whisper has the music-box key in Lina's pocket while the story looks for a lost key.
-- [ ] Missing study: the release checklist (iPad, accessibility, rights of the painted references).
+- [x] The release check: `studio/sell/release-2026-12-28.md`. NOT READY: length, buyers, old store pictures; five items not assessed.
 - [ ] The half-done edits of the first five minutes are set aside in `git stash` and wait for the owner's word.
+- Retro. Wrong: my test for the held-back line used an order of events the game never has, and passed; the buyers' frames showed it. Dear: three tries and nine players on one line of text. Lives in: the test now plays the game's own events (`tests/first-night-answers-2026-12-28.test.mjs`); paper before code for the next puzzle (`studio/design/2026-12-28-what-they-heard.md`).
 
 ## Speed on the phone — 2026-12-28
 
