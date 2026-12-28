@@ -12,9 +12,11 @@ const stage=t=>{textureCanvas(t);const make=document.createElement;document.crea
   k==='getImageData'?(_x,_y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}):o[k]})}}};
 
 test('no thread is finer than a phone can show: .04 of a house unit, about 8 dots',()=>{
- const sizes=[...TEXTILE.matchAll(/on\/(?:vec2\()?(\.\d+)(?:,(\.\d+))?/g)].flatMap(m=>[m[1],m[2]].filter(Boolean).map(Number));
+ const sizes=[...TEXTILE.replace(/floor\(on\/vec2\(\.008,\.026\)\)/,'').matchAll(/on\/(?:vec2\()?(\.\d+)(?:,(\.\d+))?/g)].flatMap(m=>[m[1],m[2]].filter(Boolean).map(Number));
  assert.ok(sizes.length>=5,'read: '+sizes);for(const s of sizes)assert.ok(s>=.04,'a thread of '+s);
  assert.ok((TEXTILE.match(/near=1\.-smoothstep/g)??[]).length>=3,'each weave fades before it is too small to draw')});
+test('a rug seen from very near is not a floor of cobbles: its knots sink and hairs take over',()=>
+ assert.match(TEXTILE,/far=smoothstep\(\.0022,\.0060,fw\),near=.*\*mix\(\.22,1\.,far\)/));
 test('cloth is dry, and called by its own name',t=>{stage(t);
  for(const k of ['velvet','linen','knit','pile']){assert.ok(isCloth(k));assert.ok(FINISH[k]>=.9,k);assert.equal(surfaceKind(finished(0x93ae9c,k)),k)}
  assert.equal(surfaceKind(finishPaint('textile')),'textile');assert.equal(surfaceKind(craftMaterial(0xefe3cf)),'cloth','every other woven thing is linen');

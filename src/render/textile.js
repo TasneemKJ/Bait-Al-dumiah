@@ -31,8 +31,11 @@ export const TEXTILE=`
   sl=near*-.75*vec2(sign(x)*leg,1.5*y);
  }else{ // pile: rows of cut knots with a dark furrow between the rows, the whole stroked one way and the other
   vec2 p=on/vec2(.060,.080)+n.rg*.35;p.x+=.5*mod(floor(p.y),2.);vec2 f=fract(p)-.5;
-  float near=1.-smoothstep(.34,.70,fw/.068),d=dot(f,f)*4.,hand=smoothstep(-.18,.18,n.a);
-  v=near*(.13-.34*smoothstep(.30,1.1,d)-.16*smoothstep(.30,.5,abs(f.y))+(nzH(floor(p.x)+13.*floor(p.y))-.5)*.24)
+  // Seen from very near (the sewing table) the oversized knots would be cobbles: they sink, and short hairs take over.
+  float far=smoothstep(.0022,.0060,fw),near=(1.-smoothstep(.34,.70,fw/.068))*mix(.22,1.,far);
+  float d=dot(f,f)*4.,hand=smoothstep(-.18,.18,n.a);
+  v=(1.-far)*(nzH(dot(floor(on/vec2(.008,.026)),vec2(1.,91.)))-.5)*.16;
+  v+=near*(.13-.34*smoothstep(.30,1.1,d)-.16*smoothstep(.30,.5,abs(f.y))+(nzH(floor(p.x)+13.*floor(p.y))-.5)*.24)
    +(hand-.5)*.20;
   sl=near*-1.7*f;
  }`;

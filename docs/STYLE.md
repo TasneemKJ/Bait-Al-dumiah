@@ -88,8 +88,10 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
   (8 dots on a phone), each gone before it is too small to draw. *Ribbed velvet*: sofa and mint cushion; ribs .048 wide, dark
   face-on, pale at the turn, stroked in patches. *Linen*: the cream cushion, pillows, curtains, towels, folded cloth; fine
   threads, some thicker for a short way, never a check. *Knit*: scarf, throw, bed cover; V stitches .062 by .050, dark between.
-  *Pile*: rugs; rows of knots with a furrow between. The edge tells the cloth as much as the face: cords on seams, fringes on
+  *Pile*: rugs; rows of knots with a furrow between; seen from very near (the sewing table) the knots sink and short hairs
+  show, the one thing finer than .04. The edge tells the cloth as much as the face: cords on seams, fringes on
   rugs and throws, hairs on wool (`src/render/soft-shapes.js`). They keep the colours their things had.
+<!-- check: src/render/textile.js :: float far=smoothstep(.0022,.0060,fw) -->
 <!-- check: src/render/textile.js :: export const CLOTH={textile:0,velvet:1,linen:2,cloth:2,knit:3,pile:4}; -->
   The dolls and the visitor stay clean, and so do glaze, glass, glows and anything see-through (`surfaceKind` answers null).
 <!-- check: src/render/world-scene.js ::  handmade(house.root,[...residents.dolls.map(d=>d.root),ghost.root]); -->
