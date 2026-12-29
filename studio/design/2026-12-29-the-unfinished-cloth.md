@@ -149,3 +149,20 @@ Bedroom now: a chair with a back, facing us, the lamp on a small stool (as in th
 **Result: held.** 3 of 3 gold, 0 luck, 3 times "right"; two call it a clue, one still a leftover (among the dolls' own threads). `thread.json`.
 **Built, all four:** a wrong lamp stays answered until the next touch and says on which side its light falls (the sofa: the wool still lies there); six spools; at the cups one line, a touched thing rises and the scene goes on only with the "Back" button. Both languages play to the end with a real finger, all three wrong lamps tried.
 **The trial player (does not count):** reached the end; the lamp right on the first try by reasoning; the thread guessed (violet, then gold). They had seen Sami's cloth before, but the thread screen had no way back to it: they tried to leave to look for a clue and could not. The three readers had both cloths in front of them. A fault, so repaired before the five: a button "Look at the two cloths" on the thread screen, and "Back". The log writes it as `look back`, so it never counts as a cloth opened before the lamp. Told, not changed: up to three lines of speech over the room, dolls that stand still, a last screen without a way out.
+
+## The five players of the last round (29 December): NOT "goes on". It stops for good
+Simulated, blind, new each time; the last version. Answers `studio/play/evidence/2026-12-29-cloth-last-round/five.json`, touches `studio/play/2026-12-29-07-42`, `07-48`, `07-53`, `07-57`, `08-05` (.md).
+
+| Limit | Needed to go on | First five | These five |
+|---|---|---|---|
+| Reach the end by joining clues (from the touches) | 4 of 5 | 2 | **5** (both cloths opened, Sami heard, 0 or 1 wrong lamp, 0 wrong threads) |
+| Clear yes to the next chapter | 3 of 5 | 3 | **2** (three maybe) |
+| Say or ask what happened to the fourth one | 3 of 5 | 5 | 5 |
+| Call it luck | at most 1 | 0 | 0 (five times "a puzzle", five times "right") |
+
+By the numbers it is again "in between"; by the rule set before this round, anything but "goes on" stops this kind of chapter for good. So it stops.
+**What the four changes did:** the riddle is mended (2 to 5). **What they did not touch and what the "maybe" names:** the dolls stand like figurines (5 of 5), speech boxes that cover the house and cannot be closed (5 of 5), nothing says
+what to press at the start (5 of 5), a thread rule felt as half a guess (4 of 5), and an end that stops on a black card (3 of 5).
+**The strongest word against stopping:** one more yes would have carried it, and five players are few. True. But the limit was written first, twice, and a third round would be looking for the answer we want.
+Kept for the real game: a clue is safe only when each place that can be answered shows which way it faces; a wrong answer that gives one fact sent four of four to the right lamp next.
+NOT ASSESSED: real people, their minutes, sound (the players cannot hear), an iPhone. The film was made and sent to the owner; Gemini was not asked again, because nothing more is built on it.

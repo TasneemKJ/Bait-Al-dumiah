@@ -172,8 +172,8 @@ In the web version the door is open to everyone, for 285 buttons in all. Nothing
   short for a paid game.
 - **Repaired since that test:** the music boxes' own night, the lost search said at once, the lantern at night, the guest's tea. Not yet
   tested by new players, and not in the TestFlight build.
-- **Not in the game:** a chapter called "The unfinished cloth" exists only as a rough test version. Five simulated
-  players finished it and three want the next one, but its first riddle has two answers that fit; it waits for a decision.
+- **Not in the game:** a chapter called "The unfinished cloth" exists only as a rough test version. It was
+  played by two groups of five simulated players. In the last version all five solved it, two wanted the next one, and it was stopped.
 
 ## 13. Where to read more
 
