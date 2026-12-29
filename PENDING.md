@@ -320,3 +320,10 @@
   - [ ] Needs the owner: the price, and an offer after the third story.
   - [ ] Needs the owner: a louder sound (`docs/SOUND.md` is locked); then 1.4.5 as a free update on the App Store; free with one purchase in place of $2.99.
   - Retro: slow = the picture tool pressed Play while the game was loading and shot the title 20 times; tokens = the skill lists; lesson = `tools/skip-to.mjs` waits for the loading screen, and one picture is tried before the set.
+- [ ] **An empty house and Lina** (owner, 30 December, with /better): "When the game starts, the house is empty and only lina is there, we tell the player that lina loves making tea and we need to buy oven, teapot, and tea set. The player should
+  have some coins and later coins are gained from puzzles and taking care of dolls. Player should be able to buy the other 2 dolls later in game, also the other room should be unlocked later and player furnishes them. The player should be able to
+  interact with all objects and characters in the game. Also should be able to customize furniture."
+  - Read before answering: a house money exists (buttons, 36 at the start), 6 things to buy for 80 in all, 23 things that answer a touch, three fixed places a room. The first story needs three rooms and two of the dolls' things, so it cannot open an empty house.
+    55 files of `src/` name the rooms or the dolls as a fixed list. The furnishing test of 29 December said what would be paid for: "every room, many more things, earned with buttons".
+  - Proposed: the kitchen first, as a rough version in a test copy (from the empty room to Lina's first tea, one bought thing coloured, the next room seen locked); limits written before anybody plays; three new players, one of them a decorator.
+  - [ ] Needs the owner: a yes to that rough version. After it, if it holds: STORY, WORLD and OBJECTS are locked and would change; players who have a house keep it.
