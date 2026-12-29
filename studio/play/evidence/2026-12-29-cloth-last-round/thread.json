@@ -1,0 +1,23 @@
+[
+ {
+  "spools": "violet, green, gold/yellow, black/dark brown, blue, red",
+  "thread": "gold or yellow",
+  "pointsTo": "The practice cloth gives heart = red, button = green and star = yellow, and the table cloth shows marks swapping threads (heart in green, button in red, star in the blue of the quilt's mending), so the moon, presumably the blue mender's mark, takes the star's yellow in return.",
+  "feltLike": "a clue",
+  "difficulty": "right"
+ },
+ {
+  "spools": "violet, green, yellow, black (dark brown), blue, red",
+  "thread": "gold or yellow",
+  "pointsTo": "The practice cloth pairs heart with red, button with green and star with gold, and on the table cloth red sews the button and green sews the heart while the quilt's blue sews the star, so gold, the only doll's thread not yet used, is left for the moon.",
+  "feltLike": "a leftover",
+  "difficulty": "right"
+ },
+ {
+  "spools": "violet, green, yellow (gold), black (dark brown), blue, red",
+  "thread": "gold or yellow",
+  "pointsTo": "The practice cloth ties red to the heart, green to the button and gold to the star, and the table cloth shows marks swapped in others' colours (heart in green, button in red, star in the quilt's blue), so the moon, apparently the blue mender's mark, gets the star doll's gold in return.",
+  "feltLike": "a clue",
+  "difficulty": "right"
+ }
+]

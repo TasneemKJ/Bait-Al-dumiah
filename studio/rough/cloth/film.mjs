@@ -19,7 +19,7 @@ export async function move(p){
  const sew=async c=>{await tap(await spot('spool:'+c),1200);const [x,y]=await spot('moon');await p.mouse.move(x,y-75);await p.mouse.down();
   for(let i=0;i<=44;i++){await p.mouse.move(x+(i%2?14:-22),y-75+i*3.5);await wait(45)}await p.mouse.up()};
  await sew('blue');await wait(900);await until(()=>window.clothState().phase==='moon'&&document.querySelector('.clo-dark').style.opacity==='0');await wait(2600);
- await sew('gold');await until(()=>window.clothState().phase==='morning');await wait(6000);await tap([195,300],300);
+ await sew('gold');await until(()=>window.clothState().phase==='morning');await wait(4500);await tap(await spot('thing'),2500);await button(0);
  await until(()=>window.clothState().phase==='door');await wait(8000);await tap([195,430],300);
  await until(()=>window.clothState().phase==='end');await wait(2500);
 }

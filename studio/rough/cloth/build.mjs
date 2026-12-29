@@ -15,7 +15,9 @@ const OVER={
  'src/render/mischief-art.js':[["const g=new T.Group();g.name='visitor-slate';","const g=new T.Group();g.name='visitor-slate';g.visible=false;"]],
  'src/render/music-boxes.js':[["const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),","const boxes=MUSIC_BOXES.map(def=>{const b=buildBox(root,def);b.g.traverse(o=>o.layers.disableAll());return b}),"]],
  // Who faces where can be seen: one kitchen chair stands behind the table, the machine's chair faces the machine.
- 'src/render/house.js':[['chair(p,-1.50,.08,0xc1d1b4,Math.PI/2);','chair(p,-.53,-.46,0xc1d1b4,0);'],['chair(p,-.38,.28,0xad99bd)','chair(p,-.38,.28,0xad99bd,Math.PI)']],
+ 'src/render/house.js':[['chair(p,-1.50,.08,0xc1d1b4,Math.PI/2);','chair(p,-.53,-.46,0xc1d1b4,0);'],['chair(p,-.38,.28,0xad99bd)','chair(p,-.38,.28,0xad99bd,Math.PI)'],
+  // The bedroom's seat shows its back and its front: it faces us (five of five players could not tell with a round cushion).
+  ['function bedroom(p){\n','function bedroom(p){\n chair(p,-1.30,1.00,0xa9b9a4,0);\n']],
  // The closed door's rings move in this chapter, so the still ones are left out.
  'src/render/levantine-setting.js':[['for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.284,.044,.009,brass);','']],
  'src/render/sign-props.js':[['function markShape(id){','export function markShape(id){']],

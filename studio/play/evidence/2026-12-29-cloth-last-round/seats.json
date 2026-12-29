@@ -1,0 +1,83 @@
+[
+ {
+  "room1": {
+   "seat": "lilac straight-backed chair pulled up to the sewing table",
+   "sitterFaces": "away from the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "room2": {
+   "seat": "pale green chair behind the small clothed table, between table and counter",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "fairly sure"
+  },
+  "room3": {
+   "seat": "pale green chair beside the bed, next to the little round side table holding the lamp",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "room4": {
+   "seat": "left end of the pink sofa, by its rolled arm",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "sure"
+  },
+  "odd": "Room 2: the lamp's chimney runs into the round sink basin behind it, so lamp and basin read as one pedestal object and the lamp is hard to pick out. The second green chair, at the table's right, is mostly hidden behind the girl doll. Room 4: the small lamp stands in front of the lit fireplace, close to the big floor lamp, and its dark chimney gets a bit lost there. The wooden cabinet at the right also covers part of the sofa."
+ },
+ {
+  "room4": {
+   "seat": "the pink sofa, at its left end by the armrest",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "sure"
+  },
+  "room3": {
+   "seat": "the green slat-backed chair beside the bed",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "room2": {
+   "seat": "the green chair behind the clothed table (not the one at the table's right end)",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "fairly sure"
+  },
+  "room1": {
+   "seat": "the lilac chair at the sewing table",
+   "sitterFaces": "away from the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "odd": "Room 2: the oil lamp on the table lines up with the round basin and brass tap on the counter behind it, so the basin seems to sit on top of the chimney and the two read as one odd object, like a pedestal sink or birdbath. The same room has a second green chair at the table's right end, mostly hidden behind the girl doll. Room 4: the big floor lamp stands in front of the fireplace and mantel, a wooden cabinet covers the right end of the sofa, and the knitting ball seems to float above the sofa's left seat. Room 3: the chair stands with its back to the bed, and the small lamp table is crowded against the chair and the foot of the bed."
+ },
+ {
+  "room3": {
+   "seat": "the pale green slat-backed chair beside the little round side table that holds the lamp, next to the bed",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "room1": {
+   "seat": "the lilac chair pulled up to the sewing table",
+   "sitterFaces": "away from the viewer",
+   "lampSide": "the sitter's own left",
+   "sure": "sure"
+  },
+  "room4": {
+   "seat": "the pink sofa, at the end with the rolled arm next to the lamp's small side table",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "sure"
+  },
+  "room2": {
+   "seat": "the pale green slat-backed chair behind the clothed table",
+   "sitterFaces": "towards the viewer",
+   "lampSide": "the sitter's own right",
+   "sure": "fairly sure"
+  },
+  "odd": "Room 2: the oil lamp stands right in front of the round sink basin and tap, so the basin looks like a disc on top of its chimney and the lamp is hard to make out. The second chair, at the right of the table, is largely hidden behind the girl doll. Room 4: the big floor lamp is very large and covers much of the fireplace and door, and the small oil lamp is easy to lose against the fire opening. The knitting ball with needles seems to hover over the sofa arm and cushion. Room 3: the pink stool behind the green chair is mostly hidden. In all pictures the neighbouring floors are faded out."
+ }
+]

@@ -6,9 +6,9 @@ import {craftMaterial} from '../../../src/render/textiles.js';
 import {handmade} from '../../../src/render/surface-noise.js';
 import {markShape} from '../../../src/render/sign-props.js';
 import {buildItem} from '../../../src/render/mischief-art.js';
-export const THREAD={red:0xb5433f,green:0x4d8054,gold:0xd39c2b,blue:0x3f6690};
+export const THREAD={red:0xb5433f,green:0x4d8054,gold:0xd39c2b,blue:0x3f6690,violet:0x7d5f96,black:0x47424a};
 export const THINGS=['teaspoon','thimble','blue-button','ribbon','spool','hairpin','bell'];
-const HALF=1.05,LINEN=0xe9d9c2,NIGHT=['green','blue','gold','red'];
+const HALF=1.05,LINEN=0xe9d9c2,NIGHT=['violet','green','gold','black','blue','red'];
 const random=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 // The moon with horns that meet (the cup's own mark is open there, which a pencil line would show).
 const crescent=()=>{const s=new T.Shape();s.absarc(0,0,.47,.902,Math.PI*2-.902,false);s.absarc(.2,0,.38,Math.PI*2-1.330,1.330,true);return s};
@@ -73,7 +73,7 @@ export function createBoard(){
  sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:2.6,bottom:-2.6,near:.5,far:12});sun.shadow.bias=-.0006;sun.shadow.normalBias=.006;sun.shadow.radius=3;scene.add(sun);
  const wood=new T.Mesh(new T.PlaneGeometry(6,8),craftMaterial(0x9c7462,'wood'));wood.position.z=-.10;wood.receiveShadow=true;scene.add(wood);
  for(const x of [-.72,.02,.74])box(scene,x,0,-.0965,.010,8,.004,0x5f4238);
- const stage=new T.Group();scene.add(stage);let kind='',flips=[],moon=null,spools=[],chosen='',sewn=0,on=false;
+ const stage=new T.Group();scene.add(stage);let kind='',flips=[],moon=null,spools=[],things=[],chosen='',sewn=0,on=false;
  const V=new T.Vector3(),ray=new T.Raycaster(),flat=new T.Plane(new T.Vector3(0,0,1),0);
  const at=(px,py)=>{V.set(px/innerWidth*2-1,1-py/innerHeight*2,0);ray.setFromCamera(V,cam);const p=new T.Vector3();ray.ray.intersectPlane(flat,p);return p};
  const flip=(id,sheet,y,h,back)=>{sheet.position.y=y;stage.add(sheet);const f={id,sheet,y,h,turn:back?1:0,now:back?1:0};flips.push(f);return f};
@@ -94,29 +94,32 @@ export function createBoard(){
   const m=satin('moon',.62,THREAD[done||'gold'],.2,.024);m.position.set(...CORNER.moon,0);g.add(m);const o=new T.Group();o.position.set(...CORNER.moon,0);g.add(o);pencil(o,'moon',.62);
   if(!done)m.userData.lines.forEach((_,i)=>m.lay(i,false));
   moon={mesh:m,x:CORNER.moon[0],y:y+CORNER.moon[1],got:new Set(done?m.userData.lines.keys():[])};return g}
- function build(){flips=[];spools=[];moon=null;stage.clear();
+ function build(){flips=[];spools=[];things=[];moon=null;stage.clear();
   if(kind==='patch')patch(.10);if(kind==='sampler')sampler(.10);
   if(kind==='both'){patch(.66);sampler(-.62)}
-  if(kind==='moon'){supper(.42);NIGHT.forEach((c,i)=>{const s=spool(c),x=-.72+i*.48;s.position.set(x,-1.02,.12);stage.add(s);spools.push({c,s,x})})}
+  if(kind==='moon'){supper(.42);NIGHT.forEach((c,i)=>{const s=spool(c),x=-.86+i*.344;s.position.set(x,-1.02,.12);stage.add(s);spools.push({c,s,x})})}
   if(kind==='morning'){const g=supper(.42,'gold');stitch(g,CORNER.moon[0]-.185,CORNER.moon[1]+.01,-.64,.23,THREAD.blue,.017);
    for(const [x,y] of [[0,.60],[.60,0],[0,-.60],[-.60,0]])placeSetting(g,x,y);
    THINGS.forEach((id,i)=>{const o=buildItem(id),b=new T.Box3().setFromObject(o),z=b.getSize(new T.Vector3()),k=.235/Math.max(z.x,z.y,z.z),h=new T.Group();
-    h.position.set(-.84+i*.28,-.84,.03);h.rotation.x=.5;o.scale.multiplyScalar(k);o.position.set(-(b.min.x+b.max.x)/2*k,-(b.min.y+b.max.y)/2*k,0);h.add(o);stage.add(h)})}
+    h.position.set(-.84+i*.28,-.84,.03);h.rotation.x=.5;o.scale.multiplyScalar(k);o.position.set(-(b.min.x+b.max.x)/2*k,-(b.min.y+b.max.y)/2*k,0);h.add(o);stage.add(h);things.push({h,x:-.84+i*.28,up:0})})}
   handmade(stage)}
  handmade(scene);
  return {get kind(){return kind},get chosen(){return chosen},get open(){return on},get facing(){return Object.fromEntries(flips.map(f=>[f.id,f.turn%2?'back':'front']))},
   show(k){const keep=Object.fromEntries(flips.map(f=>[f.id,f.turn%2]));kind=k;chosen='';sewn=0;build();for(const f of flips)if(f.id in keep)f.turn=f.now=keep[f.id];on=true},hide(){on=false},
   // A short touch: a cloth turns, a spool is taken. Says what was touched.
-  tap(px,py){const p=at(px,py);for(const f of flips)if(Math.abs(p.y-f.y)<f.h/2+.05&&Math.abs(p.x)<1){f.turn++;return f.id}
-   for(const s of spools)if(Math.abs(p.x-s.x)<.22&&Math.abs(p.y+1.02)<.34){if(sewn&&s.c!==chosen){moon.got.clear();moon.mesh.userData.lines.forEach((_,i)=>moon.mesh.lay(i,false));sewn=0}
+  tap(px,py){const p=at(px,py);
+   for(const o of things)if(Math.abs(p.x-o.x)<.14&&Math.abs(p.y+.84)<.24){for(const q of things)q.up=q===o&&!o.up?1:0;return 'thing'}
+   for(const f of flips)if(Math.abs(p.y-f.y)<f.h/2+.05&&Math.abs(p.x)<1){f.turn++;return f.id}
+   for(const s of spools)if(Math.abs(p.x-s.x)<.172&&Math.abs(p.y+1.02)<.34){if(sewn&&s.c!==chosen){moon.got.clear();moon.mesh.userData.lines.forEach((_,i)=>moon.mesh.lay(i,false));sewn=0}
     chosen=s.c;moon.mesh.paint(THREAD[s.c]);return 'spool'}return ''},
   // The finger over the moon lays the thread it passes. Returns how much of the moon is sewn, or -1 beside it.
   rub(px,py){if(kind!=='moon'||!chosen)return -1;const p=at(px,py),L=moon.mesh.userData.lines;let hit=false;
    L.forEach((q,i)=>{if(moon.got.has(i))return;if(Math.abs(moon.y+q.y-p.y)<.045&&Math.abs(moon.x+q.x-p.x)<q.l/2+.10){moon.got.add(i);moon.mesh.lay(i);hit=true}});
    if(moon.got.size>L.length*.86)L.forEach((_,i)=>{if(!moon.got.has(i)){moon.got.add(i);moon.mesh.lay(i)}});sewn=moon.got.size/L.length;return hit?sewn:-1},
-  spot(id){const p=id==='moon'?[moon.x-.1,moon.y]:id.startsWith('spool:')?[spools.find(s=>s.c===id.slice(6)).x,-1.02]:[.2,flips.find(f=>f.id===id).y];V.set(p[0],p[1],0).project(cam);return [(V.x+1)/2*innerWidth,(1-V.y)/2*innerHeight]},
+  spot(id){const p=id==='moon'?[moon.x-.1,moon.y]:id==='thing'?[things[1].x,-.84]:id.startsWith('spool:')?[spools.find(s=>s.c===id.slice(6)).x,-1.02]:[.2,flips.find(f=>f.id===id).y];V.set(p[0],p[1],0).project(cam);return [(V.x+1)/2*innerWidth,(1-V.y)/2*innerHeight]},
   draw(w,dt){if(!on)return false;const H=HALF*innerHeight/innerWidth,wide=Math.max(1,1.95/H);cam.left=-HALF*wide;cam.right=HALF*wide;cam.top=H*wide;cam.bottom=-H*wide;cam.updateProjectionMatrix();
    for(const f of flips){f.now+=(f.turn-f.now)*Math.min(1,dt*7);if(Math.abs(f.turn-f.now)<.002)f.now=f.turn;f.sheet.rotation.y=f.now*Math.PI;f.sheet.position.z=Math.abs(Math.sin(f.now*Math.PI))*.96}
+   for(const o of things){o.h.position.y+=(-.84+o.up*.10-o.h.position.y)*Math.min(1,dt*9);const k=1+o.up*.35;o.h.scale.setScalar(o.h.scale.x+(k-o.h.scale.x)*Math.min(1,dt*9))}
    for(const s of spools){const k=s.c===chosen?1:0;s.s.scale.setScalar(s.s.scale.x+((k?1.18:1)-s.s.scale.x)*Math.min(1,dt*9));s.s.position.y=-1.02+(s.s.scale.x-1)*.45}
    const r=w.renderer,was=r.getRenderTarget(),clear=r.autoClear,exp=r.toneMappingExposure;r.autoClear=true;r.toneMappingExposure=1.05;r.shadowMap.needsUpdate=true;r.setRenderTarget(null);r.render(scene,cam);r.setRenderTarget(was);r.autoClear=clear;r.toneMappingExposure=exp;return true}};
 }

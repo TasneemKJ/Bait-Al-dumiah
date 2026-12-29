@@ -137,3 +137,14 @@ Not in it, told only: the plain door, the still dolls, the speech boxes, the emp
 Same limits, same measure. If it is not "goes on" then, this kind of chapter stops for good and the game stays small at a small price.
 **Devil's advocate:** "The chapter failed its own number and the maker wants another go." True; that is why the round is the only one, the readers come first, and the fault is one that all five met in the same place, not a matter of taste.
 Gemini on the film: `studio/play/evidence/2026-12-29-cloth-players/gemini.md` (names the same first fault).
+
+## The last round (owner, 29 December: "Yes" to the four changes in the test copy only and five new players)
+**In the owner's hands at the end:** the same table of four limits with the new numbers, a film, and the final call: goes on, or this kind of chapter stops for good.
+1. Four seats read from pictures by three strangers. Done when 3 of 3 name the lamp's side right for all four seats (12 of 12). If not, one redraw; if that fails too, nothing else is built.
+2. A wrong lamp gives one fact about its own seat. 3. More spools than marks. 4. One plain line at the cups and things, and a touch on one does not end the scene. Done when both languages play to the end with a real finger and the pictures are looked at.
+3. One trial player who does not count (faults only), then five new ones: same people, same form, same limits, same way of counting.
+Bedroom now: a chair with a back, facing us, the lamp on a small stool (as in the sitting room) on the sitter's left; the mended patch hangs a little further right so that the chair does not hide it.
+**1, the seats: held.** 12 of 12 (three readers, four seats). `studio/play/evidence/2026-12-29-cloth-last-round/seats.json`. All three said unasked that the kitchen's lamp and the sink behind it look like one thing; the lamp now stands at the front corner of the table.
+**3, before the players, limit written first:** three new readers see the two cloths of the first question, then the moon with six spools, and nothing else. At least 2 of 3 say gold and do not call it luck. If not, the clue is not on the cloth and one thing is changed.
+**Result: held.** 3 of 3 gold, 0 luck, 3 times "right"; two call it a clue, one still a leftover (among the dolls' own threads). `thread.json`.
+**Built, all four:** a wrong lamp stays answered until the next touch and says on which side its light falls (the sofa: the wool still lies there); six spools; at the cups one line, a touched thing rises and the scene goes on only with the "Back" button. Both languages play to the end with a real finger, all three wrong lamps tried.
