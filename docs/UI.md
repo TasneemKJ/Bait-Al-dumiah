@@ -183,6 +183,8 @@ question is read alone (2026-12-28); «nothing is urgent» is said only when no 
 
 - The last stitch ends the seam by itself, 0.7 s after the finger lifts: no press on the cloth is asked for (`src/seam-done.js`).
 <!-- check: src/seam-done.js :: export const LAST_STITCH=.7,BEAR_SHOWN=3.2; -->
+- A seam with two ends that nobody has begun starts at the end the finger starts from; the thread begins there.
+<!-- check: src/sim-stitch.js :: const twoEnds=a=> -->
 - Noor's bear is then looked at, mended, for 3.2 s and goes home in the hand; a touch takes it sooner. The paper gives the news once.
 - An embroidery stays on the table when it is done, to look at or to sew again, and waits for the player.
 

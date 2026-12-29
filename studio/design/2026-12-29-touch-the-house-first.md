@@ -50,3 +50,13 @@ comes back by itself, and one beginner lost here for more than 20 seconds ends t
 Same beginner, same ten questions, new save. Goes on if: two in a row have at least 9 of 10 right, are nowhere lost over three tries, and call it easy.
 Dies if: a beginner is lost at the first touch for over 20 seconds (the button is back for good), or four new beginners have played.
 Between: one repair for each beginner; what was repaired twice and still fails is told to the owner.
+
+## The new beginners
+| # | Build | Right of 10 | Lost | Says easy | Repaired after |
+|---|---|---|---|---|---|
+| 5 | 5d1ab8d | 9 right, 1 half (the big goal: "I do not know", then named the six whispers and the fourth chair) | the needle (two refusals), the flower tune | no, "hard" | the seam starts at either end |
+
+**Beginner 5** (`studio/play/2026-12-29-08-23.md`, second morning after 75 touches; the player stopped once at its own limit of steps and went on in the same play). First touch: Lina, at once; Noor's room, at once; then looked for the thread by touching the kitchen. The new line was read, not kept: the goal is still "I do not know" when asked.
+The needle: began the seam at its right end, along the line, twice, and was told "no stitch". The needle stood at the left end. A person who reads Arabic starts at the right. This is the second repair at the needle; a third is not made (W14).
+Repair: a seam with two ends that nobody has begun starts where the finger starts (`tests/a-seam-from-either-end-2026-12-29.test.mjs`; the same two drags with a real finger: `studio/play/evidence/2026-12-29-touch-the-house/needle-either-end.jpg`).
+Told, not repaired: the flower tune (5 of 5 slow or lost; its limit of repairs is reached); after the bear is mended the view stays in Sami's room while the paper asks where it sleeps; buttons counted 43 beside 7 given; the visitor's wave is not seen.

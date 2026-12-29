@@ -5,7 +5,11 @@ import {requiredLength,stitchEdge,stitchFront,acceptedTrail,stitchStrain,moveSti
   STITCH_VERTEX_RADIUS,sectionLength} from './stitch-path.js';
 import {STITCH_PATTERNS} from './content.js';
 export const stitchActive=s=>s.activities.active?.id==='stitch'?s.activities.active:null;
-export const stitchSections=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
+const authored=a=>STITCH_PATTERNS.find(p=>p.id===a.patternId).sections;
+const turned=new Map(STITCH_PATTERNS.map(p=>[p.id,p.sections.map(section=>[...section].reverse()).reverse()]));
+export const stitchSections=a=>a.fromEnd?turned.get(a.patternId):authored(a);
+// A seam with two ends (the bear's); a leaf or a heart comes back to where it began.
+const twoEnds=a=>{const p=authored(a),q=p[0][0],z=p.at(-1).at(-1);return q[0]!==z[0]||q[1]!==z[1]};
 export function createStitch(s,mode){
  const level=mode==='mend'?0:activityLevel(s,'stitch'),patternId=mode==='mend'?
    'bear-seam':['leaf','diamond','jasmine','heart'][level];
@@ -16,6 +20,7 @@ export function createStitch(s,mode){
  // (three blind runs, 2026-12-08, lost it on leaving).
  const h=s.activities.hoop;s.activities.hoop=null;
  if(h&&h.mode===mode&&h.patternId===patternId&&h.section<stitchSections(a).length){
+  if(h.fromEnd)a.fromEnd=true;
   a.section=h.section;a.distance=h.distance;a.needle=stitchFront(a,stitchSections(a));a.target={...a.needle}}
  return a;
 }
@@ -23,7 +28,8 @@ export function createStitch(s,mode){
 export function hoopStitch(s){
  const a=s.activities.active;
  if(a?.id==='stitch'&&a.phase==='sew'&&(a.section>0||a.distance>0))
-  s.activities.hoop={mode:a.mode,patternId:a.patternId,section:a.section,distance:a.distance};
+  s.activities.hoop={mode:a.mode,patternId:a.patternId,section:a.section,distance:a.distance,
+   ...(a.fromEnd&&{fromEnd:true})};
 }
 export function stitchStatus(s){
  const a=stitchActive(s);if(!a)return null;const sections=stitchSections(a),e=stitchEdge(a,sections);
@@ -134,7 +140,12 @@ export function strokeStitch(s,{dx,dy}={}){
  const blocked=stitchCommand(s);if(blocked)return blocked;const a=stitchActive(s);
  if(a.pressed)return fail('stitchHeld');if(!Number.isFinite(dx)||!Number.isFinite(dy))return fail('invalid');
  if(a.section>=stitchSections(a).length)return fail('stitchNotReady');
- return applyStroke(a,dx,dy);
+ const r=applyStroke(a,dx,dy);
+ // A seam nobody has begun starts at the end the finger starts from (beginner 5, 2026-12-29: reads Arabic, began at
+ // the right end twice, along the line, and was refused twice).
+ if(r.missed!=='stitchStrokeWay'||a.section||a.distance||!twoEnds(a))return r;
+ a.fromEnd=!a.fromEnd;const back=applyStroke(a,dx,dy);if(back.stitched)return back;
+ a.fromEnd=!a.fromEnd;return r;
 }
 function rethread(a){const p=stitchFront(a,stitchSections(a));a.loose=false;a.capture=null;a.needle={x:p.x,y:p.y};
  a.target={...a.needle};a.repairs++}
