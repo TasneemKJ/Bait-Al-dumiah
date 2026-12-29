@@ -3,7 +3,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/dolls.mjs';
+import fs from 'node:fs';
 import * as T from 'three';
+import {TEXTILE,clothDots} from '../src/render/textile.js';
 import {countingChip,page} from './helpers/counting-chip.mjs';
 import {createLens,samplesFor} from '../src/render/miniature-lens.js';
 import {detail,pixelGovernor,lensKeeper,lensTop} from '../src/render/visual-policy.js';
@@ -37,4 +39,11 @@ test('the house is drawn into the one picture with four samples, every frame; th
  assert.equal(drawn.length,7);assert.ok(drawn.every(x=>x===first),'it changed places');
  assert.equal(samplesFor(1024,1366,2),2,'a tablet is not made slower');assert.equal(samplesFor(390,844,3),4);
  assert.equal(first.samples,4);assert.ok(first.depthTexture,'the blur reads the depth');lens.dispose();
+});
+test('cloth fades by its size to the eye, not by the dots: more dots do not turn a carpet into a grid',()=>{
+ assert.match(TEXTILE,/float fw=length\(fwidth\(on\)\)\*uDots,/);
+ // what a thread measures in dots, times this, is the same at two dots a point and at three; never finer than a dot
+ assert.equal(clothDots(2),1);assert.equal(clothDots(3)*2/3,1);assert.equal(clothDots(1.5),1);assert.equal(clothDots(1),1);
+ const frame=fs.readFileSync(new URL('../src/render/world-frame.js',import.meta.url),'utf8');
+ assert.match(frame,/DOTS\.value=clothDots\(budget\.pixelRatio\)/);
 });

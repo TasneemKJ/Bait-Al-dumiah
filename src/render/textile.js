@@ -8,10 +8,12 @@
 // (uv).
 export const CLOTH={textile:0,velvet:1,linen:2,cloth:2,knit:3,pile:4};
 export const isCloth=kind=>kind in CLOTH;
+// Its size to the eye decides, not the dots (owner's phone, 29 December: at three dots a point the carpet was a grid).
+export const DOTS={value:1},clothDots=ratio=>Math.max(1,ratio/2);
 export const TEXTILE=`
  vec2 on=bl.x>.5?vP.zy:bl.y>.5?vP.xz:vP.xy,sl=vec2(0.);
  vec3 a1=bl.x>.5?vec3(0.,0.,1.):vec3(1.,0.,0.),a2=bl.y>.5?vec3(0.,0.,1.):vec3(0.,1.,0.);
- float fw=length(fwidth(on)),face=abs(dot(normalize(vNormal),normalize(vViewPosition)));
+ float fw=length(fwidth(on))*uDots,face=abs(dot(normalize(vNormal),normalize(vViewPosition)));
  h=.0030;rough=.05;
  if(cloth<1.5){ // ribbed velvet: soft whole ribs with a dark furrow between; dark face-on, pale at the turn, stroked
   float turn=1.-face,hand=smoothstep(-.20,.20,n.a+n.r*.5),near=1.-smoothstep(.30,.65,fw/.048);

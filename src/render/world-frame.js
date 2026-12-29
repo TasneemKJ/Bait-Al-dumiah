@@ -4,6 +4,7 @@ import {isNight,stitchStatus,musicStatus,storyStatus,answersNow} from '../simula
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
 import {detail,pixelGovernor,duskGlow,lensKeeper,lensTop} from './visual-policy.js';
+import {DOTS,clothDots} from './textile.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {panRules} from './look-close.js';
 import {setShadows} from './soft-shadow.js';
@@ -73,7 +74,7 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
  st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,near,st.pixels.spent());
  const densityChanged=st.pixelRatio!==budget.pixelRatio;
  if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
- renderer.setPixelRatio(budget.pixelRatio);resize()}
+ renderer.setPixelRatio(budget.pixelRatio);DOTS.value=clothDots(budget.pixelRatio);resize()}
  // The dolls breathe slowly: their shadows are drawn again every other frame, which is half the cost.
  st.shadeTurn=!st.shadeTurn;renderer.shadowMap.needsUpdate=st.shadeTurn||densityChanged;
  setShadows(renderer.shadowMap,scene,budget.shadows,st.look==='full');

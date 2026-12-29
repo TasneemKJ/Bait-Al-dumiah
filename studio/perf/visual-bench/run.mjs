@@ -4,7 +4,7 @@
 //   nice -n 10 node studio/perf/visual-bench/run.mjs time <out folder> <version>...       the full game and the version in turns
 //   ... strip <out folder> <version>...   ten pictures a tenth of a second apart, in motion (ONLY= one view)
 //   ... who <out folder>   every drawing order by thing, shape and pass · programs <out folder> <version>...   the shader programs
-// The version `old` is main: hold a change against it before it is committed. V2=house-late,... and K=17: views and rounds of `time`.
+// The version `old` is main: hold a change against it before it is committed, or name an older commit with WAS=. V2=house-late,... and K=17: views and rounds of `time`.
 // ONLY=kitchen-day keeps to one view; ONLY=house-rain-night is the wet courtyard. Pages: 1179 x 2556 dots in headless WebKit; a time compares versions, it is not a phone's.
 // `time` ends with a picture of the full game (pics/end-*.png): hold it against pics/base-*.png, a page that stuck or died voids the run.
 // The full game stays open in two pages. A version that loses the graphics takes them along (batching did): leave it out of `time`.
@@ -16,7 +16,7 @@ const VIEWS=[...(/rain/.test(process.env.ONLY)?[['house-rain-night',null,1,1]]:[
  ...[['parlor','jasmine sitting room'],['studio','embroidery room'],['bedroom','moon bedroom']].flatMap(([k,w])=>[[k+'-day',w,0,1],[k+'-night',w,1,1]])];
 if(process.env.ONLY)VIEWS.splice(0,VIEWS.length,...VIEWS.filter(v=>v[0]===process.env.ONLY));
 import {execFileSync} from 'node:child_process';
-const then={},wasThen=f=>then[f]??=execFileSync('git',['-C',G,'show','main:'+path.posix.join('src/render',f)],{encoding:'utf8',maxBuffer:1e8});CUT.old=[];CUT['old-phone']=[];DENSITY['old-phone']=DENSITY.phone;QUALITY['old-phone']=QUALITY.phone; // `old`: the render files as they are on main
+const then={},wasThen=f=>then[f]??=execFileSync('git',['-C',G,'show',(process.env.WAS??'main')+':'+path.posix.join('src/render',f)],{encoding:'utf8',maxBuffer:1e8});CUT.old=[];CUT['old-phone']=[];DENSITY['old-phone']=DENSITY.phone;QUALITY['old-phone']=QUALITY.phone; // `old`: the render files as they are on main
 const b=await webkit.launch();
 async function open(name){
  const c=await b.newContext({viewport:{width:393,height:852},deviceScaleFactor:DENSITY[name]??3,hasTouch:true,locale:'en-US'}),p=await c.newPage();p.errors=[];p.name=name;
@@ -31,7 +31,7 @@ async function open(name){
  await p.addInitScript(()=>{const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>window.__halt?(window.__wait=f,0):raf(f);
   window.__run=()=>{window.__halt=false;const f=window.__wait;window.__wait=null;if(f)raf(f)};
   let s=11;Math.random=()=>(s=s*16807%2147483647)/2147483647});
- await p.goto(`http://127.0.0.1:${PORT}/?debug=1&lang=en`);await p.waitForFunction(()=>window.__w&&document.querySelector('button'));await p.waitForTimeout(1500);
+ await p.goto(`http://127.0.0.1:${PORT}/?debug=1&lang=en`);await p.waitForFunction(()=>window.__w&&document.querySelector('button')&&!document.querySelector('#loading'));await p.waitForTimeout(1500);
  await tap(p,'^(Begin|Start|Enter|Open|Play)');await p.waitForTimeout(900);await tap(p,'Skip');await p.waitForTimeout(1200);
  if(bad||done.size!==todo.length)throw new Error(bad??name+': a cut was never asked for');p.night=0;p.view=null;return p;
 }

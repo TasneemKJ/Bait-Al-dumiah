@@ -284,5 +284,7 @@
   - Tried one at a time against a picture with twice the dots: four samples alone at two dots, nothing gained (7.7 against 7.7); two and a half dots, 5.7; three dots, 3.6; three dots and four samples, 2.1.
   - Done: every dot of the screen, four samples on a phone, the lens's second picture plain, what builds 25 and 26 kept forgotten once. A phone that cannot keep up still steps down by itself, to 1.5 at the least.
   - Gate: `tests/every-dot-on-the-phone-2026-12-29.test.mjs`, each of six parts taken back alone fails it. Picture: `studio/play/evidence/2026-12-29-every-dot-old-and-new.jpg`.
+  - A side effect found by both judges and mended: with more dots the carpet showed every knot as a grid; cloth now fades by its size to the eye.
+  - The judges disagree: a blind reader 7.5 for the new and 6 for build 26, Gemini 3 and 8 (and 5.5 for the very fine picture). The measure is with the reader. The owner's phone decides.
   - NOT ASSESSED: speed, warmth and battery on a real iPhone. Needs the owner: a yes to one upload, then a few minutes of play.
   - Retro: slow = the first fix stopped at "four times the dots" and called it sharp, though the owner's eye had not; tokens = reading the bench again; lesson = hold a picture against a finer one of itself, not against the old one (`fine` in `studio/perf/visual-bench`).

@@ -4,7 +4,7 @@ import * as T from 'three';
 import {reliefFor,roughFor} from './surface-relief.js';
 import {SHADE,SHADE_VERTEX,SHADE_READ,SHADE_LIGHT} from './surface-shade.js';
 import {WINDOW_UNIFORMS} from './window-light.js';
-import {CLOTH,TEXTILE,isCloth} from './textile.js';
+import {CLOTH,DOTS,TEXTILE,isCloth} from './textile.js';
 
 // Surfaces made by hand (owner, 2026-12-27). One tile of noise is worked out once, at load, and every surface only
 // reads it: worked out live for each pixel, the same noise lost the graphics. The dolls stay clean porcelain.
@@ -54,7 +54,7 @@ function bake(){
  return [dataTile('handmade-noise',data),dataTile('handmade-slopes',slopes)];
 }
 export const noiseTile=()=>(tiles??=bake())[0],noiseSlopes=()=>(tiles??=bake())[1];
-export const NOISE_READ=`uniform sampler2D nzMap;vec4 nzT2(vec2 p){return texture2D(nzMap,p)*2.-1.;}
+export const NOISE_READ=`uniform sampler2D nzMap;uniform float uDots;vec4 nzT2(vec2 p){return texture2D(nzMap,p)*2.-1.;}
 float nzH(float x){return fract(sin(x*127.1+3.7)*43758.5453);}`;
 
 // v: share of brightness · warm: hue, a little to the warm or the cool side with v · h: height, in house
@@ -142,7 +142,7 @@ function dress(m,kind){
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,SHADE,BOUNCED,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
-   uO:{value:offset},uCells:{value:cells},uCloth:{value:CLOTH[kind]??0},
+   uO:{value:offset},uCells:{value:cells},uCloth:{value:CLOTH[kind]??0},uDots:DOTS,
    uWet:m.map?.name==='courtyard-stone'?WET:DRY,uLamps:LAMPS});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
  attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;
