@@ -308,5 +308,6 @@
   - Gate: `tests/lighter-dots-2026-12-29.test.mjs`, 3 tests, failed on the old code. The memory ceiling of a phone came down from 320 to 260 MB.
   - Checked: two fresh readers of the code found nothing; Gemini, not told which was new, saw no real difference on the doll and preferred the new leaves (`studio/play/evidence/2026-12-29-lighter-dots-attack.md`).
   - Uploaded (owner: "Yes", 29 December): 1.4.5 build 29 from `c98df55`, "Tas team" only. Checked: 1,463 game tests, code check clean, 36 iPhone tests run (5 store-picture tests skipped, 0 failed), the title looked at in the iPhone simulator, the app holds the built game (two web-page files are left out), all 6,473 stray files put back.
-  - NOT ASSESSED: a real iPhone. [ ] Next: fewer drawing orders (the larger half), after the owner's picture of the speed line.
+  - Owner, once build 29 was ready: "It is excellent" (29 December). Tag `approved-2026-12-29-1734` on `c98df55`.
+  - NOT ASSESSED: the speed on a real iPhone in numbers (no picture of the speed line yet). Fewer drawing orders: not started, only if those numbers or the owner ask for it.
   - Retro: slow = timings on a busy Mac had to be read twice; tokens = the two readers (204,000); lesson = weigh the dots at 4.5 a point, where a small gain stands clear of the noise, and compare the same page with itself first.
