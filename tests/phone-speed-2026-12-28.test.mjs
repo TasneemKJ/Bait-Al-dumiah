@@ -15,7 +15,8 @@ const read=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
 function pen(){
  const p={target:null,drawn:[],autoClear:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.15,
   outputColorSpace:T.SRGBColorSpace,shadowMap:{},state:{buffers:{stencil:{setTest(){}},depth:{},color:{}}},
-  getDrawingBufferSize:v=>v.set(200,400),getSize:v=>v.set(200,400),domElement:{clientWidth:390,clientHeight:844},getPixelRatio:()=>2,getRenderTarget:()=>p.target,
+  getDrawingBufferSize:v=>v.set(200,400),getSize:v=>v.set(200,400),domElement:{clientWidth:390,clientHeight:844},getPixelRatio:()=>2,
+  getContext:()=>({getExtension:()=>null}),getRenderTarget:()=>p.target,
   setRenderTarget(t){p.target=t},getClearColor:c=>c.set(0),getClearAlpha:()=>1,setClearColor(){},clear(){},clearDepth(){},
   render(scene){p.drawn.push([scene,p.target])}};
  return p;

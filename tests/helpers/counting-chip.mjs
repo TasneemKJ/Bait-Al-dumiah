@@ -2,9 +2,9 @@
 // the drawing orders, the bytes that are kept. Exact and the same on every machine, whatever else it is doing.
 import {textureCanvas} from './render-node.mjs';
 const names=Object.fromEntries(['VERTEX_SHADER','FRAGMENT_SHADER'].map((n,i)=>[n,35633-i]));
-export function countingChip({width=786,height=1704}={}){
+export function countingChip({width=786,height=1704,light=[4,2]}={}){
  const seen={shaders:0,draws:0,bytes:new Map(),smooth:null},real={};let id=0,unit=0,renderbuffer=null;const bound={};
- const BPP={0x881A:8,0x8814:16,0x8058:4,0x8C43:4,0x88F0:4,0x81A6:4,0x81A5:2,0x1908:4,0x8229:1,0x822B:2,0x822D:2};
+ const BPP={0x881A:8,0x8814:16,0x8058:4,0x8C43:4,0x8C3A:4,0x88F0:4,0x81A6:4,0x81A5:2,0x1908:4,0x8229:1,0x822B:2,0x822D:2};
  const keep=(o,b)=>o&&seen.bytes.set(o,b),at=t=>bound[unit+'/'+(t>=0x8515&&t<=0x851A?0x8513:t)];
  const make=()=>({id:++id});
  Object.assign(real,{canvas:null,drawingBufferWidth:width,drawingBufferHeight:height,
@@ -12,6 +12,7 @@ export function countingChip({width=786,height=1704}={}){
   getExtension:n=>n==='KHR_parallel_shader_compile'?{}:/float|half/.test(n)?{}:null,getSupportedExtensions:()=>[],
   getParameter:p=>({0x1F02:'WebGL 2.0',0x8B8C:'WebGL GLSL ES 3.00',0x0BA2:new Int32Array([0,0,width,height]),
    0x0C10:new Int32Array([0,0,width,height]),0x8D57:4}[p]??16384),
+  getInternalformatParameter:(t,f)=>f===0x8C3A?light:[4,2],
   getShaderPrecisionFormat:()=>({precision:23,rangeMin:127,rangeMax:127}),getError:()=>0,isContextLost:()=>false,
   checkFramebufferStatus:()=>0x8CD5,getShaderInfoLog:()=>'',getProgramInfoLog:()=>'',getShaderParameter:()=>true,
   shaderSource(s,t){s.text=t},attachShader(p,s){(p.parts??=[]).push(s.text)},linkProgram(){seen.shaders++},
@@ -41,7 +42,7 @@ const TYPES={float:0x1406,vec2:0x8B50,vec3:0x8B51,vec4:0x8B52,mat4:0x8B5C,sample
 // The few WebGL names three.js reads by value and this chip has to tell apart.
 const WGL={TEXTURE_2D:0x0DE1,TEXTURE_CUBE_MAP:0x8513,TEXTURE_CUBE_MAP_POSITIVE_X:0x8515,TEXTURE0:0x84C0,ACTIVE_UNIFORMS:0x8B86,
  ACTIVE_ATTRIBUTES:0x8B89,LINK_STATUS:0x8B82,VERSION:0x1F02,SHADING_LANGUAGE_VERSION:0x8B8C,VIEWPORT:0x0BA2,SCISSOR_BOX:0x0C10,
- RGBA16F:0x881A,RGBA8:0x8058,SRGB8_ALPHA8:0x8C43,RGBA32F:0x8814,DEPTH_COMPONENT24:0x81A6,DEPTH_COMPONENT16:0x81A5,DEPTH24_STENCIL8:0x88F0,
+ RGBA16F:0x881A,R11F_G11F_B10F:0x8C3A,UNSIGNED_INT_10F_11F_11F_REV:0x8C3B,RGBA8:0x8058,SRGB8_ALPHA8:0x8C43,RGBA32F:0x8814,DEPTH_COMPONENT24:0x81A6,DEPTH_COMPONENT16:0x81A5,DEPTH24_STENCIL8:0x88F0,
  R8:0x8229,RG8:0x822B,R16F:0x822D,RGBA:0x1908,FRAMEBUFFER:0x8D40,RENDERBUFFER:0x8D41,ARRAY_BUFFER:0x8892,ELEMENT_ARRAY_BUFFER:0x8893,
  FRAMEBUFFER_COMPLETE:0x8CD5,MAX_SAMPLES:0x8D57,FLOAT:0x1406,UNSIGNED_BYTE:0x1401,UNSIGNED_SHORT:0x1403,UNSIGNED_INT:0x1405,HALF_FLOAT:0x140B};
 // The page the game stands in: `t` puts it away after the test. A 3x phone unless told otherwise.

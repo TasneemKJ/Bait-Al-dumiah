@@ -44,6 +44,9 @@ const POINT='getPointLightInfo( pointLight, geometryPosition, directLight );';
 const LAMP=`${POINT}
 		if(directLight.visible)directLight.color*=nzShade(nzWorld(pointLight.position),nzWorld(geometryPosition),
 		 ${f(LAMP_SIZE)},directLight.color);`;
+// A lamp of the next room reaches a dot with a strength of nought, and three.js works its whole light out all the
+// same: three lamps of four, on every dot of the screen. Skipped, and the picture is the same.
+const SUM='RE_Direct( directLight,',REACHED='if(directLight.visible)'+SUM;
 const GLASS='wlSum+=wlTint[w]*wlForm(wlP,wlN,w);';
 const PANE=`{vec3 wlSky=wlTint[w]*wlForm(wlP,wlN,w);
    wlSum+=wlSky*nzShade((wlCorner[w*4]+wlCorner[w*4+2])*.5,wlP,${f(WINDOW_SIZE)},wlSky);}`;
@@ -53,9 +56,10 @@ const SOFTLY=`\nreflectedLight.indirectDiffuse*=mix(${vec(SOFT)},vec3(1.),nzHeld
 let written=false;
 export function penumbraChunks(){
  if(written)return;written=true;const C=T.ShaderChunk;
- if(!C.lights_fragment_begin.includes(POINT)||!C.lights_fragment_end.includes(GLASS))
+ if(![POINT,SUM].every(x=>C.lights_fragment_begin.includes(x))||
+  !C.lights_fragment_end.includes(GLASS))
   throw new Error('the light loop or the window light changed');
- C.lights_pars_begin+=PARS;C.lights_fragment_begin=C.lights_fragment_begin.replace(POINT,LAMP);
+ C.lights_pars_begin+=PARS;C.lights_fragment_begin=C.lights_fragment_begin.replace(SUM,REACHED).replace(POINT,LAMP);
  C.lights_fragment_end=C.lights_fragment_end.replace(GLASS,PANE)+SOFTLY;
  for(const m of ['standard','physical','phong','lambert','toon'])T.ShaderLib[m].uniforms.nzBall={value:packed};
 }

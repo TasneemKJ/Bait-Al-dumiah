@@ -48,12 +48,20 @@ class Glow extends UnrealBloomPass{
 // thinner there than a dot. A larger screen keeps two (four cost it 2 ms a frame). The other picture only carries
 // whole screens from one step of the lens to the next: smoothing it, as three.js does, showed nothing.
 export const samplesFor=(wide,tall,ratio)=>Math.min(wide,tall)<700||ratio<2?4:2;
+// Half the memory and half the traffic of the format it replaces, with no transparency, which showed only as bright
+// specks on the edges of leaves. Not every chip can draw into it with smooth edges, so it is asked.
+function lightPicture(gl,samples){
+ const most=gl.getExtension('EXT_color_buffer_float')&&
+  gl.getInternalformatParameter(gl.RENDERBUFFER,gl.R11F_G11F_B10F,gl.SAMPLES);
+ return most?.[0]>=samples?{type:T.UnsignedInt101111Type,format:T.RGBFormat}:{type:T.HalfFloatType};
+}
 export function createLens(renderer,scene,camera,paint={film:{value:0}}){
  let composer=null,blur=null,glow=null,drawn=null;const size=new T.Vector2(),was=new T.Vector2();
  const build=()=>{
   renderer.getDrawingBufferSize(size);const {clientWidth:wide,clientHeight:tall}=renderer.domElement;
-  const target=new T.WebGLRenderTarget(size.x,size.y,{type:T.HalfFloatType,
-   samples:samplesFor(wide,tall,renderer.getPixelRatio()),
+  const samples=samplesFor(wide,tall,renderer.getPixelRatio()),phone=Math.min(wide,tall)<700;
+  const target=new T.WebGLRenderTarget(size.x,size.y,{samples,
+   ...phone?lightPicture(renderer.getContext(),samples):{type:T.HalfFloatType},
    depthTexture:new T.DepthTexture(size.x,size.y)});
   composer=new EffectComposer(renderer,target);composer.setPixelRatio(1);
   Object.assign(composer.renderTarget1,{samples:0,depthBuffer:false,depthTexture:null});
@@ -74,6 +82,8 @@ export function createLens(renderer,scene,camera,paint={film:{value:0}}){
    // The steps change the two pictures over: the house always goes into the smoothed one.
    composer.readBuffer=composer.renderTarget2;composer.writeBuffer=composer.renderTarget1;
    drawn=composer.readBuffer.depthTexture;
+   // The depth of every dot and sample is copied out only for a step that reads it.
+   composer.readBuffer.resolveDepthBuffer=blur.enabled||glow.enabled;
    paint.film.value=renderer.toneMappingExposure;composer.render();paint.film.value=0;
   },
   dispose:drop,
