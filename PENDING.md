@@ -316,5 +316,7 @@
   - Found: hardly anyone sees it (3,895 shown, 29 downloads, 0 paid in 28 days; all ten games 0 paid); no place in search for what a stranger types; the page still shows the November game; the sound is about -45 LUFS.
   - Drafted: six store pictures in two languages for iPhone and iPad, the second with the three dolls (`studio/sell/store-drafts-2026-12-29-dolls.jpg`, `scripts/store_shots.mjs`), and new search words.
   - Judges: Gemini, twice blind, the new pictures "by a lot"; ChatGPT against the plan (`studio/play/evidence/2026-12-29-find-buy-play-judges.md`).
+  - The price (/founder-pricing with /founder-cfo, 29 December): `studio/sell/founder/pricing.md`. The Fifth Room $0.99 in place of $4.99, no subscription; the offer comes on the sixth night at the earliest, so hardly anyone meets it.
+  - [ ] Needs the owner: the price, and an offer after the third story.
   - [ ] Needs the owner: a louder sound (`docs/SOUND.md` is locked); then 1.4.5 as a free update on the App Store; free with one purchase in place of $2.99.
   - Retro: slow = the picture tool pressed Play while the game was loading and shot the title 20 times; tokens = the skill lists; lesson = `tools/skip-to.mjs` waits for the loading screen, and one picture is tried before the set.

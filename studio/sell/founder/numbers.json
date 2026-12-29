@@ -1,0 +1,34 @@
+{
+ "business": "Bait Al-dumiah, one unlock (The Fifth Room) inside a free iPhone and iPad game",
+ "unit": "unlock",
+ "price": 0.99,
+ "variable": [
+  {
+   "label": "Apple's share, 15% (Small Business Program; enrolment not checked)",
+   "cost": 0.1485
+  }
+ ],
+ "fixed_monthly": [
+  {
+   "label": "Apple Developer Program, $99 a year over ten games",
+   "cost": 0.825
+  }
+ ],
+ "startup": [],
+ "days_per_month": 30,
+ "plan_per_day": 0.0829,
+ "ramp_per_day": [
+  0.0207,
+  0.0207,
+  0.0311,
+  0.0414,
+  0.0518,
+  0.0621,
+  0.0725,
+  0.0829,
+  0.0829,
+  0.0829,
+  0.0829,
+  0.0829
+ ]
+}

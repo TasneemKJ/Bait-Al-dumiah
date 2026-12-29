@@ -37,6 +37,8 @@ ChatGPT, told the facts, chose free with one purchase, for a maker nobody knows;
 Against it: at today's numbers neither earns anything worth counting, so this is a judgement, not a measure. It differs from the table approved on 22 December ($2.99, all of today's content): the owner decides.
 Not taken from ChatGPT: "first story free, the rest paid". That would lock what players already have (L7).
 
+Added the same evening: today's unlock costs $4.99, and is offered on the sixth night at the earliest. Proposal and numbers: `studio/sell/founder/pricing.md`.
+
 ## The attack, and what it changed
 - "Four weeks at this traffic gives the same doubt again": true, about 30 downloads. The next decision now waits for a count, 300 downloads, not for a date. At 1 to 2% that is 3 to 6 buyers, the first number that means something.
   At today's pace that is ten months; with twice the views and twice the downloads from each view, about two and a half.
