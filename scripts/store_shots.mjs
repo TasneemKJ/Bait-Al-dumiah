@@ -14,11 +14,14 @@ const SIZE={iphone:{viewport:{width:440,height:956},deviceScaleFactor:3},ipad:{v
 // wideDrop: how far the picture sits lower on an iPad, so that the words do not cover the visitor in the window.
 export const SHOTS=[
  {name:'01-missing',moment:'night-trail',night:true,close:1,at:[.5,.5],wideDrop:.13,ar:'كل ليلة يضيع من البيت شيء صغير',en:'Each night, one small thing goes missing'},
- {name:'02-cups',moment:'guest-cups',close:1.12,at:[.5,.42],ar:'خمسة أكواب، أيّها للضيف؟',en:'Five cups. Which is the guest’s?'},
- {name:'03-tea',moment:'tea-pour',hold:{x:.32,y:.499,ms:2100},close:1.15,at:[.42,.45],ar:'صبّ الشاي بيدك',en:'Pour the tea by hand'},
- {name:'04-bear',moment:'bear-asleep',close:1.15,at:[.5,.36],ar:'أصلح الدبّ، ثم ضعه في سريره',en:'Mend the bear, then put it to bed'},
- {name:'05-tune',moment:'tune-blooms',close:1.35,at:[.5,.42],ar:'اقرأ اللحن من خيط الأزهار',en:'Read the tune from a string of flowers'},
+ // Two strangers who liked the set (29 December) both missed the dolls: the house by day, from the title, with all three.
+ {name:'02-dolls',title:true,close:1.6,at:[.55,.5],ar:'اعتنِ بثلاث دمى في النهار',en:'Care for three dolls by day'},
+ {name:'03-cups',moment:'guest-cups',close:1.12,at:[.5,.42],ar:'خمسة أكواب، أيّها للضيف؟',en:'Five cups. Which is the guest’s?'},
+ {name:'04-tea',moment:'tea-pour',hold:{x:.32,y:.499,ms:2100},close:1.15,at:[.42,.45],ar:'صبّ الشاي بيدك',en:'Pour the tea by hand'},
+ {name:'05-bear',moment:'bear-asleep',close:1.15,at:[.5,.36],ar:'أصلح الدبّ، ثم ضعه في سريره',en:'Mend the bear, then put it to bed'},
+ {name:'06-tune',moment:'tune-blooms',close:1.35,at:[.5,.42],ar:'اقرأ اللحن من خيط الأزهار',en:'Read the tune from a string of flowers'},
 ];
+const TITLE={is:'the title',query:'',until:"document.querySelector('.home-play')",max:30,settle:4000};
 const BARE='body *:not(canvas):not(:has(canvas)){visibility:hidden!important;transition:none!important;animation:none!important}';
 const page=(shot,lang,{w,h},png)=>{const ar=lang==='ar',wide=w>1500,font=ar?"'DecoType Naskh','Geeza Pro',serif":"Georgia,'Times New Roman',serif";
  const [ink,air]=shot.night?['#fbe9d2','24,17,38']:['#4a2b3f','252,240,226'],size=Math.round((ar?138:104)*(wide?1.2:1)),[x,y]=shot.at,z=shot.close;
@@ -32,7 +35,7 @@ try{for(const device of only?[only]:Object.keys(SIZE)){const size=SIZE[device],w
  const sharp={newContext:o=>b.newContext({...o,...size})};
  for(const lang of ['ar','en'])for(const shot of SHOTS){
   // Twice in twenty the first touch came too early and the title screen was photographed (28 December): look, try again.
-  let r;for(let go=0;go<3;go++){r=await skipTo(sharp,repo,moments[shot.moment],{device,lang});
+  let r;for(let go=0;go<3;go++){r=await skipTo(sharp,repo,shot.title?TITLE:moments[shot.moment],{device,lang});if(shot.title)break;
    const title=await r.page.evaluate(()=>[...document.querySelectorAll('button')].some(b=>
     /^(العب|واصل|Play|Continue)$/.test(b.innerText.trim())&&b.checkVisibility({opacityProperty:true,visibilityProperty:true})));
    if(!title)break;console.log('title screen, again:',device,lang,shot.name);if(go===2)r.reached=false;else await r.close()}

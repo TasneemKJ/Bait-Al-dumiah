@@ -312,3 +312,9 @@
   - Build 29 given to "Friends" too (owner: "Yes", 29 December); Apple's TestFlight review passed it at once. "Public Testers" stays on 14. "What to test" is empty, as before.
   - NOT ASSESSED: the speed on a real iPhone in numbers (no picture of the speed line yet). Fewer drawing orders: not started, only if those numbers or the owner ask for it.
   - Retro: slow = timings on a busy Mac had to be read twice; tokens = the two readers (204,000); lesson = weigh the dots at 4.5 a point, where a small gain stands clear of the noise, and compare the same page with itself first.
+- [ ] **"I want people to find it, buy it and play it /better"** (owner, 29 December). Study and drafts, nothing in the game or on the App Store changed: `studio/sell/find-buy-play-2026-12-29.md`.
+  - Found: hardly anyone sees it (3,895 shown, 29 downloads, 0 paid in 28 days; all ten games 0 paid); no place in search for what a stranger types; the page still shows the November game; the sound is about -45 LUFS.
+  - Drafted: six store pictures in two languages for iPhone and iPad, the second with the three dolls (`studio/sell/store-drafts-2026-12-29-dolls.jpg`, `scripts/store_shots.mjs`), and new search words.
+  - Judges: Gemini, twice blind, the new pictures "by a lot"; ChatGPT against the plan (`studio/play/evidence/2026-12-29-find-buy-play-judges.md`).
+  - [ ] Needs the owner: a louder sound (`docs/SOUND.md` is locked); then 1.4.5 as a free update on the App Store; free with one purchase in place of $2.99.
+  - Retro: slow = the picture tool pressed Play while the game was loading and shot the title 20 times; tokens = the skill lists; lesson = `tools/skip-to.mjs` waits for the loading screen, and one picture is tried before the set.
