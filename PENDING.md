@@ -286,5 +286,7 @@
   - Gate: `tests/every-dot-on-the-phone-2026-12-29.test.mjs`, each of six parts taken back alone fails it. Picture: `studio/play/evidence/2026-12-29-every-dot-old-and-new.jpg`.
   - A side effect found by both judges and mended: with more dots the carpet showed every knot as a grid; cloth now fades by its size to the eye.
   - The judges disagree: a blind reader 7.5 for the new and 6 for build 26, Gemini 3 and 8 (and 5.5 for the very fine picture). The measure is with the reader. The owner's phone decides.
-  - NOT ASSESSED: speed, warmth and battery on a real iPhone. Needs the owner: a yes to one upload, then a few minutes of play.
+  - Uploaded (owner: "Yes"): 1.4.5 build 27 from `8cc109b`, group "Tas team" only ("Friends" stays on build 25). Checked: 1,453 game tests, code check clean, 31 iPhone tests (5 store-picture tests skipped), the app holds the built game (two web-page files are left out), all 6,473 stray files put back.
+  - Two readers of all changes since build 26: nothing that stops it. Open, small: in Low Power Mode an older phone may rest at 2 dots at about 24 frames a second where 1.75 would give 28 (a model, not measured).
+  - NOT ASSESSED: speed, warmth and battery on a real iPhone. Needs the owner: ten minutes of play on build 27.
   - Retro: slow = the first fix stopped at "four times the dots" and called it sharp, though the owner's eye had not; tokens = reading the bench again; lesson = hold a picture against a finer one of itself, not against the old one (`fine` in `studio/perf/visual-bench`).
