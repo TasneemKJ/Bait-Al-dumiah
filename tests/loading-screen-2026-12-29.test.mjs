@@ -54,3 +54,10 @@ test('on the iPhone the same dark house stands there from the first touch, where
   const wide=readFileSync(new URL('../'+set+filename,import.meta.url)).readUInt32BE(16)/parseInt(scale,10);
   assert.ok(css.includes(idiom==='ipad'?`width:${wide}px`:`min(${wide}px,`),`${idiom} ${wide} points`)}
 });
+test('on a short, wide screen the house is smaller and higher, so that the words stay on it',()=>{
+ const short=css.match(/@media\(max-height:599px\)\{([\s\S]*?\})\}/)?.[1];assert.ok(short);
+ const [,top,wide]=short.match(/loading-house\{top:(\d+)%;width:min\(336px,94vw,(\d+)vh\)/).map(Number);
+ const [,at,half,gap]=short.match(/loading-words\{top:calc\((\d+)% \+ ([\d.]+)vh \+ (\d+)px\)/).map(Number);
+ assert.equal(at,top);assert.ok(half>=wide*892/1120/2,'the words begin under the house');
+ for(const h of [360,390,430])assert.ok(h*(at+half)/100+gap+125<=h,`${h} high`);
+});

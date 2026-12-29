@@ -9,6 +9,9 @@
  #loading .loading-words{top:calc(50% + 245px)}
  #loading .loading-words span[lang],#loading .loading-words bdi{font-size:20px}}
 .loading-house img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* A phone's browser held sideways: the app itself is never so low. */
+@media(max-height:599px){#loading .loading-house{top:34%;width:min(336px,94vw,62vh)}
+ #loading .loading-words{top:calc(34% + 25vh + 10px);gap:2px}}
 .loading-house:before{content:"";position:absolute;inset:auto 1% -5%;height:20%;background:radial-gradient(closest-side,#4a333a80,#4a333a00)}
 .loading-lamp{opacity:0;will-change:opacity;transition:opacity .5s ease-out}
 .loading-lamp:nth-of-type(1){clip-path:polygon(0 55.2%,47.2% 57.7%,47.2% 100%,0 100%)}

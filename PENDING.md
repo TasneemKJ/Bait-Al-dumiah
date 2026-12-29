@@ -275,3 +275,4 @@
   - The label: the general button colour for a finger (`#eee0d4`, the colour in their picture) stayed after a touch and lay over the night paper, words `#f1ddbb`. The thing in the hand keeps its own night paper under the finger (`src/quiet.css`). Picture: `studio/play/evidence/2026-12-29-held-label-old-and-new.jpg`.
   - /better: a professional reads the picture's own dots first (raw material: their screenshot); method, the bends of brightness repeat every 3.0; judge, their phone. Devil's advocate: a sharper picture on a phone that is already slow is slower; true, told, and the soft background is given up for it.
   - Gate: `tests/sharp-on-the-phone-2026-12-29.test.mjs`; two older tests hold the new waits.
+  - Two readers of all changes since build 25: nothing that stops it; two small faults of ours mended before the upload (a phone's browser held sideways cut the loading words; Low Power Mode could cost the soft background).

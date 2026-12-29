@@ -62,7 +62,8 @@ export function detail(width,height,preference='auto',dpr=1){
 // once frames were slow enough to cost two fifths of the sharpness, or stay slow at the floor (`spent`). The lens
 // itself stays: to take it away builds every shader again in one frame, and the game stood still for it.
 export const lensKeeper=()=>{let slow=false;
- return (preference,ratio,top,spent=false)=>{slow||=spent||ratio<top*.6;return !slow&&preference!=='low'}};
+ return (preference,ratio,top,spent=false)=>{
+  slow||=spent&&preference!=='low'||ratio<top*.6;return !slow&&preference!=='low'}};
 // Adaptive sharpness: a smoothed frame time over 20 ms for 1.5 s drops a quarter step; under 17.5 ms (60 fps
 // or better) for 6 s climbs one back, never above the ceiling. A level that has already proved too slow waits
 // twice as long each time (up to about three minutes) before it is tried again, so a device never see-saws.
@@ -84,11 +85,12 @@ const PROVEN=10,OFTEN=5,REMEMBERED=3;
 export function pixelGovernor({start=null,keep=()=>{},floor=PIXEL_FLOOR}={}){
  const from=Number.isFinite(start)&&start>=floor&&start<=PIXEL_CEILING?start:null;
  let kept=from,good=0,scale=null,ema=null,slow=0,fast=0,seen=0,held=false,heldFor=0,rest=0,quick=0,paced=0;
- let least=floor,spent=false;
+ let least=floor,spent=false,asked=false;
  const failed=new Map(),key=v=>Math.round(v*100);if(from!==null)failed.set(key(from+PIXEL_STEP),REMEMBERED);
  const tell=()=>{if(kept!==scale)keep(kept=scale)};
  const wait=v=>FAST_HOLD*2**Math.min(OFTEN,failed.get(key(v))??0);
- const stepDown=()=>{failed.set(key(scale),(failed.get(key(scale))??0)+1);
+ const stepDown=()=>{if(scale<=least){spent=true;return}
+  failed.set(key(scale),(failed.get(key(scale))??0)+1);
   scale=Math.max(least,scale-PIXEL_STEP);slow=good=0;ema=null;if(!held)tell()};
  const askRest=()=>{rest=REST_FRAMES;quick=paced=0};
  const answer=dt=>{if(dt<QUICK_FRAME)quick++;else if(dt<HELD_SLOW)paced++;rest--;if(quick<2&&rest>0)return;
@@ -106,7 +108,8 @@ export function pixelGovernor({start=null,keep=()=>{},floor=PIXEL_FLOOR}={}){
    else if(ema<(held?HELD_FAST:FAST_FRAME)){fast+=dt;slow=0}else{slow=0;fast=0}
    if(held&&heldFor>=HELD_FOR&&scale>least)askRest();
    else if(slow>=SLOW_HOLD&&scale>least){if(ask)askRest();else stepDown()}
-   else if(slow>=SLOW_HOLD&&!held)spent=true;
+   // At the floor it is asked once: a phone that begins there may only be held at 30.
+   else if(slow>=SLOW_HOLD&&!held){if(ask&&!asked){asked=true;askRest()}else spent=true}
    else if(scale<top&&fast>=wait(Math.min(top,scale+PIXEL_STEP))){
     scale=Math.min(top,scale+PIXEL_STEP);fast=good=0;ema=null}}}
   return Math.round(scale*100)/100;

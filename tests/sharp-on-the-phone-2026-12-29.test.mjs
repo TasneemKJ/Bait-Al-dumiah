@@ -46,3 +46,15 @@ test('at night the paper of the thing in the hand stays dark under the finger, s
  const own=css.match(/\.night \.held-item:hover:not\(:disabled\)\{background:(#[0-9a-f]+)\}/);assert.ok(own,'its own colour under the finger');
  const night=css.match(/\.night \.held-item,\.night \.scene-response\{background:(#[0-9a-f]+)/)[1];assert.equal(own[1],night);
 });
+// Found by a reader before the upload: a phone that begins at its floor in Low Power Mode is asked too, once.
+test('a healthy phone that begins at its floor in Low Power Mode keeps the soft background; a slow one is asked only once',()=>{
+ const g=pixelGovernor({floor:PHONE_FLOOR,start:1.5}),keep=lensKeeper();let fine=true,r=0;
+ for(let t=0;t<120;t+=1/30)fine=keep('auto',r=g.ratio(2,1/30),2,g.spent());
+ assert.equal(fine,true);run(g,2,1/60,90);assert.equal(g.ratio(2,1/60),2);assert.equal(g.spent(),false);
+ const written=[],s=pixelGovernor({floor:PHONE_FLOOR,start:1.5,keep:v=>written.push(v)});let asked=0,was=false;
+ for(let t=0;t<120;t+=.045){s.ratio(2,.045);if(s.resting()&&!was)asked++;was=s.resting()}
+ assert.equal(s.spent(),true);assert.equal(asked,1);assert.deepEqual(written,[]);
+});
+test('slow on the player\'s own Low says nothing about the look they go back to',()=>{
+ const keep=lensKeeper();assert.equal(keep('low',1,1.25,true),false);assert.equal(keep('auto',2,2,false),true);
+});
