@@ -26,6 +26,9 @@ export function createUIEvents(host,ctx){
  if(action==='remove')ctx.renderPanel()};
  for(const action of COLLECT)routes[action]=el=>{dispatch(action,el.dataset.id);if(ctx.panelOpen())ctx.renderPanel()};
  const click=event=>{
+  // The first papers ask for a touch on the house. Pressed themselves, they have the doll they name wave.
+  const asks=event.target.closest('.objective')?.dataset?.lesson;
+  if(asks&&!event.target.closest('[data-action]'))return dispatch('greet-doll',asks);
   // A step is done by a touch anywhere on its paper; a question waits for its own button.
   const target=event.target.closest('[data-action]')??(event.target.closest('.time-tools')?
    host.querySelector('#light-button'):event.target.closest('.objective')&&ctx.paperActs()?

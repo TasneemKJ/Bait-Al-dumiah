@@ -51,9 +51,10 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  if(heading&&heading.textContent!==headingText)heading.textContent=headingText;
  for(const [key,value] of Object.entries(values)){const el=host.querySelector(`[data-value="${key}"]`);
  if(el&&el.textContent!==value)el.textContent=value}
- const step=nextStep(s,t,n,host.dataset.focusRoom),{copy,ico,arrived}=step;
+ const step=nextStep(s,t,n,host.dataset.focusRoom),{copy,ico,arrived,lesson}=step;
  const label=paperWords(step,host.querySelector('.objective').dataset.expanded!=='false');
  host.querySelector('.objective').dataset.arrived=String(Boolean(arrived));
+ host.querySelector('.objective').dataset.lesson=lesson??'';
  host.querySelector('.objective').dataset.question=String(Boolean(paperWords(step,false)));
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');

@@ -2,6 +2,7 @@
 import * as sim from './simulation.js';
 import {objectInfo} from './object-ui.js';
 import {appStore} from './app-store.js';
+import {enterLesson} from './first-touch.js';
 
 export const cameraCommands={
 'tools-state':(app,value,origin)=>{if(value){app.storyUI?.clear();
@@ -24,7 +25,7 @@ app.objectControls?.update();return;},
 'focus-doll':(app,value,origin)=>{if(sim.dollRoom(app.state,value)){app.ui.close();
 if(app.world?.focusDoll(value)){app.host.dataset.focusDoll=value;
 app.host.dataset.focusRoom='';app.roomViews.update()}}return;},
-'focus-room':(app,value,origin)=>{if(app.world?.focusRoom(value)){if(objectInfo(app.state,
+'focus-room':(app,value,origin)=>{if(app.world?.focusRoom(value)){enterLesson(app.state,value);if(objectInfo(app.state,
   app.storyUI?.selected)?.room!==value){app.storyUI?.clear();
 app.world?.clearObjectSelection()}app.host.dataset.focusRoom=value;app.host.dataset.focusDoll='';
 app.audio?.setRoom?.(value);app.ui.tick();app.roomViews.update();app.objectControls?.update()}return;},

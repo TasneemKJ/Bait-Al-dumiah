@@ -117,3 +117,10 @@
 /* A paper that comes up under the finger keeps its button's own ground: the general pale one took its words away. */
 #app #ui .object-ribbon .scene-primary:hover{background:#6b493c}
 .night #app #ui .object-ribbon .scene-primary:hover{background:#d5b584}
+/* The first papers ask for a touch on the house: their button and book tab stay for a keyboard
+   and VoiceOver, out of sight: alone on the paper, the tab would be the thing to press (2026-12-29). */
+#app #ui .objective:is([data-lesson=lina],[data-lesson=noor]) :is(#objective-action,.clue-toggle):not(:focus-visible){position:absolute;width:1px;height:1px;
+ min-width:0;min-height:0;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%)}
+#app #ui .objective:is([data-lesson=lina],[data-lesson=noor]) #objective-action::after{content:none}
+#app #ui .objective:is([data-lesson=lina],[data-lesson=noor]) .clue-edge:not(:focus-within){min-height:0;height:6px}
+.whispers-goal{margin:14px 0;padding:12px 0;border-block:1px dashed var(--line);line-height:1.7}

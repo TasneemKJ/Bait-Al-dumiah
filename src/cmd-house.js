@@ -3,6 +3,7 @@ import * as sim from './simulation.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,fifthRoomLocked} from './access.js';
 import {wishKey} from './panels-ui.js';
+import {firstTea} from './first-touch.js';
 import {ACTIVITIES,HOUSE_THINGS} from './content.js';
 
 const TEA_FOR=ACTIVITIES.find(a=>a.id==='tea').resident;
@@ -125,6 +126,9 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    const {focusRoom,focusDoll}=app.host.dataset,near=Boolean(focusRoom||focusDoll),room=sim.dollRoom(app.state,id);
    if(!near&&room)app.dispatch('focus-room',room);
    if(sim.storyStatus(app.state).held)return app.dispatch(near?'give-held':'greet-doll',near?{doll:id}:id);
+   // Her tea, on the first day: a touch on the house goes in to her, a touch on her begins it.
+   if(id==='lina'&&firstTea(app.state))
+    return near?app.dispatch('care',{id,action:'tea'}):app.dispatch('greet-doll',id);
    const again=app.touchedDoll===id,wish=sim.wishFor(app.state,id);app.touchedDoll=id;
    if(!again||sim.wishGranted(app.state,id))return app.dispatch('greet-doll',id,'doll');
    return app.dispatch('care',{id,action:wish});

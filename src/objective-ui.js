@@ -4,6 +4,7 @@ import {missing,isNight,coziness,wishFor,unclaimed,secretCozyNeeded,doorOpen,nex
   storyStatus,windingOpen,visitorWaiting,SECRET_COUNT} from './simulation.js';
 import {storyObjective} from './story-ui.js';
 import {wishKey,actionIcon} from './panels-ui.js';
+import {withLesson} from './first-touch.js';
 import {whereKey} from './mischief-ui.js';
 import {appStore} from './app-store.js';
 import {fifthRoomOpen,doorCost} from './access.js';
@@ -27,13 +28,14 @@ export const opensFirst=({folded,goes})=>Boolean(folded)&&!goes;
 export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  const wish=DOLLS.find(d=>!wishGranted(s,d.id));
  // A new house starts with the wish the intro just named (Lina's tea): one tap pays, then the story leads.
- if(!s.cares&&wish?.id==='lina')return wishStep(s,t,wish);
+ // The first two papers ask for a touch on the house, and show their button only when it is not found (2026-12-29).
+ if(!s.cares&&wish?.id==='lina')return withLesson(s,t,wishStep(s,t,wish),focusRoom);
  // A thing missing at night comes first: the card once sent a player to the errand while the search ran out.
  const gone=isNight(s)&&missing(s);
  if(gone)return {copy:t('mischief-missing-'+gone.item)+' '+t(whereKey(gone)).replace('{home}',t(gone.home)),
   label:t(gone.home),ico:'ghost',action:'focus-room',value:gone.home};
  const boxes=musicStep(s,t);if(boxes)return boxes;
- const story=storyObjective(s,t,focusRoom);if(story)return story;
+ const story=storyObjective(s,t,focusRoom);if(story)return withLesson(s,t,story,focusRoom);
  if(wish)return wishStep(s,t,wish);
  // Night: the visitor, then the way to morning. Rooms and rewards wait for the day (blind play, 2026-12-29).
  if(visitorWaiting(s)&&coziness(s)>=secretCozyNeeded(s))return {copy:t('objectiveVisitor'),label:t('investigate'),

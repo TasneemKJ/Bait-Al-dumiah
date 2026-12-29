@@ -57,6 +57,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
   its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
 <!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s)); -->
+- **The first two papers ask for a touch on the house** (owner, 2026-12-29): Lina in the kitchen the game opens in, then Noor's room once the whole
+  house is seen. They show no button; the doll waves after 6 s, and the button is back after 15 s. A keyboard and VoiceOver have it from the start
+  (`src/first-touch.js`).
+<!-- check: src/first-touch.js :: export const LESSON_SECONDS=15,WAVE_SECONDS=6; -->
 - **The lantern** itself stays at night, and by day once the three stories are over (2026-12-29): two of two players dug for
   it in the album. Only the counters leave.
 <!-- check: src/hud-sync.js :: export const lampStays=s=>lampNext(s)||isNight(s)||storyStatus(s).finished; -->
@@ -230,6 +234,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
+- v1.12 · 2026-12-29: the first two papers ask for a touch on the house (§2b); owner's "Yes" of 29 December.
 - v1.11 · 2026-12-29: what to do now is never hidden, a riddle's signs and its hint stay at hand, the clock folds no paper (§2b); owner's order of 29 December.
 - v1.10 · 2026-12-28: the same word; the key and the bell carry names (§2), a paper that names a place goes there (§2b), pours answered
   by how far they came and nearer cups (§4c);

@@ -2,12 +2,14 @@
 import * as sim from './simulation.js';
 import {bindPlacementEscape} from './placement-keys.js';
 import {localDate} from './cmd-home.js';
+import {createLessonWave,touchLesson} from './first-touch.js';
 import {visitorHush} from './render/visual-policy.js';
 
 const HOME_FRAME_MS=1000/15;
 
 export function installLoop(app){
  app.last=performance.now();app.lastSave=0;
+ const lesson=createLessonWave(app);
  let lastUI=0,lastHomePaint=-Infinity,stopped=false;
  function frame(now){if(stopped)return;
   if(app.filmActive){app.last=now;requestAnimationFrame(frame);return;}
@@ -22,7 +24,8 @@ export function installLoop(app){
   if(app.state.events.length)for(const event of app.state.events.splice(0))app.announce(event);
   if(app.notices.length&&now>=app.noticeAt&&!app.physicalActivity())app.showNotice(now);
   app.idle?.tick();app.world?.render(app.state,dt,app.ui.selected);
-  const {focusRoom,focusDoll}=app.host.dataset,asked=!focusRoom&&!focusDoll&&sim.opening(app.state);
+  const {focusRoom,focusDoll}=app.host.dataset,asked=!focusRoom&&!focusDoll&&
+   (touchLesson(app.state)??sim.opening(app.state));
   app.residentLabel.update(app.state,asked||app.ui.selected,
     focusRoom||(sim.dollRoom(app.state,asked||focusDoll)??''),
     app.world?.project(asked||app.ui.selected,asked?1.12:.05),Boolean(app.ui.panel||app.ui.placement||
@@ -30,7 +33,8 @@ export function installLoop(app){
   app.mischief?.tick(now);
   if(app.physicalActivity()!=='lullaby')app.audio.tick(sim.isNight(app.state),
     sim.raining(app.state),app.state.clock>=96&&app.state.clock<120,visitorHush(app.state));
-  if(now-lastUI>250){app.ui.tick();app.roomViews.update();app.objectControls?.update();app.access?.update();
+  if(now-lastUI>250){lesson.tick();app.ui.tick();
+  app.roomViews.update();app.objectControls?.update();app.access?.update();
   const a=app.state.activities?.active;app.bell?.tick(Boolean(a&&!['served','finished'].includes(a.phase))||
    app.manualPause||Boolean(app.ui.panel||app.ui.placement||app.intro?.active));
   app.storyUI.update();lastUI=now}if(now-app.lastSave>8000){app.save();app.lastSave=now}}

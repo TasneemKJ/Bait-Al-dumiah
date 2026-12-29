@@ -59,6 +59,11 @@ the three dolls slowly makes room for them.
 <!-- check: src/locale-house.js :: "portraitTitle":"A change of expression", -->
 The last whisper, "Your room is ready. There are only four rooms.", is the hook for the closed door.
 
+What they are for is said in one line (owner, 2026-12-29), under the first whisper, then at the head of the album until all six are heard:
+"Hear all six whispers: each holds a trace of whoever the fourth chair belongs to." «اسمع الهمسات الستّ: في كلّ واحدة أثر من صاحب الكرسي الرابع.»
+It promises traces and never the answer: no whisper says whose the chair is, and in the iPhone app the fifth room is bought.
+<!-- check: src/locale-house.js ::   "whispersGoal":"Hear all six whispers: each holds a trace of whoever the fourth chair belongs to.", -->
+
 ## 5. The three object stories and the door
 - `STORY_CHAPTERS` (`src/content.js`): **A friend with a loose seam** (mended-friend, 3 steps, 12 buttons), **The
   tune behind the wood** (lost-song, 4 steps, 16), **Tea for someone shy** (guest-tea, 4 steps, 20). Eleven steps in

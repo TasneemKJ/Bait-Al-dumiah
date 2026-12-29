@@ -147,15 +147,19 @@ const mischiefMarkup=(s,t)=>s.mischief?.log?.length?`<h3 class="section-heading"
  'mischiefLost')}</small></h4><p>${t(e.found?'mischief-found-'+e.item:`elegy-${e.item}-${e.elegy}`)}</p></div>
  </article>`)
  .join('')}</div>`:'';
+// What the whispers are for, in the owner's words: under the first, then at the head of the page until all are heard.
+const goalLine=(s,t)=>secretsLeft(s)?`<p class="whispers-goal">${t('whispersGoal')}</p>`:'';
 export function journalMarkup(s,{t,n,button}){
   return `<h2 id="sheet-title">${t('journal')} <small>${n(s.journal.length)}/${n(SECRETS.length)}</small></h2><p
     class="sheet-intro">${t('whispersIntro')}</p>${button('panel-household',t('household'),'heart',
     'class="album-page"')}${button('panel-activities',t('ritualsPage'),'play','class="album-page"')}<div
-      class="journal-illustration">${icon('ghost')}<span>✦</span>${icon('moon')}</div>${!s.journal.length?
+      class="journal-illustration">${icon('ghost')}<span>✦</span>${icon('moon')}</div>${
+    s.journal.length>1?goalLine(s,t):''}${!s.journal.length?
     `<p class="empty-note">${t('noSecrets')}</p>`:''}<div class="journal-entries">${s.journal.map((id,
     i)=>`<article><span class="entry-number">${n(i+1).padStart(2,
     n(0))}</span><div><h3>${t(id+'Title')}</h3><p>${t(id+'Text')}</p></div></article>`).join('')}</div
-      >${secretsLeft(s)?(isNight(s)&&s.lastSecretDay===s.day?button('light',t('dawn'),'sun','class="wide"'):
+      >${s.journal.length===1?goalLine(s,t):''}${
+      secretsLeft(s)?(isNight(s)&&s.lastSecretDay===s.day?button('light',t('dawn'),'sun','class="wide"'):
     button(isNight(s)?'discover':'light',t(isNight(s)?'investigate':'night'),isNight(s)?'ghost':'moon',
     'class="primary wide"')):`<p class="ending-note">${t('complete')}</p>`}${isNight(s)&&
       secretsLeft(s)&&coziness(s)<secretCozyNeeded(s)?
