@@ -33,8 +33,10 @@ export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  // A thing missing at night comes first: the card once sent a player to the errand while the search ran out.
  const gone=isNight(s)&&missing(s);
  if(gone)return {copy:t('mischief-missing-'+gone.item)+' '+t(whereKey(gone)).replace('{home}',t(gone.home)),
-  // On the taught night, inside the kitchen, the paper had nothing left to do (beginner 6, 2026-12-29).
-  ...(gone.scope==='first'&&focusRoom===gone.home?{label:t('mischief-follow'),ico:'ghost',action:'follow-prints'}:
+  // On the taught night, inside the kitchen, the paper had nothing left to do (beginner 6, 2026-12-29). The sign itself
+  // says where the prints end: said for five seconds only, it was missed, and not said again (beginner 7).
+  ...(gone.scope==='first'&&focusRoom===gone.home?{label:t('mischief-prints-end').replace(/\.$/,''),
+    ico:'ghost',action:'follow-prints'}:
    {label:t(gone.home),ico:'ghost',action:'focus-room',value:gone.home})};
  const boxes=musicStep(s,t);if(boxes)return boxes;
  const story=storyObjective(s,t,focusRoom);if(story)return withLesson(s,t,story,focusRoom);

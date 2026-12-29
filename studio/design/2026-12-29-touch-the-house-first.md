@@ -55,6 +55,7 @@ Between: one repair for each beginner; what was repaired twice and still fails i
 | # | Build | Right of 10 | Lost | Says easy | Repaired after |
 |---|---|---|---|---|---|
 | 5 | 5d1ab8d | 9 right, 1 half (the big goal: "I do not know", then named the six whispers and the fourth chair) | the needle (two refusals), the flower tune | no, "hard" | the seam starts at either end |
+| 7 | f3818e2 | 8 right, 1 half (the visitor's night: knew the task, not how; the big goal: "I do not know") | the first night (nine touches), the red thread (until the hint), the closed cabinet | no, "middling" | the sign keeps saying where the prints end |
 | 6 | e0a434e | 10 right (the first to name the big goal: "hear the six whispers and find who belongs to the empty fourth chair") | the red thread (until the hint), the flower tune, the spoon at night | no, "middling" | the prints say where they end |
 
 **Beginner 5** (`studio/play/2026-12-29-08-23.md`, second morning after 75 touches; the player stopped once at its own limit of steps and went on in the same play). First touch: Lina, at once; Noor's room, at once; then looked for the thread by touching the kitchen. The new line was read, not kept: the goal is still "I do not know" when asked.
@@ -86,3 +87,12 @@ they drew the paper anew each time. Repaired (`action?.action` in the paper's si
 Checked: wrong tune, then the right one, with a finger: 393 Arabic, 320 English and Arabic, 820 Arabic. On the 320 phone the words step aside after the first
 flower is moved, or the paper lay over the last one. Known: the flowers' rows answer over 32 to 40 points on the 393 phone and about 24 to 28 on the 320, under the house's 44.
 Picture: `studio/play/evidence/2026-12-29-touch-the-house/cloth-beside-the-flowers.jpg`.
+
+**Beginner 7** (`studio/play/2026-12-29-09-02.md`, second morning after 83 touches; same words, new save). The flower puzzle: solved at the second try, without going back to the other room; it was the
+worst place for six players and is not on this one's list of places to stop. The first night: nine touches in the kitchen, the stove among them, and "nothing at all" came back.
+Looked up with the same touches in the same places: the game answered at the chest, the prints, the stove and Lina, each time for 4.6 s; the player's pictures are taken 5 s after a
+touch, so no short line could ever be seen by beginners 6 and 7. That part is our tool's fault, not the game's. Real in the game: whoever missed the line and touched the sign again
+heard nothing, since the same line is not said twice within 20 s.
+Repair, the second at this place and the last (W14): the sign itself says "The footprints end at the stove" for as long as the spoon is gone.
+Beginner 8 looks 1.5 s after a touch, so that short lines can be seen; all other words stay the same. The goal (two in a row who call it easy) can no longer be reached with one beginner left:
+beginner 8 shows whether the night is repaired, not that the game is easy.

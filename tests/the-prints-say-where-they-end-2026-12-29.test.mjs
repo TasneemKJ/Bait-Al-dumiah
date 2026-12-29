@@ -20,7 +20,8 @@ test('it names the stove, never the kettle on it, in both languages',()=>{
 test('in the kitchen the night\'s paper follows the prints; from elsewhere it goes to the kitchen',()=>{
  const s=night(),far=nextStep(s,t,String,'parlor'),here=nextStep(s,t,String,'kitchen');
  assert.deepEqual([far.action,far.value],['focus-room','kitchen']);
- assert.equal(here.action,'follow-prints');assert.equal(here.label,strings.en['mischief-follow']);assert.ok(strings.ar['mischief-follow']);
+ assert.equal(here.action,'follow-prints');// The sign itself says it, for as long as the thing is gone: said in passing it was missed (beginner 7).
+ assert.equal(here.label+'.',strings.en[END]);
 });
 test('Lina, touched beside the prints, looks up and they are laid again',()=>{
  const a=app(night(),'kitchen');a.dispatch('touch-doll','lina');
