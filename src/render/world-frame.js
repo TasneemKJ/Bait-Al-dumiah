@@ -67,9 +67,9 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
  const budget=detail(canvas.clientWidth,canvas.clientHeight,state.settings.quality,window.devicePixelRatio||1);
  // Another look is another picture to carry: it begins at the sharpness that worked for it last time.
  if(st.look!==budget.look){const look=st.look=budget.look;
-  st.pixels=pixelGovernor({start:sharpness?.recall(look),keep:v=>sharpness?.remember(look,v)})}
+  st.pixels=pixelGovernor({floor:budget.floor,start:sharpness?.recall(look),keep:v=>sharpness?.remember(look,v)})}
  const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
- st.keepLens??=lensKeeper();st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,top);
+ st.keepLens??=lensKeeper();st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,top,st.pixels.spent());
  const densityChanged=st.pixelRatio!==budget.pixelRatio;
  if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
  renderer.setPixelRatio(budget.pixelRatio);resize()}

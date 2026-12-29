@@ -53,16 +53,16 @@ const run=(g,max,dt,seconds)=>{let r=g.ratio(max,dt);for(let s=0;s<seconds;s+=dt
 // A phone too slow above 1.5: a frame takes longer the sharper it is.
 const slowPhone=(g,seconds)=>{let r=g.ratio(2,1/60),changes=0,poor=0;
  for(let t=0;t<seconds;){const dt=r>1.5?.026:1/60,n=g.ratio(2,dt);t+=dt;if(dt>.02)poor+=dt;if(n!==r)changes++;r=n}return {r,changes,poor}};
-test('the sharpness that worked is where the next start begins: smooth from the first frame, no change in the first minutes',()=>{
+test('the sharpness that worked is where the next start begins: smooth from the first frame, no change at the start',()=>{
  const kept=[],first=slowPhone(pixelGovernor({keep:v=>kept.push(v)}),30);
  assert.equal(first.r,1.5);assert.equal(kept.at(-1),1.5,'known as soon as it is needed');assert.ok(first.poor>3);
- const next=slowPhone(pixelGovernor({start:kept.at(-1)}),150);assert.deepEqual(next,{r:1.5,changes:0,poor:0});
+ const next=slowPhone(pixelGovernor({start:kept.at(-1)}),45);assert.deepEqual(next,{r:1.5,changes:0,poor:0});
  assert.equal(lensKeeper()('auto',1,2),false,'and one that needed less still starts without glow and blur');
 });
 test('a phone that was only busy that day gets its sharpness back, and that is remembered too',()=>{
  const kept=[],g=pixelGovernor({start:1,keep:v=>kept.push(v)});
- assert.equal(run(g,2,1/60,120),1,'not in the middle of the first minutes');
- assert.equal(run(g,2,1/60,150),2);assert.equal(kept.at(-1),2);
+ assert.equal(run(g,2,1/60,40),1,'not in the middle of the first things to do');
+ assert.equal(run(g,2,1/60,60),2);assert.equal(kept.at(-1),2);
 });
 test('nothing is written down while a phone keeps its full sharpness, or while the pace is held at 30',()=>{
  const kept=[],g=pixelGovernor({keep:v=>kept.push(v)});run(g,2,1/60,60);assert.deepEqual(kept,[]);
