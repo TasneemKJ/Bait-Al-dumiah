@@ -277,5 +277,6 @@
   - Gate: `tests/sharp-on-the-phone-2026-12-29.test.mjs`; two older tests hold the new waits.
   - Two readers of all changes since build 25: nothing that stops it; two small faults of ours mended before the upload (a phone's browser held sideways cut the loading words; Low Power Mode could cost the soft background).
   - Uploaded: 1.4.5 build 26 from `f3076cd`, group "Tas team" only ("Friends" stays on build 25). Checked: 1,448 game tests, code check clean, 31 iPhone tests (5 store-picture tests skipped), the app holds the built game (two web-page files are left out), all 6,473 stray files put back.
-  - Needs the owner: play build 26 on their iPhone: is it sharp, and is it still quick enough? A picture of the same room answers the first.
+  - Their picture of build 26 (29 December): drawn at 2 dots a point, the most a phone draws on Auto (four times the dots of the first picture); the label is dark with pale words. Of the levels a phone can now have (1.5, 1.75, 2) only 2 repeats every 3 screen dots.
+  - Needs the owner: is it still quick enough on their iPhone? One picture does not say whether it stays at 2 in a long sitting.
   - Retro: slow = the code check stood outside the chain that commits, so one unused name cost a second run; tokens = the two readers (296,000), who found two small faults; lesson = lint now stands before the tests in the chain, and a phone's picture is measured by its own dots (period of the bends) before any guess.
