@@ -92,7 +92,7 @@ Picture: `studio/play/evidence/2026-12-29-touch-the-house/cloth-beside-the-flowe
 **Beginner 7** (`studio/play/2026-12-29-09-02.md`, second morning after 83 touches; same words, new save). The flower puzzle: solved at the second try, without going back to the other room; it was the
 worst place for six players and is not on this one's list of places to stop. The first night: nine touches in the kitchen, the stove among them, and "nothing at all" came back.
 Looked up with the same touches in the same places: the game answered at the chest, the prints, the stove and Lina, each time for 4.6 s; the player's pictures are taken 5 s after a
-touch, so no short line could ever be seen by beginners 6 and 7. That part is our tool's fault, not the game's. Real in the game: whoever missed the line and touched the sign again
+touch, so no short line could ever be seen by beginners 6 and 7. That part is our tool's fault, not the game's. (Corrected the same evening: the tool waits 0.7 s by itself; these players had asked it for 3 to 5 s. It now tells them what came and went while they waited.) Real in the game: whoever missed the line and touched the sign again
 heard nothing, since the same line is not said twice within 20 s.
 Repair, the second at this place and the last (W14): the sign itself says "The footprints end at the stove" for as long as the spoon is gone.
 Beginner 8 looks 1.5 s after a touch, so that short lines can be seen; all other words stay the same. The goal (two in a row who call it easy) can no longer be reached with one beginner left:

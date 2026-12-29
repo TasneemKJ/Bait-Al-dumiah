@@ -8,4 +8,5 @@ ios/build/
 *.xcarchive
 export-*/
 node_modules
-studio/play/*/  # play-session frames (PNG), local only
+# play-session frames (PNG), local only (a comment behind a rule makes git take it as part of the name)
+studio/play/20*/

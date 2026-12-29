@@ -244,7 +244,7 @@
   - One iPhone test (`testAnExpiredSubscriptionEndsAndANewOneReturns`) failed once in the simulated store, then passed 10 of 10 alone and in a full run; no iPhone file changed since build 23. If it fails again it is looked into, not repeated.
   - NOT ASSESSED: a real iPhone (speed, heat, sound). A new beginner on the last repair (the oven). Needs the owner: play the first day and night.
   - Stopped at the owner's word. Not begun: the visual list (`studio/design/2026-12-28-from-cheap-to-captivating.md` and the two studies of 29 December), a film of normal play for Gemini.
-  - Retro: slow = beginners 6 and 7 could not see any short line, since the play tool takes its picture 5 s after a touch and a line stays 4.6 s; tokens = the two readers of the code (323,000) found no fault to repair;
+  - Retro: slow = beginners 6 and 7 could not see any short line, since those players asked the play tool for waits of 3 to 5 s and a line stays 4.6 s (corrected 29 December: not the tool's own wait, that is 0.7 s; it now tells what came and went meanwhile); tokens = the two readers of the code (323,000) found no fault to repair;
     lesson = a beginner's brief asks for `wait_ms` 1500 (design note, beginner 7), and a repair that sends the player somewhere is played there too before it is called done.
 
 - [x] 2026-12-29 (owner, /goal: "Do the visual work, publish to test flight then stop"): the visual list, one commit each, old beside new on the same frame, inside the house's own look: (1) the hearth fire with depth and a light that moves on the wall, (2) windows at night, (3) kitchen cupboards and stove,
