@@ -1,0 +1,1897 @@
+{
+ "seen": {
+  "faults": [
+   {
+    "picture": "parlor-day",
+    "where": "parlour back wall",
+    "thing": "Plaster wall",
+    "what": "One smooth tan sheet with only a faint mottle. No trowel marks, lime patches, hairline cracks or rounded corners. Reads as painted card.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bedroom back wall",
+    "thing": "Upper wall",
+    "what": "A large empty ochre field with a blurry stain look and one tiny dark frame. No plaster relief and no niche.",
+    "kind": "empty or unlived",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour, where walls meet floor and ceiling",
+    "thing": "Room corners",
+    "what": "No soft darkening in corners or under the ceiling beam, so wall, floor and side wall look like separate flat cards.",
+    "kind": "hard or missing shadow",
+    "harm": 4
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bedroom and sewing room lower walls",
+    "thing": "Wood wainscot",
+    "what": "Panels are thin drawn outlines in flat cream and lilac. No raised moulding, no shadow line, no wood grain.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "kitchen left of window and beside counter",
+    "thing": "Green slatted wall strip",
+    "what": "Identical pale bars evenly spaced like a ladder or a radiator. It reads as a placeholder, not shutters or boards.",
+    "kind": "repeated stamp",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour floor left and front",
+    "thing": "Floor tiles",
+    "what": "A faint printed pattern with no grout depth, wear or tile edges. Washes to white in day.",
+    "kind": "no fabric or grain",
+    "harm": 3
+   },
+   {
+    "picture": "kitchen-night",
+    "where": "kitchen floor",
+    "thing": "Patterned tiles",
+    "what": "The star print repeats exactly, with no chipped or odd tile and no sheen from the lamps.",
+    "kind": "repeated stamp",
+    "harm": 2
+   },
+   {
+    "picture": "house-day",
+    "where": "all four rooms",
+    "thing": "Ceilings",
+    "what": "No ceiling is felt: no joists or boards, just the underside of the floor band and curved straps crossing the room.",
+    "kind": "empty or unlived",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "top of every room",
+    "thing": "Curved braces",
+    "what": "Wide twisted beige ribbons with no grain or joint. They cross the picture, the mirror and the door and look like bent paper or plastic tape.",
+    "kind": "plain block shape",
+    "harm": 5
+   },
+   {
+    "picture": "house-day",
+    "where": "front posts of the house",
+    "thing": "Stone corner posts",
+    "what": "Stacked identical cushion-like cubes in two alternating tones. They read as toy bricks or sponge, not cut stone with mortar.",
+    "kind": "repeated stamp",
+    "harm": 5
+   },
+   {
+    "picture": "house-day",
+    "where": "roof",
+    "thing": "Roof tiles",
+    "what": "Flat square tabs in a checker of three oranges. No curved clay profile, moss, chips or overlap shadow.",
+    "kind": "repeated stamp",
+    "harm": 4
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "roof edge",
+    "thing": "Scalloped eave trim",
+    "what": "The same checked-cloth drop stamped dozens of times, some cutting into the white barge board.",
+    "kind": "repeated stamp",
+    "harm": 3
+   },
+   {
+    "picture": "house-day",
+    "where": "gable",
+    "thing": "Wooden lattice",
+    "what": "A perfect square grid stuck flat on the wall, like graph paper or a vent. No depth or light behind it.",
+    "kind": "plain block shape",
+    "harm": 4
+   },
+   {
+    "picture": "house-day",
+    "where": "gable top",
+    "thing": "Gable clock and moon",
+    "what": "The clock is cut off by the roof board and the gold crescent hangs in front of it. Both look misplaced.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "studio-day",
+    "where": "sewing room, right of the post",
+    "thing": "Round wall clock or hoop",
+    "what": "Half hidden behind the post and brace. It reads as a mistake.",
+    "kind": "floating or overlapping",
+    "harm": 2
+   },
+   {
+    "picture": "house-day",
+    "where": "chimney",
+    "thing": "Chimney",
+    "what": "Two smooth cream boxes. No stone, soot or pot.",
+    "kind": "plain block shape",
+    "harm": 2
+   },
+   {
+    "picture": "house-day",
+    "where": "right side stairs",
+    "thing": "Outside staircase",
+    "what": "Plain untextured blocks with a thin white stick rail that leads nowhere visible.",
+    "kind": "plain block shape",
+    "harm": 3
+   },
+   {
+    "picture": "house-day",
+    "where": "climbing vines on both sides",
+    "thing": "Vines and pink flowers",
+    "what": "One leaf and one flower shape repeated at even steps along a straight stem. Garland of plastic.",
+    "kind": "repeated stamp",
+    "harm": 4
+   },
+   {
+    "picture": "house-day",
+    "where": "behind the house",
+    "thing": "Backdrop wall",
+    "what": "A blank pink wash with barely seen stripes. The house has no room around it in day.",
+    "kind": "empty or unlived",
+    "harm": 2
+   },
+   {
+    "picture": "house-night",
+    "where": "sky",
+    "thing": "Night clouds",
+    "what": "One soft cloud photograph-like blob at top left, a sliver at right, the rest flat navy. It does not match the handmade table and house.",
+    "kind": "colour or style does not belong",
+    "harm": 3
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "kitchen window",
+    "thing": "Window glass",
+    "what": "Four flat grey-blue rectangles. No sky, courtyard, reflection or glass shine.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "kitchen-night",
+    "where": "all windows",
+    "thing": "Windows at night",
+    "what": "Panes stay pale white-blue under a navy sky, glowing like blank screens.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 5
+   },
+   {
+    "picture": "studio-day",
+    "where": "all windows",
+    "thing": "Window light",
+    "what": "The windows throw no light patch on floor, table or wall in day.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 4
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "window curtains",
+    "thing": "Curtains",
+    "what": "Stiff rippled striped strips, see-through like plastic film. No weight, hem, gather or rod.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "window",
+    "thing": "Curtain tie rings",
+    "what": "Two gold rings hang in front of the curtains and hold nothing.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-night",
+    "where": "bedroom window",
+    "thing": "Ghost",
+    "what": "A flat white cartoon sticker with dot eyes and pink cheeks, in a style unlike anything else in the house.",
+    "kind": "colour or style does not belong",
+    "harm": 5
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour fireplace",
+    "thing": "Fire",
+    "what": "Three identical flat cream teardrops side by side. No logs, embers, soot or flicker shape. A clear sticker.",
+    "kind": "repeated stamp",
+    "harm": 5
+   },
+   {
+    "picture": "parlor-night",
+    "where": "fireplace at night",
+    "thing": "Fire light",
+    "what": "The fire lights nothing: no warm spill on the rug, sofa or table legs.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 5
+   },
+   {
+    "picture": "parlor-day",
+    "where": "fireplace body",
+    "thing": "Fireplace",
+    "what": "A smooth cream block with an arch cut out. No stone, carving, hearth slab or brass tools.",
+    "kind": "plain block shape",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour floor lamp",
+    "thing": "Giant floor lamp",
+    "what": "Far too big. It covers the door, mantel and mirror and dominates the room.",
+    "kind": "floating or overlapping",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-night",
+    "where": "floor lamp",
+    "thing": "Lamp light",
+    "what": "The shade glows but casts no pool on the floor and no lamp or post shadow.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 5
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour door",
+    "thing": "Door",
+    "what": "A wood slab with six separate brown pads stuck on like chocolate squares. No frame, hinges or carved panels.",
+    "kind": "plain block shape",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "above fireplace",
+    "thing": "Round mirror",
+    "what": "A flat grey-green disc inside the gold ring. It reflects nothing.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "mantel",
+    "thing": "Candle",
+    "what": "A plain cylinder with a white dot flame and no glow on the wall.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 2
+   },
+   {
+    "picture": "parlor-day",
+    "where": "behind the sofa",
+    "thing": "Potted plant",
+    "what": "A wire stem with identical grey-green pills in mirrored pairs. Looks like a diagram, not a plant.",
+    "kind": "repeated stamp",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "sofa",
+    "thing": "Sofa upholstery",
+    "what": "Uniform vertical stripe print wraps arms, back and base the same way. Seams and weave do not follow the form, so it reads as ribbed rubber.",
+    "kind": "no fabric or grain",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "sofa seat",
+    "thing": "Seat cushions",
+    "what": "Three equal smooth pads with no sag, crease or sat-in dent, sitting on top with a gap.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "sofa right end",
+    "thing": "Wooden side cabinet",
+    "what": "It stands in front of the sofa and cuts through the right seat, pillow and throw.",
+    "kind": "floating or overlapping",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "sofa arm",
+    "thing": "Yarn ball and needles",
+    "what": "The ball hangs in the air above the arm and scarf with no shadow.",
+    "kind": "floating or overlapping",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "wall picture",
+    "thing": "Dress picture",
+    "what": "Flat icons: paper dresses, heart, button and star badges. It looks like a game menu pasted on the wall.",
+    "kind": "colour or style does not belong",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "right wall sampler",
+    "thing": "Embroidery cloth",
+    "what": "A white rectangle with simple vector flowers, partly hidden by the brace and post. No stitches or hoop.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "parlour rug",
+    "thing": "Pink rug",
+    "what": "Zero thickness, ruler-straight edges and one simple printed diamond. The fringe is only a faint print at the sides.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-night",
+    "where": "parlour at night",
+    "thing": "Pink colour mass",
+    "what": "Sofa and rug turn hot magenta and merge into one saturated block that fights the plaster and wood.",
+    "kind": "colour or style does not belong",
+    "harm": 4
+   },
+   {
+    "picture": "parlor-day",
+    "where": "round table",
+    "thing": "Coffee table",
+    "what": "A plain disc on three pegs with striped wood print, no rim profile or joinery, and a weak shadow on the rug.",
+    "kind": "plain block shape",
+    "harm": 2
+   },
+   {
+    "picture": "parlor-day",
+    "where": "floor front edge",
+    "thing": "Pink tray at sill",
+    "what": "A flat pink plate set into the front rail that reads as a button or a glitch.",
+    "kind": "colour or style does not belong",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "left of door",
+    "thing": "Small basket pot",
+    "what": "A half hidden plain cylinder with a yellow lump, cut by the post.",
+    "kind": "plain block shape",
+    "harm": 1
+   },
+   {
+    "picture": "lina-day",
+    "where": "kitchen counter front",
+    "thing": "Lower cabinets",
+    "what": "Three soft green pillow slabs. No doors, knobs, hinges or plank seams. They look like foam or gym mats.",
+    "kind": "plain block shape",
+    "harm": 5
+   },
+   {
+    "picture": "lina-day",
+    "where": "kitchen counter",
+    "thing": "Countertop",
+    "what": "A thick cream slab of smooth plastic with no veining, grain or crumbs.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "lina-day",
+    "where": "kitchen stove",
+    "thing": "Stove",
+    "what": "A beige box with a flat dark rounded square for an oven. No door, handle, knobs or fire.",
+    "kind": "plain block shape",
+    "harm": 5
+   },
+   {
+    "picture": "lina-day",
+    "where": "stove top",
+    "thing": "Burner rings",
+    "what": "Four black doughnuts laid on top. The kettle sits off centre on one.",
+    "kind": "plain block shape",
+    "harm": 3
+   },
+   {
+    "picture": "lina-day",
+    "where": "kitchen kettle",
+    "thing": "Pink kettle",
+    "what": "A smooth plastic ball with a tube spout that barely joins. No hammered copper or brass wear.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "lina-day",
+    "where": "wall behind counter",
+    "thing": "Flower stems in pink jug",
+    "what": "Identical five-ball flowers on straight sticks, the largest floating flat over a frame.",
+    "kind": "repeated stamp",
+    "harm": 4
+   },
+   {
+    "picture": "lina-day",
+    "where": "near flowers and kettle",
+    "thing": "Steam or speckle cloud",
+    "what": "A patch of coloured dots like image noise in mid air, not joined to the spout.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "lina-day",
+    "where": "kitchen wall",
+    "thing": "Two frames",
+    "what": "One is a blank dark green board, the other an empty outline hidden behind flowers. Nothing inside.",
+    "kind": "empty or unlived",
+    "harm": 4
+   },
+   {
+    "picture": "lina-day",
+    "where": "top of kitchen",
+    "thing": "Upper shelf",
+    "what": "A bare plank cut off by the floor above and the brace, with two half seen objects. No jars or plates in view.",
+    "kind": "empty or unlived",
+    "harm": 3
+   },
+   {
+    "picture": "lina-day",
+    "where": "counter",
+    "thing": "Cookies",
+    "what": "One bun cloned five times on a flat tray.",
+    "kind": "repeated stamp",
+    "harm": 2
+   },
+   {
+    "picture": "lina-day",
+    "where": "counter",
+    "thing": "Spoon cup",
+    "what": "Three identical spoons evenly spaced like pins.",
+    "kind": "repeated stamp",
+    "harm": 2
+   },
+   {
+    "picture": "lina-day",
+    "where": "counter tin",
+    "thing": "Green leaf tin",
+    "what": "Very glossy green with a flat leaf icon on a square label. The same leaf stamp returns on the sewing room wall.",
+    "kind": "repeated stamp",
+    "harm": 3
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "sink",
+    "thing": "Sink and tap",
+    "what": "A flat blue-grey disc on the counter with a stick tap. No bowl depth or water shine.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "kitchen table",
+    "thing": "Cups and cloth",
+    "what": "Drinks are flat brown discs, the runner is a flat striped card with drawn fringe, and contact shadows are thin.",
+    "kind": "flat or plastic surface",
+    "harm": 2
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "kitchen chairs",
+    "thing": "Chairs",
+    "what": "Box pads on peg legs, one with a slab back stuck to the cabinets. No rails, rush seat or turned wood.",
+    "kind": "plain block shape",
+    "harm": 4
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "towel by the table",
+    "thing": "Tea towel on rail",
+    "what": "The rail has no wall or door behind it that holds it, and the cloth is a flat striped card.",
+    "kind": "floating or overlapping",
+    "harm": 2
+   },
+   {
+    "picture": "kitchen-day",
+    "where": "front paving",
+    "thing": "Fountain",
+    "what": "A plain octagon tray with flat pale water and a gold peg. No jet, ripple in day, tile inlay or wet stone.",
+    "kind": "plain block shape",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-day",
+    "where": "front of the house",
+    "thing": "Paving slabs",
+    "what": "A straight row of identical rounded pads like soap bars over a checker of equal squares, with copy-pasted grass tufts.",
+    "kind": "repeated stamp",
+    "harm": 3
+   },
+   {
+    "picture": "house-day",
+    "where": "side gardens",
+    "thing": "Garden pots and bushes",
+    "what": "Flat leaf cards and rounded green lumps, same small pots repeated. No soil or olive or citrus character.",
+    "kind": "repeated stamp",
+    "harm": 2
+   },
+   {
+    "picture": "studio-day",
+    "where": "sewing table",
+    "thing": "Sewing machine",
+    "what": "Matte dark blocks with a gold wheel. No needle, thread, gold decals or metal shine.",
+    "kind": "plain block shape",
+    "harm": 4
+   },
+   {
+    "picture": "studio-day",
+    "where": "sewing table",
+    "thing": "Work table",
+    "what": "A thick cream plastic slab on square legs, nearly empty of work: no cloth, scissors or pins.",
+    "kind": "empty or unlived",
+    "harm": 3
+   },
+   {
+    "picture": "studio-day",
+    "where": "centre of sewing room",
+    "thing": "Lilac chair",
+    "what": "Uniform matte lilac with three white stripes painted as slots. Plastic toy chair that blocks the machine.",
+    "kind": "flat or plastic surface",
+    "harm": 4
+   },
+   {
+    "picture": "studio-day",
+    "where": "sewing room wall",
+    "thing": "Thread board",
+    "what": "Three pegs, two spools and a flat green leaf sticker on a mostly blank board.",
+    "kind": "empty or unlived",
+    "harm": 4
+   },
+   {
+    "picture": "studio-day",
+    "where": "left of table",
+    "thing": "Fabric rolls",
+    "what": "Straight poles standing with no lean, loose end or folds.",
+    "kind": "plain block shape",
+    "harm": 2
+   },
+   {
+    "picture": "studio-day",
+    "where": "yarn box and side stand",
+    "thing": "Plain boxes",
+    "what": "Untextured tan and cream cubes used as furniture under the yarn and the vase.",
+    "kind": "plain block shape",
+    "harm": 3
+   },
+   {
+    "picture": "studio-day",
+    "where": "behind the vase",
+    "thing": "Books",
+    "what": "Flat coloured slabs without spines, pages or titles.",
+    "kind": "plain block shape",
+    "harm": 2
+   },
+   {
+    "picture": "house-day",
+    "where": "sewing room, bedroom, kitchen, parlour",
+    "thing": "Brown chests with pink lid patch",
+    "what": "The same small chest with a flat pink card on top appears in three rooms, floating on the rug like a pickup item.",
+    "kind": "repeated stamp",
+    "harm": 4
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bed foot",
+    "thing": "Pink footboard",
+    "what": "One huge flat slab with a printed diamond grid. No padding, piping or folds. It hides the bed.",
+    "kind": "plain block shape",
+    "harm": 5
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bed head",
+    "thing": "Pink headboard",
+    "what": "A smooth plastic arch with flower stickers in a row.",
+    "kind": "flat or plastic surface",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bed top",
+    "thing": "Quilt and pillows",
+    "what": "Stiff striped pads with no drape over the sides, so the bedding does not look like cloth.",
+    "kind": "no fabric or grain",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "on the bed",
+    "thing": "Purple book",
+    "what": "A stiff purple box with a gold dot standing upright on the quilt, sinking or balanced.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bed posts",
+    "thing": "Flower garland pole and post knobs",
+    "what": "A column of unrelated flat flowers and a star hang in the air beside the posts, and knobs are mirror-like plastic gold.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "above bed",
+    "thing": "Moon and star mobile",
+    "what": "Small flat shapes hanging from almost nothing, lost against the wall.",
+    "kind": "floating or overlapping",
+    "harm": 2
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "bedside",
+    "thing": "Night stand and paper boat",
+    "what": "A blank cream block under the lamp, partly hidden behind the doll, with a flat paper boat.",
+    "kind": "plain block shape",
+    "harm": 3
+   },
+   {
+    "picture": "bedroom-night",
+    "where": "bedside lamp",
+    "thing": "Table lamp",
+    "what": "Lit shade with no warm circle on stand or wall and no shadow of its stem.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 4
+   },
+   {
+    "picture": "studio-night",
+    "where": "top corners of rooms",
+    "thing": "Half hidden wall lamps",
+    "what": "Shades cut off by beams and posts. The room glow seems to come from nowhere.",
+    "kind": "floating or overlapping",
+    "harm": 3
+   },
+   {
+    "picture": "house-night",
+    "where": "all rooms",
+    "thing": "Night lighting",
+    "what": "An even fill keeps every room nearly as flat as day. No dark corners, no lamp-led contrast.",
+    "kind": "light without a source or no light where one is due",
+    "harm": 5
+   },
+   {
+    "picture": "house-night",
+    "where": "string lights under gable",
+    "thing": "Fairy lights",
+    "what": "Evenly spaced identical bulbs that glow but do not tint the gable or beams.",
+    "kind": "repeated stamp",
+    "harm": 2
+   },
+   {
+    "picture": "kitchen-night",
+    "where": "under each doll",
+    "thing": "Yellow selection ring",
+    "what": "A flat yellow ring printed on the floor reads as interface, not light, and weakens the foot shadow.",
+    "kind": "colour or style does not belong",
+    "harm": 3
+   },
+   {
+    "picture": "parlor-night",
+    "where": "room corners",
+    "thing": "Corner bracket lines",
+    "what": "Thin white corner marks float over the scene like a camera frame.",
+    "kind": "colour or style does not belong",
+    "harm": 2
+   },
+   {
+    "picture": "bedroom-day",
+    "where": "all rooms in day",
+    "thing": "Furniture shadows",
+    "what": "Bed, chairs, chests and table have faint or no cast shadow and little darkening at the feet.",
+    "kind": "no contact with the ground",
+    "harm": 4
+   },
+   {
+    "picture": "house-day",
+    "where": "base on the table",
+    "thing": "House plinth on the wooden table",
+    "what": "Only a soft faint darkening under the base and a blurry striped table, so the house seems to hover on a backdrop.",
+    "kind": "no contact with the ground",
+    "harm": 3
+   }
+  ],
+  "best": [
+   "The dolls (lina-day, bedroom, sewing room): stitched dresses, lace hems, hair strands, braids and soft faces. They are the handmade standard the whole house should meet.",
+   "The teddy bear on the bed: plush nap, stitched tie, real weight.",
+   "The knitted green throw on the sofa and the yarn balls: the clearest touchable fabric.",
+   "The pleated lamp shades with brass rims, on the floor lamp and bedside lamp.",
+   "The wood grain on the front rails, plinth and kitchen table top, with the small brass studs.",
+   "The woven texture of the blue bedroom rug and lilac sewing room rug.",
+   "The overall cutaway dollhouse silhouette and the warm day palette of cream, clay, sage and rose.",
+   "The night setting: navy sky, two garden lanterns and the string of bulbs make a lovely mood to keep and deepen.",
+   "The brass details: mirror ring, rail for the kitchen ladles, tin bands, kettle handle."
+  ],
+  "worstFive": [
+   "The fake fire and unlit night: three identical flat flame shapes, and fire and lamps cast no pool or shadow, so the night is flat (parlor-day, parlor-night, house-night).",
+   "Kitchen cabinets and stove as blank soft blocks, with no doors, knobs or material (lina-day).",
+   "The cartoon ghost sticker in the bedroom window, completely outside the handmade style (bedroom-night).",
+   "The frame of the house: twisted beige ribbon braces crossing every room, plus stacked sponge-like stone cubes on the posts (all views).",
+   "Windows as flat blank panes that show nothing, give no daylight and glow white at night (every room)."
+  ]
+ },
+ "objects": {
+  "items": [
+   {
+    "room": "walls and roof",
+    "thing": "Back wall of each room (kitchen, sitting room, sewing room, bedroom): one painted paper plane per room, colour set per room",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:161-163",
+    "surface": "Painted canvas paper, matte; colours #dfd5b8 kitchen, #d5b99c sitting room, #d6c9b2 sewing room, #dfcca9 bedroom",
+    "relief": "None: a flat plane with a painted texture",
+    "light": "Receives the key spot shadow, hemisphere light and the room's warm point light (house.js:178); no own shadow of its own",
+    "weak": "Flat painted paper, one pattern per room; no relief or sheen"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Wainscot: ten thin cream slats, cream rail and cream skirting",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:164-166",
+    "surface": "Cream paint (P.cream), matte",
+    "relief": "Thin boxes, 0.025 wide, standing proud of the wall",
+    "light": "Casts small shadows on the wall",
+    "weak": "Ten identical slats at even spacing; reads as repeated stamps"
+   },
+   {
+    "room": "kitchen, sitting room, sewing room, bedroom",
+    "thing": "Floor tiles, one painted tile plane per room",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:167-168",
+    "surface": "Painted tile canvas: sea-green and cream in the kitchen, dusty pink and cream elsewhere; standard material",
+    "relief": "Flat plane; no geometric relief",
+    "light": "Receives shadows from the key spot and the lamps' pools",
+    "weak": "Flat printed pattern, no grout depth"
+   },
+   {
+    "room": "sitting room, sewing room, bedroom",
+    "thing": "Rugs with bound edge and kicked-up corners",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:169-171 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/displacement.js:39-47",
+    "surface": "Painted rug canvas (two colours per room), standard material",
+    "relief": "Real geometry: edge height .034, curl .075 at two corners (displacement.js:41-47); flat where the dolls walk",
+    "light": "Casts and receives shadows (castShadow true at house.js:171)",
+    "weak": "Kitchen has no rug (by code, house.js:169)"
+   },
+   {
+    "room": "sitting room, sewing room, bedroom",
+    "thing": "Rug fringes, thread ends on both short sides",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:172-173 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/soft-shapes.js:56",
+    "surface": "Cream thread, standard material (mat 0xeadbc0)",
+    "relief": "Thread geometry, lying on the floor, not quite combed",
+    "light": "Casts and receives shadows",
+    "weak": "Plain cream; no colour change along the thread"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Ceiling beams and floor slabs: two wood slabs across the house, upper slab cut away for the sewing camera",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:203-205",
+    "surface": "Walnut craft wood (P.wood via craftMaterial), bump map for wood grain; the work ceiling is cream paint",
+    "relief": "Wood bump map (textiles.js:111, bumpScale .011); slabs are boxes",
+    "light": "Casts shadows; the work ceiling is kept in its own batch so it can be hidden",
+    "weak": "Upper ceiling is one plain slab with a cream fascia; no joists visible"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Front fascia: cream band with thin gold line at each floor edge",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:213-215",
+    "surface": "Cream paint, gold brass (primitives.js:10-13: metalness .55, roughness .33, brass bump)",
+    "relief": "Thin boxes, 0.15 and 0.03 high",
+    "light": "Casts shadows; the gold line picks up the key light as metal",
+    "weak": "Two thin strips per floor, identical on all three floors"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Side walls, cut back to thin stubs so the front stays open",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:211-212",
+    "surface": "Matte paint #d4c2b0",
+    "relief": "Thin boxes 1.35 deep",
+    "light": "Casts shadows",
+    "weak": "Plain colour; deliberately cut, so the sides look unfinished"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Three cream posts across the front and back of the house, with a block at each floor",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:208-210",
+    "surface": "Cream paint, matte",
+    "relief": "Boxes, with small cream blocks at three heights",
+    "light": "Casts shadows",
+    "weak": "Three identical posts; repeated"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Gable: triangular cream-brown gable under the roof",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:184-187",
+    "surface": "Matte paint #e8d7c1 (mat)",
+    "relief": "Extruded triangle, depth .15",
+    "light": "Casts shadows",
+    "weak": "Flat triangle with no texture"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Tile roof: two slopes of clay tiles, each tile lapping the one below",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:188-190 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/architecture.js:9-27",
+    "surface": "Three clay colours (architecture.js:10: #a8755d, #9c644e, #b18064), matte; base slope #8a5d4d",
+    "relief": "Each tile tilted and offset by a seeded random (architecture.js:22-24); about one in nine tiles fired darker or paler",
+    "light": "Casts shadows; joints fall on the middle of the tile below",
+    "weak": "Tiles are boxes; the colour jitter is the only variation, no glaze"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Ridge caps and cream and gold ridge lines",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/architecture.js:29-40 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:191-193",
+    "surface": "Clay caps (eight, seeded); cream tubes .095 and .07 radius; gold tube .07",
+    "relief": "Half-round caps lapping one over the next; tube lines",
+    "light": "Casts shadows; gold tube catches the key light",
+    "weak": "Lines are plain tubes; no bolts or carved detail"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Hanging crescent moon over the roof recess, on a gold thread",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:219-222 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/hanging-moon.js:7",
+    "surface": "Gold brass, metalness .55 (primitives gold), roughness .33",
+    "relief": "Extruded crescent geometry (crescentGeometry in resident-effects.js)",
+    "light": "Casts shadows; a metal that catches the key light",
+    "weak": "Single shape; the gold thread is one thin line"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Attic box with dial and fairy lights along the eave",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:217-218 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:153-166",
+    "surface": "Cream box (0xe1ccb4) with cream top; fairy lights as small lamp dots",
+    "relief": "Boxes; carved scallop eaves (ornaments.js:147-151)",
+    "light": "Casts shadows; the lights do not strobe (ornaments.js:153 comment)",
+    "weak": "Small box with no door or detail"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Carved scalloped eaves and corbels",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:147-151 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:63",
+    "surface": "Cream paint, matte",
+    "relief": "Scallop geometry (eaveScallop), carved silhouette",
+    "light": "Casts shadows along the eave",
+    "weak": "Repeated scallops at one spacing"
+   },
+   {
+    "room": "walls and roof",
+    "thing": "Twelve outside steps and cream rails on the right side of the house",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:224-227",
+    "surface": "Stone-coloured boxes #c5ac94, matte; cream rails",
+    "relief": "Twelve identical boxes, 0.266 apart in height, 0.23 in depth",
+    "light": "Casts shadows",
+    "weak": "Twelve identical steps in a straight line; repeated stamp"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "Three big pots beside the house, with plants",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:197 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:223 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/foliage.js:24",
+    "surface": "Pot in matte paint; leaves are instanced in nine greens (foliage.js:8)",
+    "relief": "Leaf geometry with alpha mask (leaf-mask.js:7-10, teeth on long leaves)",
+    "light": "Leaves are translucent (translucent.js:20, LEAF colour)",
+    "weak": "Three pots; the leaves share one set of nine greens"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Three sage cabinets under the counter, with lighter doors and gold knobs",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:57-58",
+    "surface": "Sage paint #8bac9d, doors #a7c5b2, matte; gold brass knobs",
+    "relief": "Boxes; door panel is a thin box",
+    "light": "Casts shadows",
+    "weak": "Three identical cabinets, one knob each; no handles or joints"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Counter top and sink",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:59-61",
+    "surface": "Cream top; sink in #6e8c89 with a cream ring",
+    "relief": "Scaled cylinder for the basin, ring at the rim",
+    "light": "Casts shadows",
+    "weak": "Sink is a flat-coloured cylinder; no inner glaze"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Brass tap on the sink",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:62-64",
+    "surface": "Gold brass (P.gold, brass finish)",
+    "relief": "Three thin tubes (line helper)",
+    "light": "Casts shadows; metal catches the key light",
+    "weak": "Three straight tubes; no curve in the spout"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Cooker front: cream oven body, dark door, four burner rings",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:65-67",
+    "surface": "Cream-buff #e9d9c0 body; door #594e59; rings #6a6368, matte",
+    "relief": "Boxes and thin rings",
+    "light": "Casts shadows",
+    "weak": "Dark door is a flat box with no glass or handle"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Kettle: pink ball body, brass lid and handle, with steam anchor",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:68-72 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/kettle-steam.js",
+    "surface": "Pink ball #bc969f, matte; brass lid (P.gold)",
+    "relief": "Ball, cylinder lid, tube handle",
+    "light": "Steam is a drawn effect at the anchor (kettle-steam.js); the body casts shadow",
+    "weak": "Kettle is a sphere with a bar handle; no spout or hinge"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Wall shelf with four jars",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:73-75",
+    "surface": "Wood shelf (walnut craft wood); jars in four painted colours (#e2baa5, #b09cbd, #e3d6af, #9db9ad), wood lids",
+    "relief": "Cylinders with flat lids",
+    "light": "Casts shadows",
+    "weak": "Four plain cylinders, evenly spaced"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Wooden table with a pink runner and four legs",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:76-78",
+    "surface": "Walnut craft wood top and legs (bump map, textiles.js:111); pink runner #e3b6bc, matte",
+    "relief": "Boxes; wood grain by bump",
+    "light": "Casts shadows",
+    "weak": "Runner is a flat box; no weave"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Two kitchen chairs, sage seats, cream ladder backs",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:51-55 and :88",
+    "surface": "Sage paint #c1d1b4, matte; wood legs (P.wood)",
+    "relief": "Boxes for seat, back and three back slats",
+    "light": "Casts shadows",
+    "weak": "Both chairs are the same chair; three slats each"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Tea set: three cups, a cream plate, a small cake, and a lace doily",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:79-87 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:47-62",
+    "surface": "Porcelain glazes kept (house.js:82), painted cups share one batch; doily is a transparent lace texture, roughness 1",
+    "relief": "Cup and plate geometry; lace is a flat plane",
+    "light": "Cups cast shadows; lace is transparent, depthWrite off",
+    "weak": "Lace is a flat picture on a plane; no real weave"
+   },
+   {
+    "room": "kitchen",
+    "thing": "Kitchen window with a sage frame, cream arch and scalloped valance",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:39-50 and :89 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:39-46",
+    "surface": "Cream arch frame; glass #b9cacc with emissive .15 (house.js:42); valance #e5c4b2 cloth",
+    "relief": "Arch geometry, mullions as boxes, valance as a flat scalloped shape",
+    "light": "Glass is a window light source (window-light.js:44-75); window glow counted in the reflection probe (reflection-probe.js:20-29)",
+    "weak": "Glass is a flat tinted emissive; no reflections of its own"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Pink velvet sofa: a straight three-seat sofa with a base, two rolled arms, three seat cushions and three back pads",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sofa.js:123-148 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:94",
+    "surface": "Velvet finish (FINISH velvet roughness .93, primitives.js:20-24); base #c88fa4, back #d5a2b4, seat #e4b8c4; piping #a9687f",
+    "relief": "Real shape: rounded stuffed boxes (sofa.js:24-33), seat crown .055 (sofa.js:35-38), back pad folds (sofa.js:42-46), rolled arm loft (sofa.js:48-66)",
+    "light": "Casts and receives shadows; seat height is read by seatHeight (sofa.js:106-114) so objects rest on it",
+    "weak": "One pink in three shades; the sofa is straight, not L-shaped; the cord is plain"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Two throw cushions leaning on the sofa: one cream linen, one mint velvet",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sofa.js:68-83 and :139-144",
+    "surface": "Cream linen #f1dec8, mint velvet #91b8aa; piping in #c9a27e and #5f8a7b",
+    "relief": "Feather-filled shape: dent, ears, creases and folds (cushionAt, sofa.js:72-80); lifted to sit on the seat",
+    "light": "Casts and receives shadows",
+    "weak": "Both lean at a fixed angle; pose is the same every time"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Knitted throw over the seat with a fringe",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:52-70 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:7-11",
+    "surface": "Knit finish #78998c (FINISH knit roughness .95); fringe in cream and sage",
+    "relief": "Strip that follows the seat (overSeat, sofa.js:150-157); 13 fringe lines",
+    "light": "Casts and receives shadows",
+    "weak": "Fringe is 13 thin lines; a flat strip"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Oval wooden table with three legs and a cup on top",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:95-98",
+    "surface": "Walnut craft wood (P.wood), cup in porcelain",
+    "relief": "Oval top (scaled cylinder), three thin leg tubes",
+    "light": "Casts shadows; a doily sits under it",
+    "weak": "Three thin legs; no turned detail"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Glass-fronted cabinet with a dark arch door and a cream top",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:52-56",
+    "surface": "Painted #f0d5b6 cabinet, dark plum arch #493d48; cream top",
+    "relief": "Boxes and an arch door",
+    "light": "Casts shadows",
+    "weak": "Door is an arch shape with no handle or glass panel"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Round mirror on the cabinet, in a gold ring",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:58-61",
+    "surface": "Grey disc #a9b4b2, metalness 0 (default mat), roughness .82: matte paint, not glass",
+    "relief": "Flat cylinder, gold ring",
+    "light": "Casts a shadow",
+    "weak": "It reads as a grey disc, not a mirror: no metal or clearcoat"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Floor lamp in the corner with a warm pool of light on the floor",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:99-100 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/lamp-pool.js:5-15",
+    "surface": "Lamp in matte paint and gold; pool is an additive floor decal, colour #ffa88f, opacity .05 to .60 (lamp-pool.js:15)",
+    "relief": "Flat decal on the floor",
+    "light": "Pool is additive light painted on the floor; not a cast shadow",
+    "weak": "The pool is a painted disc, not light that falls on the walls"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Four gold feet under the sofa",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:95",
+    "surface": "Gold brass",
+    "relief": "Short cylinders",
+    "light": "Casts shadows; metal catches the key light",
+    "weak": "Plain cylinders"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Bookcase with three cream shelves and books",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:101-102",
+    "surface": "Walnut craft wood case; cream shelves; books from the books() primitive",
+    "relief": "Boxes and small book blocks",
+    "light": "Casts shadows",
+    "weak": "Shelves are flat boxes; books are repeated blocks"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Family portrait: gold frame with three painted sitters, each with a cup and a dress",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:103-104 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sign-props.js:78-118",
+    "surface": "Gold frame (P.gold); painted sitters with dresses #44313b, #3b3341, #604535 and cups #c16a83, #a08ab4, #789c95",
+    "relief": "Frame bevel; dress shape with narrow shoulders and wide hem (sign-props.js:80-84)",
+    "light": "Lit by the room's warm pool",
+    "weak": "Painted figures are flat; the same dress outline for all three"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Cream sewing table on four wood legs",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:107-108",
+    "surface": "Cream top (P.cream), wood legs (P.wood)",
+    "relief": "Boxes",
+    "light": "Casts shadows",
+    "weak": "Plain slab"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Sewing machine: plum body, gold handwheel and gold lever",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:109-113",
+    "surface": "Plum paint #5d5664 (unifyPaintedColors matte), gold brass handwheel",
+    "relief": "Stacked boxes and one ring",
+    "light": "Casts shadows; the machine is batched and can be restored (house.js:117-119)",
+    "weak": "Blocky body with no arm shape or needle plate"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Three thread jars with lids, pink, sage and cream",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:114-115",
+    "surface": "Painted glazes #daa3ad, #88b5a9, #e6d1ad; wood lids",
+    "relief": "Cylinders and thin disc lids",
+    "light": "Casts shadows",
+    "weak": "Three identical cylinders in a row"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Sewing chair in lilac with a wood frame",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:116-119 and :51-55",
+    "surface": "Lilac paint #ad99bd, matte; wood legs",
+    "relief": "Chair boxes and three slats",
+    "light": "Casts shadows; batched as one chair so the work camera can hide it",
+    "weak": "Same chair build as the kitchen chairs"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Storage box with a cream top and books",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:120",
+    "surface": "Painted #b99a81, cream top",
+    "relief": "Box",
+    "light": "Casts shadows",
+    "weak": "Plain box"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Bunting: seven small flags on gold strings across the top of the wall",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:72-76",
+    "surface": "Flags in pink #c894a6, sage #94b0a4, cream #d6bb8f, matte; gold string lines",
+    "relief": "Thin boxes, each rotated slightly",
+    "light": "Casts shadows",
+    "weak": "Flat flags, shaped as boxes, not cloth"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Wicker-coloured basket with three balls of wool",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:77-79 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/soft-shapes.js:38-52",
+    "surface": "Basket #b59a81 as a box; wool balls in pink, sage and cream with hairs standing out",
+    "relief": "Wool hairs (hairs(), soft-shapes.js:26-37) give a fuzzy edge",
+    "light": "Casts shadows",
+    "weak": "Basket is a plain box, not woven"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Vase of studio flowers on the table",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:80 and :23",
+    "surface": "Vase in #c391a8, matte",
+    "relief": "Vase lathe shape",
+    "light": "Casts shadows",
+    "weak": "Flowers are simple shapes"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Six pin-cushion blocks on the table",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:81",
+    "surface": "Painted #c48b9c, #c49b76, #859f97",
+    "relief": "Six small boxes",
+    "light": "Casts shadows",
+    "weak": "Six identical boxes in a row"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Thread board on the wall: five pegs with brass plates, three spools",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/thread-props.js:30-41 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/story-props.js:169",
+    "surface": "Walnut board, brass plate behind each peg, painted spools (spool(), thread-props.js:24)",
+    "relief": "Pegs and spool cylinders",
+    "light": "Casts shadows",
+    "weak": "Pegs in an even row"
+   },
+   {
+    "room": "sewing room",
+    "thing": "Three rolls of cloth leaning in the corner and folded cloth with shears and tape measure",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-dressing.js:57-76 and :100-104",
+    "surface": "Cloth finish (soft cloth), shears metal, tape measure",
+    "relief": "Cloth strip geometry, folded flat",
+    "light": "Casts shadows; set on the floor at y .102",
+    "weak": "Left-here things are generic cloth shapes"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Wooden bed frame with a headboard arch",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:125-127",
+    "surface": "Walnut craft wood (P.wood) with bump map; headboard arch in quilt finish",
+    "relief": "Box frame; arch headboard",
+    "light": "Casts shadows",
+    "weak": "Box frame with no turned posts; the posts are added separately (ornaments.js:88-89)"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Pink quilted cover over the bed, with a knit layer of cream tufts",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:127-131 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:83-86",
+    "surface": "Quilt finish #c496a0 (FINISH quilt roughness .6); knit finish #a17f9e on top; cream tuft balls",
+    "relief": "Quilt boxes; 24 tuft balls (ornaments.js:85)",
+    "light": "Casts and receives shadows",
+    "weak": "The quilt is a plain box; the displacement QUILT (displacement.js:10, pads 6) is declared but its use in the bed is not traced here"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Two pillows, cream and rose",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:128 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:91 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sofa.js:160-164",
+    "surface": "Linen finish: cream #f8e8d8 and rose #e9c9bb",
+    "relief": "Stuffed pillow geometry, full in the middle, dented where a head was",
+    "light": "Casts and receives shadows",
+    "weak": "Two pillows, the same shape"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Blue-grey bolster over the foot of the bed",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:129",
+    "surface": "Quilt finish #abafc5",
+    "relief": "Box",
+    "light": "Casts shadows",
+    "weak": "Plain box"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Pink bolster across the foot",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:131",
+    "surface": "Quilt finish #c496a0",
+    "relief": "Box",
+    "light": "Casts shadows",
+    "weak": "Plain box"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Bedside table, cream, with a gold knob and a lamp",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:132-133",
+    "surface": "Cream paint, gold knob, lamp from primitives",
+    "relief": "Boxes and a lamp",
+    "light": "Lamp is a light source in the room",
+    "weak": "Box table; the drawer front is a thin box"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Window with curtains and a glass pane",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:134 and :39-50",
+    "surface": "Cream frame, glass #b9cacc with emissive .15; curtains",
+    "relief": "Arch and mullions; curtain folds",
+    "light": "Window light and sun beams (room-effects.js:77, 101)",
+    "weak": "Same window build as the other rooms"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Ceiling mobile of moons above the bed",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:135 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/hanging-moon.js:7-29",
+    "surface": "Gold #d9a94e, cream #f6ead2, rose #c4849a",
+    "relief": "Crescent shapes on threads",
+    "light": "Casts shadows",
+    "weak": "Three moon shapes on threads"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Two wooden bedposts with gold tops and roses",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:88-89",
+    "surface": "Wood posts (P.wood), gold balls, painted roses (rose(), ornaments.js:12-17)",
+    "relief": "Cylinders, balls, rose geometry",
+    "light": "Casts shadows",
+    "weak": "Two posts; roses are small shapes"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Six painted roses on the wall above the bed",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:90",
+    "surface": "Painted roses",
+    "relief": "Rose geometry at varying heights",
+    "light": "Casts no shadow of its own beyond the wall",
+    "weak": "Six roses placed on a sine wave; repeated stamp"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Music box with walnut case, gold lid, rose cylinder and cream glaze ball",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:147-151",
+    "surface": "Walnut craft wood #9b7068 (craftMaterial wood); gold lid; cream glaze (glaze()); rose fabric (craftMaterial fabric)",
+    "relief": "Box case, gold lid rotated, cylinder and ball",
+    "light": "Casts shadows; the music box halo is additive (music-boxes.js:53)",
+    "weak": "Box case with a flat lid"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Moon-chime instrument: carved arch, moon, star and heart charms, and a small lamp",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/moon-chimes.js:37-61 and :83-104",
+    "surface": "Carved arch and charms in relief; inset moon #eeе0bb with emissive #e7c784; gold dial",
+    "relief": "Shapes with relief (relief() helper)",
+    "light": "Practical point light, intensity 0 until played, distance 3.6 (moon-chimes.js:96)",
+    "weak": "The light is off until played; only one lamp"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Earned constellation of four stars on the wall",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/moon-chimes.js:70-79",
+    "surface": "Stars with emissive .2 and a twinkle",
+    "relief": "Star relief shapes",
+    "light": "Emissive glow only; no light cast",
+    "weak": "Four stars in a row"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Brown bear on the bed, a made thing (torn or mended)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:141-146 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/story-props.js:98-134 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/thread-props.js:46-62",
+    "surface": "Fabric #c19778 (craftMaterial fabric), ink eyes, cream muzzle, rose belly patch",
+    "relief": "Ball body parts, stitch lines, tuck-in roll",
+    "light": "Casts shadows; seam stitches on the body",
+    "weak": "Built from balls; limbs are simple spheres"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Doorstep threshold and welcome lantern with a glowing shade",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/story-props.js:143-168",
+    "surface": "Thin threshold; lantern shade glows (story-welcome-light, MeshBasic additive opacity .25 at story-props.js:159-160)",
+    "relief": "Thin box threshold; lantern box",
+    "light": "Additive glow only, no cast light (story-props.js:151 comment)",
+    "weak": "The lantern glow is a flat additive disc"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Courtyard arches: two storeys, striped stone bands in vertex colour",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:10-20 and :98-103",
+    "surface": "Stone band #e4ceb0 and walnut-dark #857666, vertex colour in stripes, roughness .91",
+    "relief": "Extruded arch, depth .09 (levantine-setting.js:13)",
+    "light": "Casts and receives shadows; front-left arch kept in its own batch for the work camera",
+    "weak": "Stripes are colour only; no relief between stones"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Coursed stone piers on the courtyard front, light and dark stones",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:104-106 and :75-83",
+    "surface": "Stone #e4ceb0 and dark #857666, per-stone tone in vertex colour",
+    "relief": "Boxes per course; pierCourses from architecture.js gives heights and offsets",
+    "light": "Casts shadows",
+    "weak": "Stones are boxes; no mortar line"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Closed walnut door with dark bands, brass rings, brass plate and keyhole",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:108-113",
+    "surface": "Walnut (wood, craftMaterial), dark bands #857666, brass plate (P.gold)",
+    "relief": "Arch door; rings; keyhole as small boxes",
+    "light": "Warm light under the door (closed-door-light, levantine-setting.js:129-132)",
+    "weak": "The keyhole is a small box, not a real key shape"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Courtyard paving: 28 by 6 stones with a sloped edge and uneven heights",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:21-30 and :118-120 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/displacement.js:8-37",
+    "surface": "Painted floor canvas (cream stone, diamond lines, small brass dots), roughness .86",
+    "relief": "Real displacement: each stone a little higher than the joints, tilted (pavingHeight, displacement.js:25-31; rise .022)",
+    "light": "Receives shadows; contact shade from the penumbra pass",
+    "weak": "The stone pattern repeats 7 by 1.5 times on the canvas"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Walnut front board and a stone top edge of the courtyard",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:116-117",
+    "surface": "Walnut wood (craftMaterial) and stone",
+    "relief": "Box slab 10.2 wide, 0.49 high",
+    "light": "Casts shadows",
+    "weak": "Plain slab"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Octagonal fountain basin with water, brass stem and spout, and a ripple ring",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:49-73 and :88-91 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/mirror.js:44-55",
+    "surface": "Stone basin; water MeshStandard #467b78, roughness .24, metalness .12, opacity .82; brass stem and spout; ripple ring #ddcba6 at opacity .25",
+    "relief": "Extruded octagon with a hole; cylinder stem; ball spout",
+    "light": "Water is a planar mirror (mirror.js wet material); caustic light on the floor (caustics.js:74)",
+    "weak": "Water is a flat tinted disc with a ripple ring; the ring is drawn, not a wave"
+   },
+   {
+    "room": "courtyard",
+    "thing": "Walnut lattice above the roof recess, with open light gaps and a passing jasmine shadow",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:122-128 and :31-46",
+    "surface": "Walnut wood lattice; shadow plane with a blurred jasmine canvas, dark #172031, opacity set by night",
+    "relief": "Seventeen slats and four bars as real geometry (open gaps)",
+    "light": "The passing shadow is an alpha plane, not a cast shadow",
+    "weak": "Slats are evenly spaced; the shadow is a drawn motif"
+   },
+   {
+    "room": "table the house stands on",
+    "thing": "Papered wall behind the house, drawn in the backdrop shader, cream paper with a star pattern",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/home-backdrop.js:1-10 and :19-30 and :50-60",
+    "surface": "Cream paper, plum and lamplight at night; cells of 76 by 88 pixels, eight-point star (khatam) in the shader",
+    "relief": "None; the star is drawn in the shader",
+    "light": "Warm lamp pool from behind the roof; dusk warms the paper (home-backdrop.js:64)",
+    "weak": "Repeated cell pattern in screen pixels; flat paper"
+   },
+   {
+    "room": "table the house stands on",
+    "thing": "Rosewood table: planks with seams, grain and a shadow where the house stands",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/home-backdrop.js:36-55 and :17-34",
+    "surface": "Wood planks (each plank reads its own noise slice), seam darkening, cloud tone; waxed where the house stands (WAX .55, home-backdrop.js:11)",
+    "relief": "Plank seams drawn in the shader; wax picks up the mirror picture of the house",
+    "light": "Contact shadow on the wood in front of the plinth (home-backdrop.js:50-53); planar reflection of the house in the wax (mirror.js:19-37)",
+    "weak": "Procedural planks, all alike; the grain is noise"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Bisque skin of the three residents (Lina, Sami, Noor), with glass eyes",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-materials.js:12-40 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-body.js:9-15",
+    "surface": "Bisque roughness .8 (doll-materials.js:12); glass eyes roughness .34, specular .24 (line 28-29); face sheen .2 (line 31)",
+    "relief": "Painted face maps (dollPicture), relief normal maps on linen, wool and leather (line 9)",
+    "light": "Light passes through the skin (translucent SKIN, translucent.js:9); rim light on the edge (rim-light.js:9-30); fog off for dolls (doll-materials.js:40)",
+    "weak": "Bisque is one shared stuff for all three dolls; the faces differ by picture"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Gathered dress for Lina and Noor, and overalls for Sami",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-body.js:53-54 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sign-props.js:87-88 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-acting.js:124-127",
+    "surface": "Cloth stuffs from doll-models (linen, wool) per the doll stuffs; Sami's overalls on a cream shirt #e9dcc8",
+    "relief": "Skirt sways when walking (doll-acting.js:124-127)",
+    "light": "Edge rim light for cloth (rim-light.js, EDGE 'cloth' in doll-materials.js:38)",
+    "weak": "Dress and overalls are shared builds; cloth stuff per doll is not traced in doll-models.js here"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Wool hair with strands and soft tails, and a fine crown",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-body.js:43-46 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-acting.js:115-119 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-materials.js:16-19",
+    "surface": "Wool: sheen 1, sheen colour dark brown, roughness .74 (line 16-17); strands roughness .6, specular .32 (line 18)",
+    "relief": "Wool normal map at .7 (line 16)",
+    "light": "Rim light on the hair edge (rim-light.js 'hair', 'crown')",
+    "weak": "Hair is strands on a shape, fine but not a full card of strands"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Shoes and feet, planted on the floor",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-body.js:29-39",
+    "surface": "Leather shoes: leather finish with relief .8, roughness .58 (doll-materials.js:25)",
+    "relief": "Only the points that can touch the floor are kept (sole, doll-body.js:31-33)",
+    "light": "Contact shade on the floor; feet do not sink (rug is flat under them, house.js:169-171)",
+    "weak": "Shoes are small shapes at the end of the leg"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Dolls breathing and looking",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-acting.js:60-61 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-frame.js:76-77",
+    "surface": "Not a surface: a slow breath, each doll at its own phase",
+    "relief": "Chest moves a little",
+    "light": "Their shadows are redrawn every other frame (world-frame.js:76-77)",
+    "weak": "Small motion only; no other body sway"
+   },
+   {
+    "room": "dolls (the residents)",
+    "thing": "Portraits of the dolls shown in the UI",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-portraits.js:8-21 and :62-72",
+    "surface": "Captured renders of each doll on a cream backdrop #eadccc, environment from the room",
+    "relief": "Drawn sharp, then shrunk by the browser (doll-portraits.js:26)",
+    "light": "Own key light 1.4 and fill .65 (doll-portraits.js:20-21)",
+    "weak": "Portrait light is separate from the room light"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Pale-pink lace doily under the parlor table",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:93 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:47-62",
+    "surface": "Lace canvas #ead8b9 on a transparent plane, roughness 1",
+    "relief": "Flat lace plane, rotated flat on the floor",
+    "light": "Receives shadow; depthWrite off",
+    "weak": "Flat transparent plane"
+   },
+   {
+    "room": "sitting room and bedroom",
+    "thing": "Sheer and draped curtains at the windows",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/fabric-shapes.js:23-38 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/translucent.js:32-46",
+    "surface": "Cream cloth #eed8c6, sheer (SHEER .80, .62, .40 at translucent.js:32)",
+    "relief": "Pleated plane: 14 by 18 grid, pleats (PLEAT depth .048, 4 turns, translucent.js:36) and a tie at the top",
+    "light": "Light passes through the cloth; the curtain does not cast a shadow (castShadow false, fabric-shapes.js:36)",
+    "weak": "Curtains never cast shadows, so they look painted on the light side"
+   },
+   {
+    "room": "kitchen, sitting room, sewing room, bedroom",
+    "thing": "Dolls' house interior: plain painted matte finish on most boxes",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:18-38 and :19",
+    "surface": "One house paint for all painted boxes: roughness .82, metalness 0, vertex colour (house.js:19)",
+    "relief": "None: most furniture is merged into one batch with vertex colour",
+    "light": "Standard light only",
+    "weak": "Most of the furniture shares one matte finish; no gloss or sheen on paint except tea and porcelain"
+   },
+   {
+    "room": "kitchen, sewing room",
+    "thing": "Porcelain glaze on cups, the tea pot and bowls",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/primitives.js:72-76 and :54-55 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/tea-table.js:98-112",
+    "surface": "Physical glaze: roughness .25, clearcoat .42, clearcoat roughness .18, ceramic colour map and bump (primitives.js:73-76)",
+    "relief": "Bump map from the ceramic surface finish (atelier-surfaces.js:64-68)",
+    "light": "Clear highlight from the clearcoat; reflects the room picture (reflection-room.js:68)",
+    "weak": "Same glaze on every vessel; the studio's own note calls this weak (studio/surfaces-2026-12-28.md:76)"
+   },
+   {
+    "room": "kitchen (tea table)",
+    "thing": "Amber tea in the cups, with a wet tea run and a stream from the pot",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/tea-table.js:9-10 and :115 and :138-151 and :180",
+    "surface": "Physical tea: roughness .24, clearcoat .28; spill and wet run roughness .18 to .28, clearcoat .35 to .6",
+    "relief": "Tube-like run down the cup side; stream bends down (streamGeometry, tea-table.js:138)",
+    "light": "Clear specular from the clearcoat; the spill highlight is a basic glint (tea-table.js:78)",
+    "weak": "The stream is a drawn curve, not a fluid"
+   },
+   {
+    "room": "kitchen (tea table)",
+    "thing": "Brass tray with an oval inlay and a handle",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/tea-table.js:83-94",
+    "surface": "Brass finish",
+    "relief": "Oval tray with a projecting handle and inlay",
+    "light": "Casts shadows; metal catches the key light",
+    "weak": "Plain oval; no engraving"
+   },
+   {
+    "room": "kitchen (tea table)",
+    "thing": "Aiming pot with enamel body, brass spout and painted leaf",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/tea-table.js:25-57",
+    "surface": "Enamel body, brass spout, leaf painted in mint",
+    "relief": "Lathe body with a spout",
+    "light": "Casts shadows",
+    "weak": "Simple enamel body"
+   },
+   {
+    "room": "kitchen (tea table)",
+    "thing": "Contact shade and spill patch under the cups",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/tea-table.js:58-64 and :66-82",
+    "surface": "Basic material with a soft texture (dark #3a2018); spill #b5682e",
+    "relief": "Flat plane",
+    "light": "Basic material, not lit: a painted dark patch",
+    "weak": "The shade is a flat painted patch, not a real contact shadow"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Sofa cushion and back-pad studs, cream buttons",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sofa.js:136-138",
+    "surface": "Cream velvet, small sphere",
+    "relief": "Sphere flattened in z",
+    "light": "Casts shadows",
+    "weak": "Tiny detail; reads as dots"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Brass tassels, buttons on the arms and seat seams",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/sofa.js:129-135",
+    "surface": "Piping in #a9687f (cord material) and seat cords #a9687f",
+    "relief": "Tube cords following the outline; arm buttons are small spheres",
+    "light": "Casts shadows",
+    "weak": "Plain tube cords; no visible stitch"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Tea doily and cup on the parlor table",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:93 and :98",
+    "surface": "Lace doily, porcelain cup",
+    "relief": "Plane and cup",
+    "light": "Casts shadows",
+    "weak": "Plane and cup only"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "Garden lanterns (the house's lamp): brass post, four corner bars, glass pane and roof",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:168-182 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:143-148",
+    "surface": "Brass post and bars, glass pane, halo additive scale 1.7 (ornaments.js:177)",
+    "relief": "Boxes and bars",
+    "light": "Glow strength breathes at 3.6 seconds while waiting (visual-policy.js:146); additive halo",
+    "weak": "Halo is a flat additive disc"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "Vine on the two outer posts, jasmine and roses with instanced leaves",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:96-112 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/foliage.js:45",
+    "surface": "Leaves in nine greens (foliage.js:8), instanced one draw per kind and place",
+    "relief": "Leaf cards with alpha mask and teeth (leaf-mask.js:7-10)",
+    "light": "Leaves translucent (translucent.js:20 LEAF, :21 PETAL)",
+    "weak": "Leaves placed on a rule; repetition shows at close range"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "Moss shrub, felt leaves, and grass tufts on the garden plinth",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:193-198 and :205 and :220",
+    "surface": "Felt leaves, moss, grass blades",
+    "relief": "Leaf and blade geometry",
+    "light": "Translucent leaves",
+    "weak": "Repeated shrub and tuft shapes"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "Walnut plinth with a moss-and-stone garden, brass corner plates and front feet",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ornaments.js:200-223",
+    "surface": "Walnut plinth, brass corner plates, moss and stone garden",
+    "relief": "Box plinth with feet",
+    "light": "Casts shadows",
+    "weak": "Plinth is a box; the garden is shapes"
+   },
+   {
+    "room": "sky and night",
+    "thing": "Night sky with stars, moon and halo, and drifting cloud",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/atmosphere.js:8-9 and :59-71 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/cloud-layer.js",
+    "surface": "Shader sky; 140 star points, warm #ffe1b2, opacity by night; moon #f0d5b0 with additive halo",
+    "relief": "Flat sky shader and points",
+    "light": "Stars and halo additive; cloud reads the noise tile",
+    "weak": "Stars are points of one size"
+   },
+   {
+    "room": "sky and night",
+    "thing": "Fireflies and moths near the lanterns",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/atmosphere.js:86-88",
+    "surface": "Small additive sprites, scale .07",
+    "relief": "Flat sprite",
+    "light": "Additive glow only",
+    "weak": "Flat sprite, same shape each one"
+   },
+   {
+    "room": "garden and outside",
+    "thing": "House's foot shade: a soft dark plane under the house",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/atmosphere.js:35-48",
+    "surface": "Plum #422535, opacity .35, soft inner edge",
+    "relief": "Flat plane under the house",
+    "light": "Ground darkening that is painted, not a cast shadow",
+    "weak": "Painted plane"
+   },
+   {
+    "room": "sitting room",
+    "thing": "Canary in a brass cage by the window",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/canary.js:6-9 and :63-75",
+    "surface": "Brass cage, bird in yellow (#e8c46a basic material, canary.js:46)",
+    "relief": "Cage bars and a perch",
+    "light": "Turns to watch the visitor; no cast light",
+    "weak": "A small bird body; the song is sound, not drawn"
+   },
+   {
+    "room": "sitting room, sewing room",
+    "thing": "Rain beads on the glass and rain streaks on the rain night",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/first-week.js:8-75 and :34-35 and :48 and :72",
+    "surface": "Instanced glass beads; streak lines with opacity .42 times the rain mix",
+    "relief": "Beads are spheres, streaks are lines",
+    "light": "Shows only when raining (first-week.js:66); cooler tint in visual-policy.js:11-13",
+    "weak": "Rain looks the same on every pane"
+   },
+   {
+    "room": "bedroom",
+    "thing": "Music box glint and halo",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/music-boxes.js:38-54",
+    "surface": "Additive glint and halo sprite",
+    "relief": "Flat sprite",
+    "light": "Additive glow",
+    "weak": "Flat sprite"
+   }
+  ],
+  "systems": [
+   {
+    "name": "Three looks and phone tier",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:46-55",
+    "does": "detail(): Auto on a phone (short side under 700) gets look light at pixel cap 2; tablet and High get look full at cap 3; Low gets no shadows at all (shadows only off on low)",
+    "phone": "Phone on Auto: light look (visual-policy.js:52, 53)"
+   },
+   {
+    "name": "Soft shadow edges (custom PCF soft filter)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/soft-shadow.js:3-60 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:53 and :74 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-frame.js:78",
+    "does": "The sun-like key spot blurs its shadow edge by distance (SUN .075, WIDEST .34 at soft-shadow.js:7-8); edge type set by setShadows",
+    "phone": "Phone on Auto: NO (narrow PCF edge, world-scene.js:53 and world-frame.js:78); tablet and High: yes"
+   },
+   {
+    "name": "Key lamp shadow map",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:67-74",
+    "does": "Spot light at 3.5 with 2048 shadow map, radius 12, bias -.0003, intensity .78, cone .90",
+    "phone": "Shadows on for every phone except Low (visual-policy.js:54); narrow edge on Auto"
+   },
+   {
+    "name": "Shadow redraw every other frame",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-frame.js:76-77",
+    "does": "Shadow map is redrawn every other frame, or when pixel density changes, to halve the cost",
+    "phone": "Yes on all tiers (no gate in the code)"
+   },
+   {
+    "name": "Dolls' own lamp shadows (second shade before the lamps)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-frame.js:79 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:46-48",
+    "does": "lamps.update(full) draws the lamp shadows of the dolls only on the full look",
+    "phone": "Phone on Auto: NO (visual-policy.js:47 says no second shade of the dolls before the lamps)"
+   },
+   {
+    "name": "Contact shade and corner shade (ambient occlusion)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/penumbra.js:1-10",
+    "does": "Measured once at load; each surface looks out at three distances (NEAR at .14, .34, .70; DARK tints plum, penumbra.js:7-10)",
+    "phone": "Unknown: no tier gate found in penumbra.js; not traced in the phone path"
+   },
+   {
+    "name": "Ground contact pass",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/ground-contact.js:76-79 and :1-10",
+    "does": "Renders a shadow pass of the house onto the floor, with the dolls and marks hidden",
+    "phone": "Unknown: not traced in the phone path"
+   },
+   {
+    "name": "Reflection probe (room pictures)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/reflection-probe.js:5-19 and :80-86 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/reflection-room.js:64-68",
+    "does": "Each room's real view as a cube picture, packed into an atlas; shiny materials (clearcoat, metal, glass) reflect it",
+    "phone": "Phone on Auto: NO for the table and water (visual-policy.js:47-48 says no reflection in the table and the water); room pictures on phones: unknown in the code"
+   },
+   {
+    "name": "Planar mirror (wax table and water)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/mirror.js:19-55 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/home-backdrop.js:17-34",
+    "does": "A second eye turned over at the wood level, with an oblique near plane, shown in the wax and the water (WAX .55)",
+    "phone": "Phone on Auto: NO (visual-policy.js:47-48)"
+   },
+   {
+    "name": "Window as a soft light source (area light)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/window-light.js:11-75 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-lighting.js:39",
+    "does": "Each window is a rectangle that lights the room softly (rectDiffuse, windowLight); gain 12 by day, 4 by night (window-light.js:21)",
+    "phone": "Yes on Auto: windowLook runs when the shadow map is enabled, which is every phone except Low (world-lighting.js:39)"
+   },
+   {
+    "name": "Bounced light (global illumination)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/bounce-light.js:11-50 and :141-164 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-lighting.js:39",
+    "does": "A 3D texture of bounced window and lamp light baked once (BOUNCE: level .12, out .16, day 26, night 16)",
+    "phone": "Yes on Auto when shadows are on (bounceNow gets shadowMap enabled, world-lighting.js:39)"
+   },
+   {
+    "name": "Displacement (paving, rugs, quilt)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/displacement.js:8-47 and :10 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/levantine-setting.js:118-120 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:171",
+    "does": "Real geometry heights for paving (rise .022), rug edge and curl, and quilt pads (QUILT declared at line 10)",
+    "phone": "Yes on all tiers: geometry is baked at load with no tier gate in these files"
+   },
+   {
+    "name": "Cloth finishes and sheen",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/primitives.js:20-24 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/doll-materials.js:16-17 and :31 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/textiles.js:107-112",
+    "does": "Named finishes (quilt .6, velvet .93, linen .93, knit .95) and the doll wool sheen of 1; the wood and fabric bump maps",
+    "phone": "Yes on all tiers: no tier gate found; the studio notes count a sheen lobe as one shader (studio/texture-layering-2026-12-28.md:24)"
+   },
+   {
+    "name": "Roughness and normal maps (surface relief)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/atelier-surfaces.js:22-50 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/surface-noise.js:1-30 and :129",
+    "does": "Packed surface maps for brass, ceramic, fabric and wood (atelier-surfaces.js:22); noise tile with a normal map from its slopes (surface-noise.js:129)",
+    "phone": "Yes on all tiers: no tier gate found"
+   },
+   {
+    "name": "Light through cloth (translucency)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/translucent.js:9-38 and :46 and :89",
+    "does": "Light passes through skin, leaves, petals and sheer curtains (SKIN, LEAF, PETAL, SHEER); beforeGlass and letThrough set the cloth",
+    "phone": "Unknown: no tier gate found in translucent.js; not traced in the phone path"
+   },
+   {
+    "name": "Rim light on the dolls",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/rim-light.js:9-30 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-lighting.js:22",
+    "does": "A cool edge on skin, cloth, hair and crown from the back light (RIM values, rim-light.js:9); strength changes with night (RIM_NOW)",
+    "phone": "Unknown: no tier gate found; not traced in the phone path"
+   },
+   {
+    "name": "Depth of field (blur behind the dolls)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/miniature-lens.js:4 and :20-33 and :11 (DEPTH doll .016, most .012, clear .30)",
+    "does": "Things behind the dolls go soft; the house in focus stays sharp; blur only when soft is above a tiny value",
+    "phone": "NOT ASSESSED: studio/texture-layering-2026-12-28.md:32 says whether blur runs on an Auto phone depends on st.fine (world-frame.js)"
+   },
+   {
+    "name": "Glow (bloom) on bright places",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/miniature-lens.js:6-18 and :35-50 (GLOW strength .15, radius .45, threshold .72)",
+    "does": "Brightest spots glow a little; none where the room is paint (depth test in the high pass)",
+    "phone": "NO on Auto: visual-policy.js:47 says no glow on the light look"
+   },
+   {
+    "name": "Lens (sharpness and smoothing governor)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:56-105 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-frame.js:66-81 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/miniature-lens.js:52-60",
+    "does": "Adaptive sharpness: steps down when frames are slow (over 20 ms), up after 6 s of fast frames (pixelGovernor, visual-policy.js:72-105); lens stays on unless frames are slow",
+    "phone": "Yes on Auto, with the light pixel cap of 2 (LIGHT_PIXELS, visual-policy.js:49)"
+   },
+   {
+    "name": "Tone mapping and exposure (ACES film curve)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:49-50 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-lighting.js:21",
+    "does": "ACES filmic curve at exposure 1.15 for the scene, 1.05 from the lighting look",
+    "phone": "Yes on all tiers"
+   },
+   {
+    "name": "Fog and night haze",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:61 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:15-20 and :15-19",
+    "does": "Exponential fog from .0012 by day to .0105 at night; colour from warm sand to dark blue (fog(), visual-policy.js:15-20)",
+    "phone": "Yes on all tiers (dolls exempt, doll-materials.js:40)"
+   },
+   {
+    "name": "Environment picture (warm studio, PMREM)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/warm-studio.js:6-19 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:60 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-lighting.js:21",
+    "does": "A small painted warm room (window up on the left, cool panel behind) pre-filtered once; gives all surfaces soft light from all round (environmentIntensity .62 by day, .20 by night)",
+    "phone": "Yes on all tiers"
+   },
+   {
+    "name": "Room point lights (warm pools)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:178 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:21-31",
+    "does": "One warm point light per room, intensity 1.7, distance 5, decay 2; practical room lamp values from roomLighting (visual-policy.js:27-31)",
+    "phone": "Yes on all tiers: no gate in house.js; room lights are always in the scene"
+   },
+   {
+    "name": "Lamp pools (additive floor light)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/lamp-pool.js:5-15 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:158-162",
+    "does": "A painted additive disc on the floor under each lamp, opacity .05 to .60, warms with dusk (roomPoolLook)",
+    "phone": "Yes on all tiers (additive decal, no gate)"
+   },
+   {
+    "name": "Sunbeams and window glow",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/room-effects.js:77-78 and :101-102 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:163-168",
+    "does": "Slanted light beams through the windows (opacity up to .16), warm by day, golden at dusk, dimmed in rain",
+    "phone": "Yes on all tiers (additive planes, no gate found)"
+   },
+   {
+    "name": "Caustic light on the basin floor",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/caustics.js:8-13 and :74-90",
+    "does": "Light through the moving water lays a net on the floor under the basin (POINTS 120, SOFT .0095, LENS .19)",
+    "phone": "Unknown: not traced in the phone path"
+   },
+   {
+    "name": "Rain on the window and the room",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/first-week.js:56-75 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/visual-policy.js:11-13",
+    "does": "Beads on the glass and falling streaks on the rain night; room cooled (tint #6f86b0, ambient 1-.22 times the rain mix)",
+    "phone": "Yes on all tiers when raining (no gate found)"
+   },
+   {
+    "name": "Warm-start compile pass",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/warm-start.js:35-45 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/world-scene.js:108",
+    "does": "Draws each object once in a time-shared pass so shaders compile before the first frame",
+    "phone": "Yes on all tiers (lens target only off Low, world-scene.js:108)"
+   },
+   {
+    "name": "Batching (one draw for many static parts)",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/batching.js:6-26 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/house.js:231 and /Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/src/render/foliage.js:45",
+    "does": "Merges static parts of one material into one instanced draw; moving or touched things keep noBatch",
+    "phone": "Yes on all tiers"
+   },
+   {
+    "name": "Frame budget ceilings",
+    "file": "/Users/tasnimkhaled/Projects/tas-games-studio/games/Bait-Al-dumiah/studio/perf/ceilings.md:5-12",
+    "does": "Counted limits: phone day 488 of 500 draw orders, 73 of 80 shaders, 227 of 235 MB; phone night 511 of 545; tablet day 587 of 610 and 598 of 640 MB",
+    "phone": "Phone on Auto: the figures above; the real iPhone frame time is NOT ASSESSED"
+   }
+  ],
+  "notCovered": "Read from the code only; no build, test, server or browser run, and no change to the repo. Items list what the code draws; no phone was measured (real iPhone frame time, heat and memory: NOT ASSESSED). Not traced line by line: doll-models.js (the doll stuffs' painted maps and which cloth each doll wears), pierCourses in architecture.js, the caustics and ground-contact shader bodies, the cloud layer, the reflection-room bake, the kettle steam effect, the canary bird body and the music-box and chime sounds. Phone-tier answers marked \"unknown\" or \"NOT ASSESSED\" have no gate in the files read; they are not claims that the phone lacks the effect. Several phone figures come from studio notes (studio/perf/*.md, studio/surfaces-2026-12-28.md, studio/texture-layering-2026-12-28.md), which are the studio's own estimates, not measurements on a phone. The 12 kitchen, sitting room and sewing room items named in the owner's keyword list (fluted panelling, built-in shelving, sheer curtain, layered rugs, sectional sofa, travertine table, mid-century chair, olive tree, pendant cluster) mostly do not exist in the code: the sofa is straight, the table is oval wood, there is no travertine, no olive tree, no pendant cluster and no fluted panelling in these files. Those are reported here, not built."
+ },
+ "attack": {
+  "wrong": [
+   {
+    "claim": "Displacement: the quilt pad function is declared (displacement.js:56-57) but no call applies it to the bed, so bible and code disagree.",
+    "truth": "False. The bed has a padded patchwork quilt. keepsake-details.js builds it with padded(1.68,1.04), which uses quiltHeight, and places it on the bed. It is added to the house on every tier. The study seems to have searched only for the name QUILT. Code and STYLE.md agree.",
+    "proof": "src/render/keepsake-details.js:156-157 and :162; displacement.js:59; world-scene.js calls createKeepsakeDetails; tests/displacement-2026-12-27.test.mjs:28"
+   },
+   {
+    "claim": "Fluted paneling: the wainscot is ten identical thin slats, rail and skirting, with no raised panels or shadow line.",
+    "truth": "False. Every room also has six framed wainscot panels in front of the slats, commented 'Recessed wainscoting', plus a gold rail. They show in the phone screenshots. The real oddity is that ten slats and six frames sit on top of each other at different spacing.",
+    "proof": "src/render/ornaments.js:128-131; house.js:165; studio/play/evidence/2026-12-29-sharp-rooms/before-now.jpg"
+   },
+   {
+    "claim": "Built-in shelving: the only shelf is freestanding in the kitchen.",
+    "truth": "False twice. The kitchen shelf is on the wall, and the parlour has a bookcase with three shelves of books. It is still true that no wall has a recess.",
+    "proof": "src/render/house.js:73 (kitchen wall shelf with jars), :101-102 (parlour bookcase and books)"
+   },
+   {
+    "claim": "Sheen shader: the velvet sofa and cushions have none. Build job 4 adds it.",
+    "truth": "The effect is already there by hand, on phones too. The velvet shader is dark face-on and pale at the turn, which is what a sheen does. Only the three.js sheen property is absent.",
+    "proof": "src/render/textile.js:17-19; docs/STYLE.md section 4 ('dark face-on, pale at the turn')"
+   },
+   {
+    "claim": "Job 4: make velvet a MeshPhysicalMaterial at primitives.js:20-22; cost is one new shader and no draw orders.",
+    "truth": "As written it would not work. house.js swaps any material that has a finish for a MeshStandardMaterial batch, so the sheen is thrown away. A physical material that escaped that swap gets null from surfaceKind, so it loses the ribs, relief and baked shade. Velvet also shares one batch with the other three cloths, so splitting it out costs draw orders.",
+    "proof": "src/render/house.js:23-36; surface-noise.js:79; textile.js CLOTH (one 'textile' batch)"
+   },
+   {
+    "claim": "Reflection probe: on a phone the room pictures are unknown in code; kettle, tap, tin and cups reflect them on the iPad measure.",
+    "truth": "The room pictures run on every device, with no tier gate. The measure quoted was taken at 393 wide at 2x, which is phone size, not iPad. Only the planar mirror (table and water) is full look only. The water still has the caustics and the room-picture material path on a phone.",
+    "proof": "src/render/world-frame.js:136 (probes, ungated) against :166-167 (mirrors, full only); docs/LIGHTS.md section 6c 'bench, 393 wide at 2x'"
+   },
+   {
+    "claim": "Contact shadows: the phone path is not traced (NOT ASSESSED).",
+    "truth": "It is easy to trace: the floor contact pass runs every frame with no tier gate, and SHADOWS.md says every tier.",
+    "proof": "src/render/world-frame.js:170; docs/SHADOWS.md section 3a"
+   },
+   {
+    "claim": "Pendant light cluster: no ceiling lamp; room lights are PointLights with no fitting. The proof given is ornaments.js:168-182.",
+    "truth": "There is no ceiling pendant, but every room has a wall lamp with a brass bracket, lit bulb, pleated shade and halo. The parlour and bedroom also have standing or table lamps. The lines cited are the garden lantern. The point light itself is not placed at the sconce.",
+    "proof": "src/render/ornaments.js:121-127 and :137; house.js:100 and :133; ornaments.js:168-182 is lantern()"
+   },
+   {
+    "claim": "Global illumination: the night fill is mostly the key light, not the bounce.",
+    "truth": "At night the key light is 0.50, while the back fill light is 1.70 and the room lamps value is 8.4. The key is one of the weakest night sources.",
+    "proof": "src/render/visual-policy.js:7-8 (key 3.1 to .50, rim 1.25 to 1.70, lamps 2.2 to 8.4)"
+   },
+   {
+    "claim": "Job 1 lock: STYLE.md section 4 says the walls have no relief, so the owner's yes is needed.",
+    "truth": "STYLE.md says the opposite: the fine relief of plaster is a normal map. Only the painted jasmine has no relief. The wall shader already applies it (height .0030), on phones too.",
+    "proof": "docs/STYLE.md section 4, Relief bullet ('plaster... is a normal map') and 'The jasmine on the walls is paint: no relief'; surface-noise.js HAND.wall"
+   },
+   {
+    "claim": "Layered rugs: there is no second layer. Job 3 adds a painted band and a new pattern name.",
+    "truth": "The rug painting already has three framing rectangles, a lozenge border band and zigzag bands. The player can also buy a rug keepsake and lay it on a floor slot over the room rug (how it reads there was not checked). Renaming the pattern would break the pile cloth and the bounce light, which both look for a name starting with 'stepped'.",
+    "proof": "src/render/textiles.js:56-62; content.js:19 and house.js makeFurniture 'rug'; surface-noise.js:86; bounce-light.js:39; tests/textiles-2026-12-28.test.mjs:27"
+   },
+   {
+    "claim": "Biophilic and build list: there is no citrus character in the house.",
+    "truth": "The kitchen has a straw basket of five lemons with a leaf. There is still no tree.",
+    "proof": "src/render/world-dressing.js:23-33 and :95"
+   }
+  ],
+  "jobs": [
+   {
+    "name": "Lime plaster and raised wainscot",
+    "verdict": "change it first",
+    "why": "Drop the plaster part: the wall already has a relief normal map on phones, and a bump of that size would hardly read on a phone (judged from the numbers, not rendered). Raised panels already exist (six frames per room, ornaments.js:128-131), so five new panels would clash with them. The honest change to show old beside new is what to do with the ten slats behind those frames (house.js:165). The 'softer corners' promised under 'sees' have no step in 'how'."
+   },
+   {
+    "name": "Quilt gets its declared height",
+    "verdict": "drop it",
+    "why": "Already done: the padded patchwork quilt is on the bed (keepsake-details.js:156-162) and has a test. From the camera the tall footboard also hides most of the quilt at phone size. A second padded layer would only fight the first."
+   },
+   {
+    "name": "Painted second layer on the rugs",
+    "verdict": "drop it",
+    "why": "A painted border band is already on every room rug, and another one is not a layered rug. The proposed new pattern name would break the pile shader, the bounce light and existing tests. Free draw cost is believable, but there is nothing new to see."
+   },
+   {
+    "name": "Velvet sheen, full look only",
+    "verdict": "drop it",
+    "why": "The velvet shader already pales at grazing angles on every device. The proposed material would be replaced by the cloth batch (house.js:23-36), or would lose the ribs if it escaped. The cost claim (one shader, no extra draw orders) is not believable. It would also never show on a phone on Auto."
+   },
+   {
+    "name": "Recessed niche with three glazed pots in the bedroom",
+    "verdict": "change it first",
+    "why": "No wall recess exists, so the idea is new, but the premise is weak. The bedroom upper wall already holds the window and curtains, the mobile, a dark frame, the flower string, the headboard roses and a wall lamp, so it is not empty at phone size. The wall is only .15 thick behind a wallpaper plane, so the niche would be painted or proud, not cut in. Three boxes do not make an arch. Three unlike glazes mean about three new materials, likely more than the stated +1 to +2 draw orders (12 free on a phone), so count them. Mock the free spot first and put it to the owner."
+   }
+  ]
+ }
+}
