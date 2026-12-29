@@ -1,5 +1,4 @@
 // Collision measure: real world-space triangles. Shortlist by AABB, then Moller triangle-triangle (used by tests/collisions-2026-12-28.test.mjs).
-import * as T from 'three';
 const GENERIC=/^(Group|Mesh|Object3D|Sprite|LineSegments|Line|)$/;
 export function shown(o){for(let n=o;n;n=n.parent)if(!n.visible)return false;return true}
 export function isSolid(m){const ms=[m.material].flat();
@@ -12,7 +11,7 @@ export function meshTris(m){
  const g=m.geometry;if(!g?.attributes?.position)return null;
  const pos=g.attributes.position.array,idx=g.index?g.index.array:null;const nT=(idx?idx.length:pos.length/3)/3;
  const mats=m.isInstancedMesh?[]:[m.matrixWorld.elements];
- if(m.isInstancedMesh){const a=new Float64Array(16),ins=m.instanceMatrix.array;
+ if(m.isInstancedMesh){const ins=m.instanceMatrix.array;
   for(let i=0;i<m.count;i++){const off=i*16;const e=new Float64Array(16);
    const w=m.matrixWorld.elements,s=ins;for(let r=0;r<4;r++)for(let c=0;c<4;c++){let v=0;for(let k=0;k<4;k++)v+=w[k*4+r]*s[off+c*4+k];e[c*4+r]=v}
    mats.push(e)}}
@@ -138,7 +137,6 @@ export function occluded(p,eye,items,skip,eps=.01){
   let t0=eps,t1=L;let miss=false;
   for(let k=0;k<3&&!miss;k++){if(Math.abs(u[k])<1e-12){if(p[k]<b.a[k]||p[k]>b.b[k])miss=true}else{let a=(b.a[k]-p[k])/u[k],c=(b.b[k]-p[k])/u[k];if(a>c)[a,c]=[c,a];t0=Math.max(t0,a);t1=Math.min(t1,c);if(t0>t1)miss=true}}
   if(miss)continue;
-  for(const tri of it.tri_list??[]){}
   for(let i=0;i<it.tri.length;i+=9){if(rayTri(p,u,it.tri,i,t0,t1))return true}
  }
  return false;
