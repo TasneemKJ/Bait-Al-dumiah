@@ -13,6 +13,9 @@ import {drapedCurtain,valance,doily} from './fabric-shapes.js';
 import {craftMaterial} from './textiles.js';
 import {thing} from './house-things.js';
 import {ROOMS} from '../content.js';
+import {cupboards,stove} from './kitchen-fronts.js';
+import {gardenView} from './window-view.js';
+import {chimneyBreast} from './hearth.js';
 import {palette as P,box,ball,cylinder,ring,line,arch,mat,glaze,texture,texturedPlane,plant,
   lamp,cup,books,batch,finished,finishPaint} from './primitives.js';
 const originalTeaPaint=new T.MeshStandardMaterial({vertexColors:true,roughness:.82});
@@ -39,7 +42,7 @@ function unifyPaintedColors(root){
 function window(p,x,y,theme,lights){
  valance(p,x,y+1.57,-1.18);
  arch(p,x,y,-1.655,1.05,1.65,P.cream,.10);
- const glass=mat(0xb9cacc,{emissive:0xc3bcbb,emissiveIntensity:.15});
+ const glass=mat(0xb9cacc,{emissive:0xc3bcbb,emissiveIntensity:.15,emissiveMap:gardenView()});
  arch(p,x,y+.085,-1.53,.87,1.47,glass,.025);lights.push(glass);
  box(p,x,y+.75,-1.47,.05,1.35,.05,P.cream);box(p,x,y+.66,-1.47,.9,.045,.05,P.cream);
  box(p,x,y-.025,-1.48,1.3,.09,.4,P.cream,true);
@@ -54,17 +57,14 @@ box(g,0,.88,-.21,.45,.68,.07,color,true);
 for(const a of [-1,1])for(const b of [-1,1])box(g,a*.17,.24,b*.16,.045,.5,.045,P.wood);
 for(let i=0;i<3;i++)box(g,-.12+i*.12,.9,-.162,.025,.4,.03,P.cream);return g}
 function kitchen(p){
- for(let i=0;i<3;i++){const x=-1.45+i*.83;box(p,x,.48,-1.1,.81,.92,.71,0x8bac9d,true);
- box(p,x,.5,-.722,.68,.71,.04,0xa7c5b2,true);ball(p,x+.20,.58,-.682,.035,.035,.025,P.gold)}
+ cupboards(p);
  box(p,-.60,.98,-1.08,2.66,.10,.82,P.cream,true);
  const sink=cylinder(p,-1.27,1.038,-1.06,.24,.025,0x6e8c89);sink.scale.z*=.68;
  ring(p,-1.27,1.055,-1.06,.24,.016,0xe2cfb6,true).scale.y*=.68;
  line(p,[-1.27,1.04,-1.26],[-1.27,1.32,-1.26],.02,P.gold);
  line(p,[-1.27,1.32,-1.26],[-1.27,1.32,-1.08],.02,P.gold);
  line(p,[-1.27,1.32,-1.08],[-1.27,1.24,-1.08],.02,P.gold);
- box(p,1.25,.47,-1.1,.86,.94,.78,0xe9d9c0,true);
- box(p,1.25,.44,-.692,.62,.50,.04,0x594e59,true);box(p,1.25,.98,-1.1,.89,.06,.81,P.cream);
- for(const x of [1.02,1.48])for(const z of [-1.32,-.91])ring(p,x,1.03,z,.12,.025,0x6a6368,true);
+ stove(p);
  const steamAnchor=new T.Group();steamAnchor.name='kettle-steam-anchor';
  steamAnchor.position.set(1.02,1.435,-.91);steamAnchor.userData.noBatch=true;
  p.add(steamAnchor);ball(p,1.02,1.235,-.91,.17,.18,.17,0xbc969f);
@@ -90,6 +90,7 @@ function kitchen(p){
  return teaSet;
 }
 function parlor(p){
+ chimneyBreast(p);
  doily(p,.15,.511,.45,.66);
  sofa(p);
  for(const x of [-.64,1.5])for(const z of [-.88,-.24])cylinder(p,x,.12,z,.045,.24,P.gold);
@@ -162,7 +163,10 @@ function buildRoom(root,staticRoot,room,lights){
  const color={kitchen:'#dfd5b8',parlor:'#d5b99c',studio:'#d6c9b2',bedroom:'#dfcca9'}[room.id];
  texturedPlane(g,0,1.87,-1.665,4.70,2.45,texture('wall',[color,'#fff0dc']));
  box(g,0,.45,-1.63,4.65,.82,.05,room.tint);
- for(let i=0;i<10;i++)box(g,-2.25+i*.50,.46,-1.59,.025,.70,.035,P.cream);box(g,0,.92,-1.60,4.72,.047,.055,P.cream);
+ // each frame of the wainscot (ornaments.js) holds a raised field
+ for(let i=0;i<6;i++){const x=-1.94+i*.77;box(g,x,.475,-1.592,.50,.44,.030,room.tint);
+  box(g,x,.475,-1.576,.42,.36,.024,room.tint)}
+ box(g,0,.92,-1.60,4.72,.047,.055,P.cream);
  box(g,0,.13,-1.55,4.70,.13,.12,P.cream);box(g,0,3.08,-1.59,4.78,.15,.19,P.cream);
  texturedPlane(g,0,.101,0,4.71,3.40,texture('tile',room.id==='kitchen'?['#e7dcc5',
    '#90aba0']:['#dfc6b5','#b0938e']),true);

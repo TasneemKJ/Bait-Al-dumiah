@@ -2,16 +2,17 @@
 // time is cut out of them on the way to the browser (variants.mjs). First, in the game's folder: PORT=4392 node scripts/serve.mjs
 //   nice -n 10 node studio/perf/visual-bench/run.mjs pictures <out folder> <version>...   a picture of five views, draws, triangles
 //   nice -n 10 node studio/perf/visual-bench/run.mjs time <out folder> <version>...       the full game and the version in turns
+//   ... strip <out folder> <version>...   ten pictures a tenth of a second apart, in motion (ONLY= one view)
 //   ... who <out folder>   every drawing order by thing, shape and pass · programs <out folder> <version>...   the shader programs
 // The version `old` is main: hold a change against it before it is committed. V2=house-late,... and K=17: views and rounds of `time`.
-// ONLY=kitchen-day keeps to one view. Pages: 1179 x 2556 dots in headless WebKit; a time compares versions, it is not a phone's.
+// ONLY=kitchen-day keeps to one view; ONLY=house-rain-night is the wet courtyard. Pages: 1179 x 2556 dots in headless WebKit; a time compares versions, it is not a phone's.
 // `time` ends with a picture of the full game (pics/end-*.png): hold it against pics/base-*.png, a page that stuck or died voids the run.
 // The full game stays open in two pages. A version that loses the graphics takes them along (batching did): leave it out of `time`.
 import {createRequire} from 'node:module';import fs from 'node:fs';import path from 'node:path';import {CUT,ALWAYS,DENSITY,QUALITY} from './variants.mjs';
 const {webkit}=createRequire(new URL('../../../../../tools/package.json',import.meta.url))('playwright-core');
 const G=new URL('../../../',import.meta.url).pathname,PORT=Number(process.env.PORT??4392);
 const [mode,out,...names]=process.argv.slice(2),D=path.resolve(out)+'/',keep=JSON.parse(fs.readFileSync(new URL('state.json',import.meta.url)));fs.mkdirSync(D+'pics',{recursive:true});
-const VIEWS=[['house-day',null,0,1],['kitchen-day','tea kitchen',0,1],['lina-day','tea kitchen',0,0],['house-night',null,1,1],['kitchen-night','tea kitchen',1,1],['house-late',null,1,1],['kitchen-late','tea kitchen',1,1],
+const VIEWS=[...(/rain/.test(process.env.ONLY)?[['house-rain-night',null,1,1]]:[]),['house-day',null,0,1],['kitchen-day','tea kitchen',0,1],['lina-day','tea kitchen',0,0],['house-night',null,1,1],['kitchen-night','tea kitchen',1,1],['house-late',null,1,1],['kitchen-late','tea kitchen',1,1],
  ...[['parlor','jasmine sitting room'],['studio','embroidery room'],['bedroom','moon bedroom']].flatMap(([k,w])=>[[k+'-day',w,0,1],[k+'-night',w,1,1]])];
 if(process.env.ONLY)VIEWS.splice(0,VIEWS.length,...VIEWS.filter(v=>v[0]===process.env.ONLY));
 import {execFileSync} from 'node:child_process';
@@ -37,12 +38,14 @@ async function open(name){
 const tap=(p,re)=>p.evaluate(r=>{const x=new RegExp(r);for(const e of document.querySelectorAll('button,[role=button]')){const t=(e.textContent+' '+(e.getAttribute('aria-label')??'')).trim();if(x.test(t)&&e.offsetParent){e.click();return t}}return null},re);
 async function go(p,[view,where,n]){if(p.view===view)return;
  await p.evaluate(()=>window.__halt&&window.__run());
+ if(p.view===null&&where!==null){await tap(p,'^House|Whole house|whole house');await p.waitForTimeout(400)}
  if(where===null)await tap(p,'^House|Whole house|whole house');else if(where[0]==='@')await tap(p,'· '+where.slice(1)+'( |$)');else await tap(p,'^\\W*The '+where+'$')??await tap(p,where);
  await p.waitForTimeout(250);p.view=view;
  await p.evaluate(async ({state,n,view,quality})=>{window.__halt=true;await new Promise(r=>setTimeout(r,60));const {renderFrame}=await import('/src/render/world-frame.js'),w=window.__w,gl=w.renderer.getContext(),px=new Uint8Array(4);
   const s=window.__s=structuredClone(state),t0=window.__t0=s.elapsed;s.settings={...s.settings,quality};
-  window.__sync=()=>{w.renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};window.__draw=dt=>renderFrame(w,s,dt,null);w.canary.setPresent(/late/.test(view));
-  for(let i=0;i<n;i++){s.elapsed=t0+i/60;window.__draw(1/60);window.__sync();if(i%30===29)await new Promise(r=>setTimeout(r,0))}},{state:keep[view]??keep[view.replace(/^(parlor|studio|bedroom)/,'kitchen')],n:120,view,quality:QUALITY[p.name]??'high'});
+  window.__sync=()=>{w.renderer.setRenderTarget(null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};window.__draw=dt=>renderFrame(w,s,dt,null);w.canary.setPresent(/late/.test(view));if(/rain/.test(view)){s.arc={...s.arc};Object.defineProperty(w.firstWeek,'rainMix',{get:()=>1})}
+  
+  for(let i=0;i<n;i++){s.elapsed=t0+i/60;window.__draw(1/60);window.__sync();if(i%30===29)await new Promise(r=>setTimeout(r,0))}},{state:keep[view]??keep[view.replace('-rain','').replace(/^(parlor|studio|bedroom)/,'kitchen')],n:120,view,quality:QUALITY[p.name]??'high'});
  if(view==='lina-day')await p.evaluate(()=>{const w=window.__w,d=w.residents.dolls.find(d=>/lina/i.test(d.id??d.name??d.root.name))??w.residents.dolls[0];const c=w.camera,t=w.controls.target,q=d.root.getWorldPosition(t.clone());q.y+=.55;const m=q.sub(t);t.add(m);c.position.add(m);c.zoom*=3;c.updateProjectionMatrix();for(let i=0;i<40;i++)window.__draw(1/60);window.__sync()});
 }
 
@@ -65,6 +68,8 @@ const m=a=>[...a].sort((x,y)=>x-y)[a.length>>1];
 try{
  if(mode==='programs'){for(const n of names){const p=await open(n);const R=[];for(const v of VIEWS){await go(p,v);R.push([v[0],await p.evaluate(()=>window.__w.renderer.info.programs.map(q=>[q.name,q.cacheKey.length>4000?q.cacheKey.slice(-700):q.cacheKey.slice(-700),q.usedTimes]))])}fs.writeFileSync(D+'programs-'+n+'.json',JSON.stringify(R));await p.context().close()}}
  else if(mode==='who'){const p=await open('base');for(const v of VIEWS){await go(p,v);fs.writeFileSync(D+'who-'+v[0]+'.json',JSON.stringify({c:await count(p),l:await who(p)}))}}
+ else if(mode==='strip')for(const n of names){const p=await open(n);for(const v of VIEWS){await go(p,v);for(let k=0;k<10;k++)fs.writeFileSync(`${D}pics/${n}-${v[0]}-strip${k}.png`,Buffer.from((await p.evaluate(k=>{const s=window.__s;s.elapsed=window.__t0+3+k*.1;window.__draw(.1);return window.__w.canvas.toDataURL('image/png')},k)).split(',')[1],'base64'))}
+  console.log(n,p.errors.join().slice(0,600));await p.context().close()}
  else if(mode==='pictures')for(const n of names){let p;try{p=await open(n);const r={name:n,views:{}};
    for(const v of VIEWS){await go(p,v);r.views[v[0]]=await count(p);await shot(p,`${D}pics/${process.env.TAG??''}${n}-${v[0]}.png`)}
    r.errors=p.errors;fs.appendFileSync(D+mode+'.json',JSON.stringify(r)+'\n');console.log(n,'ok',r.errors.slice(0,1).join())}

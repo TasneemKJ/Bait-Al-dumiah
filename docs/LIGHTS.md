@@ -1,6 +1,6 @@
 # Bait Al-dumiah lights bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v4.2 · 2026-12-27 · changes need the owner
+Locked: v4.4 · 2026-12-29 · changes need the owner
 
 Where light comes from, its colour and how it changes through the day. Every concrete value names the file and the
 constant or function it comes from. Hidden `check:` tags hold exact text in that file. Shade, blob shadows and the
@@ -51,6 +51,11 @@ night (`DESIGN.md` "Visual language"). All light is set each frame by one functi
 - Fog thickens from 0.0012 to 0.0105 and turns from `0xe7d8c8` to `0x252943` (`fog`, `visual-policy.js`).
 - The night sky is linear-converted from sRGB swatches so midnight blue does not turn grey (`nightSky`).
 <!-- check: src/render/visual-policy.js :: // Explicit conversion prevents an intended midnight blue becoming pale gray. -->
+
+- **The windows at night** (`lightGlass`, `src/render/window-view.js`, v4.4): the pane goes from `0xb9cacc` to `0x1a2340`, its sky from
+  `0x8baaca` to `0x5a78bc`, and the garden's bushes stand dark at its foot (`gardenView`, one small picture for every window). By day
+  the glass is as it was. A window is never the brightest thing in a room at night: the lamps are.
+<!-- check: src/render/window-view.js :: export const NIGHT_GLASS={pane:0x1a2340,sky:0x5a78bc,glow:.62}; -->
 
 ## 4. Golden hour
 - `duskGlow(clock)` rises from clock 96 to 110, holds, and falls away from 118 to 126; 0 the rest of the day.
@@ -242,6 +247,7 @@ Gate: `npm test` (`tests/visual-policy.test.mjs`), then `python scripts/art_chec
 - The store says "four lit rooms" (`ios/store/listing.json` description); the code agrees (four practicals).
 
 ## Changelog
+- v4.4 · 2026-12-29: the owner's "Do the visual work": the windows are dark at night (§3). The fire lights its bricks and the floor without a new lamp (ATMOSPHERE §4).
 - draft v1 · 2026-11-29: first write, from the code at 37e869a.
 - v1.1 · 2026-12-24: owner-delegated unlock (2026-12-21); the garden lanterns are the lamp (§5), the golden hour is an evening (§4).
 - v2 · 2026-12-27: the owner asked for subsurface scattering: light through lampshades and curtains (§5).

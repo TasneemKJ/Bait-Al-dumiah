@@ -53,3 +53,28 @@ export function layRidge(root,paint){
   o.rotation.set(Math.PI/2-.05,0,0);o.position.set(...c.at);o.castShadow=o.receiveShadow=true;
   o.name='roof-ridge';root.add(o)}
 }
+// An arch between two posts: wedge stones, pale and dark in turn, each cut square to the curve with an open joint and
+// its own depth and shade. Until 29 December 2026 it was one bent band whose stripes ran into each other. The outline,
+// foot to foot, is the band's own; the middle stone stands a little proud.
+export const ARCH={seed:1229,stones:17,joint:.010,depth:.15,foot:2.44,rise:3.62,top:2.61,crown:3.77,half:2.24};
+const PALE=0xe4ceb0,DARK=0x857666;
+export function archStones(){
+ const {seed,stones,joint,depth,foot,rise,top,crown,half}=ARCH,rnd=seeded(seed);
+ const at=[],normal=[],uv=[],color=[],c=new T.Color();
+ const low=t=>[-half+2*half*t,(1-t)**2*foot+2*t*(1-t)*rise+t*t*foot];
+ const high=t=>[-half+2*half*t,(1-t)**2*top+2*t*(1-t)*crown+t*t*top];
+ for(let i=0;i<stones;i++){
+  const key=i===(stones-1)/2,gap=joint/(4*half),a=i/stones+gap,b=(i+1)/stones-gap,m=(a+b)/2;
+  // the upper edge leans outward, so the joints point to the middle of the curve
+  const lean=t=>t+(t-.5)*.012,shape=new T.Shape(),lift=key?.022:0;
+  const under=[a,m,b].map(low),over=[b,m,a].map(t=>{const p=high(lean(t));return [p[0],p[1]+lift]});
+  [...under,...over].forEach(([x,y],k)=>shape[k?'lineTo':'moveTo'](x,y));shape.closePath();
+  const g=new T.ExtrudeGeometry(shape,{depth:depth+(key?.018:0)-.012,bevelEnabled:true,bevelSize:.007,bevelOffset:-.007,
+   bevelThickness:.007,bevelSegments:1,steps:1}).translate(0,0,-.022+rnd()*.010);
+  c.setHex(i%2?DARK:PALE).multiplyScalar(.90+rnd()*.17);
+  at.push(...g.attributes.position.array);normal.push(...g.attributes.normal.array);uv.push(...g.attributes.uv.array);
+  for(let k=0;k<g.attributes.position.count;k++)color.push(c.r,c.g,c.b);g.dispose();
+ }
+ const out=new T.BufferGeometry(),set=(n,a,k)=>out.setAttribute(n,new T.Float32BufferAttribute(a,k));
+ set('position',at,3);set('normal',normal,3);set('uv',uv,2);set('color',color,3);return out;
+}

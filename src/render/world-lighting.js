@@ -4,6 +4,8 @@ import {RIM_DAY,RIM_NOW} from './rim-light.js';
 import {lighting,duskGlow,fog as fogPolicy,practicalLight,rainLook,visitorHush} from './visual-policy.js';
 import {windowLook} from './window-light.js';
 import {bounceNow} from './bounce-light.js';
+import {lightGlass} from './window-view.js';
+import {wetStones} from './surface-noise.js';
 
 export function revealLampDip(age,reducedMotion=false){
  if(reducedMotion||!Number.isFinite(age)||age<0||age>=.7)return 0;
@@ -32,8 +34,7 @@ export function applyLighting(rig,{state,nightMix,focusedRoom,lampFocus=null,rai
  const p=practicalLight(l.userData.room,nightMix,look.lamps,cue.lamp,
    lampFocus?lampFocus[l.userData.room]??0:focusedRoom===l.userData.room);
  l.intensity=p.intensity*(1-hush)*(1-lampDip);l.color.setHex(p.color);l.distance=p.distance}
- house.windows.forEach(m=>{m.emissive.set(0x8baaca).lerp(new T.Color(0xffc27d),
-   dusk*(1-nightMix));m.emissiveIntensity=.14+nightMix*.62+dusk*.30});
+ house.windows.forEach(m=>lightGlass(m,nightMix,dusk));wetStones(rainMix,nightMix);
  if(rainMix>0)wet(rig,rainLook(rainMix));
  lightBehind(house,key);
  windowLook(nightMix,state.clock,renderer.shadowMap?.enabled);bounceNow(nightMix,renderer.shadowMap?.enabled);

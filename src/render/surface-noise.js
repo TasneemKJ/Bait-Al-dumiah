@@ -73,6 +73,18 @@ export const HAND={
  // A named finish (primitives.js FINISH): cloth stitched in diamonds, each one full, its seam drawn in.
  quilt:'v=lift*.05-.10*seam;warm=.02*seam;h=.0016;rough=n.a*.03;',
 };
+// Rain on the courtyard's paving (owner, 2026-12-29): wet stone is darker and shines, most where the water stands. Only
+// the paving under the open sky reads it; the tiles of the rooms hold a dry nought.
+// The lit rooms stand in the water, drawn out towards the eye as a lamp is on a wet street, and only as bright as
+// they are.
+const WET={value:0},DRY={value:0},LAMPS={value:0};
+export const wetStones=(rain,night=0)=>{WET.value=Math.min(1,Math.max(0,rain||0));LAMPS.value=.05+.24*night};
+const POOL=`
+  float pool=uWet*(.55+.45*smoothstep(-.10,.35,n.r+mine*.5));v-=.42*pool;rough-=.44*pool;h*=1.-.8*pool;
+  float open=smoothstep(.08,.45,abs(vP.x))*(1.-smoothstep(4.1,4.7,abs(vP.x)));
+  float streak=.55+1.1*nzT2(vec2(vP.x*.55,vP.y*.05)).r;
+  nzGlow=mix(vec3(.88,.80,.50),vec3(1.,.56,.36),smoothstep(-.4,.4,vP.x))*pool*open*max(0.,streak)*
+   (.35+.65*smoothstep(-.7,.7,vP.y))*uLamps;`;
 // What a material is, read from how it was made. Glass, glaze, glows and see-through things answer null (clean);
 // a sheer curtain is see-through and cloth all the same.
 export function surfaceKind(m){
@@ -116,7 +128,8 @@ const colour=kind=>`#include <color_fragment>
  vec3 q=vP*.25+vec3(uO*.137,uO*.071,uO*.093)+own*.7;
  vec4 n=nzT2(q.zy)*bl.x+nzT2(q.xz)*bl.y+nzT2(q.xy)*bl.z;
  vec3 thread=vec3(0.);
- ${isCloth(kind)?TEXTILE+'thread=a1*sl.x+a2*sl.y;':({wood:WOOD,quilt:QUILT}[kind]??'')+HAND[kind]}
+ ${isCloth(kind)?TEXTILE+'thread=a1*sl.x+a2*sl.y;':
+  ({wood:WOOD,quilt:QUILT}[kind]??'')+HAND[kind]}${kind==='tile'?POOL:''}
  diffuseColor.rgb*=max(.3,1.+v);diffuseColor.rgb*=vec3(1.+warm,1.,1.-warm);nzR=rough;
  ${SLOPE[kind]??SLOPE.other}${kind==='stone'?WORN:''}nzSlope+=thread;}`;
 // Slopes turn into view space as normals do; the part along the normal itself is left out.
@@ -129,19 +142,22 @@ function dress(m,kind){
  m.normalMap=reliefFor(m.map);m.roughnessMap??=roughFor(m.map);
  m.onBeforeCompile=s=>{
   Object.assign(s.uniforms,SHADE,BOUNCED,WINDOW_UNIFORMS,{nzMap:{value:noiseTile()},nzSlopes:{value:noiseSlopes()},
-   uO:{value:offset},uCells:{value:cells},uCloth:{value:CLOTH[kind]??0}});
+   uO:{value:offset},uCells:{value:cells},uCloth:{value:CLOTH[kind]??0},
+   uWet:m.map?.name==='courtyard-stone'?WET:DRY,uLamps:LAMPS});
   s.vertexShader=s.vertexShader.replace('#include <common>',`#include <common>
  attribute vec4 aPart;varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying vec3 vAt;varying vec3 vOut;
  uniform float uCloth;varying float cloth;`)
    .replace('#include <project_vertex>',VERTEX);
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
- varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying float cloth;uniform float uO,uCells;
+ varying vec3 vP;varying vec3 vN2;varying vec4 vPart;varying float cloth;
+ uniform float uO,uCells,uWet,uLamps;vec3 nzGlow=vec3(0.);
  uniform sampler2D nzSlopes;uniform mat3 normalMatrix;vec3 nzSlope=vec3(0.);float nzR=0.;${NOISE_READ}
  ${SHADE_READ}
  ${BOUNCE_READ}`)
    .replace('#include <color_fragment>',colour(kind))
    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
  roughnessFactor=clamp(roughnessFactor+nzR,.15,1.);`).replace('#include <normal_fragment_maps>',RELIEF)
+   .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance+=nzGlow;')
    .replace('#include <aomap_fragment>',SHADE_LIGHT+BOUNCE_LIGHT);
  };
  const program=isCloth(kind)?'textile':kind;m.customProgramCacheKey=()=>'handmade-'+program;m.needsUpdate=true;

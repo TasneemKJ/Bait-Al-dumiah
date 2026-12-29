@@ -1,6 +1,6 @@
 # Bait Al-dumiah objects bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.8 · 2026-12-28 · changes need the owner
+Locked: v1.9 · 2026-12-29 · changes need the owner
 
 Every thing in the house the player can buy, place, carry, find or receive, with its ID, price and where it lives.
 IDs in `src/content.js` are save contracts ("Authored identifiers are stable save contracts", line 1): never rename
@@ -130,6 +130,15 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
   Recipe: move a slate by its `position` in `INTERACTIVE_PROPS` (`slate:true`), nothing in front of it, then look at the moments
   `night-slate` and `night-trail` (`node tools/skip-to.mjs Bait-Al-dumiah night-slate`).
 <!-- check: src/content.js ::  {id:'blue-button',doll:'sami',room:'studio',home:[.64,.865,-.70]}, -->
+- **The hearth, the cupboards and the stove** (v1.9): the hearth is a hole in the chimney breast, bricks `0x8d5a47` and its neighbours, two
+  irons and three logs (`HEARTH`, `src/render/hearth.js`). Three cupboards, each a drawer over a panelled door in the old sage,
+  brass knobs; the stove has four burners with grates, four taps, a door with a window and a rail, and a drawer
+  (`src/render/kitchen-fronts.js`). Outer measures as before, so all that stands on them stands where it did.
+  *Recipe for another front:* carcass, `box` slab, `rails` round it, a raised field, brass last; colours from the room; build it in
+  `house.js` (its colours merge there: a front in `ornaments.js` cost 15 drawing orders); then count joints in
+  `tests/helpers/collision/looked-at.mjs`.
+<!-- check: src/render/hearth.js :: export const HEARTH={x:-1.32,foot:.15,half:.305,high:.86,front:-1.19,back:-1.475,narrow:.72}; -->
+<!-- check: src/render/kitchen-fronts.js :: const SAGE=0x8bac9d,LEAF=0xa7c5b2,PANEL=0x9dbdaa -->
 - **Hiding places:** kettle, jars, oven, hearth, floor-lamp, portrait, yarn, books, spools, curtain, hatbox and
   the quilt (inside the moon bed). "Nothing hides behind the closed door."
 <!-- check: src/content.js :: // an existing story object instead. Nothing hides behind the closed door. -->
@@ -215,6 +224,7 @@ Gate: `npm test` (`tests/mischief.test.mjs`, `tests/canary-silence.test.mjs`), t
 <!-- check: src/key-ring.js :: // fifth room Full House, its tag on the lock. Rooms are reached by touching the room itself. A key is added only when -->
 
 ## Changelog
+- v1.9 · 2026-12-29: the owner's "Do the visual work": a real hearth, panelled cupboards and a stove with its parts (§5).
 - v1.8 · 2026-12-28: the pin frame wears the string's flowers, its stems stand straight (§3); the lid of the mint tin lifts
   `AJAR` when Lina is asked (§3).
 - v1.7 · 2026-12-28: the same word; the bear lies on its bed, tucked in (§3), the beads play the tune (§3), one gold

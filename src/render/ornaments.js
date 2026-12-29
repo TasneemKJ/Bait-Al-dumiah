@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {pleatedShade,eaveScallop} from './fabric-shapes.js';
 import {ROOMS} from '../content.js';
-import {palette as P,box,ball,cylinder,ring,line,arch,living,batch,repeat,finished} from './primitives.js';
+import {palette as P,box,ball,cylinder,ring,line,living,batch,repeat,finished} from './primitives.js';
 import {overSeat,pillow} from './sofa.js';
 import {strip,woolBall} from './soft-shapes.js';
 import {craftMaterial,softTexture} from './textiles.js';
@@ -51,10 +51,7 @@ function dressKitchen(g,room,halo){
 
 function dressParlor(g,room,halo,bulb){
   const x=-1.32;
-  box(g,x,.62,-1.33,.91,1.12,.28,0xf0d5b6,true);arch(g,x,.15,-1.16,.61,.86,0x493d48,.02);
   box(g,x,1.22,-1.30,1.05,.12,.4,P.cream,true);
-  for(let i=0;i<3;i++)line(g,[x-.23,.23+i*.07,-1.1],[x+.23,.25+i*.05,-1.1],.028,0x79624d);
-  halo(room.x+x,.44,-.96,1.1,.19);
   ring(g,x,1.93,-1.43,.31,.048,P.gold);
   const mirror=cylinder(g,x,1.93,-1.45,.285,.016,0xa9b4b2);mirror.rotation.x=Math.PI/2;
   vase(g,x+.26,1.29,-1.26,0x9eaba1);cylinder(g,x+.46,1.40,-1.29,.048,.27,0xf3d9b6);

@@ -1,5 +1,5 @@
 import {paving} from './displacement.js';
-import {pierCourses} from './architecture.js';
+import {pierCourses,archStones} from './architecture.js';
 import * as T from 'three';
 import {nightFrame} from '../night-score.js';
 import {box,ball,cylinder,ring,arch,mat,batch,palette as P} from './primitives.js';
@@ -8,14 +8,7 @@ import {softTexture} from './textiles.js';
 // A fictional courtyard miniature: polychrome stone, walnut joinery and water.
 // Original geometry; no cultural collection imagery is shipped as an asset.
 function courtyardArch(material){
- const shape=new T.Shape();shape.moveTo(-2.24,2.44);shape.quadraticCurveTo(0,3.62,2.24,2.44);
- shape.lineTo(2.24,2.61);shape.quadraticCurveTo(0,3.77,-2.24,2.61);shape.closePath();
- const geometry=new T.ExtrudeGeometry(shape,{depth:.09,bevelEnabled:false,curveSegments:32});
- const p=geometry.attributes.position,colors=[];
- for(let i=0;i<p.count;i++){const stripe=Math.floor((p.getX(i)+2.24)/.31)%2;
- const c=new T.Color(stripe?0x857666:0xe4ceb0);colors.push(c.r,c.g,c.b)}
- geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
- const mesh=new T.Mesh(geometry,material);mesh.name='courtyard-arch';
+ const mesh=new T.Mesh(archStones(),material);mesh.name='courtyard-arch';
  mesh.castShadow=mesh.receiveShadow=true;return mesh;
 }
 function floorMap(){

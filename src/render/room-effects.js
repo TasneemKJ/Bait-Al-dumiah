@@ -1,6 +1,8 @@
 import * as T from 'three';
 import {createKettleSteam} from './kettle-steam.js';
 import {createLampPool,poolOpacity} from './lamp-pool.js';
+import {createHearth} from './hearth.js';
+import {ROOMS} from '../content.js';
 import {duskGlow,roomPoolLook,sunbeamLook,rainCausticPulse,visitorHush} from './visual-policy.js';
 
 export function createRoomEffects(parent){
@@ -18,19 +20,7 @@ export function createRoomEffects(parent){
   return Math.floor(i/2)===pair&&k>0&&k<1?Math.sin(Math.PI*k)*Math.sin((t-gust)*2.6):0};
  const anchor=(()=>{let a=null;parent.traverse(o=>{if(o.name==='kettle-steam-anchor')a=o});return a})();
  const kettleSteam=anchor?createKettleSteam(anchor):null;
- const flames=[];const silhouette=new T.Shape();silhouette.moveTo(0,0);
- silhouette.bezierCurveTo(-.15,.02,-.10,.21,.01,.35);
- silhouette.bezierCurveTo(-.03,.20,.16,.12,.06,.025);silhouette.quadraticCurveTo(.04,0,0,0);
- const shape=new T.ShapeGeometry(silhouette,14);
- for(let i=0;i<3;i++){
-  const flame=new T.Group();flame.name='hearth-flame';
-  flame.position.set(1.08+(i-1)*.145,.23,-1.04);root.add(flame);flames.push(flame);
-  const outer=new T.Mesh(shape,new T.MeshBasicMaterial({color:0xe38f54,transparent:true,opacity:.90,
-    side:T.DoubleSide,depthWrite:false}));flame.add(outer);
-  const inner=new T.Mesh(shape,new T.MeshBasicMaterial({color:0xf6d297,transparent:true,
-    opacity:.92,side:T.DoubleSide,depthWrite:false}));
-  inner.scale.set(.48,.65,1);inner.position.z=.009;flame.add(inner);
- }
+ const hearth=createHearth(root,ROOMS.find(r=>r.id==='parlor'));
  return {root,stir(t){gust=t;pair=(pair+1)%Math.max(1,Math.ceil(curtains.length/2))},
   status(){return {pools:pools.length,poolOpacity:pools[0]?.material.opacity??null,
    sunbeams:beams.length,sunbeamOpacity:beams[0]?.material.opacity??null,
@@ -52,9 +42,7 @@ export function createRoomEffects(parent){
   if(!state.paused){curtains.forEach((c,i)=>{const g=stirOf(i,state.elapsed),still=state.settings.reducedMotion;
   c.rotation.x=still?0:Math.sin(state.elapsed*.42+i*.8)*.014+g*.10;
   c.rotation.z=still?0:(Math.sin(state.elapsed*.35+i)*.009+Math.abs(g)*.05)*c.userData.curtainSide});
-  const t=state.settings.reducedMotion?0:state.elapsed;
-  flames.forEach((f,i)=>{f.scale.y=(1+Math.sin(t*1.7+i*2.2)*.055)*(1-hush*1.5);
-  f.rotation.z=Math.sin(t*.9+i)*.025;f.children[0].material.opacity=(.68+lit*.20)*(1-hush*1.8)})}
+  hearth.update(state,lit,Math.min(1,hush*1.5))}
  }};
 }
 

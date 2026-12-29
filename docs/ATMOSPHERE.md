@@ -1,6 +1,6 @@
 # Bait Al-dumiah atmosphere bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.5 · 2026-12-27 · changes need the owner
+Locked: v1.6 · 2026-12-29 · changes need the owner
 
 The air of the house: what drifts, breathes and stirs when nobody is doing anything, and how the mood turns at
 night, in the rain and around the visitor. Every concrete value names the file and the constant or function it comes
@@ -49,8 +49,17 @@ made of small signs (a shadow at the shutter, light under a door, a dipped lamp)
 <!-- check: src/render/kettle-steam.js :: export const PUFFS=4; -->
 - **Curtains** sway a little (about 0.014 rad) all the time; an idle stir lifts one window's pair over four seconds
   (`stirOf`, `src/render/room-effects.js`). Held still under reduced motion.
-- **Hearth flames**: three flat flame shapes (`0xe38f54` outside, `0xf6d297` inside) flicker in height by 5.5
-  percent; frozen at their rest shape under reduced motion; they shrink with the visitor hush.
+- **Hearth fire** (`src/render/hearth.js`, v1.6): three sheets one behind the other inside the bricks, each torn by the
+  house's noise tile as it rises. Red `0xb8431f` at the torn edge, orange `0xe98a35`, straw `0xffd483` at the core; no
+  sparks, no halo of its own. `fireSwell` lifts and sinks it, its bricks and the glow on the floor before it together, by
+  14 percent at most, on four slow waves that never fall into step: no blink. It runs on the game clock only, is held
+  under reduced motion, and sinks with the visitor hush. By day it burns lower and lights the floor less.
+<!-- check: src/render/hearth.js :: export const FIRE=Object.freeze({wide:.46,high:.62,z:[-1.40,-1.33,-1.26] -->
+<!-- check: src/render/hearth.js :: deep:{value:new T.Color(0xb8431f)},warm:{value:new T.Color(0xe98a35)},core:{value:new T.Color(0xffd483)} -->
+- **Wet paving** (`wetStones`, `src/render/surface-noise.js`, v1.6): in the rain the courtyard's stones are up to 42
+  percent darker and shine, most where the water stands, and the lit rooms stand in them as soft patches, kitchen pale and
+  sitting room rose. It comes and goes with the rain (`rainMix`). The floors inside stay dry.
+<!-- check: src/render/surface-noise.js :: v-=.42*pool;rough-=.44*pool; -->
 - **Idle life** (`src/idle-life.js`): after 25 s with no input one doll goes to sit in another room for 16 s, then
   40 s of rest before the next (`IDLE`); a curtain stirs as she goes. Nobody goes while the first mystery
   is open. Cosmetic only: "no buttons, comfort, bond or
@@ -115,6 +124,7 @@ Gate: `npm test` (`tests/night-score.test.mjs`), then night screenshots and a 72
 <!-- check: src/locale-house.js :: "motionHelp":"Still dolls and dust, instant lighting changes." -->
 
 ## Changelog
+- v1.6 · 2026-12-29: the owner's "Do the visual work": the fire burns in a real hearth (§4) and the paving is wet in the rain.
 - v1.5 · 2026-12-27: the owner asked for volumetric clouds (§2).
 - v1.4 · 2026-12-27: owner's yes to the first-minutes fixes; no idle visit while the first mystery is open (§4).
 - v1.3 · 2026-12-27: thin cloud at night (§2), part of the owner's yes to look A.
