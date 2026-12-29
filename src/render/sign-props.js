@@ -143,6 +143,12 @@ export function buildPinFrame(g){
   flower(bloom,TUNE_ORDER[i],0,0,.012,.115);return pin});
  return pins;
 }
+// A pattern holder, as embroiderers clip one to the bar of the frame: a walnut block that carries the cloth's own rod
+// beside the work, at the size at which its stems are as far apart as the places of the beads. (Hung above, the flowers
+// were too small for a finger on a small phone.)
+export const CLOTH_SCALE=PIN_X[2]/.17,CLOTH_BESIDE=[-.545,.62-.39*CLOTH_SCALE,-.02];
+export function buildPatternHolder(g){
+ box(g,-.275,.62,-.012,.05,.05,.05,P.wood);ball(g,-.275,.62,.018,.010,.010,.008,P.gold)}
 export const CUPS_Y=.765,CUPS_Z=.30,CUP_X=[-.95,-.74,-.53,-.32,-.11];
 export function buildCups(g){CUP_MARKS.forEach((id,i)=>markedCup(g,id,CUP_X[i],0,Math.abs(i-2)*-.02,.165))}
 export const KEY_AT=[-.02,.735,-.30];
@@ -161,7 +167,8 @@ export const PICK_SPOTS={
  'prop:tea-set':Object.fromEntries(CUP_MARKS.map((id,i)=>[id,[CUP_X[i],CUPS_Y+.09,CUPS_Z,'cup']])),
 };
 // What the camera fills the picture with when the open place is not the whole object.
-export const CLOSE_UP={'prop:sewing-machine':{at:[FRAME_AT[0],FRAME_AT[1]+.32,FRAME_AT[2]],size:[.54,.66,.2]},
+export const CLOSE_UP={'prop:sewing-machine':{at:[FRAME_AT[0],FRAME_AT[1]+.32,FRAME_AT[2]],size:[.54,.66,.2],
+  withCloth:{at:[FRAME_AT[0]-.275,FRAME_AT[1]+.32,FRAME_AT[2]],size:[1.06,.66,.2],fill:.95}},
  'prop:parlor-sofa':{at:[KEY_AT[0],KEY_AT[1]+.06,KEY_AT[2]],size:[.56,.42,.3]},
  'prop:tea-set':{at:[-.53,CUPS_Y+.10,CUPS_Z],size:[.84,.34,.3]}};
 // Things on the back wall, and the cabinet behind the front pillar: the front of the house opens to show them.

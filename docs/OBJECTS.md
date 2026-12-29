@@ -84,6 +84,9 @@ jasmine-window, doorstep (parlor). Each has a room-local position and a pick box
 - **The pin frame** on Sami's table (only while the tune is asked): walnut frame, brass rods, four red beads `0x9c3f50`,
   three stems standing behind them, one under each place a bead can sit. Once Noor's string has been read the beads are its
   four flowers, in its order (2026-12-28).
+- **The pattern holder** (2026-12-29): a walnut block with a brass pin on the end of the frame's bar, as embroiderers clip one
+  there. Once found, the one parlor cloth hangs from it by its own rod while the cylinder is looked at, then is back on its wall.
+<!-- check: src/render/sign-props.js :: export const CLOTH_SCALE=PIN_X[2]/.17, -->
 <!-- check: src/render/sign-props.js :: export const STEM_FOOT=.045,STEM_UP=.105; -->
   **Five marked cups** on the tea table, **two paper marks** on the doorstep, marks
   `0x7a3b52`. **The brass key** between the sofa cushions. **The dancer** stands on top of the cabinet, in rose.

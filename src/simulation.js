@@ -28,7 +28,7 @@ export {controlStitch,finishStitch,finishReadyStitch,releaseStitch,stitchSection
 export {cancelChime,chimeStatus,grabChime,pullChime,releaseChime,replayChimes} from './sim-chimes.js';
 export {activityLevel,activityReward,activityRewardReady,checkMilestones,storyStatus,storyPointing,
   askStoryHelp,helpShows,opening,seekingThread,seekingKey,seekingTune,
-  askingWho,tuneInBloom,answersNow,storyPicks,storySigns,lookAtSign,
+  askingWho,tuneInBloom,clothAtHand,answersNow,storyPicks,storySigns,lookAtSign,
   placeFirst,workedAt,nextSign,tuneTouched} from './sim-core.js';
 export {controlTea,emptyTeaCup,releaseTea,serveTea,teaDrunkBy,teaStatus} from './sim-tea.js';
 export {interactStory,playStoryKeepsake} from './sim-story.js';

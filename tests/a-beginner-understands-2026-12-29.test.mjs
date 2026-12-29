@@ -43,7 +43,8 @@ test('where a riddle is worked, the signs already seen can be looked at again, a
  for(const l of LANGS)for(const [chapter,place,signs] of [[1,'prop:sewing-machine',TUNE],[2,'prop:tea-set',CUP]]){
   const show=(s,key)=>storyMarkup(s,{t:of(l),held:null,object:objectInfo(s,key),action:sceneObjectAction(s,key),feedback:null});
   const one=riddle(chapter,signs[0]),both=riddle(chapter,...signs);
-  assert.match(show(one,place),new RegExp(`data-again="prop:${signs[0]}"`));
+  // The string's flowers are on the cylinder itself: no way back is offered to what is in view (owner, 2026-12-29).
+  if(chapter===2)assert.match(show(one,place),new RegExp(`data-again="prop:${signs[0]}"`));
   assert.doesNotMatch(show(one,place),new RegExp(`data-again="prop:${signs[1]}"`),'nothing points at a sign not yet found');
   assert.equal(sceneObjectAction(one,'prop:'+signs[0]).value,'prop:'+signs[1],'one sign is not enough to go back');
   for(const k of signs){const back=sceneObjectAction(both,'prop:'+k);
@@ -161,6 +162,6 @@ test('beginner 4: the needle is asked for in one way, the way that works: a fing
 test('beginner 4: an untouched tune cannot be tried: nothing was set yet, and the button said so with «not the tune»',()=>{
  for(const l of LANGS){const s=riddle(1,...TUNE);
   assert.equal(sceneObjectAction(s,'prop:sewing-machine'),null);assert.ok(!paper(s,'prop:sewing-machine',l).includes(of(l)('storyPlayTune')));
-  assert.ok(paper(s,'prop:sewing-machine',l).includes(of(l)('storyPick-blooms')),'what to touch is said');
+  assert.ok(paper(s,'prop:sewing-machine',l).includes(of(l)('storyPick-pattern')),'what to touch is said');
   s.story.pins=[2,0,1,2];assert.equal(sceneObjectAction(s,'prop:sewing-machine').action,'story-interact')}
 });

@@ -92,8 +92,10 @@ Each story asks in its own way, never the same trick twice:
 - **"The tune behind the wood":** four notes, each a flower. Noor's string gives the order from the top down
   (lavender, rose, gold, mint); the stitched cloth gives the stem (mint left, rose middle, gold and lavender right). The
   cylinder has a pin per note; playing it says only whether it is the tune. The right tune goes home by itself.
-  Once the string has been read, the pins wear its flowers in its order; the stems are never shown there, so the cloth
-  is still needed (2026-12-28).
+  Once the string has been read, the pins wear its flowers in its order. Once the cloth has been found too, it hangs beside
+  the cylinder, its stems as far apart as the places of the beads (owner, 2026-12-29: six beginners of six were lost carrying it in
+  the head). Both signs are still found first; setting the flowers stays the player's.
+<!-- check: src/sim-core.js :: export const clothAtHand=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-cloth')); -->
 <!-- check: src/sim-core.js :: export const tuneInBloom=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-string')); -->
 - **"Tea for someone shy":** the guest's cup by leaving out. The portrait shows heart (Lina), button (Sami), star (Noor)
   and an empty chair; the doorstep holds a paper star and a paper moon. So the guest drinks from the moon.

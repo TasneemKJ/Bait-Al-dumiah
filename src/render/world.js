@@ -25,7 +25,7 @@ function focusPoseFor(st,canvas,residents,house,presentation,objects){
  if(st.chimeActive)return chimeFraming(w,h);if(st.teaActive)return teaFraming(w,h,st.fewCups);
  if(st.stitchActive)return stitchFraming(w,h,st.mending);
  const near=st.lean&&objects.closeUp(st.lean);
- if(near)return {...leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size),
+ if(near)return {...leanFraming(w,h,house.root.localToWorld(new T.Vector3(...near.at)).toArray(),near.size,near.fill),
   ...(near.eye&&{eyeOffset:near.eye})};
  if(st.placement&&st.focusedRoom)
   return floorFraming(w,h,ROOMS.find(r=>r.id===st.focusedRoom),house.root.position.toArray());

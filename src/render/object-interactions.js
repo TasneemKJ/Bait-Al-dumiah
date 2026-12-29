@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {INTERACTIVE_PROPS,ROOMS,SLOTS} from '../content.js';
-import {storyStatus,storyPointing,storyPicks} from '../simulation.js';
+import {storyStatus,storyPointing,storyPicks,clothAtHand} from '../simulation.js';
 import {BEAR_TORN,BEAR_HOME} from './story-props.js';
 import {CLOSE_UP,createPickTargets,opensFront} from './sign-props.js';
 import {softTexture} from './textiles.js';
@@ -16,18 +16,19 @@ function makeRing(inner,outer,color,opacity,parent,name){
 // The bear's touch volume follows it: torn on the quilt, in the player's hand (none), or home by the pillow.
 function syncStoryTargets(state,selected,picks,bear){
  const st=storyStatus(state),first=st.index===0,room=ROOMS.find(r=>r.id==='bedroom'),at=first?BEAR_TORN:BEAR_HOME;
- const open=storyPicks(state)?.key;picks.update(open===selected?open:null);
+ const open=storyPicks(state)?.key;picks.update(open===selected?open:null);picks.cloth=clothAtHand(state);
  bear.visible=!(first&&st.step===2);bear.position.set(room.x+at[0],room.y+at[1]+(first?.225:.09),at[2]-(first?0:.18));
 }
 // The bookcase stands before the cabinet from the house's usual side; it is looked at from the other.
 const EYES={'prop:music-cabinet':[-9,5.6,20]};
 // What the camera fills the picture with: the open place itself when there is one, else the whole thing.
 function closeUpOf(key,targets,picks){
- const t=targets.get(key);if(!t?.visible)return null;const c=picks.list.length&&CLOSE_UP[key];
+ const t=targets.get(key);if(!t?.visible)return null;const own=picks.list.length&&CLOSE_UP[key];
+ const c=picks.cloth&&own?.withCloth||own;
  if(!c)return {at:t.position.toArray(),size:t.scale.toArray(),opens:opensFront(key,t.position.z),
   room:t.userData.room,eye:EYES[key]};
  const r=ROOMS.find(r=>r.id===t.userData.room);
- return {at:[r.x+c.at[0],r.y+c.at[1],c.at[2]],size:c.size,room:r.id,eye:EYES[key]};
+ return {at:[r.x+c.at[0],r.y+c.at[1],c.at[2]],size:c.size,fill:c.fill,room:r.id,eye:EYES[key]};
 }
 // The glint and ring on the object the story waits for: only once the player has asked for the answer.
 function pointAtNext(state,{targets,selected,glow,nextRing,hideGuides}){

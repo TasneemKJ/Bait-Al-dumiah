@@ -66,3 +66,23 @@ Told, not repaired: the flower tune (5 of 5 slow or lost; its limit of repairs i
 The spoon: six touches in the kitchen without a word (chest, basket, sign, prints, Lina, bell). Part of it is the player's own blindness: a touch on the floor lays the prints again for 1.8 s and the pictures come 4 s later. Real: the sign at the top did nothing inside the kitchen, and nothing said where the prints end.
 Repair, first night only: the sign, the prints and Lina beside them lay the prints again and one line says that they end at the stove (`tests/the-prints-say-where-they-end-2026-12-29.test.mjs`; `studio/play/evidence/2026-12-29-touch-the-house/first-night-prints.jpg`). Known: on the 320 phone the line lies over the prints for its few seconds; the stove stays in view.
 Before beginner 7: the flower tune stops 6 of 6. Its small repairs are used up, and only two beginners are left, both of whom must find the game easy. Playing on without a bigger step there would use them up on a known fault. The step (the embroidered cloth beside the cylinder, once it has been found) changes what the puzzle asks, so the owner is asked first.
+
+## The cloth beside the flowers (owner, 29 December: "Do what u recommend /better")
+Studied: embroiderers' pattern holders, which clip to the bar of a frame or stand by it and keep the chart in view beside the work
+(https://www.orencooriginals.net/products/chart-graph-gripper-pattern-holder-by-yarntree , https://www.gathered.how/buyers-guide/gouda-embroidery-table-stand-review).
+Taken from it: the pattern hangs from the frame's own bar, level with the work, never behind it.
+Built: once found, the one parlor cloth hangs beside the cylinder while that is looked at (`clothAtHand`), then is back on its wall. Both signs are still
+found first and each flower is still set by hand. The paper says so in one line. A way back is no longer offered to what is in view.
+/better: a professional keeps the pattern in sight of the hands; raw material, the logs of six beginners lost here; method, the real holder, the puzzle played
+with a finger on three sizes; shown right by two new beginners who solve it without going back.
+IDEAL: the stems had to be carried in the head between two rooms; measured by going back and by wrong tries. 5w2h: who has found both signs, Sami's room, one prop, two lines of text.
+Devil's advocate: it becomes copying, and a practised player finds it easier. Kept: the owner chose it knowing that; the order and the stems are still two finds.
+First hung above the frame: the flowers became too small for a finger. Hung beside it, and the view comes closer.
+
+**Our own fault, found on the way.** Since the repair after beginner 4 (`fd0dafe`, 10:40) the button "Try your tune" did not appear when a flower was moved, only
+after leaving the cylinder and coming back. Beginners 5 and 6 played with it, so part of their trouble here was ours, not the puzzle's. The unit tests passed over it, because
+they drew the paper anew each time. Repaired (`action?.action` in the paper's signature), with a test that runs the paper as the screen does. Build 23 is older than the fault.
+
+Checked: wrong tune, then the right one, with a finger: 393 Arabic, 320 English and Arabic, 820 Arabic. On the 320 phone the words step aside after the first
+flower is moved, or the paper lay over the last one. Known: the flowers' rows answer over 32 to 40 points on the 393 phone and about 24 to 28 on the 320, under the house's 44.
+Picture: `studio/play/evidence/2026-12-29-touch-the-house/cloth-beside-the-flowers.jpg`.

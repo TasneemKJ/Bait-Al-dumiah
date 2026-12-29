@@ -124,3 +124,5 @@
 #app #ui .objective:is([data-lesson=lina],[data-lesson=noor]) #objective-action::after{content:none}
 #app #ui .objective:is([data-lesson=lina],[data-lesson=noor]) .clue-edge:not(:focus-within){min-height:0;height:6px}
 .whispers-goal{margin:14px 0;padding:12px 0;border-block:1px dashed var(--line);line-height:1.7}
+/* On a short phone the tune's words step aside once a flower has been moved: with its button the paper lay over the last. */
+@media(max-height:600px){#app .tune-paper:not(.leads-on,.leads-back):has(.scene-primary) .ribbon-copy p:not(.ribbon-feedback){display:none}}

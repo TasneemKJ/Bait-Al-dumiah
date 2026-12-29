@@ -126,6 +126,9 @@ export const seekingThread=s=>{const {chapter,index,step}=storyStatus(s);return 
 export const askingWho=s=>seekingThread(s)&&storySigns(s).every(k=>s.story.seen?.includes(k));
 // What Noor's string gave is kept on the cylinder: its beads are her flowers from then on.
 export const tuneInBloom=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-string'));
+// The stitched cloth, once found, is brought to the cylinder: six beginners of six could not carry its stems in
+// the head from one room to the other (owner, 2026-12-29).
+export const clothAtHand=s=>seekingTune(s)&&Boolean(s.story.seen?.includes('flower-cloth'));
 export const seekingTune=s=>{const {chapter,index,step}=storyStatus(s);return Boolean(chapter)&&index===1&&step===2};
 // The thing that is not the one sought but looks like it, and says so.
 export const answersNow=s=>seekingTune(s)?'embroidery-hoop':null;

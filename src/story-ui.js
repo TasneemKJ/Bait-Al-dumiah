@@ -1,5 +1,5 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
-import {storyStatus,tuneInBloom,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
+import {storyStatus,tuneInBloom,clothAtHand,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
   workedAt,nextSign,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
@@ -69,8 +69,10 @@ export function liftMessages(host){
 const helpLabel=s=>storyPointing(s)||helpShows(s)?'storyGoThere':s.story.help?'storyMoreHelp':'storyHelp';
 // Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them. A tune
 // already touched keeps the way to its next sign here, and a question whose signs are all known has its hint.
+// What is in view beside the cylinder needs no way back to it: the string's flowers and, once found, the cloth.
+const inView=(s,id)=>id==='flower-string'&&tuneInBloom(s)||id==='flower-cloth'&&clothAtHand(s);
 function againMarkup(s,key,t){
- const work=workedAt(s),here=work?.key===key,seen=here?work.seen:[];
+ const work=workedAt(s),here=work?.key===key,seen=here?work.seen.filter(id=>!inView(s,id)):[];
  const next=here&&nextSign(s)&&sceneObjectAction(s,key)?.action!=='select-object'?nextSign(s):null;
  const asks=!work&&!nextSign(s)&&signAsks(s,key);if(!seen.length&&!next&&!asks)return '';
  return `<div class="sign-again">${seen.length?`<small>${t('storyLookAgain')}</small>`:''}${seen.map(id=>
@@ -90,7 +92,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
  const prompt=object&&storyPicks(s)?.key==='prop:'+object.id;
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
  // The tune has one paper: a second one naming the same thing lifted it over the last bead (2026-12-28).
- const tune=Boolean(prompt&&storyPicks(s).play),picking=tune&&tuneInBloom(s)?'blooms':object?.id;
+ const tune=Boolean(prompt&&storyPicks(s).play),blooms=tune&&tuneInBloom(s);
+ const picking=blooms?clothAtHand(s)?'pattern':'blooms':object?.id;
  // Where the answer is given, the question stands until its signs are known.
  const leads=prompt&&action?.action==='select-object',asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
@@ -184,7 +187,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   if(selected&&!current())selected=null;host.dataset.objectSelected=selected??'';
   const action=sceneObjectAction(s,selected),object=current(),held=STORY_ITEMS.find(i=>i.id===status.held);
   const next=JSON.stringify([s.settings.locale,selected,status.index,status.step,held?.id,
-    action?.disabled,signAsks(s,selected),s.story.help,s.story.seen,
+    action?.action,action?.disabled,signAsks(s,selected),s.story.help,s.story.seen,
     object?.active,object?.rotation,object?.tendedDay,feedback]);
   if(signature===next){placeRibbon();return}
   // A state change cannot leave a stale item image being dragged after use/reset.

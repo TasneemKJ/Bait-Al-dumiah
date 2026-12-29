@@ -1,12 +1,12 @@
 import * as T from 'three';
 import {ROOMS} from '../content.js';
-import {storyStatus,storyPicks,tuneInBloom} from '../simulation.js';
+import {storyStatus,storyPicks,tuneInBloom,clothAtHand} from '../simulation.js';
 import {palette as P,box,cylinder,ring,line,mat,glaze,cup,batch} from './primitives.js';
 import {craftMaterial,softTexture} from './textiles.js';
 import {mintLeaf,buildBoard,buildTinSpools,buildSeam,
  buildClosedSeam} from './thread-props.js';
 import {CUPS_Y,CUPS_Z,FRAME_AT,KEY_AT,PIN_X,buildCups,buildDancer,buildFlowerCloth,buildFlowerString,buildPaperMarks,
- buildPinFrame,buildSofaKey} from './sign-props.js';
+ buildPatternHolder,buildPinFrame,buildSofaKey,CLOTH_BESIDE,CLOTH_SCALE} from './sign-props.js';
 
 // Authored story landmarks are a view of the save, never an inventory or clock.
 // Small painted parts share vertex colour; walnut, brass, enamel and cloth retain their finish.
@@ -170,12 +170,14 @@ const BOARD_AT=['story-thread-board','studio',[.40,1.70,-1.39]];
 // The signs of the second and third stories, and what lies open to the hand (sign-props.js).
 function buildSigns(root){
  const put=(name,room,at,build)=>{const g=anchor(root,name,room,at);const parts=build(g);finish(g);return {g,parts}};
- put('story-flower-cloth','parlor',[1.28,2.00,-1.43],buildFlowerCloth);
+ const cloth=put('story-flower-cloth','parlor',[1.28,2.00,-1.43],buildFlowerCloth).g;
  put('story-flower-string','bedroom',[-1.84,1.34,-1.44],buildFlowerString);
  const frame=anchor(root,'story-pin-frame','studio',FRAME_AT),pins=buildPinFrame(frame);
  for(const o of pins.flatMap(p=>[p,...p.children]))o.userData.noBatch=true;
+ const holder=group(frame,'pattern-holder');buildPatternHolder(holder);finish(holder);
  pins.flatMap(p=>[...p.children]).forEach(finish);finish(frame);
- return {frame,pins,key:put('story-sofa-key','parlor',KEY_AT,buildSofaKey).g,
+ const hang={wall:cloth.position.clone(),beside:frame.position.clone().add(new T.Vector3(...CLOTH_BESIDE))};
+ return {frame,pins,cloth,holder,hang,key:put('story-sofa-key','parlor',KEY_AT,buildSofaKey).g,
   cups:put('story-five-cups','kitchen',[0,CUPS_Y,CUPS_Z],buildCups).g,
   marks:put('story-paper-marks','parlor',[.2,.16,2.02],buildPaperMarks).g};
 }
@@ -189,10 +191,13 @@ function lidStands(open,story,now,stirred,still){
 // As the tune plays, each bead comes forward on its own note, from the top down.
 export const STRUM=Object.freeze({gap:.42,seconds:.34,reach:.055});
 export const strumAt=(t,i)=>{const k=(t-i*STRUM.gap)/STRUM.seconds;return k>0&&k<1?Math.sin(k*Math.PI)*STRUM.reach:0};
-function updateSigns({frame,pins,key,cups,marks},state,story,looking,still,strum){
+function updateSigns({frame,pins,cloth,holder,hang,key,cups,marks},state,story,looking,still,strum){
  const open=storyPicks(state)?.key;
  frame.visible=open==='prop:sewing-machine'&&looking===open;key.visible=open==='prop:parlor-sofa';
  cups.visible=open==='prop:tea-set'&&looking===open;marks.visible=story.index===2;
+ // The one cloth: on its wall, or beside the cylinder while that is looked at.
+ const up=frame.visible&&clothAtHand(state);holder.visible=up;cloth.position.copy(up?hang.beside:hang.wall);
+ cloth.scale.setScalar(up?CLOTH_SCALE:1);
  const bloom=tuneInBloom(state);
  pins.forEach((pin,i)=>{pin.children[0].visible=!bloom;pin.children[1].visible=bloom;
   const to=PIN_X[state.story.pins[i]],by=still||!frame.visible?1:.28;
