@@ -56,6 +56,7 @@ Between: one repair for each beginner; what was repaired twice and still fails i
 |---|---|---|---|---|---|
 | 5 | 5d1ab8d | 9 right, 1 half (the big goal: "I do not know", then named the six whispers and the fourth chair) | the needle (two refusals), the flower tune | no, "hard" | the seam starts at either end |
 | 7 | f3818e2 | 8 right, 1 half (the visitor's night: knew the task, not how; the big goal: "I do not know") | the first night (nine touches), the red thread (until the hint), the closed cabinet | no, "middling" | the sign keeps saying where the prints end |
+| 8 | 5368e0a | 10 right (names the six whispers and the fourth chair) | the oven at night (two touches, no answer) | no, "middling" | the oven answers at once, each time |
 | 6 | e0a434e | 10 right (the first to name the big goal: "hear the six whispers and find who belongs to the empty fourth chair") | the red thread (until the hint), the flower tune, the spoon at night | no, "middling" | the prints say where they end |
 
 **Beginner 5** (`studio/play/2026-12-29-08-23.md`, second morning after 75 touches; the player stopped once at its own limit of steps and went on in the same play). First touch: Lina, at once; Noor's room, at once; then looked for the thread by touching the kitchen. The new line was read, not kept: the goal is still "I do not know" when asked.
@@ -96,3 +97,17 @@ heard nothing, since the same line is not said twice within 20 s.
 Repair, the second at this place and the last (W14): the sign itself says "The footprints end at the stove" for as long as the spoon is gone.
 Beginner 8 looks 1.5 s after a touch, so that short lines can be seen; all other words stay the same. The goal (two in a row who call it easy) can no longer be reached with one beginner left:
 beginner 8 shows whether the night is repaired, not that the game is easy.
+
+**Beginner 8** (`studio/play/2026-12-29-09-19.md`, second morning after 72 touches, the fewest of the four; looked 1.5 s after each touch). The spoon was found, but by a fourth try. The sign sent the player to the oven; the oven's answer
+("Not in the oven. Look above it.") waited behind the line about Lina, and at the second touch the same words were held back for 20 s. So the right place was silent: a hole in our own repair, closed after the play
+(`tests/the-prints-say-where-they-end-2026-12-29.test.mjs`). No beginner has played that last change.
+The flower puzzle: solved at the second try, on one screen; still named as a place where this person might give up, since the refusal does not say which flower is wrong.
+
+**The end (limits above).** Four new beginners have played; none called the game easy: hard, middling, middling, middling. Right answers: 9 and a half, 10, 8 and a half, 10. Touches to the second morning: 75, 86, 83, 72. So: understood, yes; easily, not shown. No further beginner.
+Told to the owner, not built:
+- An open paper about a plant hides the night's own paper: beginner 8 never read that a spoon was taken, only that Lina would be silent.
+- "Not the tune yet" does not say how many flowers are right.
+- The silent cabinet's lock says nothing when touched; after the bear is mended the view stays in Sami's room.
+- The needle: which end to begin from is still not seen, though both now work.
+- On a night of the music boxes with a thing still missing from a hurried night before, the boxes do not run (a reader of the code found it; by design one task a night).
+- The night's line "the slate is in this room: The tea kitchen" can be read from another room.

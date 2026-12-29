@@ -30,6 +30,7 @@ export function mischiefLines(event,t){
 export function printsAnswer(state,room){const m=sim.missing(state);return m?.scope==='first'&&m.room===room}
 const ANSWERS=new Set(['mischief-found','mischief-stir']); // said in the next frame
 // The oven below the taught place is no wrong guess (sim-mischief.js): it says so, and where to look.
+// The sign sends the player there: the answer waits for no line and is said each time (beginner 8, 2026-12-29).
 const belowIt=r=>r.spot==='oven'&&r.near&&!r.stirred;
 // Seconds a line stays: long enough to read twice, never a wall.
 export const lineSeconds=text=>Math.min(8,3.6+text.length*.04);
@@ -96,7 +97,7 @@ export function installMischief(app){
    line({type:'mischief-found',item:result.item});app.save();app.ui.tick();
    askForReview(appStore,setTimeout,()=>quietFor(app))}
   else{app.world?.mischiefPuff?.(result.spot,result.near);app.audio.effect(result.near?'search-cold':'search-dust');
-   if(belowIt(result))app.answer(app.ui.t('mischief-not-oven'));
+   if(belowIt(result)){queue.length=0;if(current)hide();app.lastSaid=null;app.answer(app.ui.t('mischief-not-oven'))}
    // The last wrong nook the visitor will let pass says so at once, before the next one costs the thing.
    if(result.warn){queue.length=0;if(current)hide();line({type:'mischief-stir'})}}
   return result;
