@@ -50,8 +50,10 @@ export function sceneObjectAction(s,key){
    story.finished))return {action:'play-story-keepsake',value:key,label:'story-play-'+o.id,icon:o.icon};
  if(o.prop&&o.activity)return {action:'begin-activity',value:o.activity,label:'activity-'+o.activity,icon:'play'};
  if(o.prop&&o.care)return {action:'care',value:{id:o.resident,action:o.care},label:o.care,icon:o.icon};
+ // Watered today: nothing to do, so no dead button.
+ if(o.item==='plant'&&!o.prop&&o.tendedDay===s.day)return null;
  if(!o.prop&&usable.has(o.item))return {action:'use-object',value:o.id,label:useLabel(o),
-   icon:o.icon,disabled:o.item==='plant'&&o.tendedDay===s.day};
+   icon:o.icon};
  // A thing with nothing to do says its few words on the paper; only a keepsake has more behind it.
  return o.prop?null:{action:'inspect-object',value:key,label:'storyInspect',icon:'plus'};
 }

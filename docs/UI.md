@@ -38,8 +38,9 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 ## 2b. The quiet house (2026-12-22)
 - At rest the screen holds the house, one folded paper, one brass key and the bell when someone calls. Measured on a
   393 x 852 phone before this rule: panels on 20% of the screen by day and 30% at night, with nothing being done.
-- **The paper** opens by itself when its line is new, long enough to read twice (5 to 11 s), then folds. A touch opens it
-  again; a touch on the house folds it. A player who touches nothing for 25 s is shown it once more. In a new house the
+- **The paper** opens by itself when its line is new and stays until the house is touched; news waits until it can have been read
+  twice (5 to 11 s). It never folds by the clock (2026-12-29: twice it left from under a beginner's finger). A touch opens it again.
+  A step is done by a touch anywhere on its open paper; a question only by its button. A player who touches nothing for 25 s is shown it once more. In a new house the
   first step stays open until the first care: Play, Skip, a touch on the house and an answer to a touch do not
   fold it, only the player's own touch on it does.
 <!-- check: src/quiet-hud.js :: held=first||busy;opening=first; -->
@@ -66,6 +67,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - **A riddle's signs stay at hand** (2026-12-29). Where the tune and the guest's cup are worked, the signs already seen can be looked at again,
   and once both are known each sign leads back there. The mint tin has no such way: it is itself the answer.
 <!-- check: src/content.js :: export const STORY_WORKED={'lost-song':{2:'sewing-machine'},'guest-tea':{2:'tea-set'}}; -->
+- **The hint stands where the question is met** (2026-12-29): on the paper of a sign, of the tune and of the cups, as a line of text, until the
+  signs are known. The house's paper keeps it too.
+- **A sheet closes** by its ×, by Escape, or by a press that began outside it. The touch that opened it never closes it.
+<!-- check: src/hud-sync.js ::  sheet.addEventListener('pointerdown',event=>{began=outside(event)}); -->
 - **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).
 - **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
 - **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside
@@ -223,7 +228,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
-- v1.11 · 2026-12-29: what to do now is never hidden, a riddle's signs stay at hand (§2b); owner's order of 29 December.
+- v1.11 · 2026-12-29: what to do now is never hidden, a riddle's signs and its hint stay at hand, the clock folds no paper (§2b); owner's order of 29 December.
 - v1.10 · 2026-12-28: the same word; the key and the bell carry names (§2), a paper that names a place goes there (§2b), pours answered
   by how far they came and nearer cups (§4c);
   the tune has one paper, under its beads, on every phone (§2b).

@@ -54,9 +54,9 @@ takes a `still` or `motion` flag and has a held pose for reduced motion and paus
   before her new place, waits up to 4 s for it to be free, goes in and is set down.
 - Reduced motion: no swing and no glide; she stays under the finger and is set down at once.
 
-## 4. Care actions (4 s each)
-- A care sets the doll's action for 4 seconds (`care`, `src/simulation.js`), then she returns to idle.
-<!-- check: src/simulation.js ::  d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+4; -->
+## 4. Care actions (7 s each)
+- A care sets the doll's action for 7 seconds (`care`, `src/simulation.js`), then she returns to idle. In 4 s two of two beginners never saw it.
+<!-- check: src/simulation.js ::  d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+CARE_SECONDS; -->
 - **Tea**: both hands lift the cup in 0.85 s, hold to 2.55 s with a subtle 2.5 s sip cycle (from 0.25 s to 2.75 s: cup lifts to the lips, head bows 0.07 extra, torso leans 0.035), lower over 1.30 s; the head bows 0.06 base, so she looks over the cup and not from under her brow; the cup is
   kept level by `levelCup` so the steam never tilts (`carePose`).
 <!-- check: src/render/doll-acting.js ::   const sip=still?0:Math.sin(Math.min(1,Math.max(0,(age-.25)/2.5))*Math.PI)**2*lift; -->
@@ -122,6 +122,7 @@ Gate: `npm test` (`tests/intro.test.mjs`, `tests/film.test.mjs`, `tests/idle-lif
 <!-- check: src/render/dolls.js :: // Where a doll is drawn: together in the liwan on the rain night, or on a short idle visit; her room is unchanged. -->
 
 ## Changelog
+- v1.4 · 2026-12-29: a care is seen for 7 s (§4); owner's order of 29 December, until a beginner understands.
 - v1.3 · 2026-12-27: the dolls from Blender on the same joints and movements; tea and sleep fitted to their arms (§2, §3).
 - v1.2 · 2026-12-27: the owner asked for a gentle breath out of step, a swing when dragged, looks between two by day and slow turns to
   the door or the viewer after dusk (§3, §3b). `roommateChemistry` and `nightCuriosity` are gone; breath back to 1.4%.

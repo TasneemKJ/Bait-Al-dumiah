@@ -26,8 +26,10 @@ export function createUIEvents(host,ctx){
  if(action==='remove')ctx.renderPanel()};
  for(const action of COLLECT)routes[action]=el=>{dispatch(action,el.dataset.id);if(ctx.panelOpen())ctx.renderPanel()};
  const click=event=>{
+  // A step is done by a touch anywhere on its paper; a question waits for its own button.
   const target=event.target.closest('[data-action]')??(event.target.closest('.time-tools')?
-   host.querySelector('#light-button'):null);
+   host.querySelector('#light-button'):event.target.closest('.objective')&&ctx.paperActs()?
+   host.querySelector('#objective-action'):null);
   if(!target||target.disabled)return;
   const action=target.dataset.action;
   if(action.startsWith('panel-'))return ctx.open(action.slice(6));

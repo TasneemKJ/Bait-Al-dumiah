@@ -6,8 +6,8 @@ export const COUNTERS=5,ASKED=1.5;
 export const readSeconds=text=>Math.min(PAPER.max,PAPER.min+(text?.length??0)*.05);
 export function createQuiet(){
  let copy=null,open=true,byHand=false,openedAt=0,touchedAt=0,reminded=null,seen=null;
- let countersUntil=-Infinity,last=0,held=false,opening=false,askedAt=-Infinity,behind=null;
- const show=(now,hand)=>{open=true;byHand=hand;openedAt=now};
+ let countersUntil=-Infinity,last=0,held=false,read=false,opening=false,askedAt=-Infinity,behind=null;
+ const show=(now,hand)=>{open=true;read=false;byHand=hand;openedAt=now};
  return {
   touch(now){touchedAt=askedAt=now},
   // The player opens or folds the paper.
@@ -16,8 +16,8 @@ export function createQuiet(){
   // and Skip are touches too, and it was gone before the house was ever seen (blind play, 2026-12-27).
   away(now){touchedAt=now;if(open&&!opening&&(byHand||now-openedAt>=PAPER.hush)){open=false;byHand=false}},
   // The paper is speaking by itself: news waits until it is read. An answer to a touch takes its place at once.
-  speaking:()=>open&&!byHand&&!held,
-  hush(){if(open&&!byHand&&!opening)open=false},
+  speaking:()=>open&&!byHand&&!held&&!read,
+  hush(){if(open&&!byHand&&!opening&&!read)open=false},
   // It says its words once more by itself, when an answer that stood before them has been read.
   tell(now){show(now,false)},
   tick(now,{text,counters,first=false,busy=false}){
@@ -28,7 +28,9 @@ export function createQuiet(){
    // look folded a line nobody had seen (blind play, 2026-12-28).
    if(text!==copy){copy=text;show(now,now-askedAt<ASKED);reminded=null;behind=busy?{hand:byHand}:null}
    else if(behind&&!busy){show(now,behind.hand);behind=null}
-   else if(open&&!byHand&&!first&&!busy&&now-openedAt>readSeconds(copy))open=false;
+   // Read, it stays where it is: folding by itself, it left from under the finger of two of two beginners, who
+   // touched the house behind it (2026-12-29). The house folds it.
+   else if(open&&!byHand&&!first&&!busy&&now-openedAt>readSeconds(copy))read=true;
    if(!open&&!busy&&reminded!==copy&&now-touchedAt>PAPER.idle){reminded=copy;show(now,false)}
    if(counters!==seen){if(seen!==null)countersUntil=now+COUNTERS;seen=counters}
    return {paper:open,counters:now<countersUntil};

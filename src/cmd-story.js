@@ -89,6 +89,9 @@ export const storyCommands={
 'story-help':app=>{if(app.fatal||app.manualPause)return;
    const help=sim.askStoryHelp(app.state);if(!help.ok)return;
    if(help.show){if(app.ui.panel)app.ui.close();app.dispatch('select-object',help.show)}
+   // Asked for where the riddle is worked, the hint is said there.
+   else if(sim.workedAt(app.state)?.key===app.storyUI?.selected){const {chapter,step}=sim.storyStatus(app.state);
+    app.storyUI?.respond(`story-${chapter.id}-${step}-help-${help.help}`)}
    app.audio?.effect?.('mobile');app.save();app.ui.tick();return;
   },
 'story-hint':(app,value,origin)=>{

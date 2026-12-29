@@ -12,10 +12,11 @@ import {translate,number,strings} from '../src/i18n.js';
 // Round 2, change 3 (2026-12-22): on a phone at rest the panels covered 20% of the screen by day and 30% at night.
 // At rest the house is alone, with a folded paper, one key and the bell. Interface 4, Ease 4 before this.
 const view=(text,more={})=>({text,counters:'36|1',...more});
-test('a new line opens the paper by itself, long enough to read twice, then it folds; the same line stays folded',()=>{
+// Since 2026-12-29 the house folds it, not the clock: it left from under the finger of two of two beginners.
+test('a new line opens the paper by itself and speaks long enough to read twice; folded, the same line stays folded',()=>{
  const q=createQuiet();assert.equal(q.tick(0,view('a line')).paper,true);
  assert.equal(q.tick(readSeconds('a line')-.1,view('a line')).paper,true);
- assert.equal(q.tick(readSeconds('a line')+.1,view('a line')).paper,false);q.touch(12);
+ assert.equal(q.speaking(),true);q.tick(readSeconds('a line')+.1,view('a line'));assert.equal(q.speaking(),false);q.away(12);
  assert.equal(q.tick(20,view('a line')).paper,false);assert.equal(q.tick(21,view('another')).paper,true);
  assert.ok(readSeconds('x'.repeat(400))<=PAPER.max);
 });
@@ -25,9 +26,9 @@ test('the first step stays open; a paper opened by hand stays until it is folded
  assert.equal(q.tick(200,view('tea')).paper,true);q.away(201);assert.equal(q.tick(202,view('tea')).paper,false);
 });
 test('a still player is shown the paper once more, once per line, never over a ritual',()=>{
- const q=createQuiet();q.tick(0,view('x'));q.touch(1);q.tick(12,view('x'));
- assert.equal(q.tick(1+PAPER.idle+1,view('x',{busy:true})).paper,false);
- assert.equal(q.tick(1+PAPER.idle+2,view('x')).paper,true);q.tick(50,view('x'));q.tick(60,view('x'));
+ const q=createQuiet();q.tick(0,view('x'));q.away(4);q.tick(12,view('x'));
+ assert.equal(q.tick(4+PAPER.idle+1,view('x',{busy:true})).paper,false);
+ assert.equal(q.tick(4+PAPER.idle+2,view('x')).paper,true);q.away(50);q.tick(60,view('x'));
  assert.equal(q.tick(200,view('x')).paper,false);
 });
 test('buttons and the day show only for a moment after they change',()=>{

@@ -25,7 +25,7 @@ export function storyObjective(s,t,focusedRoom=null){
   const ready=!n&&work?.ready&&focusedRoom!==objectInfo(s,work.key).room;
   return {goes:Boolean(place||ready&&own!==tag),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),
    folded:own===tag?t(`${id}-short`):own,
-   label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
+   label:t(helpLabel(s)),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])}),
    ...(ready&&{label:t(id+'-back'),action:'select-object',value:work.key})}}
@@ -65,11 +65,16 @@ export function liftMessages(host){
  host.dataset.papers=String(Boolean(lift));
 }
 
-// Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them.
+const helpLabel=s=>storyPointing(s)||helpShows(s)?'storyGoThere':s.story.help?'storyMoreHelp':'storyHelp';
+// Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them. While a
+// sign is still to be found, the hint is here too: two of two beginners closed the question and stood in the house with
+// nothing to press (2026-12-29).
 function againMarkup(s,key,t){
- const work=workedAt(s);if(work?.key!==key||!work.seen.length)return '';
- return `<div class="sign-again"><small>${t('storyLookAgain')}</small>${work.seen.map(id=>`<button type="button"
-  data-scene-action="again" data-again="prop:${id}">${t('again-'+id)}</button>`).join('')}</div>`;
+ const work=workedAt(s),here=work?.key===key,seen=here?work.seen:[];
+ const asks=!work?.ready&&!storyPointing(s)&&(here||signAsks(s,key));if(!seen.length&&!asks)return '';
+ return `<div class="sign-again">${seen.length?`<small>${t('storyLookAgain')}</small>`:''}${seen.map(id=>
+  `<button type="button" data-scene-action="again" data-again="prop:${id}">${t('again-'+id)}</button>`).join('')}${
+  asks?`<button type="button" data-scene-action="help">${t(helpLabel(s))}</button>`:''}</div>`;
 }
 // The held item token, the selection paper and the scene response.
 // What the player holds names where it goes (blind runs 2026-12-08: "Drag to an object" sent the thread to the kettle).
@@ -160,8 +165,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
  const ghost=document.createElement('div');ghost.className='carry-ghost';
  ghost.hidden=true;ghost.setAttribute('aria-hidden','true');
  const drag=createCarryDrag(root,ghost,dispatch),cancelDrag=drag.cancel;
- let selected=null,signature='',feedback=null,previousFocus=null;
- const t=key=>translate(getState().settings.locale,key);
+ let selected=null,signature='',feedback=null,previousFocus=null;const t=key=>translate(getState().settings.locale,key);
  const current=()=>objectInfo(getState(),selected);
  function placeRibbon(){
   if(drag.active)return; // Never move paper or a drop target mid-gesture.
@@ -189,12 +193,13 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
   if(focused)root.querySelector(`[data-scene-action="${focused}"]`)?.focus({preventScroll:true});
  }
  root.addEventListener('click',e=>{
-  const button=e.target.closest('[data-scene-action]');if(!button||button.disabled)return;
-  e.stopPropagation();if(button.dataset.again)dispatch('select-object',button.dataset.again);
+  const button=e.target.closest('[data-scene-action]');if(!button||button.disabled)return;e.stopPropagation();
+  if(button.dataset.again)dispatch('select-object',button.dataset.again);
   if(button.dataset.sceneAction==='held'){if(!drag.consumeClick())dispatch('story-hint');return}
   if(button.dataset.sceneAction==='activate')dispatch('activate-object',selected);
   if(button.dataset.sceneAction==='inspect')dispatch('inspect-object',selected);
   if(button.dataset.sceneAction==='close')dispatch('deselect-object');
+  if(button.dataset.sceneAction==='help')dispatch('story-help');
  });
  update();
  return {

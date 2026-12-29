@@ -53,7 +53,7 @@ test('help the player asked for stays until they turn to the house',()=>{
  const q=createQuiet(),v={counters:'',first:false};q.tick(0,{...v,text:'a'});q.tick(30,{...v,text:'a'});
  q.touch(40);q.tick(40.2,{...v,text:'help'});assert.equal(q.tick(40+readSeconds('help')+20,{...v,text:'help'}).paper,true);
  q.away(70);assert.equal(q.tick(70.1,{...v,text:'help'}).paper,false);
- q.tick(80,{...v,text:'news'});assert.equal(q.tick(80+readSeconds('news')+1,{...v,text:'news'}).paper,false,'its own news still folds');
+ q.tick(80,{...v,text:'news'});q.tick(80+readSeconds('news')+1,{...v,text:'news'});assert.equal(q.speaking(),false,'its own news is read');
  assert.match(read('src/quiet.css'),/#objective-action::after\{content:"";position:absolute;inset:-2px 0 -9px\}/);
 });
 

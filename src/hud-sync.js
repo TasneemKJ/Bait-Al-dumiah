@@ -147,15 +147,17 @@ export function focusActivityControl(host,result,choice){
      '#sheet [data-action="begin-activity"]')?.focus();
 }
 
-// The sheet dialog closes on Escape and on a click on its backdrop.
+// The sheet dialog closes on Escape and on a click on its backdrop, when the press began there too: a finger that
+// touched the visitor opened its tale and, letting go, closed it 18 ms later (2026-12-29; a mouse never showed it).
 export function wireSheet(host,close){
  const sheet=host.querySelector('#sheet');
  sheet.addEventListener('cancel',event=>{event.preventDefault();close()});
- sheet.addEventListener('click',event=>{
-  if(event.target!==sheet)return;
-  const r=sheet.getBoundingClientRect();
-  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)close();
- });
+ let began=false;
+ const outside=event=>{
+  if(event.target!==sheet)return false;const r=sheet.getBoundingClientRect();
+  return event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom};
+ sheet.addEventListener('pointerdown',event=>{began=outside(event)});
+ sheet.addEventListener('click',event=>{const ends=began&&outside(event);began=false;if(ends)close()});
  return sheet;
 }
 

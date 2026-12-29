@@ -1,7 +1,7 @@
 import {DOLLS,ROOMS,GIFT_COST,MUSIC_BOXES} from './content.js';
 import {missing,isNight,coziness,wishFor,unclaimed,secretCozyNeeded,doorOpen,nextDoorStep,
   doorReady,restorationReady,canAfford,wishGranted,hasBasket,secretsLeft,giftReady,keepsakeWish,
-  storyStatus,windingOpen,visitorWaiting} from './simulation.js';
+  storyStatus,windingOpen,visitorWaiting,SECRET_COUNT} from './simulation.js';
 import {storyObjective} from './story-ui.js';
 import {wishKey,actionIcon} from './panels-ui.js';
 import {whereKey} from './mischief-ui.js';
@@ -38,7 +38,8 @@ export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  // Night: the visitor, then the way to morning. Rooms and rewards wait for the day (blind play, 2026-12-29).
  if(visitorWaiting(s)&&coziness(s)>=secretCozyNeeded(s))return {copy:t('objectiveVisitor'),label:t('investigate'),
    ico:'ghost',action:'discover'};
- if(isNight(s)&&s.lastSecretDay===s.day)return {copy:t('tomorrow'),label:t('dawn'),ico:'sun',action:'light'};
+ if(isNight(s)&&s.lastSecretDay===s.day)return {copy:secretsLeft(s)?t('objectiveTales').replace('{n}',
+  n(s.journal.length)).replace('{all}',n(SECRET_COUNT)):t('tomorrow'),label:t('dawn'),ico:'sun',action:'light'};
  if(!s.decor.length)return {copy:t('objectiveDecorate'),label:t('decorate'),ico:'leaf',action:'panel',value:'decorate'};
  // The first day says how a day ends; nobody had told the beginner that the lantern is touched.
  if(s.day===1&&!isNight(s))return {copy:t('objectiveLamp'),label:t('night'),ico:'moon',action:'light'};

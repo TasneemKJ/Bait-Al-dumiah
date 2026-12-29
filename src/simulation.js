@@ -44,6 +44,8 @@ export function claim(s,id){
 }
 export function collectBasket(s){if(s.basket<1)return fail('emptyBasket');
 const reward=s.basket;s.basket=0;earn(s,reward);return {ok:true,reward}}
+// How long a doll is seen doing what was wished: in four seconds two of two beginners saw her only standing there.
+const CARE_SECONDS=7;
 export function care(s,id,action){
  const d=s.dolls.find(x=>x.id===id), a=Object.hasOwn(ACTIONS,action)?ACTIONS[action]:null;
  if(!d||!a)return fail('invalid');
@@ -55,7 +57,7 @@ export function care(s,id,action){
  // A doll whose thing the visitor kept is quiet for a day: care lands a little softer, never refused.
  const quiet=quietDoll(s,id);
  s.buttons-=a.cost;d[a.need]=clamp(d[a.need]+a.amount*(quiet?QUIET_NEED:1));
- d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+4;
+ d.lastCare=s.elapsed;d.action=action;d.actionUntil=s.elapsed+CARE_SECONDS;
  if(action==='tea')d.energy=clamp(d.energy+4);
  if(action==='play')d.energy=clamp(d.energy-4);
  s.unease=clamp(s.unease-(action==='soothe'?14:5));s.cares=Math.min(1e9,s.cares+1);

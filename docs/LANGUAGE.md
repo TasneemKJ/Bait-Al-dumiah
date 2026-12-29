@@ -36,7 +36,7 @@ tables say "ar is simple, warm fusha (MSA)". The studio lint finds no dialect wo
   `DESIGN.md` does not decide player gender. The studio rule wins.
 <!-- check: docs/NATIVE-REVIEW.md :: the player is addressed in the masculine singular, as before -->
 - **Where the code stands.** Masculine commands are the norm on buttons, hints, ritual rules, door titles and Game
-  Center text (§6): the care buttons «حضّر الشاي», «دثِّر للنوم» and «طمئِن», and «زيّت
+  Center text (§6): the care buttons «حضّر الشاي», «غفوة قصيرة» and «طمئِن», and «زيّت
   المفصل», «اكنس العتبة», «اترك القطعة», «عُد إلى البيت», «ابحث {room}» and «اشترِ» are commands to a man.
 - Second-person verbs in narration are also masculine with tashkeel in places («وجدتَ ... وخِطتَ», `locale-story.js`;
   «وأنت ساهر», `locale-keepsakes.js`).

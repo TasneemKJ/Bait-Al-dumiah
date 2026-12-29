@@ -5,7 +5,8 @@ import {readFileSync} from 'node:fs';
 import * as sim from '../src/simulation.js';import {createState} from '../src/sim-state.js';
 import {DOLLS} from '../src/content.js';import {translate} from '../src/i18n.js';
 import {nextStep,opensFirst} from '../src/objective-ui.js';import {storyObjective,storyMarkup} from '../src/story-ui.js';
-import {objectInfo,sceneObjectAction} from '../src/object-ui.js';import {paperWords} from '../src/hud-sync.js';
+import {objectInfo,sceneObjectAction} from '../src/object-ui.js';import {paperWords,wireSheet} from '../src/hud-sync.js';
+import {createQuiet} from '../src/quiet-hud.js';import {createUIEvents} from '../src/ui-events.js';
 
 const LANGS=['ar','en'],of=l=>k=>translate(l,k);
 const card=(s,l='ar',room='')=>nextStep(s,of(l),String,room,{fifthRoom:false,canary:false});
@@ -64,4 +65,46 @@ test('the first thing placed says what the house is for: the warmer it is, the m
 });
 test('the button of a paper that comes up under the finger keeps its dark ground',()=>{
  assert.match(readFileSync(new URL('../src/quiet.css',import.meta.url),'utf8'),/\.scene-primary:hover\{background:/);
+});
+
+// Beginner 2: 8 of 10, "middling".
+test('beginner 2: the touch that opens a sheet never closes it; a press that began outside it does',()=>{
+ const on={},closed=[],sheet={addEventListener:(k,f)=>on[k]=f,getBoundingClientRect:()=>({left:0,right:100,top:50,bottom:100})};
+ wireSheet({querySelector:()=>sheet},()=>closed.push(1));const at={target:sheet,clientX:50,clientY:10};
+ on.click(at);assert.equal(closed.length,0,'the click of the finger that touched the visitor');
+ on.pointerdown(at);on.click(at);assert.equal(closed.length,1);
+ on.pointerdown({...at,clientY:70});on.click(at);assert.equal(closed.length,1,'pressed inside, let go outside');
+});
+test('beginner 2: the paper never folds by itself under a finger; the house folds it, and news waits only until it is read',()=>{
+ const q=createQuiet(),v={text:'a line',counters:'1'};q.tick(0,v);assert.equal(q.speaking(),true);
+ assert.equal(q.tick(60,v).paper,true);assert.equal(q.speaking(),false);q.hush();
+ assert.equal(q.tick(61,v).paper,true,'news does not fold it');q.away(62);assert.equal(q.tick(63,v).paper,false);
+ q.tick(64,{...v,text:'b'});q.hush();assert.equal(q.tick(65,{...v,text:'b'}).paper,false,'an answer to a touch takes its place');
+});
+test('beginner 2: a step is done by a touch anywhere on its paper; a question only by its button',()=>{
+ const click=asks=>{const done=[];let f;const paper={closest:q=>q==='.objective'?paper:null},action={dataset:{action:'objective'}};
+  createUIEvents({addEventListener:(k,g)=>{if(k==='click')f=g},querySelector:()=>action},{dispatch:a=>done.push(a),
+   unfoldQuestion:()=>false,paperActs:()=>!asks});f({target:paper});return done};
+ assert.deepEqual(click(false),['objective']);assert.deepEqual(click(true),[]);
+});
+test('beginner 2: where a question is met, its hint is at hand: at a sign, at the tune and at the cups',()=>{
+ for(const l of LANGS){
+  const show=(s,key)=>storyMarkup(s,{t:of(l),held:null,object:objectInfo(s,key),action:sceneObjectAction(s,key),feedback:null});
+  const bear=riddle(0,'noor-bear');bear.story.step=0;const hint=/data-scene-action="help"/;
+  assert.match(show(bear,'prop:noor-bear'),hint);assert.ok(show(bear,'prop:noor-bear').includes(of(l)('storyHelp')));
+  assert.match(show(riddle(1,'sewing-machine'),'prop:sewing-machine'),hint);assert.match(show(riddle(2),'prop:tea-set'),hint);
+  assert.doesNotMatch(show(riddle(1,...TUNE),'prop:flower-string'),hint,'both known: the way there is enough')}
+});
+test('beginner 2: a wish answered is seen for long enough, and its words are what is seen',()=>{
+ const s=createState();s.elapsed=50;s.dolls.forEach(d=>d.energy=20);sim.care(s,'noor','rest');
+ assert.ok(s.dolls.find(d=>d.id==='noor').actionUntil-s.elapsed>=7);
+ for(const k of ['rest','restSuccess']){assert.doesNotMatch(of('ar')(k),/دثِّر|نوماً/);assert.doesNotMatch(of('en')(k),/tuck|dreams/i)}
+});
+test('beginner 2: when the guest has told, the paper counts the tales and says what brings the next',()=>{
+ for(const l of LANGS){const s=evening({clock:130});sim.discover(s);
+  assert.match(card(s,l).copy,/1.*6/);assert.match(card(s,l).copy,/دفء|warmer/);assert.equal(card(s,l).action,'light')}
+});
+test('beginner 2: a jasmine already watered shows no dead button',()=>{
+ const s=evening();s.decor[0].tendedDay=s.day;assert.equal(sceneObjectAction(s,'decor:1'),null);
+ s.decor[0].tendedDay=0;assert.equal(sceneObjectAction(s,'decor:1').action,'use-object');
 });

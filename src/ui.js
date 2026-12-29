@@ -44,11 +44,11 @@ export function createUI(host,getState,dispatch){
  function setTools(expanded){toolsExpanded=expanded;setDock(host,expanded);dispatch('tools-state',expanded)}
  function setClue(expanded){const read=syncClue(host,t,expanded,readClue);
   if(read===null)return;clueExpanded=expanded;readClue=read}
- function unfoldQuestion(){const asks=opensFirst(nextStep(getState(),t,n,host.dataset.focusRoom)),was=clueExpanded;
-  paper.turn(asks);tick();return asks&&!was}
+ const asking=()=>opensFirst(nextStep(getState(),t,n,host.dataset.focusRoom));
+ function unfoldQuestion(){const asks=asking(),was=clueExpanded;paper.turn(asks);tick();return asks&&!was}
  const unbindEvents=createUIEvents(host,{dispatch,open,close,renderPanel,panelOpen:()=>Boolean(panel),
-  toggleTools:()=>setTools(!toolsExpanded),toggleClue:()=>paper.turn(!clueExpanded),unfoldQuestion,
-  select(id){selected=id;dispatch('select',id);renderPanel();
+  toggleTools:()=>setTools(!toolsExpanded),toggleClue:()=>paper.turn(!clueExpanded),
+  unfoldQuestion,paperActs:()=>!asking(),select(id){selected=id;dispatch('select',id);renderPanel();
    host.querySelector(`[data-action="select"][data-id="${id}"]`)?.focus()},
   chooseItem:placer.chooseItem,cancelPlacement:placer.cancel,confirmPlacement:placer.confirm,
   askReset(on){resetConfirm=on;renderPanel();

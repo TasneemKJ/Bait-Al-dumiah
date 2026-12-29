@@ -37,6 +37,7 @@ Against it: a simulated beginner reads better than a real one and does not tire,
 | # | Build | Right of 10 | Lost more than three tries | Says easy | What was repaired after |
 |---|---|---|---|---|---|
 | 1 | d59bdbe | 7 right, 1 half (did not name the empty fourth place), 2 wrong (how a day ends, the big goal) | yes: the tune's cylinder, the bear's thread, the night | no, "hard" | the eight repairs below |
+| 2 | 8e7fc85 | 8 right, 1 half (did not name the empty fourth place), 1 wrong (the big goal) | yes: the red thread, the flower tune, the guest's cup | no, "middling" | the seven repairs below |
 
 ## After beginner 1: one cause, one repair (tests/a-beginner-understands-2026-12-29.test.mjs)
 Log: `studio/play/2026-12-29-06-19.md`. What they asked for: "that the screen always says, in plain words, what to do now, without the paper disappearing".
@@ -50,3 +51,14 @@ Log: `studio/play/2026-12-29-06-19.md`. What they asked for: "that the screen al
 8. The purpose was never said. The first thing to place says it: the warmer the house, the more the guest tells.
 Told, not repaired yet: a wish of rest or play is answered with a small pose that is easily missed ("tuck in", and she does not lie down); "a place for one more" was not understood as a doorstep.
 A claim that was wrong: the misspelling of «سر» is not in the game.
+
+## After beginner 2 (same test file)
+Log: `studio/play/2026-12-29-06-47.md`; second morning after 94 touches (beginner 1: 101). What they asked for: "being shown, on the thing itself, where to look or press when a question is asked, without first having to find the hint".
+1. The paper folded by itself under the finger again, at the same place as with beginner 1: the first repair kept its words but not its place. No clock folds it now; only a touch on the house does. This was the SECOND repair of the same thing: if it fails once more, the rule above says stop and tell the owner.
+2. A touch anywhere on the paper of a step does the step. A question still waits for its own button.
+3. "Greet the visitor" seemed to do nothing. A finger on the visitor opened its whisper, and the same finger, let go, closed it 18 ms later. A mouse never showed this fault. A sheet closes only by a press that began outside it.
+4. A question on a sign, at the tune and at the cups had only × to press. The hint stands there now, and its words are said there.
+5. Rest and play were over in 4 seconds; now 7. "Tuck in" promised a bed she does not lie in: it is "a little nap" now.
+6. A jasmine already watered showed a dead button; it shows none.
+7. The big goal was not known. In the night, after the visitor has told, the paper counts its whispers (1 of 6) and says what brings the next: a warmer house.
+Told, not repaired: 7 buttons for a wish against 43 for a thing; the line about a key for each door; the empty fourth place, which nobody has named yet.
