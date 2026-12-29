@@ -47,6 +47,8 @@ export function warmStart({renderer,scene,camera,targets,now=()=>performance.now
     if(fresh.length){for(const m of fresh)seen.add(m.uuid+kind);things.push(o)}});
    line=[...things];
   },
+  // Everything is built; what is left is to draw each surface once.
+  drawing:()=>Boolean(draws),
   // Once a frame: false while the first picture has to wait.
   ready(){
    if(ready||!things)return ready;

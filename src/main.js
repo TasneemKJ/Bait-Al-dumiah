@@ -1,4 +1,5 @@
-import './render/doll-ready.js';
+import './loading-gate.js';
+import {loadingStep} from './loading-step.js';
 import {createFilmUI} from './film-ui.js';
 import {createHomeSession} from './home-session.js';
 import {createSharpness} from './sharpness.js';
@@ -135,9 +136,10 @@ function buildViews(){
     onTap:call=>dispatch('answer-bell',call)});
   try{
     app.world=createWorld(canvas,{onPick:pickFromScene,onError:app.showError,
+     onDrawing(){loadingStep(3)},
      onReady(){started(tries);app.homeUI.ready();document.querySelector('#loading')?.remove()},
      quality:getState().settings.quality,sharpness:createSharpness(storage)});
-    app.world.setEnabled(false);app.world.setHomeStage?.({rtl:getState().settings.locale==='ar'});
+    loadingStep(2);app.world.setEnabled(false);app.world.setHomeStage?.({rtl:getState().settings.locale==='ar'});
   }catch(error){console.error('Dollhouse renderer could not start:',error);app.fatal=true;
    startFailed(error,{tries,store:storage,reload:()=>location.reload(),show:why=>app.showError('webgl',why)})}
   const world=()=>app.world;

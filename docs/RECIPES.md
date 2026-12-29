@@ -46,6 +46,7 @@ tests at 37e869a).
 - [Ship a change from source to the app](PIPELINE.md) · [Add a purchasable product](PIPELINE.md)
 
 ## Whole jobs (several recipes in order)
+- **The house's look changed:** take the loading pictures again: UI §1, the loading card's recipe.
 - **A new keepsake:** OBJECTS "Add a keepsake" → STYLE "Add a new material or finish" (if it needs one) → SHADOWS
   "Give a new object a shadow" → LANGUAGE "Add an Arabic line" (its name) → PIPELINE "Ship a change from source to
   the app".

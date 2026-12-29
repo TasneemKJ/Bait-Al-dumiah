@@ -6,6 +6,7 @@
 
 import SwiftUI
 import TasKit
+import WebKit
 
 @main
 struct BaitAlDumiahApp: App {
@@ -14,8 +15,42 @@ struct BaitAlDumiahApp: App {
 
     var body: some Scene {
         WindowGroup {
-            TasGameScreen(host: host)
+            if TasGameHost.isUnitTestHost {
+                TasGameScreen(host: host)
+            } else {
+                HouseScreen(host: host)
+            }
         }
         .onChange(of: scenePhase) { phase in host.scenePhaseChanged(phase) }
     }
+}
+
+/// The dark house of the launch screen stays behind the page until the page draws its own loading screen over it
+/// (src/loading.css puts it in the same place), so there is never an empty cream screen in between.
+struct HouseScreen: View {
+    let host: TasGameHost
+
+    var body: some View {
+        ZStack {
+            Color("LaunchBackground")
+            Image("LaunchHouse").accessibilityHidden(true)
+            ClearGameView(host: host)
+        }
+        .ignoresSafeArea()
+        .statusBarHidden(true)
+    }
+}
+
+/// TasKit's web view, seen through until its page has drawn.
+struct ClearGameView: UIViewRepresentable {
+    let host: TasGameHost
+
+    func makeUIView(context: Context) -> WKWebView {
+        let web = host.makeWebView()
+        web.backgroundColor = .clear
+        web.scrollView.backgroundColor = .clear
+        return web
+    }
+
+    func updateUIView(_ view: WKWebView, context: Context) {}
 }

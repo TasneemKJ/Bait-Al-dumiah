@@ -111,7 +111,7 @@ const placingApi=({st,cameraMove,focusPose},slots,preview)=>({setPlacement(item)
 // What lies under a screen point: a thing of the house, or a doll.
 const pointApi=(parts,off)=>({objectAt:(x,y)=>off()?null:pickObject(parts,x,y),
  dollAt:(x,y)=>off()?null:pickDoll(parts,x,y)});
-export function createWorld(canvas,{onPick,onError,onReady,quality='auto',sharpness=null}){
+export function createWorld(canvas,{onPick,onError,onReady,onDrawing,quality='auto',sharpness=null}){
  const parts=buildScene(canvas,quality);
  const {renderer,scene,camera,controls,house,residents,portraitCache,preview,objects,teaTable,sewingPlay,
    moonChimes,slots}=parts;
@@ -148,7 +148,7 @@ export function createWorld(canvas,{onPick,onError,onReady,quality='auto',sharpn
   if(st.focusedRoom||st.focusedDoll||st.homeStage){st.panBase=null;applyFraming()}return true;
  }
  syncViewport();
- const w={...parts,sharpness,onReady,st,canvas,cameraMove,presentation,picking,working,
+ const w={...parts,sharpness,onReady,onDrawing,st,canvas,cameraMove,presentation,picking,working,
    setWorkActivity,resize,focusPose,applyFraming,tapGesture};
  return {
   ...picking,renderer,camera,scene,home,syncViewport,setTeaActive,setStitchActive,setChimeActive,

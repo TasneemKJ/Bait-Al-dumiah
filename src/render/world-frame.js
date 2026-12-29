@@ -99,8 +99,10 @@ export function followPortrait({st,scene,residents,cameraMove,focusPose}){
  scene.userData.portraitRoom=v?.room;cameraMove.moveTo(focusPose(),st.reducedMotion);
 }
 // The first frame puts everything in its place and asks for the shaders; the picture follows when they are ready.
-function opening({st,warm}){
- if(st.warm===undefined)return 'first';if(!st.warm){if(!warm.ready())return 'wait';st.warm=true}return 'open';
+function opening({st,warm,onDrawing}){
+ if(st.warm===undefined)return 'first';if(st.warm)return 'open';
+ const ready=warm.ready();if(!st.drawing&&warm.drawing()){st.drawing=true;onDrawing?.()}
+ if(!ready)return 'wait';st.warm=true;return 'open';
 }
 export function renderFrame(w,state,dt,selected){
  const {st,canvas,renderer,scene,camera,controls,depthFog,hemi,key,fill,house,residents,

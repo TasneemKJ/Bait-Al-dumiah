@@ -145,7 +145,8 @@ test('the haze of the room does not lie over the dolls; loose hairs are soft and
   const soft=/:(down|halo|flyaway)$/.test(o.name);assert.equal(o.material.transparent,soft,o.name);if(soft){assert.equal(o.castShadow,false);assert.equal(o.material.depthWrite,false)}});
 });
 test('the dolls are read before the house is built, and a missing doll is said, not hidden',async()=>{
- const main=read('src/main.js');assert.ok(main.startsWith("import './render/doll-ready.js';\n"),'first of all');
+ const main=read('src/main.js');assert.ok(main.startsWith("import './loading-gate.js';\n"),'first of all');
+ assert.match(read('src/loading-gate.js'),/^(\/\/.*\n)*import '\.\/render\/doll-ready\.js';\n/,'and there before all else');
  const fresh=await import('../src/render/doll-models.js?fresh');assert.throws(()=>fresh.dollModel('lina'),/not read before/);
  await assert.rejects(fresh.loadDolls({json:async()=>{throw new Error('gone')},picture:async()=>new T.Texture()}),/gone/);
  assert.throws(()=>fresh.dollModel('lina'),/not read before/,'never half a cast');

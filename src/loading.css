@@ -1,0 +1,31 @@
+/* The loading card: the game's own house in the evening, its rooms lit one after another as the work goes on
+   (src/loading-step.js). The glow changes opacity and nothing else: that goes on while the page itself stands still. */
+/* Its middle is the middle of the screen, 336 points wide on a phone and 560 on an iPad: there the iPhone app has already
+   put the same dark house (LaunchHouse, scripts/loading_cut.py) before this page can draw. */
+#loading .loading-house{position:absolute;left:50%;top:50%;width:min(336px,94vw,100vh);aspect-ratio:1120/892;
+ transform:translate(-50%,-50%)}
+#loading .loading-words{position:absolute;inset:calc(50% + min(134px,37.5vw,40vh) + 18px) 0 auto;display:grid;gap:10px}
+@media(min-width:700px) and (min-height:600px){#loading .loading-house{width:560px}
+ #loading .loading-words{top:calc(50% + 245px)}
+ #loading .loading-words span[lang],#loading .loading-words bdi{font-size:20px}}
+.loading-house img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.loading-house:before{content:"";position:absolute;inset:auto 1% -5%;height:20%;background:radial-gradient(closest-side,#4a333a80,#4a333a00)}
+.loading-lamp{opacity:0;will-change:opacity;transition:opacity .5s ease-out}
+.loading-lamp:nth-of-type(1){clip-path:polygon(0 55.2%,47.2% 57.7%,47.2% 100%,0 100%)}
+.loading-lamp:nth-of-type(2){clip-path:polygon(47.2% 57.7%,100% 60.6%,100% 100%,47.2% 100%)}
+.loading-lamp:nth-of-type(3){clip-path:polygon(0 0,47.2% 0,47.2% 57.7%,0 55.2%)}
+.loading-lamp:nth-of-type(4){clip-path:polygon(47.2% 0,100% 0,100% 60.6%,47.2% 57.7%)}
+#loading:not([data-step]) .loading-lamp:nth-of-type(1),
+#loading[data-step="1"] .loading-lamp:nth-of-type(2),
+#loading[data-step="2"] .loading-lamp:nth-of-type(3),
+#loading[data-step="3"] .loading-lamp:nth-of-type(4){opacity:.55}
+#loading[data-step="1"] .loading-lamp:nth-of-type(-n+1),
+#loading[data-step="2"] .loading-lamp:nth-of-type(-n+2),
+#loading[data-step="3"] .loading-lamp:nth-of-type(-n+3){opacity:1}
+@keyframes loadingLamp{from{opacity:.12}to{opacity:.85}}
+@media(prefers-reduced-motion:no-preference){
+ #loading:not([data-step]) .loading-lamp:nth-of-type(1),
+ #loading[data-step="1"] .loading-lamp:nth-of-type(2),
+ #loading[data-step="2"] .loading-lamp:nth-of-type(3),
+ #loading[data-step="3"] .loading-lamp:nth-of-type(4){animation:loadingLamp 1.1s ease-in-out infinite alternate}
+}

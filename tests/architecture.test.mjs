@@ -24,7 +24,7 @@ const LAYER_OF={
  'stitch-ui.js':'ui','stitch-view.js':'ui','canvas-aria.js':'ui','chime-input-bindings.js':'ui','chime-view.js':'ui','objective-ui.js':'ui','first-touch.js':'ui','shell-markup.js':'ui','hud-sync.js':'ui','quiet-hud.js':'simulation','dom-sync.js':'ui','readouts.js':'ui','ui-events.js':'ui','save-transfer.js':'ui','native-app.js':'ui','panels-ui.js':'ui','stitch-input-bindings.js':'ui','tea-input-bindings.js':'ui','tea-view.js':'ui','story-ui.js':'ui','tea-ui.js':'ui','audio.js':'ui','gift-art.js':'ui',
  'object-controls.js':'ui','mischief-ui.js':'ui','room-views.js':'ui','key-ring.js':'ui','house-access.js':'ui','porter-bell.js':'ui','resident-label.js':'ui','placement-keys.js':'ui','playfield-layout.js':'ui','placement-flow.js':'ui',
  'app-feedback.js':'ui','news.js':'ui','app-view.js':'ui','tea-to-her.js':'ui','seam-done.js':'ui','app-commands.js':'ui','cmd-home.js':'ui','cmd-camera.js':'ui','cmd-story.js':'ui','cmd-activities.js':'ui','cmd-house.js':'ui','cmd-save.js':'ui','app-loop.js':'ui','debug-seam.js':'ui',
- 'film-ui.js':'ui','app-store.js':'ui','app-touch.js':'ui','share-card.js':'ui','app-info.js':'ui','store-ui.js':'ui','rain-sound.js':'ui','idle-life.js':'ui','cmd-store.js':'ui','film-sound.js':'ui','main.js':'main',
+ 'film-ui.js':'ui','loading-step.js':'ui','loading-gate.js':'ui','app-store.js':'ui','app-touch.js':'ui','share-card.js':'ui','app-info.js':'ui','store-ui.js':'ui','rain-sound.js':'ui','idle-life.js':'ui','cmd-store.js':'ui','film-sound.js':'ui','main.js':'main',
 };
 const MAX_LINES=500;
 // Long lines hide size: the code here is dense, so bytes, line width and function length are capped too.
