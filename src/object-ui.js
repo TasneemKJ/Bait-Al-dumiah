@@ -1,6 +1,6 @@
 import {INTERACTIVE_PROPS,CATALOG} from './content.js';
 import {icon} from './icons.js';
-import {slateMark,storyStatus,storyPointing,storyPicks} from './simulation.js';
+import {slateMark,storyStatus,storyPointing,storyPicks,storySigns,workedAt} from './simulation.js';
 const usable=new Set(['plant','lamp','musicbox','mobile']);
 function useLabel(o){return o.item==='lamp'?`use-lamp-${o.active?'off':'on'}`:'use-'+o.item}
 function statusLabel(s,o){
@@ -37,6 +37,10 @@ export function sceneObjectAction(s,key){
  // strangers did not know why they stood before a cabinet (blind play, 2026-12-28).
  if(o.id==='noor-bear'&&story.index===1&&story.step===0)return {action:'select-object',value:'prop:music-cabinet',
   label:'story-lost-song-0-look',icon:'music'};
+ // Both signs known: from either of them the way leads to where they are used.
+ const work=workedAt(s);
+ if(work?.ready&&storySigns(s).includes(o.id))return {action:'select-object',value:work.key,
+  label:`story-${story.chapter.id}-${story.step}-back`,icon:'arrow'};
  if(o.sign&&!(o.id==='noor-bear'&&story.held?.endsWith('-thread')))return null;
  if(o.id==='doorstep'&&story.index===2&&quiet)return null;
  if(o.prop&&story.held)return {action:'story-interact',value:key,label:'storyUseHeld',item:story.held,icon:'arrow'};

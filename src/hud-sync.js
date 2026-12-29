@@ -34,6 +34,10 @@ export const lampNext=s=>houseWaits(s)||(isNight(s)?!missing(s)&&!visitorWaiting
 // album, day after day (two of two, 2026-12-29). The first stories keep their quiet house.
 export const lampStays=s=>lampNext(s)||isNight(s)||storyStatus(s).finished;
 
+// Folded, the paper keeps its question or the few words of its step; open, its button is the action. Folded to a
+// picture of a book, it left a beginner with nothing to do seven times (blind play, 2026-12-29).
+export const paperWords=({label,folded},open)=>open?label:folded||label;
+
 // Per-frame HUD sync: night class, clock face, counters, next clue, light and pause buttons.
 export function syncHud(host,s,{t,n,panel,placement,selected}){
  document.body.classList.toggle('night',isNight(s));
@@ -47,11 +51,10 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  if(heading&&heading.textContent!==headingText)heading.textContent=headingText;
  for(const [key,value] of Object.entries(values)){const el=host.querySelector(`[data-value="${key}"]`);
  if(el&&el.textContent!==value)el.textContent=value}
- const {copy,label:full,ico,arrived,folded}=nextStep(s,t,n,host.dataset.focusRoom);
- // Folded, the card still asks its question; open, its button is the help.
- const label=folded&&host.querySelector('.objective').dataset.expanded==='false'?folded:full;
+ const step=nextStep(s,t,n,host.dataset.focusRoom),{copy,ico,arrived}=step;
+ const label=paperWords(step,host.querySelector('.objective').dataset.expanded!=='false');
  host.querySelector('.objective').dataset.arrived=String(Boolean(arrived));
- host.querySelector('.objective').dataset.question=String(Boolean(folded));
+ host.querySelector('.objective').dataset.question=String(Boolean(paperWords(step,false)));
  const objective=host.querySelector('#objective-copy');if(objective.textContent!==copy)objective.textContent=copy;
  const action=host.querySelector('#objective-action');
  const content=icon(ico)+`<span>${label}</span>`+icon('arrow');setMarkup(action,content);

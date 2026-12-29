@@ -33,7 +33,7 @@ test('the wish day survives the save and is clamped',()=>{
  assert.equal(restore(JSON.stringify({...s,keepsakeWishDay:undefined})).keepsakeWishDay,0,'older saves load');
 });
 test('it is bounded: a fully furnished house has no wish, and the clue says the story is complete',()=>{
- const s=done();s.journal=[...SECRETS];s.wishes=DOLLS.map(d=>d.id);let id=1;
+ const s=done();s.day=2;s.journal=[...SECRETS];s.wishes=DOLLS.map(d=>d.id);let id=1;
  s.decor=ROOMS.flatMap(r=>SLOTS.map((_,slot)=>({id:id++,item:'plant',room:r.id,slot,rotation:0,originRoom:r.id,active:false,tendedDay:0,lastUse:-10})));
  for(const r of ROOMS)s.restoration[r.id]=3;s.activities.mastery={tea:9,stitch:9,lullaby:9};s.milestones=[...s.achieved];
  assert.equal(sim.keepsakeWish(s),null);
@@ -42,7 +42,7 @@ test('it is bounded: a fully furnished house has no wish, and the clue says the 
  assert.match(translate('ar','objectiveComplete'),/[؀-ۿ]/);
 });
 test('the clue and the Decorate sheet name the wish, in both languages',()=>{
- const s=done();s.wishes=DOLLS.map(d=>d.id);s.journal=[...SECRETS];s.decor=[{id:1,item:'plant',room:'kitchen',slot:0}];
+ const s=done();s.day=2;s.wishes=DOLLS.map(d=>d.id);s.journal=[...SECRETS];s.decor=[{id:1,item:'plant',room:'kitchen',slot:0}];
  for(const r of ROOMS)s.restoration[r.id]=3;s.activities.mastery={tea:9,stitch:9,lullaby:9};
  const w=sim.keepsakeWish(s),step=nextStep(s,t,n,'',{fifthRoom:false,canary:false});
  assert.equal(step.action,'panel');assert.equal(step.value,'decorate');

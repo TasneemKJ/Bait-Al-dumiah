@@ -1,0 +1,52 @@
+# Until a beginner understands the game (29 December 2026)
+
+Owner: "Spawn agent to play the game as a total noop and keep fixing and improving the game until he can understand the game fully easily".
+
+**In the owner's hands at the end:** the game, repaired; a table with one line for each beginner (what they understood, where they were lost); pictures before and after.
+
+## The beginner
+Somebody who never plays games and uses a phone for messages and photographs. Plays in Arabic, from a new save, on a fresh build, blind: only the play tools, no code, no notes. A NEW one each time: whoever has played once is no beginner.
+They play until the second morning, or 160 touches. The questions are sent only after the play, so that nothing in them can be learned beforehand.
+
+## The ten questions, and what counts as understood (written before the first one plays)
+1. What is this game, and who is in it? Three dolls in a house that I look after; a fourth place is empty.
+2. What did the game want from you first, and did you do it? The first story (Noor's bear) and its steps.
+3. How do you know what a doll wants, and how do you give it? The sign or the bell, touch the doll, give the wish.
+4. What do you get for it, and what is it for? Buttons; to buy things and renew rooms.
+5. How do you go into a room and out again?
+6. What do you do when you are stuck? The note, and its hint.
+7. How does a day end? The evening waits; I touch the lantern.
+8. What happens at night, and what is yours to do? A shy visitor hides a small thing; I look for it by the signs.
+9. What is the big thing you are working towards? A warmer house, the closed door, the fourth one: any one of them.
+10. What would you do next if you played on now? A real next thing in the game.
+
+## Limits
+**Understood fully:** at least 9 of 10 right in their own words. **Easily:** no place where they tried more than three things without knowing what to do, and they say themselves that it was easy to understand.
+**Done:** two beginners one after the other reach both. **Stop and tell the owner as it is:** after five beginners, or when one thing has been repaired twice and still fails (W14).
+A puzzle may be hard. What must be easy is what the puzzle asks, where one can touch, and what just happened. No answer is given away, no story event is added, taken out or changed; a word on a sign may become plainer.
+
+## IDEAL and 5w2h
+Identify: earlier players were people who play; nobody asked whether a person who never plays understands the whole. Define: the ten questions. Explore: words, signs, order, what lights up. Act: one cause, one repair, a test that fails first. Look back: the next beginner.
+What: comprehension. Who: one beginner at a time, me as engineer. Where: `src/`. When: before the five players of the cloth chapter. Why: who does not understand leaves. How: play, ask, repair, commit, build, play. How much: one player about 20 minutes, at most five.
+
+## /better and the devil's advocate
+A pro watches silently and asks afterwards; raw material: the log of touches, not the opinion; method: the same ten questions each time; what shows it is right: two strangers in a row.
+Against it: a simulated beginner reads better than a real one and does not tire, so "understood" here is the least that a person needs, not proof. Repairs that explain more could make the game talk too much (L5): first choice is a sign on the thing itself, a sentence last.
+
+## Beginners
+| # | Build | Right of 10 | Lost more than three tries | Says easy | What was repaired after |
+|---|---|---|---|---|---|
+| 1 | d59bdbe | 7 right, 1 half (did not name the empty fourth place), 2 wrong (how a day ends, the big goal) | yes: the tune's cylinder, the bear's thread, the night | no, "hard" | the eight repairs below |
+
+## After beginner 1: one cause, one repair (tests/a-beginner-understands-2026-12-29.test.mjs)
+Log: `studio/play/2026-12-29-06-19.md`. What they asked for: "that the screen always says, in plain words, what to do now, without the paper disappearing".
+1. The paper folded to a picture of a book. Once it folded under the finger and the touch went into the house behind it, so «tuck in» seemed to do nothing. Now it keeps the words of its step, and one touch on them does it.
+2. Nobody said how a day ends. On the first day, after the wishes and the first thing placed, the paper says to touch the lantern; rooms to renew come from the second day.
+3. At night rooms and rewards stood before the visitor. Now the visitor, then the way to morning.
+4. «To Sami's machine» only opened the paper again once both signs were known. It goes there now.
+5. The tune asked for two pictures from two other rooms, held in the head. The signs already seen can be looked at again from the cylinder and from the cups, and they lead back.
+6. "Who took it?" had no visible way to answer. It says to search the house; the place is not named.
+7. "Ritual", "your practice", "bring to life": plain words for renewing a room, and the sheet opens at its title.
+8. The purpose was never said. The first thing to place says it: the warmer the house, the more the guest tells.
+Told, not repaired yet: a wish of rest or play is answered with a small pose that is easily missed ("tuck in", and she does not lie down); "a place for one more" was not understood as a doorstep.
+A claim that was wrong: the misspelling of «سر» is not in the game.

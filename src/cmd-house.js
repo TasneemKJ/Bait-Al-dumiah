@@ -45,7 +45,7 @@ export const houseCommands={
    // Land on the section the suggestion is about, not the top of a long sheet.
    if(next.action==='panel'){app.ui.open(next.value);
    if(next.focus)app.host.querySelector('#sheet '+next.focus)?.scrollIntoView({
-     block:'center'})}else app.dispatch(next.action,next.value);return;
+     block:'start'})}else app.dispatch(next.action,next.value);return;
   },
 'claim':(app,value,origin)=>{
    const result=sim.claim(app.state,value);

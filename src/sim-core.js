@@ -2,7 +2,7 @@
 import {clamp} from './sim-util.js';
 import {bondLevel,currentStreak,fullRooms,coziness} from './sim-queries.js';
 import {DOLLS,ROOMS,SECRETS,MILESTONES,DOOR_STEPS,VISITOR_GIFTS,ACTIVITIES,ACTIVITY_THRESHOLDS,
-  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_PLACE,BENT_PINS,STORY_THREADS,
+  STORY_CHAPTERS,STORY_QUESTIONS,STORY_SIGNS,STORY_PLACE,STORY_WORKED,BENT_PINS,STORY_THREADS,
   CUP_MARKS,ACTIVITY_DAILY_CAP,ACTIVITY_COOLDOWN} from './content.js';
 export const earn=(s,amount)=>{s.buttons=Math.min(9999,s.buttons+amount);
 s.earnedToday=Math.min(99999,s.earnedToday+amount)};
@@ -93,6 +93,12 @@ export function storySigns(s){const {chapter,step}=storyStatus(s);return STORY_S
 export function lookAtSign(s,key){
  const id=String(key).slice(5),seen=s.story.seen??=[];
  if(!storySigns(s).includes(id)&&storyPlace(s)!==id||seen.includes(id))return false;seen.push(id);return true}
+// The place a riddle is worked at, and the signs of it already looked at.
+export function workedAt(s){
+ const {chapter,step}=storyStatus(s),place=STORY_WORKED[chapter?.id]?.[step];if(!place)return null;
+ const signs=storySigns(s),seen=signs.filter(k=>s.story.seen?.includes(k));
+ return {key:'prop:'+place,seen,ready:seen.length===signs.length};
+}
 const storyPlace=s=>{const {chapter,step}=storyStatus(s);return STORY_PLACE[chapter?.id]?.[step]};
 // The place its question is worked at, until it has been looked at. A bead already moved says it was.
 export function placeFirst(s){

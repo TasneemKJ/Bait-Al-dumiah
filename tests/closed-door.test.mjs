@@ -25,7 +25,7 @@ test('door gates surface progress in the door sheet and Sami closeness in object
  const s=rich();sim.mendDoor(s);sim.mendDoor(s);
  const t=k=>strings.en[k],ctx={t,n:String,button,access:{fifthRoom:true,canary:true}};
  assert.match(doorMarkup(s,ctx),/\(\d+\/3\)/);
- s.story.chapter=3;s.wishes=s.dolls.map(d=>d.id);s.decor=[{id:1,item:'plant',room:'kitchen',slot:0}];s.activities.mastery.tea=1;s.restoration.kitchen=1;s.restoration.parlor=1;
+ s.day=2;s.story.chapter=3;s.wishes=s.dolls.map(d=>d.id);s.decor=[{id:1,item:'plant',room:'kitchen',slot:0}];s.activities.mastery.tea=1;s.restoration.kitchen=1;s.restoration.parlor=1;
  assert.equal(nextStep(s,t,String,'',{fifthRoom:true,canary:true}).copy,strings.en['needs_sami-dear']);
  s.dolls[2].bond=60;sim.mendDoor(s);sim.mendDoor(s);
  assert.match(doorMarkup(s,ctx),/\(0\/6\)/);

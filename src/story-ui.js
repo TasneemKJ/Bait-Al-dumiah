@@ -1,6 +1,6 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
 import {storyStatus,tuneInBloom,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
-  physicalActivity} from './simulation.js';
+  workedAt,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
@@ -20,11 +20,15 @@ export function storyObjective(s,t,focusedRoom=null){
    told=n&&(storyPointing(s)||!seen.includes(signs[n-1]));
   const place=!n&&placeFirst(s),known=place?'go':!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
   // The folded tag follows the question: «which thread?» stood there long after the colour was known.
-  const tag=`${id}-short-${known}`,own=t(tag);
-  return {goes:Boolean(place),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),folded:own===tag?t(`${id}-short`):own,
+  const tag=`${id}-short-${known}`,own=t(tag),work=workedAt(s);
+  // Both signs known: the paper goes to where they are used, and beside it the hint is back.
+  const ready=!n&&work?.ready&&focusedRoom!==objectInfo(s,work.key).room;
+  return {goes:Boolean(place||ready&&own!==tag),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),
+   folded:own===tag?t(`${id}-short`):own,
    label:t(storyPointing(s)||helpShows(s)?'storyGoThere':n?'storyMoreHelp':'storyHelp'),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
-   ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}}
+   ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])}),
+   ...(ready&&{label:t(id+'-back'),action:'select-object',value:work.key})}}
  const arrived=focusedRoom===prop.room;
  return {copy:t(`story-${status.chapter.id}-${status.step}-clue`),label:arrived?t('storyFindObject').replace('{object}',
    t('object-'+prop.id).replace(/^The /,'the ')):t('storyFindRoom').replace('{room}',t(prop.room+'In')),
@@ -61,6 +65,12 @@ export function liftMessages(host){
  host.dataset.papers=String(Boolean(lift));
 }
 
+// Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them.
+function againMarkup(s,key,t){
+ const work=workedAt(s);if(work?.key!==key||!work.seen.length)return '';
+ return `<div class="sign-again"><small>${t('storyLookAgain')}</small>${work.seen.map(id=>`<button type="button"
+  data-scene-action="again" data-again="prop:${id}">${t('again-'+id)}</button>`).join('')}</div>`;
+}
 // The held item token, the selection paper and the scene response.
 // What the player holds names where it goes (blind runs 2026-12-08: "Drag to an object" sent the thread to the kettle).
 export function storyMarkup(s,{t:raw,held,object,action,feedback}){
@@ -84,7 +94,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
    aria-label="${t('held-'+held.id)}. ${hint}" title="${hint}"><span
    class="held-art">${icon(held.icon)}</span><span><small>${t('storyInHand')}</small><strong
      >${t('held-'+held.id)}</strong>${short}</span></button>`:''}
-  ${object?`<div class="object-ribbon${tune?' tune-paper':''}" aria-label="${t('selectedObject')}"><span
+  ${object?`<div class="object-ribbon${tune?' tune-paper':''}${
+    action?.action==='select-object'?' leads-back':''}" aria-label="${t('selectedObject')}"><span
     class="ribbon-emblem"
     aria-hidden="true">${icon(object.icon)}</span><div
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
@@ -96,7 +107,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
     'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"
       class="icon-button scene-inspect" data-scene-action="inspect"
     aria-label="${t('storyInspect')}">${icon('plus')}</button>`}<button type="button" class="icon-button"
-      data-scene-action="close" aria-label="${t('close')}">${icon('close')}</button></div>`:''}
+      data-scene-action="close" aria-label="${t('close')}">${icon('close')}</button>${object.prop?
+    againMarkup(s,'prop:'+object.id,t):''}</div>`:''}
   ${object?'':response}`;
 }
 
@@ -162,11 +174,11 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
     hidden=Boolean(host.querySelector('dialog[open],.error-screen'))||s.paused||
     Boolean(physicalActivity(s))||host.querySelector('.placement')?.hidden===false;
   root.hidden=hidden;if(hidden)cancelDrag();
-  if(selected&&!current())selected=null;
-  host.dataset.objectSelected=selected??'';
+  if(selected&&!current())selected=null;host.dataset.objectSelected=selected??'';
   const action=sceneObjectAction(s,selected),object=current(),held=STORY_ITEMS.find(i=>i.id===status.held);
   const next=JSON.stringify([s.settings.locale,selected,status.index,status.step,held?.id,
-    action?.disabled,signAsks(s,selected),s.story.help,object?.active,object?.rotation,object?.tendedDay,feedback]);
+    action?.disabled,signAsks(s,selected),s.story.help,s.story.seen,
+    object?.active,object?.rotation,object?.tendedDay,feedback]);
   if(signature===next){placeRibbon();return}
   // A state change cannot leave a stale item image being dragged after use/reset.
   if(drag.active)cancelDrag();
@@ -178,7 +190,7 @@ export function createStoryUI(host,getState,dispatch,project=()=>null){
  }
  root.addEventListener('click',e=>{
   const button=e.target.closest('[data-scene-action]');if(!button||button.disabled)return;
-  e.stopPropagation();
+  e.stopPropagation();if(button.dataset.again)dispatch('select-object',button.dataset.again);
   if(button.dataset.sceneAction==='held'){if(!drag.consumeClick())dispatch('story-hint');return}
   if(button.dataset.sceneAction==='activate')dispatch('activate-object',selected);
   if(button.dataset.sceneAction==='inspect')dispatch('inspect-object',selected);

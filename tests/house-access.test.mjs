@@ -64,7 +64,7 @@ test('a doll\'s first touch greets her, the second never opens a sheet',()=>{
 });
 test('the clue leads to the rituals sheet when a ritual is the next thing to learn',()=>{
  const s=sim.createState();s.buttons=99;for(const d of s.dolls)sim.care(s,d.id,sim.wishFor(s,d.id));
- s.story.chapter=3;sim.place(s,'plant','kitchen',0);for(const id of [...s.achieved])sim.claim(s,id);
+ s.day=2;s.story.chapter=3;sim.place(s,'plant','kitchen',0);for(const id of [...s.achieved])sim.claim(s,id);
  const game=bootHome({saved:JSON.stringify(s)});game.button('play').click();
  game.dispatch()('objective');assert.ok(game.opens.includes('activities'),JSON.stringify(game.opens));
 });

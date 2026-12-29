@@ -71,7 +71,7 @@ test('a closed music box rattles by day',()=>{
  assert.match(read('src/render/music-boxes.js'),/rattle\(id\)/);
 });
 test('a folded question keeps asking: the tab carries its words, not a picture of a book',()=>{
- assert.match(read('src/hud-sync.js'),/dataset\.question=String\(Boolean\(folded\)\)/);
+ assert.match(read('src/hud-sync.js'),/dataset\.question=String\(Boolean\(paperWords\(step,false\)\)\)/);
  const css=read('src/quiet.css');assert.match(css,/\[data-expanded=false\]\[data-question=true\] #objective-action\{display:flex/);
  assert.match(css,/\[data-question=true\] \.clue-toggle\{display:none\}/);
 });

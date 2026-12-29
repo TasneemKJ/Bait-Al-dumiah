@@ -48,7 +48,7 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 <!-- check: src/objective-ui.js :: export const opensFirst=({folded,goes})=>Boolean(folded)&&!goes; -->
 - **The first question** (2026-12-28) is one question. It stays up like the first goal until something is looked at or a hint is asked
   for; its button shows Noor's bear, and on the whole house Noor's name stands over her head, in her own room.
-<!-- check: src/story-ui.js ::    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])})}} -->
+<!-- check: src/story-ui.js ::    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])}), -->
 - **One step on a card** (2026-12-28). The bent cylinder's card says only where to take it, and folded it keeps the place. The riddle of
   the flowers comes when the machine has been looked at; a wrong tune says that its flowers hang in the house.
 <!-- check: src/content.js :: export const STORY_PLACE={'lost-song':{2:'sewing-machine'}}; -->
@@ -59,6 +59,13 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - **The lantern** itself stays at night, and by day once the three stories are over (2026-12-29): two of two players dug for
   it in the album. Only the counters leave.
 <!-- check: src/hud-sync.js :: export const lampStays=s=>lampNext(s)||isNight(s)||storyStatus(s).finished; -->
+- **What to do now is never hidden** (2026-12-29, a beginner). Folded, the paper keeps the few words of its step, and one touch on them does it;
+  it is never only a book. The first day ends with a paper that says how: touch the lantern. At night the visitor comes first, then the way
+  to morning; rooms, rewards and rituals wait for the next day.
+<!-- check: src/hud-sync.js :: export const paperWords=({label,folded},open)=>open?label:folded||label; -->
+- **A riddle's signs stay at hand** (2026-12-29). Where the tune and the guest's cup are worked, the signs already seen can be looked at again,
+  and once both are known each sign leads back there. The mint tin has no such way: it is itself the answer.
+<!-- check: src/content.js :: export const STORY_WORKED={'lost-song':{2:'sewing-machine'},'guest-tea':{2:'tea-set'}}; -->
 - **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).
 - **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
 - **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside
@@ -87,7 +94,7 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - **Help** says "a hint". It speaks of the sign not looked at yet, then shows that sign, and gives the answer only when
   every sign was seen.
 <!-- check: src/sim-core.js :: export function helpShows(s){ -->
-- A folded question keeps its few words on the paper; it is never only an icon.
+- A folded paper keeps its few words, question or step; it is never only an icon.
 - Help the player asked for stays open until they touch the house: it never folds under the finger (`ASKED`).
 - With something in the hand, a tap gives it only where it goes; any other thing is looked at, never refused.
 
@@ -216,6 +223,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
 - v1.2 · 2026-12-22: owner-delegated unlock (2026-12-21); placing by touch on the house (§4b), the finished cloth answers everywhere.
 - v1.3 · 2026-12-22: owner-delegated unlock (2026-12-21); the tea is poured by hand (§4c).
 - v1.5 · 2026-12-24: owner-delegated unlock (2026-12-21); the lamp is a lamp, the hand shows what it holds (§2b).
+- v1.11 · 2026-12-29: what to do now is never hidden, a riddle's signs stay at hand (§2b); owner's order of 29 December.
 - v1.10 · 2026-12-28: the same word; the key and the bell carry names (§2), a paper that names a place goes there (§2b), pours answered
   by how far they came and nearer cups (§4c);
   the tune has one paper, under its beads, on every phone (§2b).

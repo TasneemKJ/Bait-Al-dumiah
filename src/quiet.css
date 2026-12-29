@@ -90,3 +90,25 @@
 }
 /* An emptied message leaves at once: a blank slip of paper must never linger. */
 #app #toast:empty{display:none}
+/* The signs of a riddle, to look at again from where it is worked (2026-12-29). */
+#app #ui .object-ribbon:has(.sign-again){flex-wrap:wrap}
+#app #ui .sign-again{grid-column:1/-1;flex-basis:100%;display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
+#app #ui .sign-again small{font-size:15px}
+#app #ui .sign-again button{min-height:44px;padding:0 4px;border:0;background:none;color:inherit;font-size:15px;
+ text-decoration:underline;text-underline-offset:4px}
+/* On the shortest phones they share the button's row, and a sign's paper keeps only its button: the riddle stays in sight. */
+@media(max-height:600px) and (orientation:portrait){
+ #app #ui .tune-paper:has(.sign-again){display:flex}
+ #app #ui .tune-paper:has(.sign-again) .ribbon-copy{flex:1 1 60%}
+ #app #ui .tune-paper:has(.sign-again) .scene-primary{order:1;flex:1 1 auto;width:auto;padding-inline:8px}
+ #app #ui .tune-paper .sign-again{order:2;flex:0 1 auto;flex-wrap:nowrap;gap:4px 8px}
+ #app #ui .tune-paper:has(.sign-again) .scene-primary .icon,#app #ui .tune-paper .sign-again small{display:none}
+ #app #ui .tune-paper .sign-again button{padding:0 2px;white-space:nowrap}
+ #app #ui .object-ribbon .sign-again{flex-wrap:nowrap}#app #ui .object-ribbon .sign-again small{display:none}
+ #app #ui .leads-back .ribbon-copy p{display:none}
+ #app #ui .object-ribbon:is(.leads-back,:has(.sign-again)){bottom:calc(env(safe-area-inset-bottom) + 88px);padding-block:8px;row-gap:4px}
+ .story-playfield:has(.leads-back,.sign-again) .held-item{display:none}
+}
+/* A paper that comes up under the finger keeps its button's own ground: the general pale one took its words away. */
+#app #ui .object-ribbon .scene-primary:hover{background:#6b493c}
+.night #app #ui .object-ribbon .scene-primary:hover{background:#d5b584}

@@ -85,7 +85,7 @@ test('the closed door in the app shows what opens it, never a mend button it can
 });
 
 test('the next-step clue never points at a door this copy has not opened',()=>{
- const s=createState();s.buttons=999;s.wishes=['lina','noor','sami'];s.journal=[];
+ const s=createState();s.day=2;s.buttons=999;s.wishes=['lina','noor','sami'];s.journal=[];
  s.story.chapter=3;s.decor=[{id:1,item:'plant',room:'kitchen',slot:0}];s.activities.mastery={tea:9,stitch:9,lullaby:9};
  for(const r of Object.keys(s.restoration))s.restoration[r]=3;s.milestones=[];
  const t=key=>translate('en',key),n=String;

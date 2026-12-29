@@ -361,7 +361,7 @@ test('after the rounds: the tune has one paper, and every other place keeps the 
 test('the last three: the beads are the string\'s flowers once it was read, and the words match what is there',t=>{
  textureCanvas(t);const s=looked();s.story.chapter=1;s.story.step=2;const props=createStoryProps(new T.Group());
  const pins=()=>{props.update(s,0,'prop:sewing-machine');const all=n=>{const o=[];props.root.traverse(x=>x.name===n&&o.push(x.visible));return o};return [all('bead'),all('bloom')]};
- const says=l=>storyMarkup(s,{t:k=>translate(l,k),object:{...objectInfo(s,'prop:sewing-machine'),id:'sewing-machine',room:'sewing',title:'x',story:'y'}});
+ const says=l=>storyMarkup(s,{t:k=>translate(l,k),object:{...objectInfo(s,'prop:sewing-machine'),id:'sewing-machine',room:'sewing',title:'x',story:'y'}}).replace(/<[^>]*>/g,' ');
  const names=()=>accessEntries(s,'prop:sewing-machine').filter(e=>/^pick-(pin|bloom)/.test(e.label??'')).map(e=>e.label);
  s.story.seen=['sewing-machine','flower-cloth'];assert.deepEqual(pins(),[[true,true,true,true],[false,false,false,false]]);
  assert.doesNotMatch(says('ar'),/زهرة/);assert.doesNotMatch(says('en'),/flower/i);assert.deepEqual(names(),[0,1,2,3].map(i=>'pick-pin-'+i));
