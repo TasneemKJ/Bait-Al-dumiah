@@ -1,6 +1,6 @@
 # Bait Al-dumiah interface bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v1.9 · 2026-12-29 · changes need the owner
+Locked: v1.10 · 2026-12-29 · changes need the owner
 
 The DOM around the 3D house: Home, the in-play HUD, sheets, the iPhone store card, type and touch rules. Hidden
 `check:` tags hold the exact text in the named file; they were checked against HEAD with a tag checker when this was
@@ -241,6 +241,7 @@ Gate: `npm test` (`tests/bottom-bar.test.mjs`, `tests/key-ring.test.mjs`), then 
   `src/locale-data.js` (`ARCHITECTURE.md` has it right).
 
 ## Changelog
+- v1.10 · 2026-12-29: Settings says how fast the pictures come on this device (owner: "Yes"); measured in play, last ten seconds, kept nowhere (`src/speed-log.js`).
 - v1.9 · 2026-12-29: the owner's "Add a loading screen so the game doesn't look stuck": the house whose rooms light up in place of a still moon (§1).
 - v1.7 · 2026-12-24: studio decision under the owner's word of 2026-12-21; help that was asked for stays open, a full hand still
   looks (§2b).

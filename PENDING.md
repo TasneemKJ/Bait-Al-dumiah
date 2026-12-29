@@ -295,5 +295,9 @@
   - Paper grain (`src/visual-upgrade.css`, `#app::after`, since 6 October) lies over the whole game, .64 strong at night; each speck is about 3 dots of the phone wide. Our bench draws the canvas alone, so none of its pictures ever had it.
   - Dots are cheap, the rest is not: 9.8, 10.1, 9.8 and 11.3 ms a frame at 1, 1.5, 2 and 3 dots (a Mac's browser; a phone: NOT ASSESSED). Stepping down gives up the picture and wins little time.
   - Gemini, told none of this: "visibly upscaled" and "coarse grain", 4 of 10 (`studio/play/evidence/2026-12-29-owners-phone-build-27-attack.md`). Picture: `studio/play/evidence/2026-12-29-why-still-pixelated.png`.
-  - Waits for the owner: grain away, full sharpness held, frame time shown in Preferences, one build. After that: fewer drawing orders and less script a frame.
+  - Owner: "Yes" (29 December) to: grain away, full sharpness held on phones, the speed in Settings, 1.4.5 build 28 for "Tas team" only. Built:
+    grain gone (`src/visual-upgrade.css`), `PHONE_FLOOR` 3, `src/speed-log.js` (last ten seconds of play). Tests: `tests/full-sharpness-no-grain-2026-12-29.test.mjs`. Picture: `studio/play/evidence/2026-12-29-full-sharpness-no-grain.png`.
+  - A reader found three small faults before the upload, all mended: sharpness was rounded, old numbers after a change of quality, and a second spell of Low Power Mode took the soft background away.
+  - [ ] Next: the owner's picture of the speed line, then fewer drawing orders and less script a frame, by its numbers.
+  - [ ] Before a store version: take the speed line out of Settings, or hide it (needs the owner's yes).
   - Retro: slow = two builds sent on a wrong reading; tokens = the bench again; lesson = a measure is first tried on pictures whose answer is known, and a look is judged on the whole page, not the canvas alone.

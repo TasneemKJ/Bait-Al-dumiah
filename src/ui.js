@@ -10,7 +10,7 @@ import {createPlacementFlow} from './placement-flow.js';
 import {objectInfo} from './object-ui.js';
 import {avatarMarkup} from './resident-portraits.js';
 import {translate,number} from './i18n.js';
-export function createUI(host,getState,dispatch){
+export function createUI(host,getState,dispatch,{speed}={}){
  let panel=null,selected='lina',previousFocus=null,resetConfirm=false,portraits={};
  let activityResult=null,selectedObject=null,toolsExpanded=false,clueExpanded=true,readClue='',renderedPanel=null;
  const t=key=>translate(getState().settings.locale,key),n=value=>number(getState().settings.locale,value);
@@ -34,7 +34,7 @@ export function createUI(host,getState,dispatch){
   const s=getState(),root=host.querySelector('#sheet-content');if(!panel)return;
   // Re-rendering the same sheet keeps its latest notice, so a collected reward stays visible.
   const notice=renderedPanel===panel?root.querySelector('.panel-notice')?.textContent:null;renderedPanel=panel;
-  root.innerHTML=sheetMarkup(panel,s,{t,n,button,avatar,selected,selectedObject,activityResult,resetConfirm});
+  root.innerHTML=sheetMarkup(panel,s,{t,n,button,avatar,selected,selectedObject,activityResult,resetConfirm,speed});
   if(notice)prependNotice(root,notice);toaster.refresh();
  }
  const paper=createPaper(host,getState,{setClue,busy:()=>Boolean(panel||placer.item)});

@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.5 · 2026-12-29 · changes need the owner
+Locked: v2.6 · 2026-12-29 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -188,9 +188,9 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - Hair, spectacles and thread are thinner than a dot: a phone draws each edge out of four samples, a larger screen out of two.
 <!-- check: src/render/miniature-lens.js :: Math.min(wide,tall)<700||ratio<2?4:2 -->
 - A device that cannot keep up loses the glow and the blur; the lens itself stays, because taking it away stopped the game.
-- A phone never draws under 1.5 dots a point (`PHONE_FLOOR`, v2.4, owner: "Why the game looks pixilated on my phone"), High or Auto; only the
-  player's own Low goes under it. Still slow there, it gives up the soft background, and frames may come slower.
-<!-- check: src/render/visual-policy.js :: export const PHONE_FLOOR=1.5; -->
+- A phone never draws under every dot of its screen (`PHONE_FLOOR`, v2.6, owner: "Yes" to full sharpness held), High or Auto, however slow; only
+  the player's own Low goes under it. Slow there, it gives up the soft background, and frames may come slower: it is helped by less work.
+<!-- check: src/render/visual-policy.js :: export const PHONE_FLOOR=3; -->
 - The sharpness that worked is kept on the device (`src/sharpness.js`), for each look apart, and the next start begins there; after 48 s of
   smooth play a sharper one is tried.
 <!-- check: src/render/visual-policy.js ::  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high'; -->
@@ -240,6 +240,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v2.6 · 2026-12-29: the owner's "Yes": a phone keeps full sharpness however slow (§6), and the paper grain over the game is gone (SHADOWS.md §5).
 - v2.5 · 2026-12-29: the owner's "Still look very pixelated": a phone draws every dot of its screen, each edge out of four samples (§6).
 - v2.4 · 2026-12-29: the owner's yes to a sharper phone: the floor of 1.5, a sooner second try, the old kept value forgotten (§6).
 - v2.3 · 2026-12-29: the owner's "Do the visual work": joiner's doors, arches of single stones, one set of wall frames (§4).

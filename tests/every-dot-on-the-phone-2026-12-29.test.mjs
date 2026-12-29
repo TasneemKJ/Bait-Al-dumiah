@@ -1,5 +1,5 @@
 // "Still look very pixelated" (owner, 29 December 2026, a picture drawn at two dots a point on a screen of three). A
-// phone draws every dot its screen has, each edge out of four samples, and steps down only while frames are slow.
+// phone draws every dot its screen has, each edge out of four samples.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import './helpers/dolls.mjs';
@@ -15,8 +15,8 @@ test('a phone on Auto draws every dot of its screen, and no more than it has',()
  assert.equal(detail(390,844,'auto',3).pixelRatio,3);assert.equal(detail(375,667,'auto',2).pixelRatio,2);
  assert.equal(detail(390,844,'auto',3).look,'light','the lighter look stays');
 });
-test('a phone that is quick only at two dots a point comes to rest there and keeps its soft background',()=>{
- const top=detail(390,844,'auto',3).pixelRatio,floor=detail(390,844,'auto',3).floor;
+test('with a lower floor, one that is quick only at two dots a point comes to rest there and keeps its soft background',()=>{
+ const top=detail(390,844,'auto',3).pixelRatio,floor=1.5;
  for(const quick of [2,1.75]){
   const g=pixelGovernor({floor}),keep=lensKeeper();let r=top,fine=true,slow=0;
   for(let t=0;t<180;){const dt=r>quick?.024:1/60;t+=dt;if(dt>.02)slow+=dt;r=g.ratio(top,dt);fine=keep('auto',r,lensTop('light',top),g.spent())}

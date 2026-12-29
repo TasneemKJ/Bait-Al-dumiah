@@ -123,7 +123,8 @@ function pickFromScene(data){
 
 function buildViews(){
   const {session,canvas,host,dispatch}=app,getState=()=>app.state;
-  app.ui=createUI(host,getState,dispatch);
+  app.ui=createUI(host,getState,dispatch,{speed:()=>({...app.speed?.read(),
+   sharp:canvas.width/(canvas.clientWidth*(window.devicePixelRatio||1)||1)})});
   app.homeUI=createHomeUI(document.querySelector('#home'),getState,dispatch,
     {canContinue:session.canContinue,loadStatus:session.loadStatus,canRate:appStore.inApp});
   app.syncPause();

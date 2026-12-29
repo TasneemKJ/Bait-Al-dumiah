@@ -48,10 +48,10 @@ const focusWeight=f=>f===true?1:Number.isFinite(f)?Math.min(1,Math.max(0,f)):0;
 // water. The full one is for tablets, desks and whoever chooses High. The light one had stopped at two dots a point,
 // on screens of three: hair, spectacles and arches stood in steps (owner, 29 December: "Still look very pixelated").
 export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25,LIGHT_PIXELS=3;
-// A phone never draws under this (owner, 29 December 2026, a picture of one dot on 3 x 3: "Why the game looks pixilated
-// on my phone"). Between one dot and two lie 2 to 3 ms of a frame of 15 (a Mac), and the faces.
-// The player's own Low may go under it.
-export const PHONE_FLOOR=1.5;
+// A phone never draws under every dot of its screen, however slow (owner, 29 December 2026, after three pictures of a
+// soft house: "Yes" to full sharpness held). Between one dot and three lie 1.5 ms of a frame of 10 (a Mac), and the
+// faces: a slow phone is helped by less work, not by fewer dots. The player's own Low may go under it.
+export const PHONE_FLOOR=3;
 export function detail(width,height,preference='auto',dpr=1){
  const level=preference==='high'?'high':preference==='low'?'low':Math.min(width,height)<700?'low':'high';
  const floor=preference!=='low'&&Math.min(width,height)<700?PHONE_FLOOR:PIXEL_FLOOR;
@@ -104,7 +104,9 @@ export function pixelGovernor({start=null,keep=()=>{},floor=PIXEL_FLOOR}={}){
   if(scale===null)scale=Math.min(top,from??top);if(scale>top)scale=top;
   if(Number.isFinite(dt)&&dt>0){dt=Math.min(dt,.1);seen+=dt;if(rest>0)answer(dt);else if(seen>WARM_UP){
    ema=ema===null?dt:ema+(dt-ema)*.12;const ask=!held&&ema>=ASK_FRAMES[0]&&ema<=ASK_FRAMES[1];
-   if(held){heldFor+=dt;quick=dt<QUICK_FRAME?quick+1:0;held=quick<QUICK_RUN}
+   // A hold that ended may come again (Low Power Mode, a second time): then it is asked about again.
+   if(held){heldFor+=dt;quick=dt<QUICK_FRAME?quick+1:0;held=quick<QUICK_RUN;
+    asked&&=held}
    const limit=!held?SLOW_FRAME:scale-PIXEL_STEP<top*HELD_FLOOR-.01?HELD_CRAWL:HELD_SLOW;
    good=held||ema>limit?0:good+dt;if(good>=PROVEN&&(kept!==null||scale<top))tell();
    if(ema>limit){slow+=dt;fast=0}

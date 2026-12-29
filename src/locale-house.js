@@ -179,6 +179,11 @@ export default {
   "inspect":"Meet",
   "noPunishment":"Your little souls wait safely while you are away.",
   "qualityHelp":"“Gentle on battery” turns off the shadows and softens the picture.",
+  "speed":"Drawing speed",
+  "speedNow":"{fps} pictures a second",
+  "speedMore":
+   "One picture takes {typical} ms, a slow one {slow} ms. The game’s own code takes {work} ms. Sharpness: {sharp}%.",
+  "speedWait":"Play for a few seconds, then look here again.",
   "languageArabic":"العربية",
   "linaWish_soothe":"Lina heard the cups rattle. She would like a little reassurance.",
   "linaWish_play":"Lina wants a game before the kettle sings.",
@@ -365,6 +370,11 @@ export default {
   "inspect":"تعرّف على",
   "noPunishment":"أهل البيت ينتظرونك في أمان وأنت غائب.",
   "qualityHelp":"خيار «أخفّ على البطارية» يوقف الظلال ويقلّل حدّة الصورة.",
+  "speed":"سرعة العرض",
+  "speedNow":"الإطارات في الثانية: {fps}",
+  "speedMore":
+   "زمن الإطار {typical} ملّي ثانية، وزمن الإطار البطيء {slow}، وزمن حسابات اللعبة {work}. حدّة الصورة {sharp}٪.",
+  "speedWait":"العب بضع ثوانٍ ثم انظر هنا مرة أخرى.",
   "languageArabic":"العربية",
   "linaWish_soothe":"سمعت لينا الفناجين ترتجف. تريد من يطمئنها.",
   "linaWish_play":"لينا تريد أن تلعب قليلاً قبل أن يغلي الإبريق.",

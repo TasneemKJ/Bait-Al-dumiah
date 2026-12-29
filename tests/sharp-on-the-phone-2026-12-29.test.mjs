@@ -7,25 +7,27 @@ import {readFileSync} from 'node:fs';
 import {detail,pixelGovernor,lensKeeper,PIXEL_FLOOR,PHONE_FLOOR} from '../src/render/visual-policy.js';
 import {createSharpness,SHARPNESS_KEY} from '../src/sharpness.js';
 
+// The governor's own rules, tried with a floor under the top: the first one, of the morning.
+const FLOOR=1.5;
 const run=(g,max,dt,seconds)=>{let r=g.ratio(max,dt);for(let s=0;s<seconds;s+=dt)r=g.ratio(max,dt);return r};
-test('a phone never draws under one and a half, however slow; a tablet keeps the old floor, and the player\'s own Low stays',()=>{
- assert.equal(PHONE_FLOOR,1.5);
+test('a phone never draws under its floor, however slow; a tablet keeps the old floor, and the player\'s own Low stays',()=>{
+ assert.equal(PHONE_FLOOR,3,'every dot, since the owner\'s "Yes" of the same day');
  assert.equal(detail(390,844,'auto',3).floor,PHONE_FLOOR);assert.equal(detail(844,390,'auto',3).floor,PHONE_FLOOR);
  assert.equal(detail(390,844,'high',3).floor,PHONE_FLOOR,'High on a phone too');
  assert.equal(detail(1024,1366,'auto',2).floor,PIXEL_FLOOR);assert.equal(detail(390,844,'low',3).floor,PIXEL_FLOOR);
- const g=pixelGovernor({floor:PHONE_FLOOR});assert.equal(run(g,2,.06,120),1.5);
- assert.equal(run(pixelGovernor({floor:PHONE_FLOOR}),1.25,.06,60),1.25,'a screen that cannot show more is drawn as it is');
- assert.equal(run(pixelGovernor({floor:PHONE_FLOOR,start:1}),2,1/60,1),2,'an older, lower value is no value');
+ const g=pixelGovernor({floor:FLOOR});assert.equal(run(g,2,.06,120),1.5);
+ assert.equal(run(pixelGovernor({floor:FLOOR}),1.25,.06,60),1.25,'a screen that cannot show more is drawn as it is');
+ assert.equal(run(pixelGovernor({floor:FLOOR,start:1}),2,1/60,1),2,'an older, lower value is no value');
 });
 test('a phone still slow at its floor gives up the soft background instead, one that is quick there keeps it',()=>{
- const g=pixelGovernor({floor:PHONE_FLOOR}),keep=lensKeeper();let fine=true;
+ const g=pixelGovernor({floor:FLOOR}),keep=lensKeeper();let fine=true;
  for(let t=0;t<60;t+=.06)fine=keep('auto',g.ratio(2,.06),2,g.spent());assert.equal(fine,false);
- const h=pixelGovernor({floor:PHONE_FLOOR}),kept=lensKeeper();let r=2,soft=true;
+ const h=pixelGovernor({floor:FLOOR}),kept=lensKeeper();let r=2,soft=true;
  for(let t=0;t<120;){const dt=r>1.5?.026:1/60;t+=dt;r=h.ratio(2,dt);soft=kept('auto',r,2,h.spent())}
  assert.equal(h.spent(),false);assert.equal(soft,true);
 });
 test('a phone that began soft is sharp again within a minute and a quarter of smooth play',()=>{
- const kept=[],g=pixelGovernor({floor:PHONE_FLOOR,start:1.5,keep:v=>kept.push(v)});
+ const kept=[],g=pixelGovernor({floor:FLOOR,start:1.5,keep:v=>kept.push(v)});
  assert.equal(run(g,2,1/60,40),1.5,'not while the first things are touched');
  assert.equal(run(g,2,1/60,35),2);run(g,2,1/60,12);assert.equal(kept.at(-1),2);
 });
@@ -48,10 +50,10 @@ test('at night the paper of the thing in the hand stays dark under the finger, s
 });
 // Found by a reader before the upload: a phone that begins at its floor in Low Power Mode is asked too, once.
 test('a healthy phone that begins at its floor in Low Power Mode keeps the soft background; a slow one is asked only once',()=>{
- const g=pixelGovernor({floor:PHONE_FLOOR,start:1.5}),keep=lensKeeper();let fine=true;
+ const g=pixelGovernor({floor:FLOOR,start:1.5}),keep=lensKeeper();let fine=true;
  for(let t=0;t<120;t+=1/30)fine=keep('auto',g.ratio(2,1/30),2,g.spent());
  assert.equal(fine,true);run(g,2,1/60,90);assert.equal(g.ratio(2,1/60),2);assert.equal(g.spent(),false);
- const written=[],s=pixelGovernor({floor:PHONE_FLOOR,start:1.5,keep:v=>written.push(v)});let asked=0,was=false;
+ const written=[],s=pixelGovernor({floor:FLOOR,start:1.5,keep:v=>written.push(v)});let asked=0,was=false;
  for(let t=0;t<120;t+=.045){s.ratio(2,.045);if(s.resting()&&!was)asked++;was=s.resting()}
  assert.equal(s.spent(),true);assert.equal(asked,1);assert.deepEqual(written,[]);
 });

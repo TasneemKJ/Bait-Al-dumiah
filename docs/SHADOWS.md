@@ -1,6 +1,6 @@
 # Bait Al-dumiah shadows bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v3.5 · 2026-12-28 · changes need the owner
+Locked: v3.6 · 2026-12-29 · changes need the owner
 
 Where shade comes from and how strong it is. Every concrete value names the file and the constant or function it
 comes from. Hidden `check:` tags hold exact text in that file. The lights that cast these shadows are in
@@ -94,9 +94,9 @@ the whole screen. Nothing is pure black: shadow colours are plum and ink.
 - **Room veils**: when one room is focused the others dim behind a veil to 0.33, tinted from day to night colour
   (`tint`, `src/render/room-frame.js`).
 
-## 5. The vignette and grain
-- One CSS layer, `#app::after`, between the canvas and the HUD: a radial darkening to `#4a32301f` at the edge plus
-  an SVG fractal-noise paper grain, opacity 0.5; it takes no touches (`src/visual-upgrade.css`).
+## 5. The vignette
+- One CSS layer, `#app::after`, between the canvas and the HUD: a radial darkening to `#4a32301f` at the edge,
+  opacity 0.5; it takes no touches (`src/visual-upgrade.css`). No grain: on a phone it read as noise and coarse dots (v3.6).
 <!-- check: src/visual-upgrade.css :: #app::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none; -->
 - At night it rises to 0.64 (`.night #app::after`), and it is hidden for players who ask for more contrast or less
   transparency. `tests/vignette-layer.test.mjs` guards all three.
@@ -130,6 +130,7 @@ Gate: `npm test` (`tests/vignette-layer.test.mjs` pins the night value), then co
 <!-- check: DESIGN_RULES.md :: 10. **Performance on phones.** Fit the triangle and draw-call budget; degrade detail before frame rate. -->
 
 ## Changelog
+- v3.6 · 2026-12-29: the paper grain over the game is gone (§5; owner: "Yes" after "Analyze it").
 - v3.5 · 2026-12-28: the dolls' own contact shadow is as strong as the furniture's (§3; the owner's dolls, pass 39).
 - v3.4 · 2026-12-27: the dolls' soft shadows from lamps and windows (§2b; owner: "penumbra").
 - v3.3 · 2026-12-27: contact shadows at the feet of all that stands on a floor (§3a; owner: "contact shadows").

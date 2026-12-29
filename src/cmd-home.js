@@ -99,7 +99,8 @@ export const homeCommands={
 'setting':(app,value,origin)=>{
    if(value.key==='haptics'){setHaptics(Boolean(value.value));return}
    if(value.key==='locale'&&['en','ar'].includes(value.value))app.state.settings.locale=value.value;
-   if(value.key==='quality'&&['auto','low','high'].includes(value.value))app.state.settings.quality=value.value;
+   if(value.key==='quality'&&['auto','low','high'].includes(value.value)){
+    app.state.settings.quality=value.value;app.speed?.clear()}
    if(value.key==='motion')app.state.settings.reducedMotion=Boolean(value.value);
    if(value.key==='largeText')app.state.settings.largeText=Boolean(value.value);
    app.refreshUI();app.saveSettings();return;

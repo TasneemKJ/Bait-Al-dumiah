@@ -177,7 +177,15 @@ export function journalMarkup(s,{t,n,button}){
        t('collected'):'+'+n(m.reward)}</em>`}</div>`}).join('')}</div>`;
 }
 
-export function settingsMarkup(s,{t,button,resetConfirm}){
+// How fast the pictures come on this device: a picture of this line says what a slow phone is busy with.
+function speedMarkup(speed,{t,n}){
+ if(!speed)return '';
+ const put=(key,v)=>t(key).replace(/\{(\w+)\}/g,(_,k)=>n(v[k]));
+ return `<div class="setting-row speed-now"><span>${t('speed')}</span><strong>${speed.fps?put('speedNow',speed):
+  '…'}</strong></div><p>${speed.fps?put('speedMore',{...speed,
+  sharp:Math.round(speed.sharp*100)}):t('speedWait')}</p>`;
+}
+export function settingsMarkup(s,{t,n,button,resetConfirm,speed}){
   return `<h2 id="sheet-title">${t('settings')}</h2><div
     class="settings-list"><label><span>${t('language')}</span><select data-field="locale"><option
     value="en" ${s.settings.locale==='en'?'selected':''}>English</option><option value="ar" ${s.settings.locale==='ar'?
@@ -196,7 +204,8 @@ export function settingsMarkup(s,{t,button,resetConfirm}){
         ><select data-field="quality">${['auto',
     'low','high'].map(q=>`<option value="${q}" ${s.settings.quality===q?
     'selected':''}>${t(q)}</option>`).join('')}</select></label><p>${t('qualityHelp')}</p
-      ><div class="setting-row"><span>${t('introSetting')}</span>${button('watch-intro',t('watchIntro'),
+      >${speedMarkup(speed?.(),{t,n})}<div
+      class="setting-row"><span>${t('introSetting')}</span>${button('watch-intro',t('watchIntro'),
     'play')}</div><p>${t('introSettingHelp')}</p><div class="setting-row"><span>${t('filmLabel')}</span>
     ${button('watch-film',t('filmWatch'),'play')}</div>${appStore.inApp?`<div
     class="setting-row"><span>${t('storeSettings')}</span>${button('panel-store',t('storeSettingsOpen'),

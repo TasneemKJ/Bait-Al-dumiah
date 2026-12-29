@@ -4,16 +4,18 @@ import {bindPlacementEscape} from './placement-keys.js';
 import {localDate} from './cmd-home.js';
 import {createLessonWave,touchLesson} from './first-touch.js';
 import {visitorHush} from './render/visual-policy.js';
+import {createSpeedLog} from './speed-log.js';
 
 const HOME_FRAME_MS=1000/15;
 
 export function installLoop(app){
- app.last=performance.now();app.lastSave=0;
+ app.last=performance.now();app.lastSave=0;app.speed=createSpeedLog();
  const lesson=createLessonWave(app);
  let lastUI=0,lastHomePaint=-Infinity,stopped=false;
  function frame(now){if(stopped)return;
   if(app.filmActive){app.last=now;requestAnimationFrame(frame);return;}
-  const dt=Math.min(.1,Math.max(0,(now-app.last)/1000));app.last=now;
+  const gap=now-app.last,began=performance.now();
+  const dt=Math.min(.1,Math.max(0,gap/1000));app.last=now;
   if(!document.hidden&&!app.fatal&&!app.session.entered&&
     app.homeUI?.previewVisible&&(app.world?.warming||now-lastHomePaint>=HOME_FRAME_MS)){lastHomePaint=now;
     app.world?.render(app.state,0,null)}
@@ -37,7 +39,8 @@ export function installLoop(app){
   app.roomViews.update();app.objectControls?.update();app.access?.update();
   const a=app.state.activities?.active;app.bell?.tick(Boolean(a&&!['served','finished'].includes(a.phase))||
    app.manualPause||Boolean(app.ui.panel||app.ui.placement||app.intro?.active));
-  app.storyUI.update();lastUI=now}if(now-app.lastSave>8000){app.save();app.lastSave=now}}
+  app.storyUI.update();lastUI=now}if(now-app.lastSave>8000){app.save();app.lastSave=now}
+  if(app.world&&!app.world.warming&&!app.ui.panel&&!app.state.paused)app.speed.add(gap,performance.now()-began)}
   requestAnimationFrame(frame);
  }
  requestAnimationFrame(frame);
