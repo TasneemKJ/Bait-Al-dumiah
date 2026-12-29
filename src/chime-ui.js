@@ -32,7 +32,7 @@ export function createChimeUI(host,canvas,getState,dispatch,{pick,pullSpan}){
   let a=active();host.dataset.chimeActive=String(Boolean(a));
   if(!a){if(session){cancel();restoreCanvas();session=null;signature=''}root.hidden=true;return}
   if(session!==state().activities.active){cancel();session=state().activities.active;
-  mode.selection=0;signature='';a=active()}
+  mode.selection=0;mode.early=null;signature='';a=active()}
   root.hidden=blocked();if(root.hidden){cancel();return}
   if(mode.keyboard&&a.phase==='echo'&&a.held!==null){dispatch('chime-pull',Math.min(1,a.pull+Math.max(0,
     Math.min(.1,Number.isFinite(dt)?dt:0))*1.4));a=active()}
@@ -40,8 +40,10 @@ export function createChimeUI(host,canvas,getState,dispatch,{pick,pullSpan}){
   canvas.setAttribute('role','application');canvas.setAttribute('aria-label',t('chimeCanvas'));
   canvas.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Space R Escape');
   canvas.setAttribute('aria-describedby','chime-instructions chime-status chime-readout chime-demonstration');
-  const {status,full,selected}=renderChimeStrip(parts,a,{t,n,input:mode.input,selection:mode.selection});
-  const next=JSON.stringify([state().settings.locale,a.phase,a.cursor,a.mistakes,a.round,mode.input,mode.selection]);
+  const {status,full,selected}=renderChimeStrip(parts,a,{t,n,input:mode.input,selection:mode.selection,
+    early:mode.early===a.round});
+  const next=JSON.stringify([state().settings.locale,a.phase,a.cursor,a.mistakes,a.round,mode.input,mode.selection,
+    mode.early]);
   if(next!==signature){text(parts.announcement,status+' '+full+(mode.input==='keyboard'?
     ' '+selected:''));signature=next}
  }

@@ -37,7 +37,9 @@ export function stepMusic(s,dt){
  const m=s.music;if(!m)return;
  // The light control hurried past midnight: the night still ends as midnight would have ended it.
  if(!m.done&&m.night&&(m.night<s.day||s.clock>=MUSIC_MIDNIGHT))midnight(s);
- if(isNight(s)&&s.day>=MUSIC_FIRST_DAY&&m.night!==s.day&&lived(s)&&s.clock<MUSIC_MIDNIGHT)dusk(s);
+ // One task a night: while a thing is searched for the boxes wait (two of two players, 2026-12-29).
+ if(isNight(s)&&s.day>=MUSIC_FIRST_DAY&&m.night!==s.day&&lived(s)&&s.clock<MUSIC_MIDNIGHT&&
+  !s.mischief?.item)dusk(s);
  if(!windingOpen(s)||!Number.isFinite(dt)||dt<=0)return;
  for(const d of DOLLS)if(!wound(s,d.id))m.wind[d.id]=Math.max(0,m.wind[d.id]-dt*WIND_SLIP);
 }

@@ -12,7 +12,7 @@ test('a granted wish is answered in words, and only the counter carries the sum'
  // Lina's tea is poured by hand since 2026-12-24 (a-touch-is-answered); the other wishes are granted where she stands.
  for(const d of DOLLS.filter(x=>x.id!=='lina')){
   const s=sim.createState();s.buttons=50;const said=[];
-  const app={state:s,say:(t)=>said.push(t),save(){},audio:{effect(){}},world:null,
+  const app={state:s,say:(t)=>said.push(t),answer:(t)=>said.push(t),save(){},audio:{effect(){}},world:null,
    ui:{close(){},tick(){},t:(k)=>k,n:(v)=>String(v)},dispatch(){}};
   const before=s.buttons;houseCommands.care(app,{id:d.id,action:sim.wishFor(s,d.id)});
   assert.ok(s.wishes.includes(d.id),`${d.id}: the wish was granted`);

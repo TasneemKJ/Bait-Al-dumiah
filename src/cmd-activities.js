@@ -1,6 +1,6 @@
 // Commands: Tea, sewing and chime rituals and the activity sheet.
 import * as sim from './simulation.js';
-import {ACTIVITY_ROOM} from './content.js';
+import {ACTIVITY_ROOM,RESTORED} from './content.js';
 
 // A ritual surface asks the simulation to replay; it never inspects the run's phase itself.
 function replayWork(app,id){
@@ -75,7 +75,8 @@ else{sim.endActivity(app.state);app.ui.setActivityResult(null);app.ui.close();ap
 'restore-room':(app,value,origin)=>{
    const result=sim.restoreRoom(app.state,value);if(result.ok){app.ui.close();
    app.world?.focusRoom(value);app.host.dataset.focusRoom=value;app.host.dataset.focusDoll='';
-   app.audio.effect('secret');app.say(app.ui.t('restoreSuccess'));app.save();
+   app.audio.effect('secret');app.answer(app.ui.t('restoreSuccess').replace('{room}',app.ui.t(value))
+    .replace('{item}',app.ui.t(RESTORED[value][result.tier-1])));app.save();
    app.refreshUI()}else app.say(app.ui.t(result.reason));return;
   },
 };

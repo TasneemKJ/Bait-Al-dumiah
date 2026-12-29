@@ -15,11 +15,11 @@ export function createSlotMarkers(root){
  const targets=[];
  const group=new T.Group();group.name='slot-marks';root.add(group);
  for(const room of ROOMS)for(let i=0;i<SLOTS.length;i++){
-  const slot=SLOTS[i],material=new T.MeshBasicMaterial({map:softTexture(),color:0xffe0a0,
-    transparent:true,opacity:.95,depthWrite:false,blending:T.AdditiveBlending});
+  const slot=SLOTS[i],material=new T.MeshBasicMaterial({map:softTexture(),color:0xffd27a,
+    transparent:true,opacity:.95,depthWrite:false});
   // A pool of warm light on the floor, as wide as the thing that will stand in it; a thin ring keeps its edge by day.
   const mesh=new T.Mesh(new T.PlaneGeometry(1.5,1.5),material);
-  const edge=new T.Mesh(new T.RingGeometry(.40,.43,40),new T.MeshBasicMaterial({color:0xfff3d2,transparent:true,
+  const edge=new T.Mesh(new T.RingGeometry(.40,.46,40),new T.MeshBasicMaterial({color:0x8f5a14,transparent:true,
     opacity:.9,depthWrite:false,side:T.DoubleSide}));edge.position.z=.004;mesh.add(edge);mesh.rotation.x=-Math.PI/2;
   mesh.position.set(room.x+slot.x,room.y+.14,slot.z);mesh.userData.slot={room:room.id,slot:i};
   const disk=new T.Mesh(new T.CircleGeometry(.55,20),

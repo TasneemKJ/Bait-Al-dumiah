@@ -25,7 +25,8 @@ export function createUI(host,getState,dispatch){
  function open(name,id){placer.cancelIfActive();panel=name;resetConfirm=false;if(id)selected=id;
   previousFocus=focusOrigin(host);toolsExpanded=false;setDock(host,false);
   renderPanel();settleIn(host.querySelector('#sheet'));dispatch('panel-state',name);
-  host.querySelector('#sheet [data-action="close"]').focus()}
+  // From its top: the last sheet's place was kept, and the new one opened half way down (2026-12-29).
+  host.querySelector('#sheet').scrollTop=0;host.querySelector('#sheet [data-action="close"]').focus()}
  function close(){host.querySelector('#sheet')?.close();panel=null;renderedPanel=null;resetConfirm=false;
   toaster.leave();dispatch('panel-state',null);
   restoreFocus(host,previousFocus,Boolean(physicalActivity(getState())))}

@@ -25,7 +25,7 @@ export function chimeStatus(s){
  const sounding=demo?a.pattern[index]:recent?a.lastTone:null;
  return {...a,pattern:[...a.pattern],result:a.result?structuredClone(a.result):null,
   sounding,tone:demo?`${a.round}:demo:${index}`:recent?`pluck:${a.toneSerial}`:null,
-  demoIndex:demo?index:null,minPull:CHIME_MIN_PULL};
+  demoIndex:demo?index:null,demoAge:demo?(a.listenTime-CHIME_LEAD)%CHIME_BEAT:null,minPull:CHIME_MIN_PULL};
 }
 export function chimeBlocked(s,phase='echo'){
  if(s.paused)return fail('pausedActivity');const a=chimeActive(s);

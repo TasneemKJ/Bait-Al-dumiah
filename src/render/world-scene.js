@@ -100,7 +100,7 @@ export function buildScene(canvas,quality='auto'){
  const reflectHouse=()=>house.root.traverse(o=>{if(o.isMesh)for(const m of [o.material].flat())reflectRooms(m)});
  // The people and the marks drawn on top are in neither the reflections nor the contact shadows.
  const away=()=>[...residents.dolls.map(d=>d.root),ghost.root,roomFrame.root,preview.root,courtyard.ripple,
-  house.root.getObjectByName('slot-marks'),...handMarks(house.root)];
+  ...handMarks(house.root)];
  const probes=createReflectionProbes({renderer,scene,house:house.root,windows:house.windows,
   prepare:reflectHouse,hidden:away});
  reflectHouse();scene.userData.probes=probes;

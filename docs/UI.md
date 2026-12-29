@@ -55,7 +55,7 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 <!-- check: src/hud-sync.js ::     first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'), -->
 - **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
   its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
-<!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)}, -->
+<!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s));setClue(view.paper)}, -->
 - **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).
 - **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
 - **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside
@@ -135,8 +135,8 @@ and VoiceOver and show only while a key moves in them. No touch on the house is 
 **News waits.** A milestone or a new key is told only when nothing is being looked at up close (`tellNews`); an answer to what
 the player just did is told at once. It also waits while a thing is carried and for 20 seconds after the story turns, so a new
 question is read alone (2026-12-28); «nothing is urgent» is said only when no question of the story is open.
-<!-- check: src/app-feedback.js :: export const TURN=20; -->
-<!-- check: src/app-feedback.js ::  app.tellNews=message=>{news.add(message);say(message)}; -->
+<!-- check: src/news.js :: export const TURN=20; -->
+<!-- check: src/news.js ::  app.tellNews=(message,still=()=>true)=>{news.set(message,still);say(message)}; -->
 
 ## 4c. Pouring the tea (2026-12-22)
 - Hold a cup: the pot pours until the finger lifts. A tap is one splash. Nothing stops at the line for the player and

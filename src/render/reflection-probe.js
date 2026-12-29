@@ -61,6 +61,12 @@ function pictureKit(renderer){
   dispose(){front.userData.dispose();atlas.dispose();cube.dispose();
    blit.children[0].geometry.dispose();blitMat.dispose()}};
 }
+// Each thing once: the lit spots for a keepsake were named twice, and the second time they were remembered as hidden,
+// so they never came back (27 to 29 December 2026).
+export function standAside(things){
+ const was=[...new Set(things.filter(Boolean))].map(o=>[o,o.visible]);for(const [o] of was)o.visible=false;
+ return ()=>{for(const [o,v] of was)o.visible=v};
+}
 export function createReflectionProbes({renderer,scene,house,windows,hidden,prepare}){
  const kit=pictureKit(renderer),{atlas,cube,eye,front,FRONT,blit,flat}=kit;
  ROOM_UNIFORMS.uRoomAtlas.value=atlas.texture;
@@ -68,19 +74,17 @@ export function createReflectionProbes({renderer,scene,house,windows,hidden,prep
 
  // Hides what is not the house's own room for one face: the dolls, the ghost, the outside lights' helpers, dust.
  function hideOutside(){
-  const seen=[];for(const o of [...hidden(),...scene.children.filter(c=>c!==house&&!c.isLight)].filter(Boolean)){
-   seen.push([o,o.visible]);o.visible=false}
-  return seen;
+  return standAside([...hidden(),...scene.children.filter(c=>c!==house&&!c.isLight)]);
  }
  function drawFace(){
-  const {room,face}=job,seen=hideOutside(),was={background:scene.background,shadow:renderer.shadowMap.needsUpdate};
+  const {room,face}=job,back=hideOutside(),was={background:scene.background,shadow:renderer.shadowMap.needsUpdate};
   eye.position.set(...roomBox(room).at);eye.updateMatrixWorld();
   if(job.set===0){front.position.copy(eye.position).add(FRONT);scene.add(front)}
   scene.background=scene.environment;renderer.shadowMap.needsUpdate=false;
   renderer.setRenderTarget(cube,face);renderer.clear();
   trulyBright(house,windows,job.set,()=>renderer.render(scene,eye.children[face]));
   scene.background=was.background;front.removeFromParent();renderer.shadowMap.needsUpdate=was.shadow;
-  for(const [o,v] of seen)o.visible=v;
+  back();
   job.face++;
  }
  // Packs the six faces of one room into its tile of the atlas (the day row or the night row).

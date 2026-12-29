@@ -11,6 +11,8 @@ export const arrangements={
  studio:[['plant',1.98,.13,-.15,.62],['lamp',.68,.83,-.92,.52],['bear',-1.14,.83,-.56,.58]],
  bedroom:[['plant',.86,1.25,-1.36,.35],['lamp',-1.90,.13,-.15,.74],['mobile',-1.90,.13,-1.15,.60]],
 };
+// Seconds: the view arrives, the piece is lowered from this far above.
+const ARRIVE=1.1,LOWER=.7,LIFT=.35;
 const smallGeometry=new Map();
 function miniatureDetail(asset){
  asset.traverse(mesh=>{
@@ -52,10 +54,20 @@ export function createRestoration(parent){
   light.castShadow=false;group.add(light)}
   // Batch while visible; the batching contract skips invisible ancestors.
   group.visible=true;compactStatic(group);group.visible=false;root.add(group);
-  stages.push({group,light,room:room.id,tier:index+1});
+  stages.push({group,light,room:room.id,tier:index+1,y:room.y,since:null});
  });
- return {root,lights:stages.flatMap(s=>s.light?[s.light]:[]),update(state,
-   mix){for(const stage of stages){stage.group.visible=(state.restoration?.[stage.room]??
-     0)>=stage.tier;stage.group.userData.nightMix=mix;
- if(stage.light)stage.light.intensity=stage.group.visible ? .18+Math.max(0,Math.min(1,mix))*1.72 : 0}}};
+ let opened=false;
+ // A new piece is set down once the view has reached its room (two of two never saw what came, 2026-12-29): it comes
+ // down the last hand's width and rests. In an old house, and under reduced motion, it simply stands there.
+ function setDown(stage,here,dt,still){
+  if(!here){stage.since=null;return false}
+  if(!opened||still||!Number.isFinite(dt))stage.since=ARRIVE+LOWER;
+  else stage.since=Math.min(ARRIVE+LOWER,(stage.since??0)+dt);
+  const left=1-Math.max(0,stage.since-ARRIVE)/LOWER;stage.group.position.y=stage.y+LIFT*left*left;
+  return stage.since>=ARRIVE;
+ }
+ return {root,lights:stages.flatMap(s=>s.light?[s.light]:[]),update(state,mix,dt){
+  for(const stage of stages){stage.group.visible=setDown(stage,(state.restoration?.[stage.room]??0)>=stage.tier,dt,
+   state.settings.reducedMotion);stage.group.userData.nightMix=mix;
+ if(stage.light)stage.light.intensity=stage.group.visible ? .18+Math.max(0,Math.min(1,mix))*1.72 : 0}opened=true}};
 }

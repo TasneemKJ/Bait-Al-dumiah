@@ -75,6 +75,9 @@ export const STITCH_PATTERNS=[
  {id:'heart',sections:stitchSections([[0,-.15],[.35,-.45],[.65,-.15],[.40,.35],[0,.65],
    [-.40,.35],[-.65,-.15],[-.35,-.45],[0,-.15]],1)},
 ];
+// What each renovation sets down, in its order (drawn by render/restoration.js, named in the line that tells it).
+export const RESTORED={kitchen:['plant','lamp','cup'],parlor:['plant','lamp','musicbox'],
+ studio:['plant','lamp','bear'],bedroom:['plant','lamp','mobile']};
 export const RESTORATION_COSTS=[45,85,140],RESTORATION_MASTERY=[1,3,6];
 export const INTERACTIVE_PROPS=[
  {id:'tea-set',room:'kitchen',position:[-.53,.92,.1],size:[1.1,.55,.75],icon:'tea',

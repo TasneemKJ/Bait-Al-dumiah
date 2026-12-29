@@ -9,7 +9,9 @@ const wait=(s,seconds)=>{for(let i=0;i<seconds;i++)live(s,1)};
 const events=(s,type)=>s.events.splice(0).filter(e=>e.type===type);
 const toNight=s=>wait(s,Math.ceil((120-s.clock+240)%240)+1);
 // A lived first day and dusk of the second, as a player who leaves the house open would.
-const secondDusk=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=60;wait(s,240);toNight(s);return s};
+const secondDusk=()=>{const s=sim.createState();for(const d of s.dolls)d.comfort=60;wait(s,240);toNight(s);
+ // The boxes wait until the night's lost thing is found (2026-12-29).
+ s.mischief.item=s.mischief.spot='';wait(s,1);return s};
 const wind=(s,doll)=>{const box=sim.boxOf(doll);sim.moveKey(s,box.room);return sim.turnKey(s,doll,WIND_TURNS)};
 
 test('every doll has one box in her own room, and the key rests in the sitting room by day',()=>{

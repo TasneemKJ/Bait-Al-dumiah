@@ -8,6 +8,7 @@ export function installView(app){
  const {session,audio,canvas,host}=app;
  const physicalActivity=()=>sim.physicalActivity(app.state),toHer=createTeaToHer(app),
    seamDone=createSeamDone(app);
+ app.seeHer=toHer.see;
  function cancelWorkInput(){app.teaUI?.cancel();app.stitchUI?.cancel();app.chimeUI?.cancel()}
  // Inactive adapters restore their canvas attributes before the active owner
  // updates them. A rapid tea/sewing transition must keep the correct shortcuts.

@@ -67,7 +67,8 @@ function teaPointer(ctx){
   else if(result.target==='tray'){const cup=nearestOpen(tea);
    if(tea.ready)invoke('tea-serve');else if(cup){holdPour.start(cup.id);holdPour.release()}}
   else if(result.target.startsWith('cup:')&&tea.phase==='pour'){const cup=tea.cups[Number(result.target.slice(4))];
-   if(cup?.overfilled&&!poured)invoke('tea-empty',cup.id)}
+   // A ready table is served by a tap on any of its cups too: the middle of the tray is where they stand.
+   if(cup?.overfilled&&!poured)invoke('tea-empty',cup.id);else if(tea.ready&&!poured)invoke('tea-serve')}
   update(0);
  }
  function pointercancel(e){if(e.pointerId===gesture.pointerId)cancel()}

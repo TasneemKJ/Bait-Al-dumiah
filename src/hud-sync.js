@@ -2,9 +2,11 @@ import {nextStep} from './objective-ui.js';
 import {isNight,coziness,storyStatus,visitorWaiting,physicalActivity,teaDrunkBy,
   opening} from './simulation.js';
 import {houseWaits} from './sim-queries.js';
+import {missing} from './sim-mischief.js';
 import {createQuiet} from './quiet-hud.js';
 import {updateActivityStatus} from './activities-ui.js';
 import {icon} from './icons.js';
+import {DOLLS} from './content.js';
 import {needWord} from './readouts.js';
 import {buttonsWord} from './i18n.js';
 
@@ -22,6 +24,11 @@ export function applyDocumentState(s,t){
  document.body.classList.toggle('large-text',s.settings.largeText);
  document.querySelector('#world').setAttribute('aria-label',t('canvasLabel'));
 }
+
+// The lantern is the next step: the light has run out, the day's wishes are answered, or the night has no more to give.
+// It left the house with the counters after five seconds, and two of two players had nothing to press (2026-12-29).
+export const lampNext=s=>houseWaits(s)||(isNight(s)?!missing(s)&&!visitorWaiting(s):
+ storyStatus(s).finished&&s.wishes.length>=DOLLS.length);
 
 // Per-frame HUD sync: night class, clock face, counters, next clue, light and pause buttons.
 export function syncHud(host,s,{t,n,panel,placement,selected}){
@@ -46,7 +53,7 @@ export function syncHud(host,s,{t,n,panel,placement,selected}){
  const content=icon(ico)+`<span>${label}</span>`+icon('arrow');setMarkup(action,content);
  const light=host.querySelector('#light-button'),
    lightHtml=icon('lantern')+`<span>${t(isNight(s)?'dawn':'night')}</span>`;setMarkup(light,lightHtml);
- const waits=String(houseWaits(s));if(light.dataset&&light.dataset.waits!==waits)light.dataset.waits=waits;
+ const waits=String(lampNext(s));if(light.dataset&&light.dataset.waits!==waits)light.dataset.waits=waits;
  host.querySelector('.visitor-hint').hidden=!visitorWaiting(s)||Boolean(placement);
  host.querySelector('.pause-overlay').hidden=!s.paused||Boolean(panel);
  // Pause now lives in the fuse box (the settings sheet); the porter's bell replaced the badge dots.
@@ -88,7 +95,7 @@ export function createPaper(host,getState,{setClue,busy}){
    const view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
     first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'),
     busy:busy()||sip||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
-   host.dataset.counters=String(view.counters||houseWaits(s));setClue(view.paper)},
+   host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s));setClue(view.paper)},
   dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }
 

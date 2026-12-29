@@ -28,7 +28,7 @@ function updateChimeHalo(c,a,state,i,selected,y){
    const response=still?1:Math.max(0,1-feedbackAge/.7);
    c.halo.scale.setScalar(accepted?1+.18*response:recovery?1-.14*response:1);
    c.halo.material.color.set(recovery?0xb5c6cc:0xffe3aa);
-   c.halo.material.opacity=recovery?.30:lit?.70:accepted?.5*response:held?.32:a.phase==='echo'&&selected===i?.38:0;
+   c.halo.material.opacity=recovery?.30:lit?.95:accepted?.5*response:held?.32:a.phase==='echo'&&selected===i?.38:0;
    c.halo.position.y=y;
 }
 
@@ -61,7 +61,7 @@ function buildCharm(root,id,{silk,brass},targets){
  }else add(charm,relief(id===0?moonShape():id===1?starShape():heartShape()),material,[0,0,0],`chime-silhouette-${id}`);
  const crown=add(charm,new T.TorusGeometry(.036,.010,6,16),brass,[0,.34,.025]);
  const clapper=add(charm,new T.SphereGeometry(.038,12,8),brass,[0,-.35,.035]);
- const halo=add(root,new T.RingGeometry(.32,.35,48),new T.MeshBasicMaterial({color:0xffe3aa,
+ const halo=add(root,new T.RingGeometry(.31,.37,48),new T.MeshBasicMaterial({color:0xffe3aa,
    transparent:true,opacity:0,depthWrite:false}),[x,rest,-.07],`chime-note-halo-${id}`);
  const hit=add(charm,new T.SphereGeometry(CHIME_LAYOUT.diameter/2,12,8),
    new T.MeshBasicMaterial({visible:false}),[0,0,.035],`chime-grab-${id}`);hit.userData.chime=id;targets.push(hit);
@@ -110,7 +110,9 @@ export function createMoonChimes(parent){
    const c=charms[i],held=a.held===i,y=c.rest-(held?a.pull*CHIME_LAYOUT.pull:0),lit=a.sounding===i||finished;
    c.charm.position.y=y;c.string.scale.y=Math.max(.01,c.top-y-.34);
    c.string.position.set(CHIME_LAYOUT.x[i],(c.top+y+.34)/2,0);
-   const age=Math.max(0,state.elapsed-a.lastPluck),ring=a.lastTone===i&&age<1;
+   // The song's own notes swing their charm as a pull does, so the same note twice is two swings.
+   const shown=a.demoIndex!==null&&a.sounding===i;
+   const age=shown?a.demoAge:Math.max(0,state.elapsed-a.lastPluck),ring=shown||a.lastTone===i&&age<1;
    c.charm.rotation.z=still?0:ring?Math.sin(age*17)*Math.exp(-age*4)*.12:0;
    c.material.emissiveIntensity=lit?.55:held?.20:.05;
    updateChimeHalo(c,a,state,i,selected,y);

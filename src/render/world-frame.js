@@ -138,7 +138,7 @@ export function renderFrame(w,state,dt,selected){
  details.update(st.nightMix);lanterns?.update(st.nightMix,houseWaits(state),st.reducedMotion);
  atmosphere.update(state,st.nightMix,st.quality,homeRoomOf(w));
  roomEffects.update(state,st.nightMix,{lampFocus:st.lampFocus,rainMix:w.firstWeek.rainMix});
- restoration.update(state,st.nightMix);
+ restoration.update(state,st.nightMix,dt);
  storyProps.update(state,st.nightMix,objects.selected);
  if(house.originalTeaSet)house.originalTeaSet.visible=!st.teaActive&&!storyProps.cupsOut();teaTable.update(state);
    sewingPlay.update(state);moonChimes.update(state,st.chimeSelection);

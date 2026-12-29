@@ -64,7 +64,7 @@ test('in the order the game itself tells them, the first night never points away
  installFeedback(app);app.mischief={event(){},line:null};
  for(let i=0;i<100;i++){sim.step(s,.5);const told=s.events.splice(0);told.forEach(e=>app.announce(e));app.showNotice(1e12+i*1e4)}
  assert.ok(s.mischief.item);assert.ok(!said.includes('firstNightHint'),said.join());
- app.mischiefOver();for(let i=0;i<5;i++)app.showNotice(1e13+i*1e4);assert.ok(said.includes('firstNightHint'),'said after the find');
+ s.mischief.item='';app.mischiefOver();for(let i=0;i<5;i++)app.showNotice(1e13+i*1e4);assert.ok(said.includes('firstNightHint'),'said after the find');
 });
 test('the card names a thing inside its sentence with a small letter',()=>{
  const s=sim.createState();s.story.chapter=2;s.story.step=0;const t=k=>strings.en[k]??k;

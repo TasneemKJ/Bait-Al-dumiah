@@ -1,6 +1,6 @@
 // The tea a doll wished for is carried to her: the tray is seen going, then the view is hers while she drinks, then the
 // whole house is seen again (blind play, 2026-12-28: four of four never saw anyone drink it). A tea poured for practice
-// stays at the table, to pour again.
+// stays at the table, to pour again. A wish answered from her card is seen the same way (two of two, 2026-12-29).
 import * as sim from './simulation.js';
 import {buttonsWord,number} from './locale-data.js';
 
@@ -18,11 +18,17 @@ export function createTeaToHer(app){
   if(app.world?.focusDoll?.(wish)){app.host.dataset.focusDoll=watched=wish;app.host.dataset.focusRoom=''}
   app.roomViews.update();if(earned)app.answer(teaThanks(app.ui.t,app.state.settings.locale,earned,first));
  }
+ // A wish answered while the whole house is in view: the view goes to her. Beside her already, it stays where it is.
+ function see(id){
+  const {focusRoom,focusDoll}=app.host.dataset;if(focusRoom||focusDoll||!app.world?.focusDoll?.(id))return;
+  app.host.dataset.focusDoll=watched=id;app.roomViews.update();
+ }
+ const busy=id=>app.state.dolls.some(d=>d.id===id&&d.action!=='idle'&&d.actionUntil>app.state.elapsed);
  // Unless the player has already gone somewhere.
  function backToTheHouse(){
-  if(sim.teaDrunkBy(app.state)===watched)return;
+  if(busy(watched))return;
   const stays=app.host.dataset.focusDoll===watched&&!app.panelOpen&&!app.host.dataset.objectSelected;
   watched=null;if(stays)app.dispatch('camera');
  }
- return {tick(active,dt){if(active==='tea')carry(dt);else if(watched&&!active)backToTheHouse()}};
+ return {see,tick(active,dt){if(active==='tea')carry(dt);else if(watched&&!active)backToTheHouse()}};
 }

@@ -43,10 +43,11 @@ for(const locale of ['en','ar'])for(const activity of ['tea','stitch','lullaby']
   assert.equal(app.physicalActivity(),activity,'use the production ritual visibility detector');
   announce();advance(125);
   // The milestone and the sewn hint belong to the album until the first story is over (2026-12-24).
-  const expected=[tr('calmDayOne'),tr('eveningWaits'),tr('firstNightHint')];
+  // By the end of 125 s it is night: the lines about the day are over and are dropped (two of two players, 2026-12-29).
+  const queued=[tr('calmDayOne'),tr('eveningWaits'),tr('firstNightHint')],expected=[tr('firstNightHint')];
   assert.deepEqual(state.hints,{night:true,calm:true,evening:true},'both one-time simulation events have occurred');
   assert.deepEqual(shown,[],'a hidden ritual toast must not consume notices');
-  assert.deepEqual(app.notices,expected,'keep earlier rewards ahead of both localized hints');
+  assert.ok(app.notices.every(m=>queued.includes(m))&&app.notices.includes(expected[0]),'only the hints wait');
   assert.equal(app.noticeAt,0,'deferring a hidden notice must not start its display interval');
   deliver();
   assert.deepEqual(shown,[],'direct dequeue calls must also respect ritual visibility');

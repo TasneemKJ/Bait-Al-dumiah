@@ -70,6 +70,7 @@ export default {
   "lamp":"Bedside glow",
   "rug":"Woven rug",
   "bear":"Old teddy",
+  "cup":"A tea cup",
   "mobile":"Moon mobile",
   "musicbox":"Music box",
   "plantDesc":"A little green, a familiar scent.",
@@ -167,7 +168,7 @@ export default {
   "reload":"Reload the house",
   "canvasLabel":"Interactive 3D dollhouse. Use Little souls to care for dolls, or Decorate to furnish rooms.",
   "allWishes":"Little wishes",
-  "newSecret":"A whisper for the journal",
+  "newSecret":"A new whisper in the album",
   "inspect":"Meet",
   "noPunishment":"Your little souls wait safely while you are away.",
   "qualityHelp":"“Gentle on battery” turns off the shadows and softens the picture.",
@@ -250,6 +251,7 @@ export default {
   "lamp":"ضوء صغير",
   "rug":"بساط منسوج",
   "bear":"دبّ عتيق",
+  "cup":"فنجان شاي",
   "mobile":"قمر معلّق",
   "musicbox":"علبة موسيقى",
   "plantDesc":"عطر يذكّرك ببيوت الزمن القديم.",
@@ -328,8 +330,8 @@ export default {
   "rotateRight":"أدِر يميناً",
   "helpTitle":"خذ راحتك، البيت بيتك",
   "help":"اعتنِ بالدمى وحقّق أمنياتها لتكسب أزراراً، والأمنيات تتغيّر كل يوم. العناية تقرّب بعضكم من بعض، وتفتح "+
-   "ذكريات وهدايا أكبر. الدمى المرتاحة تخيط أزراراً في سلّة الخياطة، ولكل دمية تذكار غالٍ وغرفة مفضّلة. اجمع هدايا "+
-   "المحطّات وأصلح الباب المغلق من دفتر الهمسات. وحين يأتي الليل سلّم على الزائر؛ الهمسات القادمة تحتاج إلى بيت "+
+   "ذكريات وهدايا أكبر. الدمى المرتاحة تخيط أزراراً في سلّة الخياطة، ولكل دمية تذكار غالٍ وغرفة مفضّلة. من "+
+   "الألبوم اجمع الهدايا وأصلح الباب المغلق. وحين يأتي الليل سلّم على الزائر؛ الهمسات القادمة تحتاج إلى بيت "+
    "أدفأ. لا يحدث شيء سيّئ وأنت غائب.",
   "controlsHelp":"انقر دمية أو افتح أهل البيت. الأسهم تدير البيت، + و − للتقريب، H يعيد المنظر، المسافة للاستراحة، "+
    "وEscape يغلق اللوحة.",
@@ -345,7 +347,7 @@ export default {
   "reload":"افتح البيت من جديد",
   "canvasLabel":"بيت دمية تفاعلي ثلاثي الأبعاد. افتح أهل البيت لتعتني بالدمى، أو زيّن البيت لتضع قطعاً في الغرف.",
   "allWishes":"أمنيات صغيرة",
-  "newSecret":"همسة جديدة في الدفتر",
+  "newSecret":"همسة جديدة في الألبوم",
   "inspect":"تعرّف على",
   "noPunishment":"أهل البيت ينتظرونك في أمان وأنت غائب.",
   "qualityHelp":"خيار «أخفّ على البطارية» يوقف الظلال ويقلّل حدّة الصورة.",

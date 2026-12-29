@@ -24,7 +24,7 @@ export function mountChimeSurface(host){
 
 // Writes the chime strip: title, progress, instructions, status and the spoken readouts. Returns the strings
 // the announcer reuses.
-export function renderChimeStrip(parts,a,{t,n,input,selection}){
+export function renderChimeStrip(parts,a,{t,n,input,selection,early}){
  const listening=a.phase==='listen',done=a.phase==='finished';
  text(parts.title,t('chimeTitle'));text(parts.progress,t(listening?'chimeListen':done?'chimeDone':'chimeEcho'));
  const full=t(done?'chimeDoneHelp':listening?'chimeListenHelp':input==='keyboard'?'chimeKeyboard':'chimeEchoHelp');
@@ -33,7 +33,7 @@ export function renderChimeStrip(parts,a,{t,n,input,selection}){
    'chimeKeysShort':'chimeShort'));
  const progress=t('chimeProgress').replace('{done}',n(a.cursor)).replace('{total}',n(a.pattern.length));
  const status=done?(a.result?.practice?t('chimePractice'):t('chimeReward')):
-   listening&&a.listenTime<0?t('chimeMistake'):progress;
+   listening&&early?t('chimeListening'):listening&&a.listenTime<0?t('chimeMistake'):progress;
  text(parts.status,status);text(parts.exit.querySelector('span'),t('chimeExit'));
  parts.exit.setAttribute('aria-label',t('chimeExit'));
  const selected=t('chimeSelected').replace('{name}',t(names[selection]));

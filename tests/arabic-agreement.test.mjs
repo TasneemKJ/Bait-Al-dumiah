@@ -18,7 +18,8 @@ test('counts are written as "label: n / total", never as a number before a plura
  for(const k of ['stitchProgress','teaProgress','chimeProgress'])assert.match(ar[k],/^[^{]+: \{[a-z]+\} \/ \{total\}$/,k);
  // A count of buttons takes its form from the number (2026-12-24): 8 أزرار, 45 زرّاً, 100 زرّ.
  for(const [n,w] of [[8,'أزرار'],[45,'زرّاً'],[100,'زرّ'],[103,'أزرار']])assert.equal(buttonsWord('ar',n),w);
- assert.match(ar.activityCooldown,/\{x\} من ثواني/);
+ // No sum of seconds: a player waited in front of it (2026-12-29).
+ for(const s of [ar,en])assert.doesNotMatch(s.activityCooldown,/\{/);
 });
 test('room locatives carry their own preposition: no kashida joined to the definite article',()=>{
  for(const r of ['kitchen','parlor','studio','bedroom']){assert.ok(ar[r+'In']&&en[r+'In'],r);assert.match(ar[r+'In'],/^في /)}

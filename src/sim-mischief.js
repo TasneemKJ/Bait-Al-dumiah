@@ -38,7 +38,7 @@ export function nookTouch(s,spotId){
 }
 export const spotForObject=key=>MISCHIEF_SPOTS.find(p=>'prop:'+(p.prop??p.behind)===key)??null;
 export const freshMischief=()=>({nights:0,warnedDay:0,dawnWarned:0,due:false,stirs:0,
- item:'',spot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
+ item:'',spot:'',lastSpot:'',takenDay:0,takenAt:0,lastDay:0,losses:0,
   lost:Object.fromEntries(MISCHIEF_ITEMS.map(i=>[i.id,0])),gone:'',goneDay:0,
   quiet:Object.fromEntries(DOLLS.map(d=>[d.id,0])),log:[]});
 
@@ -58,7 +58,10 @@ function pickItem(s,n){
  return own[scramble(n,s.day)%own.length].id;
 }
 function pickSpot(s,n){
- return scopeFor(n)==='first'?'kettle':MISCHIEF_SPOTS[scramble(n*3,s.day+11)%MISCHIEF_SPOTS.length].id;
+ if(scopeFor(n)==='first')return 'kettle';
+ // Never where it hid last: a player found it by touching last night's place again (2026-12-29).
+ const at=scramble(n*3,s.day+11)%MISCHIEF_SPOTS.length,spot=MISCHIEF_SPOTS[at].id;
+ return spot===s.mischief.lastSpot?MISCHIEF_SPOTS[(at+5)%MISCHIEF_SPOTS.length].id:spot;
 }
 export function missing(s){const m=s.mischief;if(!m?.item)return null;const item=itemDef(m.item),spot=spotDef(m.spot);
  return {item:item.id,doll:item.doll,home:item.room,spot:spot.id,room:spot.room,mark:spot.mark,night:m.nights,
@@ -71,7 +74,7 @@ export const quietDoll=(s,id)=>(s.mischief?.quiet?.[id]??0)>=s.day;
 function record(s,entry){s.mischief.log.push(entry);if(s.mischief.log.length>MISCHIEF_LOG)s.mischief.log.shift()}
 function take(s){
  const m=s.mischief,n=Math.min(9999,m.nights+1),item=pickItem(s,n),spot=pickSpot(s,n);
- Object.assign(m,{nights:n,item,spot,takenDay:s.day,takenAt:s.elapsed,lastDay:s.day,due:false,stirs:0});
+ Object.assign(m,{nights:n,item,spot,lastSpot:spot,takenDay:s.day,takenAt:s.elapsed,lastDay:s.day,due:false,stirs:0});
  emit(s,{type:'mischief-take',...missing(s)});
 }
 // why: 'night' (the old next-nightfall deadline), 'dawn' (home by dawn), 'stirred' (heard in the wrong rooms).
@@ -154,6 +157,7 @@ export function restoreMischief(v,day,elapsed){
  if(itemDef(v.item)&&spotDef(v.spot)&&m.nights>0){m.item=v.item;m.spot=v.spot;
   m.takenDay=integer(v.takenDay,1,day);m.takenAt=clamp(v.takenAt,0,elapsed);
   m.due=v.due===true&&m.takenDay<day;m.stirs=integer(v.stirs,0,99)}
+ if(spotDef(v.lastSpot))m.lastSpot=v.lastSpot;
  if(itemDef(v.gone)){m.gone=v.gone;m.goneDay=integer(v.goneDay,0,day)}
  for(const d of DOLLS)m.quiet[d.id]=integer(v.quiet?.[d.id],0,day+1);
  for(const i of MISCHIEF_ITEMS)m.lost[i.id]=integer(v.lost?.[i.id],0,9999);

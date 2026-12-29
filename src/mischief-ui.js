@@ -64,15 +64,16 @@ export function installMischief(app){
   setTimeout(()=>{if(!current)node.hidden=true},app.state.settings.reducedMotion?0:450)}
  function tick(now){
   if(current&&node.dataset.state==='enter')node.dataset.state='shown';
-  // A sheet or ritual opening mid-line puts it back to wait, unless it has mostly been read.
-  if(current&&blocked()&&current.until-now>2000)queue.unshift(current);
-  if(current&&(now>=current.until||blocked()))hide();
+  // A sheet, a ritual or a close look mid-line puts it back to wait, unless it has mostly been read (it lay over the
+  // very mark it speaks of: two of two players, 2026-12-29).
+  const covered=e=>blocked()||!e.now&&Boolean(app.storyUI?.selected);
+  if(current&&covered(current)&&current.until-now>2000)queue.unshift(current);
+  if(current&&(now>=current.until||covered(current)))hide();
   // The answer to a touch (`now`) waits for no paper and no news.
-  if(!current&&queue.length&&!blocked()&&(queue[0].now||now>=app.noticeAt&&!app.ui.paperSpeaking?.()&&
+  if(!current&&queue.length&&!covered(queue[0])&&(queue[0].now||now>=app.noticeAt&&!app.ui.paperSpeaking?.()&&
    !(app.dueNotice?.()>=0)))show(queue.shift(),now);
   if(!current)return;
-  const point=anchor(current),{x,y}=placeLine(point,node.offsetWidth,node.offsetHeight,window.innerWidth,
-   window.innerHeight);
+  const {x,y}=placeLine(anchor(current),node.offsetWidth,node.offsetHeight,window.innerWidth,window.innerHeight);
   if(node.style){node.style.left=x+'px';node.style.top=y+'px'}
  }
  function line(event,extra={}){

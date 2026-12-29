@@ -35,9 +35,10 @@ export const houseCommands={
    const result=sim.care(app.state,value.id,value.action);
    if(result.ok){app.ui.close();
    for(const mate of result.company??[])app.world?.greet?.(mate);
-   // What she gained is the counter's to show (2026-12-24); the words are about her.
-   app.say(app.ui.t(value.action+'Success'));app.audio.effect('care:'+value.action);
-   app.save();app.ui.tick()}else app.say(app.ui.t(result.reason));return;
+   // What she gained is the counter's to show (2026-12-24); the words are about her. The tea's line is
+   // the table's.
+   if(value.action!=='tea')app.answer(app.ui.t(value.action+'Success'));app.audio.effect('care:'+value.action);
+   app.save();app.ui.tick();if(result.reward)app.seeHer?.(value.id)}else app.say(app.ui.t(result.reason));return;
   },
 'objective':(app,value,origin)=>{
    const next=app.ui.objective();

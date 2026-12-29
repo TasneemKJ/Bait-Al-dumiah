@@ -107,7 +107,7 @@ function buildCup(presentation,i,{mint,cream}){
  const lining=mesh(cup,new T.CylinderGeometry(inner-.004,.088,h-.034,24,1,true),
    new T.MeshStandardMaterial({color:0xf6ead2,roughness:.5,side:T.BackSide}),[0,(h+.018)/2,0]);
  lining.name='tea-inner-wall';
- const band=torus(cup,inner-.010,.0125,new T.MeshStandardMaterial({color:LINE,roughness:.35,metalness:.1}),
+ const band=torus(cup,inner-.018,.0145,new T.MeshStandardMaterial({color:LINE,roughness:.35,metalness:.1}),
    [0,fillY(.7),0],true);
  band.name='tea-target-band';band.material.emissiveIntensity=0;
  const liquid=cylinder(cup,inner-.009,.008,amber.clone(),[0,fillY(0)-.004,0]);liquid.name='tea-liquid-surface';

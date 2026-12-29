@@ -11,7 +11,7 @@ function desk(lang,index){
  const state=sim.createState();state.settings.locale=lang;state.story.chapter=index;const said=[];
  const app={state,session:{entered:true,save:()=>true},host:{querySelector:()=>null},audio:{effect(){}},
   ui:{t:k=>translate(lang,k),n:v=>number(lang,v),close(){},tick(){},refresh(){}}};
- installFeedback(app);app.tellNews=m=>said.push(m);app.say=m=>said.push(m);return {app,state,said};
+ installFeedback(app);app.tellNews=app.say=app.answer=m=>said.push(m);return {app,state,said};
 }
 const NEWS=[{type:'milestone',id:'first-care',reward:5},{type:'bond',id:'lina',level:1,reward:6},
  {type:'full-house',reward:8,streak:1},{type:'sewn'}];

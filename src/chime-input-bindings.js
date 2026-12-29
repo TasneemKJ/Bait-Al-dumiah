@@ -1,12 +1,14 @@
 import {bindAll} from './event-bindings.js';
 import {lastPointerWasMouse} from './pointer-kind.js';
+// A pull while the song plays is not taken, and the strip says why (two of two pulled then, 2026-12-29).
+function tooEarly({mode,update},a,target){if(Number.isInteger(target)){mode.early=a.round;update(0)}}
 // Pointer, keyboard and lifecycle input for the chime surface; the surface owns state and rendering.
 export function bindChimeInput(ctx){
- const {canvas,gesture,mode,parts,active,blocked,stop,inside,pick,pullSpan,dispatch,
-   cancel,update,releaseCapture,setLost}=ctx;
+ const {canvas,gesture,mode,parts,active,blocked,stop,inside,pick,pullSpan,dispatch,cancel,
+   update,releaseCapture,setLost}=ctx;
  function down(e){
   const a=active();if(!a||blocked())return;stop(e);if(gesture.pointerId!==null||mode.keyboard||!inside(e))return;
-  const target=pick(e.clientX,e.clientY);if(target!=='moon'&&a.phase!=='echo')return;
+  const target=pick(e.clientX,e.clientY);  if(target!=='moon'&&a.phase!=='echo'){tooEarly(ctx,a,target);return}
   canvas.focus({preventScroll:true});if(!gesture.down(e,target,pullSpan()))return;
   mode.input='pointer';dispatch('chime-focus',-1);
   try{canvas.setPointerCapture(e.pointerId)}catch{cancel();return}
