@@ -217,3 +217,10 @@
   - NOT ASSESSED: a real iPhone (speed, heat, Low Power Mode). Needs the owner: play it for ten minutes, one of them in Low Power Mode.
   - Retro: slow = the one simulator was in use by another session, nine minutes of waiting; cost = one iPhone run repeated after a stuck simulated purchase. The upload script refuses untracked play logs: they were left out of that one check after
     comparing the build's inputs with the commit. Lesson for ios/RELEASE.md (its worktree step disagrees with RULES W3): told to the owner, not changed.
+
+- [x] 2026-12-29 (owner: "Yes" to the TestFlight upload) 1.4.5 (23) uploaded from 735120e, internal group "Tas team" only: VALID, IN_BETA_TESTING. Not submitted for review; store page unchanged.
+  - Checked: code check clean, 1,349 game tests, 31 iPhone tests (5 store-picture tests skipped), the app holds the built game (two web-page files are left out). Stray files were set aside for the build and put back, all 5,518 compared.
+  - NOT ASSESSED: a real iPhone (speed, heat). Needs the owner: play ten minutes, one of them in Low Power Mode.
+  - Film of it attacked by Gemini: `studio/play/evidence/2026-12-29-film-b23/attack.md`. Finding: the game is nearly silent, -45 LUFS where the studio aims at -18. Told, not changed.
+- [ ] 2026-12-29 (owner: "Yes") "The unfinished cloth", rough version, test copy only: `studio/rough/cloth/`, plan and limits in `studio/design/2026-12-29-the-unfinished-cloth.md`. Plays from start to end in both languages; readers, then players, are next.
+- [ ] 2026-12-29 (owner: "Start a studio playtest with a fresh save like a brand new player, play the game fully, list every moment i would wait, get lost or nor know what to do with a time and a fix /better. Then study them and fix them then redo").

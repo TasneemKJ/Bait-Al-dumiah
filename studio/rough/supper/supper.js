@@ -27,7 +27,7 @@ const DOLLS=['lina','noor','sami'],START={lina:'kitchen',noor:'bedroom',sami:'st
 const RIGHT={lina:'bedroom',noor:'studio',sami:'parlor'};
 // Where each turns at the tenth knock: the head aside, the head down, the whole body (radians). All three to the kitchen.
 const LOOK={lina:[-.35,.30,-.95],noor:[-.10,.50,-.35],sami:[-.35,0,-1.15]};
-const TABLE={x:-.53,z:.1,w:1.24,d:.87,top:.757,foot:.135};
+export const TABLE={x:-.53,z:.1,w:1.24,d:.87,top:.757,foot:.135};
 const CLOSE={'supper-table':{at:[-2.4-.53,.36,.4],size:[.86,.62,.5],room:'kitchen'},
  'supper-door':{at:[.0,.82,-1.27],size:[.74,.98,.2],room:'parlor'}};
 const css=`.objective,.house-status,.time-tools,.porter-bell,.visitor-hint,.object-ribbon,.resident-name,.scene-caption,
@@ -45,7 +45,7 @@ const css=`.objective,.house-status,.time-tools,.porter-bell,.visitor-hint,.obje
 const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 
 // One side of the cloth: it hangs in shallow folds, a rose band above the hem. `lift` gathers it up.
-function hanging(width,phase){
+export function hanging(width,phase){
  const nx=Math.round(width*48),ny=14,g=new T.PlaneGeometry(1,1,nx,ny),n=g.attributes.position,col=new Float32Array(n.count*3);
  const cream=new T.Color(0xf1e4cf),rose=new T.Color(0xc98894);
  for(let i=0;i<n.count;i++){const v=1-g.attributes.uv.getY(i),c=v>.80&&v<.88?rose:cream;col.set([c.r,c.g,c.b],i*3)}

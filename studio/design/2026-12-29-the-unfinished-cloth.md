@@ -70,3 +70,20 @@ In the text test two of three had found it, so words had carried what the pictur
 **The change, on paper:** the patch can be turned over as the sampler can. Its front then has no knots and leans left, beside three fronts that lean right. Nothing is asked of the player's head but the comparison, and the turning stays an act of the hand. Not tested yet.
 Named as cheap by all three, for the rough version: stitches that are copies of one another and lie on the cloth (they need holes, a pull in the cloth, small differences, a hand of its own for each doll), flat stock shapes for the marks, a back with no running threads.
 Gemini was not asked about this picture: it is a reading test, thrown away.
+
+## The owner's yes, and the rough version (29 December, evening)
+Asked: "May I build The unfinished cloth in the test copy only, and may I upload the current game to TestFlight?" Answer: "Yes". The story above is taken as it stands. Nothing goes into `src/`.
+**In the owner's hands at the end:** a film of the chapter as played, five players' answers, and one call: go on, change, or stop.
+1. The two cloths drawn again, with Sami's rule beside them. Done when at least 2 of 3 new readers say by themselves that none of the three dolls sewed the patch, or that a left hand did. If not, one redraw (W14), then the clue is wrong and it stops here.
+2. The chapter plays from start to end in both languages with a real finger, wrong first and then right. Done when it does, the pictures are looked at, and the real game is byte for byte the same.
+3. Filmed; the film to the owner and to Gemini the same hour. One round of repairs of faults (what does not work or cannot be seen), none of taste.
+4. A trial player who does not count, then five who do. Limits: those of `2026-12-28-first-chapter-rough.md`, word for word, and one more: at most 1 of 5 calls it guessed.
+
+**How the puzzle is played (ours, inside the story):**
+- A lamp is lit again at the place where one thinks the mender sat, and the night passes. A wrong lamp burns until morning and nobody comes: a night is the price, and it does not say why.
+- The place under the table is not shown before the answer. The lamp stands on the supper table beside a chair; when it is the right one, in the night it is taken under the cloth, and the cloth glows. Shown before, a hidden den would have been picked without thinking.
+- Sami's one line now carries both rules: a stitch leans toward the hand that pulls it, and the lamp stands on the other side. The readers of the first picture had no way to know the first.
+- A wrong thread is sewn in, and in the morning it has been unpicked.
+- The machine's chair faces the machine and one kitchen chair stands behind the table (test build only), so that who faces where can be seen.
+One answer, counted: lean left on the front = left hand = lamp on the sitter's right. Sofa: right side, but Lina's wool lies across it. Bed cushion: left. Machine: left (its back is to us). Table: right. Thread: heart is Lina's and sewn in Sami's green, button is Sami's and in Lina's red, star is Noor's and in the mender's blue, so the moon waits for Noor's gold.
+**Devil's advocate:** "Sami's line is a rule read off a card." True in part; it is why the step after it (which side is a sitter's right when they face you) is left to the player. "The table has the only new chair." Three of the four places get something new, so no place stands out.
