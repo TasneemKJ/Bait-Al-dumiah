@@ -48,8 +48,8 @@ test('at night the paper of the thing in the hand stays dark under the finger, s
 });
 // Found by a reader before the upload: a phone that begins at its floor in Low Power Mode is asked too, once.
 test('a healthy phone that begins at its floor in Low Power Mode keeps the soft background; a slow one is asked only once',()=>{
- const g=pixelGovernor({floor:PHONE_FLOOR,start:1.5}),keep=lensKeeper();let fine=true,r=0;
- for(let t=0;t<120;t+=1/30)fine=keep('auto',r=g.ratio(2,1/30),2,g.spent());
+ const g=pixelGovernor({floor:PHONE_FLOOR,start:1.5}),keep=lensKeeper();let fine=true;
+ for(let t=0;t<120;t+=1/30)fine=keep('auto',g.ratio(2,1/30),2,g.spent());
  assert.equal(fine,true);run(g,2,1/60,90);assert.equal(g.ratio(2,1/60),2);assert.equal(g.spent(),false);
  const written=[],s=pixelGovernor({floor:PHONE_FLOOR,start:1.5,keep:v=>written.push(v)});let asked=0,was=false;
  for(let t=0;t<120;t+=.045){s.ratio(2,.045);if(s.resting()&&!was)asked++;was=s.resting()}
