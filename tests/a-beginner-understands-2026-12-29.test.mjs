@@ -151,3 +151,16 @@ test('beginner 3: the arrow points the reading way, and on the shortest phone a 
  assert.match(paper(riddle(1,...TUNE),'prop:flower-cloth'),/ leads-back"/);
  assert.doesNotMatch(css,/\.leads-on[^{,]*\.ribbon-copy p\{display:none\}/);
 });
+
+// Beginner 4: the buttons carried them through the riddles; the needle and the tune's own button did not.
+test('beginner 4: the needle is asked for in one way, the way that works: a finger along the line to the bead',()=>{
+ for(const [l,grip,bead] of [['ar',/المقبض/,/الخرزة/],['en',/\bgrip\b/i,/bead/]])for(const k of ['stitchPointerInstructions','stitchLeftLine','stitchStrokeWay','stitchMissed']){
+  assert.doesNotMatch(of(l)(k),grip,k);assert.match(of(l)(k),bead,k)}
+ for(const l of LANGS)assert.doesNotMatch(of(l)('stitchPointerShort'),/المقبض|\bgrip\b/i);
+});
+test('beginner 4: an untouched tune cannot be tried: nothing was set yet, and the button said so with «not the tune»',()=>{
+ for(const l of LANGS){const s=riddle(1,...TUNE);
+  assert.equal(sceneObjectAction(s,'prop:sewing-machine'),null);assert.ok(!paper(s,'prop:sewing-machine',l).includes(of(l)('storyPlayTune')));
+  assert.ok(paper(s,'prop:sewing-machine',l).includes(of(l)('storyPick-blooms')),'what to touch is said');
+  s.story.pins=[2,0,1,2];assert.equal(sceneObjectAction(s,'prop:sewing-machine').action,'story-interact')}
+});

@@ -10,7 +10,7 @@ export default {
   "stitchNoRepair":"This section has no stitches to unpick.",
   "stitchTaut":"The thread is taut. Keep sewing from where it ends.",
   "stitchRethreaded":"The needle left the line. It is back at the last good stitch, the thread taut.",
-  "stitchMissed":"No stitch. Start at the needle's point and follow the line toward the "+
+  "stitchMissed":"No stitch. Drag your finger along the line, toward the "+
    "brass bead.",
   "stitchGrabNeedle":"Press the needle first, where the thread ends, then drag along the line.",
   "stitchLeftLine":"The needle left the line. Drag along it, toward the brass bead.",
@@ -21,8 +21,8 @@ export default {
   "stitchWorkRegion":"Sewing at Sami’s table",
   "stitchWorkExit":"Leave cloth",
   "stitchMendTitle":"Mending Noor’s bear",
-  "stitchPointerInstructions":"Hold the grip and move the needle's point along the guide. Release to lift it.",
-  "stitchPointerShort":"Hold grip · trace guide · release to lift",
+  "stitchPointerInstructions":"Drag your finger along the line, toward the brass bead. Lift it to rest.",
+  "stitchPointerShort":"Drag along the line · lift to rest",
   "stitchKeyboardInstructions":"Arrows move the needle. Hold Space to stitch; release to lift. "+
    "U pulls a loose thread taut.",
   "stitchKeyboardShort":"Arrows move · Space stitches · U pulls taut",
@@ -98,7 +98,7 @@ export default {
   "stitchNoRepair":"لا غرز في هذا الجزء تحتاج إلى فكّ.",
   "stitchTaut":"الخيط مشدود. تابع الخياطة من حيث ينتهي.",
   "stitchRethreaded":"خرجت الإبرة عن الخطّ. عادت إلى آخر غرزة سليمة والخيط مشدود.",
-  "stitchMissed":"لا غرزة. ابدأ من رأس الإبرة واتبع الخطّ نحو الخرزة النحاسية.",
+  "stitchMissed":"لا غرزة. اسحب إصبعك على الخطّ نحو الخرزة النحاسية.",
   "stitchGrabNeedle":"أمسك الإبرة أولاً حيث ينتهي الخيط، ثم اسحبها على الخطّ.",
   "stitchLeftLine":"خرجت الإبرة عن الخطّ. اسحب عليه نحو الخرزة النحاسية.",
   "stitchStrokeWay":"لا غرزة. يمضي الخطّ نحو الخرزة النحاسية: اسحب على الخطّ في اتجاهها.",
@@ -107,8 +107,8 @@ export default {
   "stitchWorkRegion":"خياطة على طاولة سامي",
   "stitchWorkExit":"اترك القماش",
   "stitchMendTitle":"نخيط دبّ نور",
-  "stitchPointerInstructions":"أمسك المقبض، وحرّك سنّ الإبرة على الخطّ. ارفع يدك لترفع الإبرة.",
-  "stitchPointerShort":"أمسك الإبرة · اتبع الخطّ · ارفع يدك",
+  "stitchPointerInstructions":"اسحب إصبعك على الخطّ نحو الخرزة النحاسية. ارفعه لترتاح.",
+  "stitchPointerShort":"اسحب إصبعك على الخطّ · ارفعه لترتاح",
   "stitchKeyboardInstructions":"الأسهم تحرّك الإبرة. اضغط مطوّلاً على المسافة لتخيط واتركها لترفع. "+
    "U يشدّ الخيط المرتخي.",
   "stitchKeyboardShort":"الأسهم تحرّك · المسافة تخيط · U يشدّ الخيط",

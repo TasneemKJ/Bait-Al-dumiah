@@ -33,9 +33,9 @@ export function sceneObjectAction(s,key){
  const work=workedAt(s),next=nextSign(s);
  if(next&&(storySigns(s).includes(o.id)||work?.key===key&&!(picks?.play&&tuneTouched(s))))return {
   action:'select-object',value:'prop:'+next,label:'to-'+next,icon:'arrow'};
- // Look in and touch the answer itself; only the tune also has a button, to hear it.
- if(picks?.key===key)return picks.play?{action:'story-interact',value:{key,pick:'play'},label:'storyPlayTune',
-   icon:'music'}:null;
+ // Look in and touch the answer itself; only the tune also has a button, to hear it once a flower was moved.
+ if(picks?.key===key)return picks.play&&tuneTouched(s)?{action:'story-interact',value:{key,pick:'play'},
+  label:'storyPlayTune',icon:'music'}:null;
  if(o.prop&&!quiet&&story.next?.object===o.id)return {action:'story-interact',value:key,
    label:`story-${story.chapter.id}-${story.step}-action`,icon:story.next.icon};
  // The bear sleeps: its paper offers the next thing by name. Closing it used to jump there by itself, and three

@@ -39,6 +39,7 @@ Against it: a simulated beginner reads better than a real one and does not tire,
 | 1 | d59bdbe | 7 right, 1 half (did not name the empty fourth place), 2 wrong (how a day ends, the big goal) | yes: the tune's cylinder, the bear's thread, the night | no, "hard" | the eight repairs below |
 | 2 | 8e7fc85 | 8 right, 1 half (did not name the empty fourth place), 1 wrong (the big goal) | yes: the red thread, the flower tune, the guest's cup | no, "middling" | the seven repairs below |
 | 3 | 8abb6ef | 9 right, 1 half (the big goal: guessed the six whispers or the empty chair, unsure) | yes: the same three, the red thread, the flower tune, the guest's cup | no, "middling" | the bigger step below |
+| 4 | 4c20374 | 8 right, 2 half (did not name the empty fourth place; the big goal: "I do not know", named the warmer house and the whispers) | yes: the needle, the flower tune, where to search for the red thread | no, "middling" | two repairs below, not yet played by anybody |
 
 ## After beginner 1: one cause, one repair (tests/a-beginner-understands-2026-12-29.test.mjs)
 Log: `studio/play/2026-12-29-06-19.md`. What they asked for: "that the screen always says, in plain words, what to do now, without the paper disappearing".
@@ -73,3 +74,15 @@ Log: `studio/play/2026-12-29-07-08.md`; second morning after 82 touches (101, 94
 3. A nap and a game went by unseen for all three: the wish was granted while another room was in view, and the view stayed there. It goes to the doll now. The 7 seconds of the round before had treated the sign of it, not the cause.
 4. «بكرة» was read as "tomorrow", «وسِر» as a slip of the pen (two of three): plainer words.
 Told, not repaired: the night page of whispers is dense and names a key nobody has seen; the box of a watered plant moves lower as it changes, so a first press on × missed; "a shy wave from the edge of the light" with no wave seen; the bell with a name was never understood.
+
+## After beginner 4: stopped. The goal is not reached
+Log: `studio/play/2026-12-29-07-27.md`; second morning after 74 touches (101, 94, 82 before). The guest's cup: one wrong cup, no longer lost. The naps were seen. The big buttons "carried this person through most of the play".
+**Stopped, because** two beginners in a row can no longer be reached within the five of the limit, and the owner was told that we stop then. Four of four finished the first day; none of four called it easy.
+Repaired after this one (tests, not played yet):
+1. The needle was asked for in two ways ("hold the handle", "drag on the line"). Only one is said now, the one that sewed for this player: a finger along the line to the brass bead.
+2. "Try your tune" stood there before a flower had been moved, was pressed first, and answered "not the tune". It comes with the first flower moved.
+What is left, by how many of the four met it:
+- The big goal is known to nobody (4 of 4). The game says it only in pieces: an empty fourth chair, six whispers, a closed door, a warmer house. This is about the story's own words: the owner decides.
+- That rooms and dolls can be touched is never shown (3 and 4 said so in their answers; nobody ever tried the bell or «المزيد»).
+- The flowers' stems have to be carried in the head from one screen to the other (4 of 4 slow or lost there).
+- Two long pages, the shop and the night's whispers, look like another thing altogether (3 and 4).
