@@ -67,8 +67,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 - **A riddle's signs stay at hand** (2026-12-29). Where the tune and the guest's cup are worked, the signs already seen can be looked at again,
   and once both are known each sign leads back there. The mint tin has no such way: it is itself the answer.
 <!-- check: src/content.js :: export const STORY_WORKED={'lost-song':{2:'sewing-machine'},'guest-tea':{2:'tea-set'}}; -->
-- **The hint stands where the question is met** (2026-12-29): on the paper of a sign, of the tune and of the cups, as a line of text, until the
-  signs are known. The house's paper keeps it too.
+- **A riddle names the next place to look** (2026-12-29): while one of its signs is still to be found, the big button of its papers, and of
+  the house's paper, says where it is («إلى خيوط سامي»). Three of three beginners were lost where only a hint was offered. Putting the signs
+  together stays the player's: once they are known the hint is back, and no button leads to an answer.
+<!-- check: src/sim-core.js :: export const nextSign=s=>storyPointing(s)?null: -->
 - **A sheet closes** by its ×, by Escape, or by a press that began outside it. The touch that opened it never closes it.
 <!-- check: src/hud-sync.js ::  sheet.addEventListener('pointerdown',event=>{began=outside(event)}); -->
 - **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).

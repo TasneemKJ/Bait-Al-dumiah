@@ -21,10 +21,12 @@ export function createTeaToHer(app){
   if(app.world?.focusDoll?.(wish)){app.host.dataset.focusDoll=watched=wish;app.host.dataset.focusRoom=''}
   app.roomViews.update();if(earned)app.answer(teaThanks(app.ui.t,app.state.settings.locale,earned,first));
  }
- // A wish answered while the whole house is in view: the view goes to her. Beside her already, it stays where it is.
+ // A wish answered: the view goes to her, also from another room (the nap and the game went by unseen upstairs while
+ // the sitting room was in view, three of three beginners, 2026-12-29). Beside her already, it stays where it is.
  function see(id){
-  const {focusRoom,focusDoll}=app.host.dataset;if(focusRoom||focusDoll||!app.world?.focusDoll?.(id))return;
-  app.host.dataset.focusDoll=watched=id;app.roomViews.update();
+  const {focusRoom,focusDoll}=app.host.dataset;
+  if(focusDoll===id||focusRoom===sim.dollRoom(app.state,id)||!app.world?.focusDoll?.(id))return;
+  app.host.dataset.focusDoll=watched=id;app.host.dataset.focusRoom='';app.roomViews.update();
  }
  const busy=id=>app.state.dolls.some(d=>d.id===id&&d.action!=='idle'&&d.actionUntil>app.state.elapsed);
  // Unless the player has already gone somewhere.

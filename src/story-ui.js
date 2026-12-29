@@ -1,6 +1,6 @@
 import {STORY_ITEMS,INTERACTIVE_PROPS,STORY_QUESTIONS} from './content.js';
 import {storyStatus,tuneInBloom,storyPointing,storyPicks,storySigns,helpShows,opening,placeFirst,
-  workedAt,physicalActivity} from './simulation.js';
+  workedAt,nextSign,physicalActivity} from './simulation.js';
 import {objectInfo,sceneObjectAction} from './object-ui.js';
 import {translate,number} from './i18n.js';
 import {icon} from './icons.js';
@@ -20,13 +20,14 @@ export function storyObjective(s,t,focusedRoom=null){
    told=n&&(storyPointing(s)||!seen.includes(signs[n-1]));
   const place=!n&&placeFirst(s),known=place?'go':!seen.length?'ask':'seen-'+(seen.length===signs.length?'both':seen[0]);
   // The folded tag follows the question: «which thread?» stood there long after the colour was known.
-  const tag=`${id}-short-${known}`,own=t(tag),work=workedAt(s);
+  const tag=`${id}-short-${known}`,own=t(tag),work=workedAt(s),next=!n&&!place&&nextSign(s);
   // Both signs known: the paper goes to where they are used, and beside it the hint is back.
   const ready=!n&&work?.ready&&focusedRoom!==objectInfo(s,work.key).room;
   return {goes:Boolean(place||ready&&own!==tag),copy:t(told?`${id}-help-${n}`:`${id}-${known}`),
    folded:own===tag?t(`${id}-short`):own,
    label:t(helpLabel(s)),
    ico:status.chapter.icon,action:storyPointing(s)?'story-hint':'story-help',value:prop.room,arrived:false,
+   ...(next&&{label:t('to-'+next),action:'select-object',value:'prop:'+next}),
    ...((opening(s)||place)&&{label:t(id+'-look'),action:'select-object',value:'prop:'+(place||signs[0])}),
    ...(ready&&{label:t(id+'-back'),action:'select-object',value:work.key})}}
  const arrived=focusedRoom===prop.room;
@@ -66,14 +67,15 @@ export function liftMessages(host){
 }
 
 const helpLabel=s=>storyPointing(s)||helpShows(s)?'storyGoThere':s.story.help?'storyMoreHelp':'storyHelp';
-// Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them. While a
-// sign is still to be found, the hint is here too: two of two beginners closed the question and stood in the house with
-// nothing to press (2026-12-29).
+// Where a riddle is worked, the signs already seen can be looked at again without leaving to search for them. A tune
+// already touched keeps the way to its next sign here, and a question whose signs are all known has its hint.
 function againMarkup(s,key,t){
  const work=workedAt(s),here=work?.key===key,seen=here?work.seen:[];
- const asks=!work?.ready&&!storyPointing(s)&&(here||signAsks(s,key));if(!seen.length&&!asks)return '';
+ const next=here&&nextSign(s)&&sceneObjectAction(s,key)?.action!=='select-object'?nextSign(s):null;
+ const asks=!work&&!nextSign(s)&&signAsks(s,key);if(!seen.length&&!next&&!asks)return '';
  return `<div class="sign-again">${seen.length?`<small>${t('storyLookAgain')}</small>`:''}${seen.map(id=>
   `<button type="button" data-scene-action="again" data-again="prop:${id}">${t('again-'+id)}</button>`).join('')}${
+  next?`<button type="button" data-scene-action="again" data-again="prop:${next}">${t('to-'+next)}</button>`:''}${
   asks?`<button type="button" data-scene-action="help">${t(helpLabel(s))}</button>`:''}</div>`;
 }
 // The held item token, the selection paper and the scene response.
@@ -89,7 +91,8 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
  const hint=t(quiet?'storyTryIt':'storyDragHint'),short=quiet?'':`<em>${t('storyDragShort')}</em>`;
  // The tune has one paper: a second one naming the same thing lifted it over the last bead (2026-12-28).
  const tune=Boolean(prompt&&storyPicks(s).play),picking=tune&&tuneInBloom(s)?'blooms':object?.id;
- const asks=object?.sign&&signAsks(s,'prop:'+object.id);
+ // Where the answer is given, the question stands until its signs are known.
+ const leads=prompt&&action?.action==='select-object',asks=object?.sign&&signAsks(s,'prop:'+object.id);
  const response=feedback?`<p class="scene-response ${feedback.complete?
    'chapter-finished':''}" role="status">${feedback.complete?
    icon('check'):''}<span>${t(feedback.message)}</span>${feedback.reward?
@@ -100,13 +103,13 @@ export function storyMarkup(s,{t:raw,held,object,action,feedback}){
    class="held-art">${icon(held.icon)}</span><span><small>${t('storyInHand')}</small><strong
      >${t('held-'+held.id)}</strong>${short}</span></button>`:''}
   ${object?`<div class="object-ribbon${tune?' tune-paper':''}${
-    action?.action==='select-object'?' leads-back':''}" aria-label="${t('selectedObject')}"><span
-    class="ribbon-emblem"
+    action?.action!=='select-object'?'':nextSign(s)?' leads-on':' leads-back'}" aria-label="${
+    t('selectedObject')}"><span class="ribbon-emblem"
     aria-hidden="true">${icon(object.icon)}</span><div
       class="ribbon-copy"><small>${t(object.room+'Short')}</small><h2>${
          t(tune?'object-tune':object.title)}</h2><p
     ${feedback?'class="ribbon-feedback" role="status"':asks?'class="sign-asks" role="status"':''}>${feedback?
-      t(feedback.message):prompt?t('storyPick-'+picking):asks?storyObjective(s,raw).copy:object.sign?'':
+      t(feedback.message):prompt&&!leads?t('storyPick-'+picking):asks||leads?storyObjective(s,raw).copy:object.sign?'':
       t(object.story)}</p></div>${action?`<button type="button" class="scene-primary"
       data-scene-action="activate" ${action.disabled?'disabled':''}>${icon(action.icon??
     'spark')}<span>${label}</span></button>`:''}${object.prop?'':`<button type="button"

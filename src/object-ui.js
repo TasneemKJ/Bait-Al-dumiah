@@ -1,6 +1,7 @@
 import {INTERACTIVE_PROPS,CATALOG} from './content.js';
 import {icon} from './icons.js';
-import {slateMark,storyStatus,storyPointing,storyPicks,storySigns,workedAt} from './simulation.js';
+import {slateMark,storyStatus,storyPointing,storyPicks,storySigns,workedAt,nextSign,tuneTouched} from
+  './simulation.js';
 const usable=new Set(['plant','lamp','musicbox','mobile']);
 function useLabel(o){return o.item==='lamp'?`use-lamp-${o.active?'off':'on'}`:'use-'+o.item}
 function statusLabel(s,o){
@@ -28,6 +29,10 @@ export function sceneObjectAction(s,key){
  const o=objectInfo(s,key);if(!o)return null;
  const story=storyStatus(s);
  const quiet=Boolean(story.chapter)&&!storyPointing(s),picks=storyPicks(s);
+ // A sign is still to be found: from here the way leads to it. A tune already touched can be tried.
+ const work=workedAt(s),next=nextSign(s);
+ if(next&&(storySigns(s).includes(o.id)||work?.key===key&&!(picks?.play&&tuneTouched(s))))return {
+  action:'select-object',value:'prop:'+next,label:'to-'+next,icon:'arrow'};
  // Look in and touch the answer itself; only the tune also has a button, to hear it.
  if(picks?.key===key)return picks.play?{action:'story-interact',value:{key,pick:'play'},label:'storyPlayTune',
    icon:'music'}:null;
@@ -38,7 +43,6 @@ export function sceneObjectAction(s,key){
  if(o.id==='noor-bear'&&story.index===1&&story.step===0)return {action:'select-object',value:'prop:music-cabinet',
   label:'story-lost-song-0-look',icon:'music'};
  // Both signs known: from either of them the way leads to where they are used.
- const work=workedAt(s);
  if(work?.ready&&storySigns(s).includes(o.id))return {action:'select-object',value:work.key,
   label:`story-${story.chapter.id}-${story.step}-back`,icon:'arrow'};
  if(o.sign&&!(o.id==='noor-bear'&&story.held?.endsWith('-thread')))return null;

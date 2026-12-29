@@ -38,6 +38,7 @@ Against it: a simulated beginner reads better than a real one and does not tire,
 |---|---|---|---|---|---|
 | 1 | d59bdbe | 7 right, 1 half (did not name the empty fourth place), 2 wrong (how a day ends, the big goal) | yes: the tune's cylinder, the bear's thread, the night | no, "hard" | the eight repairs below |
 | 2 | 8e7fc85 | 8 right, 1 half (did not name the empty fourth place), 1 wrong (the big goal) | yes: the red thread, the flower tune, the guest's cup | no, "middling" | the seven repairs below |
+| 3 | 8abb6ef | 9 right, 1 half (the big goal: guessed the six whispers or the empty chair, unsure) | yes: the same three, the red thread, the flower tune, the guest's cup | no, "middling" | the bigger step below |
 
 ## After beginner 1: one cause, one repair (tests/a-beginner-understands-2026-12-29.test.mjs)
 Log: `studio/play/2026-12-29-06-19.md`. What they asked for: "that the screen always says, in plain words, what to do now, without the paper disappearing".
@@ -62,3 +63,13 @@ Log: `studio/play/2026-12-29-06-47.md`; second morning after 94 touches (beginne
 6. A jasmine already watered showed a dead button; it shows none.
 7. The big goal was not known. In the night, after the visitor has told, the paper counts its whispers (1 of 6) and says what brings the next: a warmer house.
 Told, not repaired: 7 buttons for a wish against 43 for a thing; the line about a key for each door; the empty fourth place, which nobody has named yet.
+
+## After beginner 3: stopped, loop, and a bigger step instead
+Log: `studio/play/2026-12-29-07-08.md`; second morning after 82 touches (101, 94 before). "Understood fully" is met for the first time (9 of 10); "easily" is not. The folding paper did not come back.
+**Stopped: loop, because** three of three beginners were lost at the same three riddles, and the help there had been repaired twice (signs to look at again, then the hint on the paper). By W14 there is no third repair of the hint; the step is a bigger one: the way through a riddle changes.
+1. A riddle now names the next place to look on its big button («to Sami's threads», «to Noor's flowers», «to the family portrait»), in the house and on each of its papers. Beginners understood at once every button that says what it does, and none of them knew what «hint» was for. What stays the player's: putting the two signs together. No button leads to an answer.
+   What it costs: less searching in these three riddles. If players who play a lot now find them too easy, this is the change to look at.
+2. The beads say that they are flowers before one is asked to move them; "it only made sense when the beads became flowers".
+3. A nap and a game went by unseen for all three: the wish was granted while another room was in view, and the view stayed there. It goes to the doll now. The 7 seconds of the round before had treated the sign of it, not the cause.
+4. «بكرة» was read as "tomorrow", «وسِر» as a slip of the pen (two of three): plainer words.
+Told, not repaired: the night page of whispers is dense and names a key nobody has seen; the box of a watered plant moves lower as it changes, so a first press on × missed; "a shy wave from the edge of the light" with no wave seen; the bell with a name was never understood.

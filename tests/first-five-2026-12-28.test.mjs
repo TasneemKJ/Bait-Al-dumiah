@@ -148,7 +148,8 @@ test('round 25: the first question is one question, and its button shows the bea
  for(const locale of ['ar','en']){const s=looked(),t=k=>translate(locale,k),o=storyObjective(s,t);
   assert.equal(o.action,'select-object');assert.equal(o.value,'prop:noor-bear');assert.notEqual(o.label,t('storyHelp'));
   assert.equal(o.copy.match(/[?؟]/g).length,1,o.copy);
-  sim.lookAtSign(s,'prop:noor-bear');const next=storyObjective(s,t);assert.equal(next.action,'story-help');assert.equal(next.label,t('storyHelp'))}
+  sim.lookAtSign(s,'prop:noor-bear');const next=storyObjective(s,t);assert.equal(next.value,'prop:thread-board','since 2026-12-29 it names the next place');
+  assert.equal(next.label,t('to-thread-board'))}
 });
 test('round 25: the first question stays up until the bear, the board or a hint is asked for',()=>{
  const s=sim.createState();assert.equal(sim.opening(s),null,'the tea comes first');
@@ -244,7 +245,7 @@ test('round 31: first where to go, then the riddle, and a wrong tune says its fl
   assert.match(card().folded,/سامي|Sami/,'folded, it keeps the place');assert.equal(card().value,'prop:sewing-machine');
   assert.equal(opensFirst(card()),false,'round 37: it names a place, so a touch goes there');
   assert.equal(sim.lookAtSign(s,'prop:sewing-machine'),true);assert.equal(opensFirst(card()),true,'a question opens');assert.equal(card().copy,t('story-lost-song-2-ask'));
-  assert.equal(card().action,'story-help');assert.deepEqual(sim.restore(JSON.stringify(s)).story.seen,['sewing-machine']);
+  assert.equal(card().value,'prop:flower-string');assert.deepEqual(sim.restore(JSON.stringify(s)).story.seen,['sewing-machine']);
   assert.equal(sim.interactStory(s,'prop:sewing-machine','play').message,'story-lost-song-wrong-look');
   for(const k of ['flower-string','flower-cloth'])sim.lookAtSign(s,'prop:'+k);
   assert.equal(sim.interactStory(s,'prop:sewing-machine','play').message,'story-lost-song-wrong');

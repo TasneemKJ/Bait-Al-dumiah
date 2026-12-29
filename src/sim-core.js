@@ -99,11 +99,15 @@ export function workedAt(s){
  const signs=storySigns(s),seen=signs.filter(k=>s.story.seen?.includes(k));
  return {key:'prop:'+place,seen,ready:seen.length===signs.length};
 }
+// The next place to look, named on the button of every paper of the riddle. Three of three beginners were lost where a
+// question had only «a hint» beside it (2026-12-29). Putting the signs together stays the player's.
+export const nextSign=s=>storyPointing(s)?null:storySigns(s).find(k=>!s.story.seen?.includes(k))??null;
+export const tuneTouched=s=>s.story.pins.some((p,i)=>p!==BENT_PINS[i]);
 const storyPlace=s=>{const {chapter,step}=storyStatus(s);return STORY_PLACE[chapter?.id]?.[step]};
 // The place its question is worked at, until it has been looked at. A bead already moved says it was.
 export function placeFirst(s){
  const place=storyPlace(s);
- return place&&!s.story.seen?.length&&s.story.pins.every((p,i)=>p===BENT_PINS[i])?place:null}
+ return place&&!s.story.seen?.length&&!tuneTouched(s)?place:null}
 // Help speaks of the next thing not looked at yet; asked again, it shows that thing. The answer comes only when every
 // sign has been looked at (2026-12-24: a second hint gave a tune whose second sign the player had never seen).
 export function helpShows(s){

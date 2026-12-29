@@ -107,7 +107,7 @@ export default {
   "stitchWorkRegion":"خياطة على طاولة سامي",
   "stitchWorkExit":"اترك القماش",
   "stitchMendTitle":"نخيط دبّ نور",
-  "stitchPointerInstructions":"أمسك المقبض، وسِر بسنّ الإبرة على الخطّ. ارفع يدك لترفع الإبرة.",
+  "stitchPointerInstructions":"أمسك المقبض، وحرّك سنّ الإبرة على الخطّ. ارفع يدك لترفع الإبرة.",
   "stitchPointerShort":"أمسك الإبرة · اتبع الخطّ · ارفع يدك",
   "stitchKeyboardInstructions":"الأسهم تحرّك الإبرة. اضغط مطوّلاً على المسافة لتخيط واتركها لترفع. "+
    "U يشدّ الخيط المرتخي.",

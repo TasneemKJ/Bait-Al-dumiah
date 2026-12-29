@@ -7,6 +7,7 @@ import {DOLLS} from '../src/content.js';import {translate} from '../src/i18n.js'
 import {nextStep,opensFirst} from '../src/objective-ui.js';import {storyObjective,storyMarkup} from '../src/story-ui.js';
 import {objectInfo,sceneObjectAction} from '../src/object-ui.js';import {paperWords,wireSheet} from '../src/hud-sync.js';
 import {createQuiet} from '../src/quiet-hud.js';import {createUIEvents} from '../src/ui-events.js';
+import {createTeaToHer} from '../src/tea-to-her.js';
 
 const LANGS=['ar','en'],of=l=>k=>translate(l,k);
 const card=(s,l='ar',room='')=>nextStep(s,of(l),String,room,{fifthRoom:false,canary:false});
@@ -44,7 +45,7 @@ test('where a riddle is worked, the signs already seen can be looked at again, a
   const one=riddle(chapter,signs[0]),both=riddle(chapter,...signs);
   assert.match(show(one,place),new RegExp(`data-again="prop:${signs[0]}"`));
   assert.doesNotMatch(show(one,place),new RegExp(`data-again="prop:${signs[1]}"`),'nothing points at a sign not yet found');
-  assert.equal(sceneObjectAction(one,'prop:'+signs[0]),null,'one sign is not enough to go');
+  assert.equal(sceneObjectAction(one,'prop:'+signs[0]).value,'prop:'+signs[1],'one sign is not enough to go back');
   for(const k of signs){const back=sceneObjectAction(both,'prop:'+k);
    assert.deepEqual([back.action,back.value],['select-object',place]);assert.notEqual(of(l)(back.label),back.label)}}
  const tin=riddle(0,'noor-bear','thread-board');tin.story.step=0;
@@ -87,12 +88,15 @@ test('beginner 2: a step is done by a touch anywhere on its paper; a question on
    unfoldQuestion:()=>false,paperActs:()=>!asks});f({target:paper});return done};
  assert.deepEqual(click(false),['objective']);assert.deepEqual(click(true),[]);
 });
-test('beginner 2: where a question is met, its hint is at hand: at a sign, at the tune and at the cups',()=>{
+// Since beginner 3 a riddle with a sign still to be found names its place; the hint is left for the last question.
+test('beginner 2: where a question is met, there is a way on: at a sign, at the tune and at the cups',()=>{
  for(const l of LANGS){
   const show=(s,key)=>storyMarkup(s,{t:of(l),held:null,object:objectInfo(s,key),action:sceneObjectAction(s,key),feedback:null});
-  const bear=riddle(0,'noor-bear');bear.story.step=0;const hint=/data-scene-action="help"/;
-  assert.match(show(bear,'prop:noor-bear'),hint);assert.ok(show(bear,'prop:noor-bear').includes(of(l)('storyHelp')));
-  assert.match(show(riddle(1,'sewing-machine'),'prop:sewing-machine'),hint);assert.match(show(riddle(2),'prop:tea-set'),hint);
+  const bear=riddle(0,'noor-bear'),board=riddle(0,'noor-bear','thread-board');bear.story.step=board.story.step=0;
+  const hint=/data-scene-action="help"/,way=/class="scene-primary"/;
+  assert.match(show(bear,'prop:noor-bear'),way);assert.match(show(riddle(1,'sewing-machine'),'prop:sewing-machine'),way);
+  assert.match(show(riddle(2),'prop:tea-set'),way);assert.match(show(board,'prop:thread-board'),hint);
+  assert.ok(show(board,'prop:thread-board').includes(of(l)('storyHelp')));
   assert.doesNotMatch(show(riddle(1,...TUNE),'prop:flower-string'),hint,'both known: the way there is enough')}
 });
 test('beginner 2: a wish answered is seen for long enough, and its words are what is seen',()=>{
@@ -107,4 +111,43 @@ test('beginner 2: when the guest has told, the paper counts the tales and says w
 test('beginner 2: a jasmine already watered shows no dead button',()=>{
  const s=evening();s.decor[0].tendedDay=s.day;assert.equal(sceneObjectAction(s,'decor:1'),null);
  s.decor[0].tendedDay=0;assert.equal(sceneObjectAction(s,'decor:1').action,'use-object');
+});
+
+// Beginner 3: 9 of 10 and "middling". Lost at the same three riddles as the two before; the hint beside the question had
+// been repaired twice, so the way itself is changed: a question names the next place to look, on its big button.
+const paper=(s,key,l='ar')=>storyMarkup(s,{t:of(l),held:null,object:objectInfo(s,key),action:sceneObjectAction(s,key),feedback:null});
+test('beginner 3: a riddle names the next place to look on its button, in the house and on every paper of it',()=>{
+ const bear=(...seen)=>{const s=riddle(0,...seen);s.story.step=0;return s};
+ for(const l of LANGS)for(const [s,at,to] of [[bear('noor-bear'),'prop:noor-bear','thread-board'],
+  [riddle(1,'sewing-machine'),'prop:sewing-machine','flower-string'],[riddle(1,'flower-string'),'prop:flower-string','flower-cloth'],
+  [riddle(1,'flower-string'),'prop:sewing-machine','flower-cloth'],[riddle(2),'prop:tea-set','doorstep'],
+  [riddle(2,'doorstep'),'prop:doorstep','family-portrait']]){
+  const o=storyObjective(s,of(l),''),a=sceneObjectAction(s,at);
+  assert.deepEqual([o.action,o.value],['select-object','prop:'+to]);assert.deepEqual([a?.action,a?.value],['select-object','prop:'+to]);
+  assert.equal(o.label,of(l)('to-'+to));assert.notEqual(o.label,'to-'+to);assert.ok(paper(s,at,l).includes(o.label));
+  assert.ok(!paper(s,at,l).includes(of(l)('storyHelp')),'one way on, not two');assert.ok(opensFirst(o),'the question is read first')}
+});
+test('beginner 3: the player still puts the signs together: no button leads to the tin, and a tune once touched can be tried',()=>{
+ const tin=riddle(0,'noor-bear','thread-board');tin.story.step=0;assert.equal(sceneObjectAction(tin,'prop:thread-board'),null);
+ assert.equal(storyObjective(tin,of('ar'),'').action,'story-help');assert.match(paper(tin,'prop:thread-board'),/data-scene-action="help"/);
+ const s=riddle(1,'sewing-machine');s.story.pins=[1,1,1,2];
+ assert.equal(sceneObjectAction(s,'prop:sewing-machine').action,'story-interact');
+ assert.match(paper(s,'prop:sewing-machine'),/data-again="prop:flower-string"/,'and the way to the flowers stays');
+});
+test('beginner 3: a wish granted is seen also when another room was in view; in her own room the view stays',()=>{
+ const s=createState(),went=[],room=sim.dollRoom(s,'noor'),other=room==='parlor'?'kitchen':'parlor';
+ const see=dataset=>{went.length=0;createTeaToHer({state:s,host:{dataset},world:{focusDoll:id=>went.push(id)},roomViews:{update(){}}}).see('noor');return went.length};
+ assert.equal(see({focusRoom:other,focusDoll:''}),1);assert.equal(see({focusRoom:'',focusDoll:'sami'}),1);
+ assert.equal(see({focusRoom:'',focusDoll:''}),1);assert.equal(see({focusRoom:room,focusDoll:''}),0);assert.equal(see({focusRoom:'',focusDoll:'noor'}),0);
+});
+test('beginner 3: words read for others are gone: «بكرة» was read as tomorrow, «وسِر» as a slip of the pen',()=>{
+ for(const k of ['storyPick-mint-tin','storyChoose'])assert.doesNotMatch(of('ar')(k),/بكرة/);
+ assert.doesNotMatch(of('ar')('stitchPointerInstructions'),/وسِر/);
+});
+test('beginner 3: the arrow points the reading way, and on the shortest phone a question keeps its words',()=>{
+ const css=readFileSync(new URL('../src/quiet.css',import.meta.url),'utf8');
+ assert.match(css,/\[dir="?rtl"?\][^{]*:is\(\.leads-on,\.leads-back\) \.scene-primary svg\{transform:scaleX\(-1\)\}/);
+ assert.match(paper(riddle(1,'sewing-machine'),'prop:sewing-machine'),/object-ribbon tune-paper leads-on"/);
+ assert.match(paper(riddle(1,...TUNE),'prop:flower-cloth'),/ leads-back"/);
+ assert.doesNotMatch(css,/\.leads-on[^{,]*\.ribbon-copy p\{display:none\}/);
 });

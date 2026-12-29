@@ -61,6 +61,7 @@ test('every open place offers the same picks to the eye, the hand and the ear',(
  for(const [c,st] of [[0,0],[1,0],[1,2],[2,2]]){const s=at(c,st),open=sim.storyPicks(s);
   assert.deepEqual(Object.keys(PICK_SPOTS[open.key]).sort(),[...open.picks].sort());
   assert.deepEqual(accessEntries(s,open.key).filter(e=>e.pick.at).map(e=>e.pick.pick).sort(),[...open.picks].sort());
+  if(open.play)s.story.pins=[1,1,1,2]; // untouched, its button names the way to the flowers (2026-12-29)
   assert.equal(sceneObjectAction(s,open.key)?.value?.pick,open.play?'play':undefined);
   for(const l of ['en','ar']){assert.ok(strings[l]['storyPick-'+open.key.slice(5)]);for(const p of open.picks)assert.ok(strings[l]['pick-'+p])}}
 });
@@ -76,8 +77,9 @@ test('the front of the house opens only for a thing on the back wall, and closes
  const near=openNear(.1,[0,0,20],[0,0,-1],[0,0,-1.42],[1,1,.12]);
  assert.ok(near>20-1.64&&near<20+1.42,'past the front drape (z 1.64), before the thing');
 });
-test('every sign has a picture to look at, words in both languages, and no button',()=>{
- for(const p of INTERACTIVE_PROPS.filter(p=>p.sign)){assert.equal(sceneObjectAction(at(1,2),'prop:'+p.id),null);
+test('every sign has a picture to look at, words in both languages, and no button but the way to the next sign',()=>{
+ for(const p of INTERACTIVE_PROPS.filter(p=>p.sign)){const s=at(1,2),own=sim.storySigns(s).includes(p.id);
+  assert.equal(sceneObjectAction(s,'prop:'+p.id)?.action,own?'select-object':undefined);
   for(const l of ['en','ar'])for(const k of ['object-'+p.id,...p.slate?['slate-blank','slate-high','slate-middle','slate-low']:
    [`object-${p.id}Story`]])assert.ok(strings[l][k],k)}
 });

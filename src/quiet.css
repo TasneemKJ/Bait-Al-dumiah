@@ -106,9 +106,14 @@
  #app #ui .tune-paper .sign-again button{padding:0 2px;white-space:nowrap}
  #app #ui .object-ribbon .sign-again{flex-wrap:nowrap}#app #ui .object-ribbon .sign-again small{display:none}
  #app #ui .leads-back .ribbon-copy p{display:none}
- #app #ui .object-ribbon:is(.leads-back,:has(.sign-again)){bottom:calc(env(safe-area-inset-bottom) + 88px);padding-block:8px;row-gap:4px}
- .story-playfield:has(.leads-back,.sign-again) .held-item{display:none}
+ /* A question keeps its words, across the whole paper, so that it takes few lines from the sign behind it. */
+ #app #ui .leads-on .ribbon-copy{grid-column:1/3}#app #ui .leads-on [data-scene-action=close]{grid-column:3;grid-row:1}
+ #app #ui .leads-on .ribbon-copy p{line-height:1.3}#app #ui .leads-on .ribbon-copy h2{font-size:16px}
+ #app #ui .object-ribbon:is(.leads-on,.leads-back,:has(.sign-again)){bottom:calc(env(safe-area-inset-bottom) + 88px);padding-block:8px;row-gap:4px}
+ .story-playfield:has(.leads-on,.leads-back,.sign-again) .held-item{display:none}
 }
+/* The way on points the reading way. */
+[dir="rtl"] #ui :is(.leads-on,.leads-back) .scene-primary svg{transform:scaleX(-1)}
 /* A paper that comes up under the finger keeps its button's own ground: the general pale one took its words away. */
 #app #ui .object-ribbon .scene-primary:hover{background:#6b493c}
 .night #app #ui .object-ribbon .scene-primary:hover{background:#d5b584}
