@@ -1,3 +1,4 @@
+/* global document */
 // Draft store pictures from the built game, one command, so they can be taken again whenever the look changes.
 // It goes to moments of studio/moments.json, photographs them at the store's own sizes and sets one line above each.
 // Drafts only: nothing is uploaded. Usage: npm run build && node scripts/store_shots.mjs <folder> [iphone|ipad]

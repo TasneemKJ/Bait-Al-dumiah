@@ -38,7 +38,6 @@ export function measureParts(t,state){
 }
  const eye=world.camera.position.toArray(),dir=world.camera.getWorldDirection(world.camera.position.clone()).toArray();
  const rows=[],fights=[];
- const doll=x=>/^doll:/.test(x.owner)?x.owner:null;
  for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++){const rec=pairRecord(items[i],items[j],{items,eye,dir});
   if(!rec)continue;if(rec.n)rows.push(rec);if(rec.f)fights.push(rec)}
  return {items,rows,fights,world};
