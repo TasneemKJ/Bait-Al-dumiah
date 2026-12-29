@@ -44,13 +44,19 @@ class Glow extends UnrealBloomPass{
   this.materialHighPassFilter.uniforms.tDepth.value=this.depth();super.render(renderer,write,read,...rest);
  }
 }
+// The house is drawn into one picture, on a phone each edge out of four samples: hair, spectacles and thread are
+// thinner there than a dot. A larger screen keeps two (four cost it 2 ms a frame). The other picture only carries
+// whole screens from one step of the lens to the next: smoothing it, as three.js does, showed nothing.
+export const samplesFor=(wide,tall,ratio)=>Math.min(wide,tall)<700||ratio<2?4:2;
 export function createLens(renderer,scene,camera,paint={film:{value:0}}){
  let composer=null,blur=null,glow=null,drawn=null;const size=new T.Vector2(),was=new T.Vector2();
  const build=()=>{
-  renderer.getDrawingBufferSize(size);
-  const target=new T.WebGLRenderTarget(size.x,size.y,{type:T.HalfFloatType,samples:renderer.getPixelRatio()<2?4:2,
+  renderer.getDrawingBufferSize(size);const {clientWidth:wide,clientHeight:tall}=renderer.domElement;
+  const target=new T.WebGLRenderTarget(size.x,size.y,{type:T.HalfFloatType,
+   samples:samplesFor(wide,tall,renderer.getPixelRatio()),
    depthTexture:new T.DepthTexture(size.x,size.y)});
   composer=new EffectComposer(renderer,target);composer.setPixelRatio(1);
+  Object.assign(composer.renderTarget1,{samples:0,depthBuffer:false,depthTexture:null});
   composer.addPass(new RenderPass(scene,camera));composer.addPass(blur=new Blur(scene,camera));
   glow=new Glow(size.clone());glow.depth=()=>drawn;composer.addPass(glow);
   composer.addPass(new OutputPass());was.copy(size);
@@ -58,13 +64,15 @@ export function createLens(renderer,scene,camera,paint={film:{value:0}}){
  const drop=()=>{composer?.passes.forEach(p=>p.dispose());composer?.dispose();composer=null};
  return {
   // The picture the house is drawn into, for warm-start.js.
-  target(){if(!composer)build();return composer.readBuffer},
+  target(){if(!composer)build();return composer.renderTarget2},
   // `focus`: how far away the dolls stand; `soft`: how fast things blur behind them (0: all sharp).
   draw({on,focus=1,soft=0,glow:shine=true}){
    if(!on){if(composer)drop();renderer.render(scene,camera);return}
    if(!composer)build();renderer.getDrawingBufferSize(size);
    if(!size.equals(was)){composer.setSize(size.x,size.y);was.copy(size)}
    blur.enabled=soft>1e-4;glow.enabled=shine;blur.uniforms.focus.value=focus;blur.uniforms.aperture.value=soft;
+   // The steps change the two pictures over: the house always goes into the smoothed one.
+   composer.readBuffer=composer.renderTarget2;composer.writeBuffer=composer.renderTarget1;
    drawn=composer.readBuffer.depthTexture;
    paint.film.value=renderer.toneMappingExposure;composer.render();paint.film.value=0;
   },

@@ -24,9 +24,9 @@ function start(t,{quality='auto',wide=393,tall=852,dpr=3,clock}={}){
 }
 const under=(got,most)=>{for(const [k,v] of Object.entries(most))assert.ok(got[k]<=v,`${k}: ${got[k]}, the ceiling is ${v}`)};
 export const CEILING={
- 'a phone, by day':[{},{orders:500,shaders:80,megabytes:235}],
- 'a phone, by night':[{clock:130},{orders:545,shaders:85,megabytes:235}],
- 'a tablet, by day':[{wide:1024,tall:1366,dpr:2},{orders:610,shaders:90,megabytes:640}],
+ 'a phone, by day':[{},{orders:500,shaders:80,megabytes:320}],
+ 'a phone, by night':[{clock:130},{orders:545,shaders:85,megabytes:320}],
+ 'a tablet, by day':[{wide:1024,tall:1366,dpr:2},{orders:610,shaders:90,megabytes:420}],
 };
 for(const [name,[how,most]] of Object.entries(CEILING))test(`${name}: the whole house stays under its ceilings`,t=>{
  const got=start(t,how).count();t.diagnostic(`${name}: ${JSON.stringify(got)}`);under(got,most);

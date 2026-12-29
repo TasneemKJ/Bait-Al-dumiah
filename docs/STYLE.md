@@ -1,6 +1,6 @@
 # Bait Al-dumiah style bible
 Status: draft v1 · 2026-11-29 · written from the code as of commit 37e869a; describes the game as it is
-Locked: v2.4 · 2026-12-29 · changes need the owner
+Locked: v2.5 · 2026-12-29 · changes need the owner
 
 How the game looks, as one rule set. Every concrete value names the file and the constant or function it comes
 from. Hidden `check:` tags hold the exact text in that file; they were checked against HEAD with a tag checker when
@@ -181,10 +181,12 @@ and gold, lit warm by day and by lamps against cool moonlight at night (`DESIGN.
 - `detail(width, height, preference, dpr)` in `src/render/visual-policy.js`: Auto is "low" when the screen's short
   side is under 700 px, "high" otherwise; High and Low can be chosen in Settings. Shadow maps in all but the player's
   own Low (SHADOWS.md). Pixel ratio up to 3 (`PIXEL_CEILING`), 1.25 when the player picks Low (`LOW_PIXELS`).
-- **Three looks** (owner, 2026-12-28: "Give phones a lighter look"). A phone on Auto draws the light one at 2x (`LIGHT_PIXELS`):
-  narrow shadow edges, no glow, no second shade of the dolls before the lamps, no reflection in the table and the water. It is
-  less than half the work of a frame (`studio/perf/phone-speed-2026-12-28.md`). Tablets, desks and High draw the full one.
+- **Three looks** (owner, 2026-12-28: "Give phones a lighter look"). A phone on Auto draws the light one, with every dot of its screen (`LIGHT_PIXELS`, v2.5):
+  narrow shadow edges, no glow, no second shade of the dolls before the lamps, no reflection in the table and the water. Dot for dot
+  that is little more than half the work (`studio/perf/ceilings.md`). Tablets, desks and High draw the full one.
 <!-- check: src/render/visual-policy.js ::  const look=preference==='low'?'low':level==='low'?'light':'full'; -->
+- Hair, spectacles and thread are thinner than a dot: a phone draws each edge out of four samples, a larger screen out of two.
+<!-- check: src/render/miniature-lens.js :: Math.min(wide,tall)<700||ratio<2?4:2 -->
 - A device that cannot keep up loses the glow and the blur; the lens itself stays, because taking it away stopped the game.
 - A phone never draws under 1.5 dots a point (`PHONE_FLOOR`, v2.4, owner: "Why the game looks pixilated on my phone"), High or Auto; only the
   player's own Low goes under it. Still slow there, it gives up the soft background, and frames may come slower.
@@ -238,6 +240,7 @@ Gate: `npm test`, then `npm run test:ui` (`scripts/home_check.py` measures AA co
   the README line is out of date for 1.4.
 
 ## Changelog
+- v2.5 · 2026-12-29: the owner's "Still look very pixelated": a phone draws every dot of its screen, each edge out of four samples (§6).
 - v2.4 · 2026-12-29: the owner's yes to a sharper phone: the floor of 1.5, a sooner second try, the old kept value forgotten (§6).
 - v2.3 · 2026-12-29: the owner's "Do the visual work": joiner's doors, arches of single stones, one set of wall frames (§4).
 - v2.3 · 2026-12-28: the owner asked for instancing: repeated shapes are one draw, the picture stays (§ budgets).

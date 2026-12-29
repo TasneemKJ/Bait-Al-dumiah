@@ -4,9 +4,9 @@ An effect that goes over: make it cheaper, or give it to the full look only. A c
 
 | Whole house | Drawing orders a frame | Shaders | Graphics memory |
 |---|---|---|---|
-| Phone, day | 488 of 500 | 73 of 80 | 227 of 235 MB |
-| Phone, night | 511 of 545 | 74 of 85 | 227 of 235 MB |
-| Tablet, day | 587 of 610 | 81 of 90 | 598 of 640 MB |
+| Phone, day | 487 of 500 | 79 of 80 | 310 of 320 MB |
+| Phone, night | 510 of 545 | 80 of 85 | 310 of 320 MB |
+| Tablet, day | 587 of 610 | 87 of 90 | 396 of 420 MB |
 
 Also held: three rounds through every room leave nothing behind; the screen gets no smoothing of its own, except on Low.
 Not held here: how dear one dot is (a heavier shader keeps all these numbers). That needs `time` in the bench.
@@ -16,4 +16,7 @@ Not held here: how dear one dot is (a heavier shader keeps all these numbers). T
   Frame time old against new in the bench: 20.8 and 20.8 ms house by day, 18.5 and 18.2 house by night, 22.2 and 22.3 sitting room by night (a Mac's browser, compares versions only). One shader is left on the phone: the next effect takes one away first.
 
 ## Raised
-Nothing yet.
+- 29 December, graphics memory of a phone, 235 to 320 MB: the owner's "Still look very pixelated" of a picture drawn at two dots a point on a screen of three. A phone draws all three now,
+  each edge out of four samples. The second picture of the lens is no longer smoothed, which took a tablet from 598 to 396 MB (its ceiling came down from 640 to 420).
+  Frame time old against new, the phone's look: 7.7 and 10.9 ms kitchen by night, 8.5 and 12.0 house by night (a Mac's browser, compares versions only; a real phone: NOT ASSESSED).
+  Distance of the edges from a picture with twice the dots: 7.6 to 2.5 and 10.5 to 4.5 (of 255). More samples alone, at two dots: 7.7, nothing gained.

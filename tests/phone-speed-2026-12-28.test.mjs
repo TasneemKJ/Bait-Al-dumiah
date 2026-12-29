@@ -15,7 +15,7 @@ const read=f=>fs.readFileSync(new URL('../src/'+f,import.meta.url),'utf8');
 function pen(){
  const p={target:null,drawn:[],autoClear:true,toneMapping:T.ACESFilmicToneMapping,toneMappingExposure:1.15,
   outputColorSpace:T.SRGBColorSpace,shadowMap:{},state:{buffers:{stencil:{setTest(){}},depth:{},color:{}}},
-  getDrawingBufferSize:v=>v.set(200,400),getSize:v=>v.set(200,400),getPixelRatio:()=>2,getRenderTarget:()=>p.target,
+  getDrawingBufferSize:v=>v.set(200,400),getSize:v=>v.set(200,400),domElement:{clientWidth:390,clientHeight:844},getPixelRatio:()=>2,getRenderTarget:()=>p.target,
   setRenderTarget(t){p.target=t},getClearColor:c=>c.set(0),getClearAlpha:()=>1,setClearColor(){},clear(){},clearDepth(){},
   render(scene){p.drawn.push([scene,p.target])}};
  return p;
@@ -31,7 +31,7 @@ test('a slow device loses the glow and the blur, and nothing else: the house is 
 });
 test('a phone gets the lighter look by itself; High brings the full one, a tablet has it',()=>{
  for(const [w,h] of [[390,844],[844,390]]){
-  assert.deepEqual([detail(w,h,'auto',3).look,detail(w,h,'auto',3).pixelRatio],['light',2]);
+  assert.deepEqual([detail(w,h,'auto',3).look,detail(w,h,'auto',3).pixelRatio],['light',3]);
   assert.deepEqual([detail(w,h,'high',3).look,detail(w,h,'high',3).pixelRatio],['full',3]);
   assert.equal(detail(w,h,'low',3).look,'low')}
  assert.deepEqual([detail(1024,1366,'auto',2).look,detail(1024,1366,'auto',2).pixelRatio],['full',2]);

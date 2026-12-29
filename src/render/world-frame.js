@@ -3,7 +3,7 @@ import * as T from 'three';
 import {isNight,stitchStatus,musicStatus,storyStatus,answersNow} from '../simulation.js';
 import {houseWaits} from '../sim-queries.js';
 import {ROOMS} from '../content.js';
-import {detail,pixelGovernor,duskGlow,lensKeeper} from './visual-policy.js';
+import {detail,pixelGovernor,duskGlow,lensKeeper,lensTop} from './visual-policy.js';
 import {applyLighting,revealLampDip,revealTremorPx} from './world-lighting.js';
 import {panRules} from './look-close.js';
 import {setShadows} from './soft-shadow.js';
@@ -69,7 +69,8 @@ function fitDetail({st,canvas,renderer,scene,resize,lamps,sharpness},state,dt){
  if(st.look!==budget.look){const look=st.look=budget.look;
   st.pixels=pixelGovernor({floor:budget.floor,start:sharpness?.recall(look),keep:v=>sharpness?.remember(look,v)})}
  const top=budget.pixelRatio;budget.pixelRatio=st.pixels.ratio(top,dt);
- st.keepLens??=lensKeeper();st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,top,st.pixels.spent());
+ st.keepLens??=lensKeeper();const near=lensTop(st.look,top);
+ st.fine=st.keepLens(state.settings.quality,budget.pixelRatio,near,st.pixels.spent());
  const densityChanged=st.pixelRatio!==budget.pixelRatio;
  if(st.quality!==budget.level||densityChanged){st.quality=budget.level;st.pixelRatio=budget.pixelRatio;
  renderer.setPixelRatio(budget.pixelRatio);resize()}

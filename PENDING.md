@@ -280,3 +280,9 @@
   - Their picture of build 26 (29 December): drawn at 2 dots a point, the most a phone draws on Auto (four times the dots of the first picture); the label is dark with pale words. Of the levels a phone can now have (1.5, 1.75, 2) only 2 repeats every 3 screen dots.
   - Needs the owner: is it still quick enough on their iPhone? One picture does not say whether it stays at 2 in a long sitting.
   - Retro: slow = the code check stood outside the chain that commits, so one unused name cost a second run; tokens = the two readers (296,000), who found two small faults; lesson = lint now stands before the tests in the chain, and a phone's picture is measured by its own dots (period of the bends) before any guess.
+- [x] **"Still look very pixelated /better"** (owner, 29 December, on build 26). Cause: phones on Auto stopped at two dots a point (our limit of 28 December) on a screen of three, so each picture was stretched by half; thin things broke up.
+  - Tried one at a time against a picture with twice the dots: four samples alone at two dots, nothing gained (7.7 against 7.7); two and a half dots, 5.7; three dots, 3.6; three dots and four samples, 2.1.
+  - Done: every dot of the screen, four samples on a phone, the lens's second picture plain, what builds 25 and 26 kept forgotten once. A phone that cannot keep up still steps down by itself, to 1.5 at the least.
+  - Gate: `tests/every-dot-on-the-phone-2026-12-29.test.mjs`, each of six parts taken back alone fails it. Picture: `studio/play/evidence/2026-12-29-every-dot-old-and-new.jpg`.
+  - NOT ASSESSED: speed, warmth and battery on a real iPhone. Needs the owner: a yes to one upload, then a few minutes of play.
+  - Retro: slow = the first fix stopped at "four times the dots" and called it sharp, though the owner's eye had not; tokens = reading the bench again; lesson = hold a picture against a finer one of itself, not against the old one (`fine` in `studio/perf/visual-bench`).

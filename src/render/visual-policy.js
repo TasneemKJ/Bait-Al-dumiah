@@ -43,10 +43,11 @@ const focusWeight=f=>f===true?1:Number.isFinite(f)?Math.min(1,Math.max(0,f)):0;
 // Only the player's own Low goes without shadows (owner, 2026-12-27: soft shadows on phones too). Sharpness is the
 // device's own up to 3x (a 3x iPhone draws every pixel), unless the player chose Low. The pixel governor below steps it
 // down only while frames are actually slow.
-// Three looks (owner, 28 December 2026: "Give phones a lighter look"). A phone left on Auto draws the light one, at 2x:
+// Three looks (owner, 28 December 2026: "Give phones a lighter look"). A phone left on Auto draws the light one:
 // narrow shadow edges, no glow, no second shade of the dolls before the lamps, no reflection in the table and the
-// water. That is less than half the work of a frame. The full one is for tablets, desks and whoever chooses High.
-export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25,LIGHT_PIXELS=2;
+// water. The full one is for tablets, desks and whoever chooses High. The light one had stopped at two dots a point,
+// on screens of three: hair, spectacles and arches stood in steps (owner, 29 December: "Still look very pixelated").
+export const PIXEL_CEILING=3,PIXEL_FLOOR=1,LOW_PIXELS=1.25,LIGHT_PIXELS=3;
 // A phone never draws under this (owner, 29 December 2026, a picture of one dot on 3 x 3: "Why the game looks pixilated
 // on my phone"). Between one dot and two lie 2 to 3 ms of a frame of 15 (a Mac), and the faces.
 // The player's own Low may go under it.
@@ -61,6 +62,8 @@ export function detail(width,height,preference='auto',dpr=1){
 // The lens's glow and blur (miniature-lens.js) are for devices that keep up: never on Low, and gone for the session
 // once frames were slow enough to cost two fifths of the sharpness, or stay slow at the floor (`spent`). The lens
 // itself stays: to take it away builds every shader again in one frame, and the game stood still for it.
+// The light look costs little: it is measured against two dots a point, so a phone at rest at 1.5 keeps the blur.
+export const lensTop=(look,top)=>look==='light'?Math.min(top,2):top;
 export const lensKeeper=()=>{let slow=false;
  return (preference,ratio,top,spent=false)=>{
   slow||=spent&&preference!=='low'||ratio<top*.6;return !slow&&preference!=='low'}};

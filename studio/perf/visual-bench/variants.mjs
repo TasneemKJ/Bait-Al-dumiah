@@ -34,7 +34,7 @@ CUT.everything=[...CUT.allsurface,...['shadows','contact','penumbra','arealight'
 CUT.base=[];CUT.dpr2=[];CUT.dpr1=[];
 export const DENSITY={dpr2:2,dpr1:1};
 // always: the scene is handed to the bench, and sharpness never steps down by itself
-export const ALWAYS=[['world.js','const w={...parts,','const w=window.__w={...parts,'],['visual-policy.js','return {resting:()=>rest>0,ratio(max,dt){','return {resting:()=>false,ratio(max,dt){return max;']];
+export const ALWAYS=[['world.js','const w={...parts,','const w=window.__w={...parts,'],['visual-policy.js','return {resting:()=>rest>0,spent:()=>spent,ratio(max,dt){','return {resting:()=>false,spent:()=>spent,ratio(max,dt){return max;']];
 CUT.lean=[...CUT.softshadow,...CUT.bloom];
 // how many separate things the still house is made of, before and after they are joined
 CUT.counted=[['batching.js','export function compactStatic(root){','export function compactStatic(root){const n=()=>{let k=0;root.traverse(o=>{if(o.isMesh)k++});return k},a=n(),out=compactWas(root);(window.__joined??=[]).push([root.name,a,n()]);return out}\nfunction compactWas(root){']];
@@ -52,4 +52,6 @@ CUT.p5=[...CUT.p3,...CUT.arealight,...CUT.probes];DENSITY.p5=2;
 CUT.p6=[...CUT.p1,...CUT.mirror];DENSITY.p6=2;
 CUT.p7=[...CUT.p1,...CUT.lens];DENSITY.p7=2;
 // `phone`: the game as a phone on Auto draws it (since 28 December the lens stays in place by itself: `stay` is the game).
-CUT.phone=[];DENSITY.phone=2;export const QUALITY={phone:'auto'};
+CUT.phone=[];DENSITY.phone=3;export const QUALITY={phone:'auto'};
+// `fine` (29 December 2026): the phone's picture with twice the dots of its screen each way, to hold the others against.
+CUT.fine=[['visual-policy.js','LIGHT_PIXELS=3','LIGHT_PIXELS=6']];DENSITY.fine=6;QUALITY.fine='auto';
