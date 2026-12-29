@@ -106,7 +106,9 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 - **Borrowed:** Lina's teaspoon and tea strainer, Sami's thimble, blue button and spool, Noor's ribbon, hairpin and
   bell, each with a home peg in its owner's room (`MISCHIEF_ITEMS`). Drawn in `src/render/mischief-art.js`.
 - **The first night's trail** walks from the left of the kitchen to the front of the stove, where the thing lies: one
-  sign, enough by itself. Three buyers of three lost the spoon when the prints ended by a box (2026-12-24). The oven under
+  sign. Touched (or the paper, or Lina beside it), it is laid again and one line says that it ends at the stove.
+ <!-- check: src/cmd-house.js :: app.answer?.(app.ui.t('mischief-prints-end')) -->
+  Three buyers of three lost the spoon when the prints ended by a box (2026-12-24). The oven under
   the kettle is no wrong guess that night: it answers with the cold breath, the thing is close (`atTheStove`), and
   with "Not in the oven. Look above it.": without the second half six of six strangers found the thing by luck and called it guessing (2026-12-28). A touch on that floor lays the prints again one by one, from the door to the
   stove; whole steps, never faded or slid (2026-12-28).

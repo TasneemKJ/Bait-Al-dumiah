@@ -4,6 +4,7 @@ import {appStore} from './app-store.js';
 import {fifthRoomOpen,fifthRoomLocked} from './access.js';
 import {wishKey} from './panels-ui.js';
 import {firstTea} from './first-touch.js';
+import {printsAnswer} from './mischief-ui.js';
 import {ACTIVITIES,HOUSE_THINGS} from './content.js';
 
 const TEA_FOR=ACTIVITIES.find(a=>a.id==='tea').resident;
@@ -99,7 +100,9 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    if(sim.isNight(app.state))app.say(knock);return;
   },
 'search':(app,value)=>{app.mischief?.search(value);return;},
-'follow-prints':app=>{app.world?.walkPrints?.();app.audio?.effect?.('search-dust')},
+// The prints are laid again, and it is said where they end: laid alone, nobody knew what to look at.
+'follow-prints':app=>{app.world?.walkPrints?.();app.audio?.effect?.('search-dust');
+   app.answer?.(app.ui.t('mischief-prints-end'))},
 'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');
    if(app.keyHeld)app.answer(app.ui.t('musicKeyHeld'));return;},
 'move-key':(app,room)=>{const r=sim.moveKey(app.state,room);if(!r.ok)return;
@@ -129,6 +132,7 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
    // Her tea, on the first day: a touch on the house goes in to her, a touch on her begins it.
    if(id==='lina'&&firstTea(app.state))
     return near?app.dispatch('care',{id,action:'tea'}):app.dispatch('greet-doll',id);
+   if(near&&printsAnswer(app.state,room)){app.dispatch('greet-doll',id);return app.dispatch('follow-prints')}
    const again=app.touchedDoll===id,wish=sim.wishFor(app.state,id);app.touchedDoll=id;
    if(!again||sim.wishGranted(app.state,id))return app.dispatch('greet-doll',id,'doll');
    return app.dispatch('care',{id,action:wish});

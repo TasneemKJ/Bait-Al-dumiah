@@ -39,7 +39,7 @@ test('later nights keep their riddle: a near place that is wrong says no more th
 test('a touch on the floor the first prints cross is about the prints; anywhere else the doll still waves',()=>{
  const s=night();assert.equal(printsAnswer(s,'kitchen'),true);assert.equal(printsAnswer(s,'studio'),false);
  assert.equal(printsAnswer(night(1),sim.missing(night(1)).room),false);assert.equal(printsAnswer(sim.createState(),'kitchen'),false);
- const did=[];houseCommands['follow-prints']({world:{walkPrints:()=>did.push('walk')},audio:{effect:k=>did.push(k)}});assert.deepEqual(did,['walk','search-dust']);
+ const did=[];houseCommands['follow-prints']({ui:{t:k=>k},world:{walkPrints:()=>did.push('walk')},audio:{effect:k=>did.push(k)}});assert.deepEqual(did,['walk','search-dust']);
  assert.match(readFileSync(new URL('../src/main.js',import.meta.url),'utf8'),/roomTouch&&printsAnswer\(app\.state,data\.roomTouch\)\)return dispatch\('follow-prints'\)/);
 });
 test('the prints are laid again one after another, whole steps, from the door to the stove, then all stay',t=>{textureCanvas(t);
