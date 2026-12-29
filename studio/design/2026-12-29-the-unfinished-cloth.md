@@ -100,3 +100,10 @@ Limits, unchanged and written before anybody played (`2026-12-28-first-chapter-r
 - STOPS: fewer than 3 reach the end, or 3 or more call it homework, reading or guessing, or fewer than 2 say yes.
 - BETWEEN: to the owner as it is.
 The trial player does not count and may only show faults.
+**Changed before any answer existed:** the first trial player was stopped by the model's safety check, because the form asked for thoughts at each step and for the way to the answer. Those questions are gone; the form asks for facts, opinions and feelings only.
+"By joining clues" is now counted from the log of touches: before the right lamp the player opened both cloths and touched Sami, and lit at most one wrong lamp; and at most one wrong thread. Lighting lamps one after another does not count.
+"Guessed" in the limits becomes the player's own word for what it felt like: a puzzle, homework, reading, or luck. At most 1 of 5 may say luck; 3 or more saying homework, reading or luck stops it.
+
+**The trial player (does not count), 29 December:** reached the end in about 6 minutes, one wrong lamp, no wrong thread; "a puzzle", "right", next chapter yes; $3 to $4 for ten chapters. Log: `studio/play/2026-12-29-05-04.md`.
+Repaired as faults: the answer to a wrong lamp stood 5 seconds and was missed, it now stays until the next touch; "ارفع الغطاء" did not say which cover, it names the tablecloth; Sami's cloth was looked for in six places, Noor's line now says it is on the drawers; the tune covered the knocks, it falls silent at the door and the two knocks are 0.75 s apart by the sound's own clock (measured in a recording).
+Left as it is, opinion or design: the thread question is thin (yellow is the only colour not used), the seat by the bedroom lamp looks as likely, the door seen close is plain, the step from the tea table to the door is sudden, the dolls stand stiffly.
