@@ -1,0 +1,6 @@
+# Three simulated players in the empty house, version 1 (30 December 2026)
+Not told the goal. Stills only, no sound heard. Reasons, not numbers.
+**Puzzle buyer** (finished): "It's like playing with a very pretty dollhouse that has one clever secret in the kitchen wall, and then asks you to make tea again." Go on: the moon beside the diamond and leaf. Stop: "seeing 30 of 40 and knowing I had to pour the same two cups again". Tomorrow: once, "for the next room's secret and the fourth chair". Would not pay if the next room is "repeat a chore for coins".
+**Decorator** (stopped before the tea, about 50 actions): "A very pretty doll house with a warm secret in the kitchen wall, then it just stops answering you." Not for decorating: "there is nothing to decorate with yet". The coin bowl "looks exactly like a thing for sale". The kettle, cups and panels are tiny.
+**Sceptic** (finished): "It's a pretty dollhouse with one really clever trick with a hot oven, and then you make tea for money." On Lina's line about the heat: "A RULE. Sat up." Stop: the third tea. Tomorrow: once, "if the next room has another rule as good as the oven". Sold to: the title promises three dolls and a fourth chair, "I met one doll".
+Dead to a touch: the fountain, the door, the rooms above, the key's place in the whole house. The paint bowls show behind the tea table's paper.

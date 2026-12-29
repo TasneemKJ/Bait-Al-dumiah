@@ -326,4 +326,6 @@
   - Read before answering: a house money exists (buttons, 36 at the start), 6 things to buy for 80 in all, 23 things that answer a touch, three fixed places a room. The first story needs three rooms and two of the dolls' things, so it cannot open an empty house.
     55 files of `src/` name the rooms or the dolls as a fixed list. The furnishing test of 29 December said what would be paid for: "every room, many more things, earned with buttons".
   - Proposed: the kitchen first, as a rough version in a test copy (from the empty room to Lina's first tea, one bought thing coloured, the next room seen locked); limits written before anybody plays; three new players, one of them a decorator.
-  - [ ] Needs the owner: a yes to that rough version. After it, if it holds: STORY, WORLD and OBJECTS are locked and would change; players who have a house keep it.
+  - [x] The owner's yes, 30 December. Version 1 in a test copy, three simulated players: **between** (`studio/design/2026-12-30-empty-house.md`). All liked the warm wall; tiles gave no answer; more tea for coins is a grind; all asked for the fourth chair.
+  - [ ] Goal, 30 December: "consult gemini and chatgpt regularly about everything and score +8 on all aspects /better", with "Take decisions on my behalf". Ten aspects, one fixed question, both judges: `studio/play/evidence/2026-12-30-aspects/baseline.md` (4.0 to 7.5).
+  - [ ] Version 2, test copy only: things for sale on the table before the house, the key under the cup, the lantern and the empty chair's shadow, sounds of fire, boil and pour.
