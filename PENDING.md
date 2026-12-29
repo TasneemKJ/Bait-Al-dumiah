@@ -257,3 +257,7 @@
   - Told, not built (from Gemini's attack): darker nights, dolls that sit or sleep by the hour, a smaller lampshade, the loose brass curtain rings, plaster and niches for lilac panels, the outside stairs that end at a wall.
   - NOT ASSESSED: a real iPhone (speed, heat, sound); a film of normal play for Gemini (it had stills).
   - Retro: slow = coloured shapes built in `ornaments.js` each cost a drawing order, so the kitchen was built twice; tokens = reading our own long files after a summary; lesson = the recipe in `docs/OBJECTS.md` says where a new front is built, and `studio/perf/ceilings.md` that one shader is left on the phone.
+
+- [x] 2026-12-29 (owner: add one person to TestFlight; "Yes" to a new outside group and Apple's TestFlight review): group "Friends", no public link, one tester (address kept at Apple, not here). Build 25 sent to the TestFlight review 29 December, WAITING_FOR_REVIEW; Apple writes to the tester when it passes. "What to test" is empty.
+- [x] 2026-12-29 (owner: "What is missing so that bait al dumia is ready to sell", "Are u sure /better"): answered, nothing built. Missing: length (new riddles end on day 1), people finding it (251 page views, 29 downloads, 0 purchases, 0 ratings), a real iPhone, sound (-44.5 LUFS measured on build 25's game), the paid version and page.
+  Corrected on the second look: "one more puzzle, then test" was advised though three kinds had been tried and stopped. Told instead: real iPhone, louder sound, free update with the new pictures, price after real players. Waits for the owner.
