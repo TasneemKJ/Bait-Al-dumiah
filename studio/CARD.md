@@ -3,7 +3,7 @@
 Game card for the Tas Games studio (~/Projects/tas-games-studio). Notes next to it in studio/; play logs in studio/play/.
 - What it is: Dollhouse with quiet dread; the canary, the music box, tea. Learn from: tidy-up and unpacking puzzle games, gentle-horror miniature worlds, impossible-architecture puzzle games (described, never named).
 - State: 1.4.4 READY_FOR_SALE · 1.4.3 READY_FOR_SALE · 1.4.2 READY_FOR_SALE (App Store Connect API, 2026-12-24; READY_FOR_SALE = live). App ID 6834162759, bundle Tas.BaitAlDumiah.
-- TestFlight: 1.4.5 (29) from c98df55, 2026-12-29, "Tas team" only; "Friends" (one outside tester, no public link) has build 25; not submitted to the App Store. Next: the owner plays it on a real iPhone.
+- TestFlight: 1.4.5 (29) from c98df55, 2026-12-29, "Tas team" and "Friends" (one outside tester, no public link); not submitted to the App Store. Next: the owner plays it on a real iPhone.
 - History: 1.4 is live (night icon, iPad). 2026-11-29: studio bibles written from the code at 37e869a, then review fixes (door cost, canary signal, Arabic misses, stale README).
 - Selling: One-time purchase; canary subscription.
 - Older note: 2026-12-06: the version with the rating rows is submitted, WAITING_FOR_REVIEW, release MANUAL (owner presses Release). Older notes below about needing a build are done. none written yet. Next: a first-ten-minutes blind play (skill critic-round) on a fresh build to find the next job. Also: ship the Rate row and rating-ask change in the next build (owner asks, A3). Owner's to upload: new store media drafts (2026-12-05: preview in ios/store/preview/).
