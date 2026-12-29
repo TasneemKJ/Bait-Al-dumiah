@@ -107,3 +107,33 @@ The trial player does not count and may only show faults.
 **The trial player (does not count), 29 December:** reached the end in about 6 minutes, one wrong lamp, no wrong thread; "a puzzle", "right", next chapter yes; $3 to $4 for ten chapters. Log: `studio/play/2026-12-29-05-04.md`.
 Repaired as faults: the answer to a wrong lamp stood 5 seconds and was missed, it now stays until the next touch; "ارفع الغطاء" did not say which cover, it names the tablecloth; Sami's cloth was looked for in six places, Noor's line now says it is on the drawers; the tune covered the knocks, it falls silent at the door and the two knocks are 0.75 s apart by the sound's own clock (measured in a recording).
 Left as it is, opinion or design: the thread question is thin (yellow is the only colour not used), the seat by the bedroom lamp looks as likely, the door seen close is plain, the step from the tea table to the door is sudden, the dolls stand stiffly.
+
+## The five players (29 December): IN BETWEEN
+Simulated, blind, new each time; build of `90b9308`. Answers `studio/play/evidence/2026-12-29-cloth-players/five.json`, touches `studio/play/2026-12-29-05-13`, `05-19`, `05-25`, `05-30`, `05-36` (.md).
+
+| Limit | Needed to go on | Result |
+|---|---|---|
+| Reach the end by joining clues | 4 of 5 | **2 of 5**. All five reached the end, opened both cloths and heard Sami; three of them lit two wrong lamps, which by the measure written before is not joining clues |
+| Clear yes to the next chapter | 3 of 5 | 3 of 5 (two maybe) |
+| Say or ask what happened to the fourth one | 3 of 5 | 5 of 5 |
+| Call it luck | at most 1 | 0 (five times "a puzzle", five times "right" for its difficulty) |
+
+It does not stop either: 5 of 5 reach the end, 0 call it homework, reading or luck, 3 say yes. So it goes to the owner as it is.
+Price, not counted: $4.99, $2 to $3, $2 to $3, $4.99, about $3 for ten chapters, four of the five "only if" the puzzles are as good as the lamp one or more than one to a chapter.
+
+**The one thing in the way: the bedroom lamp is a second right answer.** 5 of 5 lit it, wrongly (the trial player too). Its seat is a round cushion that faces nowhere. Meant: it faces us, lamp on the sitter's left. Seen: whoever sits there to mend a quilt
+faces the bed, and then the lamp is on the right, as the clues ask. That is our fault, not a wrong step of the players. And a wrong lamp says only that nobody came, so the second try is close to a guess (5 of 5 name it as their worst moment or as a place they were stuck).
+**Next, by number of players:** the row of cups and things has no word and one touch ends it (5 of 5); the thread is the one colour left over (5 of 5); the door seen close is flat blocks behind a lampshade (5 of 5); the dolls stand still (5 of 5);
+the speech boxes cover the roof and cannot be closed (5 of 5); an upward drag does not lift the tablecloth (2 of 5); the last screen leads nowhere (3 of 5).
+**Keep:** turning the quilt over and seeing the stitches lean the other way; the lit den under the tablecloth. One or both named as best by 5 of 5.
+NOT ASSESSED: real people, real minutes, speed on an iPhone, the sound (the players cannot hear).
+
+### What we recommend: one round of changes, then five new players, then the call is final (W14). Waits for the owner
+1. The bedroom's cushion becomes a seat that shows which way it faces, so that only one lamp fits. First three readers look at pictures of the four seats: at least 3 of 3 must say the right side for each, or nothing else is built.
+2. A wrong lamp gives one fact about its own seat, for instance "The lamp burned until morning. On this seat the light falls from the left." It teaches, and does not name the answer.
+3. The moon's thread is no longer the colour left over: more spools than marks, so that the clue on the cloth is needed.
+4. The cups and the small things get one plain line, and a touch on one of them does not end the scene.
+Not in it, told only: the plain door, the still dolls, the speech boxes, the empty last screen. They are for later, if the chapter goes on.
+Same limits, same measure. If it is not "goes on" then, this kind of chapter stops for good and the game stays small at a small price.
+**Devil's advocate:** "The chapter failed its own number and the maker wants another go." True; that is why the round is the only one, the readers come first, and the fault is one that all five met in the same place, not a matter of taste.
+Gemini on the film: `studio/play/evidence/2026-12-29-cloth-players/gemini.md` (names the same first fault).
