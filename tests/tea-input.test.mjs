@@ -169,7 +169,7 @@ function adapterFixture(){
   if(action==='tea-empty')return sim.emptyTeaCup(state,value);
   if(action==='tea-serve')return sim.serveTea(state);
  };
- const view=createTeaUI(host,canvas,()=>state,dispatch,{pick:x=>x<150?'pot':x<250?'cup:0':'tray',aimAt:x=>(x-100)/100});
+ const view=createTeaUI(host,canvas,()=>state,dispatch,{pick:x=>x<150?'pot':x<250?'cup:0':x<400?'tray':null,aimAt:x=>(x-100)/100});
  return {state,commands,app,host,canvas,view,root:app.querySelector('.tea-playfield'),close(){view.dispose();globalThis.document=oldDocument;globalThis.window=oldWindow}};
 }
 function emit(target,type,properties={}){const e=new Event(type,{bubbles:true,cancelable:true});Object.assign(e,properties);target.dispatchEvent(e);return e}
@@ -182,6 +182,14 @@ test('served scene pot and tray taps survive an intervening UI frame and dispatc
   emit(f.canvas,'pointerdown',pointer(300,100));f.view.update(.016);emit(f.canvas,'pointerup',pointer(300,100));
   assert.equal(f.commands.filter(c=>c.action==='tea-exit').length,1);
  }finally{f.close()}
+});
+
+test('poured to the line, a tap on the pot or beside the cups serves, as the note says (2026-12-29: the drawn tray did nothing)',()=>{
+ for(const x of [100,500]){const f=adapterFixture();try{
+  for(const c of f.state.activities.active.cups)c.fill=c.target;f.state.activities.active.poured=1;f.view.update(0);
+  emit(f.canvas,'pointerdown',pointer(x,100));f.view.update(.016);emit(f.canvas,'pointerup',pointer(x,100));
+  assert.equal(f.state.activities.active.phase,'served','touched at '+x);
+ }finally{f.close()}}
 });
 
 test('rebuilding house controls cannot detach the work surface or lose a captured pot release',()=>{

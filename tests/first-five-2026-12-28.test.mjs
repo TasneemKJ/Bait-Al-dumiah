@@ -198,7 +198,7 @@ assert.ok(all<.012&&all>-.05,`rump ${all.toFixed(3)}`);assert.ok(top<.045&&top>-
 test('round 27: no other key lies about while the cabinet\'s key is lost; it is there when it is needed',()=>{
  const s=looked();s.story.chapter=1;s.story.step=0;assert.equal(sim.musicStatus(s).out,false);
  s.story.step=1;assert.equal(sim.musicStatus(s).out,false);s.story.step=2;assert.equal(sim.musicStatus(s).out,true);
- s.story.step=0;s.music.nights=1;assert.equal(sim.musicStatus(s).out,true,'the boxes have run down: it is needed');
+ s.day=3;s.story.step=0;assert.equal(sim.boxNight(s),false,'no night of theirs before the cabinet gives the key');
 });
 
 // Round 28. The basket of yarn is where anyone looks for a thread; it hopped, and said nothing about the thread.
@@ -291,7 +291,7 @@ test('round 34: the fountain answers as a fountain; by day no music box catches 
  for(const l of ['ar','en'])assert.notEqual(translate(l,'seek-fountain'),'seek-fountain');
  assert.equal(stirred(0).opacity>.5,true);assert.ok(stirred(STIR*.9).scale*.191<=.55,'the ring stays in the basin');assert.equal(stirred(STIR),null);
  const src=readFileSync(new URL('../src/render/world-pointers.js',import.meta.url),'utf8');
- assert.match(src,/whole&&!st\.music\?\.open\?\[\]:musicBoxes\.targets/);
+ assert.match(src,/musicTouch\(musicBoxes\.targets,\{whole,open:st\.music\?\.open/);
 });
 
 // Round 35. «Listen to the tune» was read as the right tune, and the verdict fell as the button was pressed.

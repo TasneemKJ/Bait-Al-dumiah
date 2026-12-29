@@ -148,7 +148,8 @@ export function renderFrame(w,state,dt,selected){
  viewDir.subVectors(camera.position,controls.target);
  residents.update(state,dt,selected,Math.atan2(viewDir.x,viewDir.z),Math.asin(viewDir.y/viewDir.length()));
  w.mischief.update(state,dt,{residents,hidden:working()});
- st.music=musicStatus(state);w.musicBoxes.update(state,dt,residents);handAndThings(w,state,dt);
+ st.music=musicStatus(state);st.seeking=Boolean(state.mischief?.item);
+ w.musicBoxes.update(state,dt,residents);handAndThings(w,state,dt);
  // Drawn rooms (rain night, idle visit), not saved ones, decide what a scene hides or follows.
  for(const doll of residents.dolls){const room=doll.room;
  doll.root.visible=!(st.teaActive&&room==='kitchen'||st.stitchActive&&room==='studio'||

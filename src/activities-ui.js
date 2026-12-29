@@ -54,7 +54,7 @@ export function activityMarkup(s,t,n,button,result){
     0))}/${n(12)}</small></h3><p class="sheet-intro">${t('restoreIntro')}</p>
   <div class="restoration-catalog">${ROOMS.map(r=>{const next=restorationReady(s,r.id);
   return `<article class="restoration-card"><div
-    class="ritual-title">${icon('home')}<h3>${t(r.id)}</h3><small>${n(next.tier)}/3</small></div><ol
+    class="ritual-title">${icon('home')}<h3>${t(r.id)}</h3><small>${n(next.tier)}/${n(3)}</small></div><ol
     class="restoration-stages">${[1,2,3].map(i=>`<li class="${i<=next.tier?'done':''}">${icon(i<=next.tier?
     'check':'spark')}<span>${t('restore-'+r.id+'-'+i)}</span></li>`).join('')}</ol>${next.complete?
     `<p class="restoration-complete">${t('restorationDone')}</p>`:`<p

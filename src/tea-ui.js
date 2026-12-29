@@ -1,6 +1,7 @@
 import {teaStatus} from './simulation.js';
 import {TEA_TABLE} from './content.js';
 import {teaPercent as percent} from './readouts.js';
+import {teaGoing} from './tea-to-her.js';
 import {translate} from './i18n.js';
 import {setText,setAttribute} from './dom-sync.js';
 import {captureCanvas,claimCanvas,releasePointer,surfaceBlocked} from './canvas-aria.js';
@@ -16,7 +17,7 @@ function markTeaSurface(root,tea,inputMode,holding){
  setAttribute(root,'data-input',inputMode);setAttribute(root,'data-ready',String(tea.ready));
  root.classList.toggle('tea-holding',holding);
  // A tea she wished for is on its way to her: no choice is offered at the table (app-view.js carries it).
- setAttribute(root,'data-going',String(Boolean(tea.phase==='served'&&tea.result?.wish)));
+ setAttribute(root,'data-going',String(teaGoing(tea)));
 }
 // Input still advances every frame. Rebuild number formatting and visible
 // text only when something a player can read has actually changed.

@@ -18,9 +18,10 @@ export function mischiefLines(event,t){
  if(event.type==='mischief-stir')return [t('mischief-stir')];
  // The cause first, in a few words, then who is quiet (kit PRESSURE: named after). The mock elegy waits in the
  // album: a joke at the moment of the loss made light of it (blind buyer, 2026-12-22).
- const why=event.why==='dawn'||event.why==='stirred'?[t('mischief-why-'+event.why)]:[];
+ const why=event.why==='dawn'||event.why==='stirred'?[t('mischief-why-'+event.why)
+  .replace('{item}',t('mischief-item-'+event.item))]:[];
  if(event.type==='mischief-lost')return [...why,
-  t('mischief-quiet-'+event.doll)];
+  t((event.why==='stirred'?'mischief-quiet-next-':'mischief-quiet-')+event.doll)];
  if(event.type==='mischief-found')return [t('mischief-found-'+event.item)];
  return [];
 }
@@ -43,6 +44,8 @@ export function placeLine(point,w,h,vw,vh){
 function afterNight(app,kind){if(kind!=='found'&&kind!=='lost')return;
  if(kind==='found')app.ui.tellPaper?.();app.mischiefOver?.()}
 
+// A loss that a touch caused is the answer to it (`why` stirred): it came 6 s late, under the next task, and neither
+// player knew they had lost (two of two, 2026-12-29). Any loss retires a 'where to look' still waiting.
 export function installMischief(app){
  const node=document.createElement('p');node.className='mischief-line';node.setAttribute('role','status');
  node.setAttribute('aria-live','polite');node.hidden=true;
@@ -82,8 +85,8 @@ export function installMischief(app){
  function event(e){
   if(e.type==='mischief-take')line(e);
   if(e.type==='mischief-dusk'||e.type==='mischief-dawn')line(e,{doll:e.doll});
-  // A loss retires any stale 'where to look' still waiting behind a notice.
-  if(e.type==='mischief-lost'){appStore.noteFailure();queue.length=0;line(e,{doll:e.doll});app.audio.effect('elegy')}
+  if(e.type==='mischief-lost'){appStore.noteFailure();queue.length=0;
+   if(current)hide();line(e,{doll:e.doll,now:e.why==='stirred'});app.audio.effect('elegy')}
  }
  // A touch on a hiding place in the focused room.
  function search(spot){

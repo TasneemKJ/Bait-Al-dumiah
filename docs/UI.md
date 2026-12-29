@@ -55,7 +55,10 @@ light button, zoom, the visitor hint, the scene caption, the toast and one `#she
 <!-- check: src/hud-sync.js ::     first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'), -->
 - **The lamp.** The time card carries a lantern, not a sun, a moon or a ring gauge. While the house waits it stays on the screen,
   its flame breathes with the garden lanterns, and touching any of the three lets the evening or the morning in.
-<!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s));setClue(view.paper)}, -->
+<!-- check: src/hud-sync.js ::    host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s)); -->
+- **The lantern** itself stays at night, and by day once the three stories are over (2026-12-29): two of two players dug for
+  it in the album. Only the counters leave.
+<!-- check: src/hud-sync.js :: export const lampStays=s=>lampNext(s)||isNight(s)||storyStatus(s).finished; -->
 - **What is in the hand** is drawn as itself: a spool in the thread's own colour, a key, an ewer (`src/icons.js`).
 - **Buttons and the day** show for 5 s after they change, while the ring is open and while a keepsake is placed.
 - **The ring** is one key. A touch hangs the others out with their tags (15 px); inside a room the House key stays beside

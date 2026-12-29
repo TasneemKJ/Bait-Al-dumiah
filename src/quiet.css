@@ -4,6 +4,8 @@
 #ui :is(.house-status,.time-tools){transition:opacity .25s ease,visibility .25s}
 .reduced-motion #ui :is(.house-status,.time-tools){transition:none}
 @media(prefers-reduced-motion:reduce){#ui :is(.house-status,.time-tools){transition:none}}
+/* The lantern stays when it is the way on, though the counters have gone. */
+#app #ui#ui#ui[data-lantern=true] .time-tools{opacity:1;visibility:visible;pointer-events:auto}
 /* The folded paper: a small note pinned to the frame; the question is on it when it is opened. */
 #app #ui .objective[data-expanded=false]{width:52px;max-width:52px;height:52px;padding:0;border:1px solid #d9c3a5;border-radius:4px 14px 4px 4px;
  background:#fbf1e1;box-shadow:0 5px 14px #4a323024}

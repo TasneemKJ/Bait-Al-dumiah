@@ -104,6 +104,9 @@ export function placingPick({focused,room,near}){
  return room&&room!==focused?{roomTap:room}:null;
 }
 export const withFullHand=(targets,{holding,answers})=>holding?targets.filter(o=>o.userData.thing===answers):targets;
+// By day no box catches a touch on the whole house. While a thing is searched for none does at all: the box by the bed
+// answered for the paw print beside it (blind play, 2026-12-29).
+export const musicTouch=(targets,{whole,open,seeking})=>seeking||whole&&!open?[]:targets;
 export function bindScenePointers(w,{onPick,onError}){
  const {st,canvas,camera,controls,ray,mouse,residents,objects,ghost,slots,tapGesture,scenePointers,mischief,house,
    musicBoxes,courtyard,lanterns,things}=w;
@@ -123,7 +126,7 @@ export function bindScenePointers(w,{onPick,onError}){
    if(pick)onPick(pick);return}
   const whole=!st.focusedRoom&&!st.focusedDoll;
   const targets=[...residents.targets,...objects.targets,...mischief.targets,
-    ...(whole&&!st.music?.open?[]:musicBoxes.targets),
+    ...musicTouch(musicBoxes.targets,{whole,open:st.music?.open,seeking:st.seeking}),
     ...(courtyard?[courtyard.doorHit,courtyard.fountainHit]:[]),...(ghost.root.visible?[ghost.hit]:[])];
   // With a full hand the finger is meant for a doll or a place, so it reaches further and passes over the small things.
   // The one that has something to say about what is sought still answers (blind play, 2026-12-28).

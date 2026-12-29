@@ -1,8 +1,13 @@
-import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,BOND_LEVELS,SECRET_COZY,SEW_DAILY,BASKET_MAX,GIFT_COST} from './content.js';
+import {DOLLS,ROOMS,CATALOG,SLOTS,SECRETS,BOND_LEVELS,SECRET_COZY,SEW_DAILY,BASKET_MAX,GIFT_COST,
+ MUSIC_EVERY} from './content.js';
 import {clamp} from './sim-util.js';
 
 // Read-only questions about a house: time, bonds, wishes, comfort and the rules the interface asks about.
 export const isNight=s=>s.clock>=120;
+// One task a night: a search, or on every third the music boxes.
+// Their key lies in the music cabinet, so not before the story has opened it.
+export const cabinetOpen=({story:{chapter,step}})=>chapter>1||chapter===1&&step>=2;
+export const boxNight=s=>s.day%MUSIC_EVERY===0&&cabinetOpen(s);
 // Where the light stops and waits for the lamp: the last of the evening, and the last of the night.
 const EDGE=1e-3;
 export const lightEdge=s=>(isNight(s)?240:120)-EDGE;

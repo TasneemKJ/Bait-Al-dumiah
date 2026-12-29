@@ -7,7 +7,7 @@
 // together: its footprints cross the floor of the room it hid in, and the slate by the empty place says high,
 // middle or low.
 import {emit,growBond,checkMilestones,storyStatus} from './sim-core.js';
-import {isNight} from './sim-queries.js';
+import {isNight,boxNight} from './sim-queries.js';
 import {clamp,integer,fail} from './sim-util.js';
 import {DOLLS,MISCHIEF_ITEMS,MISCHIEF_SPOTS,MISCHIEF_GRACE,MISCHIEF_LOG,WISH_REFRESH_SECONDS} from './content.js';
 
@@ -113,14 +113,15 @@ export function stepMischief(s){
  // It lets full hands finish first, for a while (2026-12-24: the night's paper replaced the puzzle a player was in the
  // middle of). Not all night: most story steps leave something in the hand, and the visitor would never come.
  const handsFull=storyStatus(s).held&&s.clock<120+HANDS_WAIT;
- if(m.lastDay!==s.day&&s.dayTime>=FIRST_VISIT_SECONDS&&!handsFull)take(s);
+ if(m.lastDay!==s.day&&!boxNight(s)&&s.dayTime>=FIRST_VISIT_SECONDS&&!handsFull)take(s);
 }
 // The canary's silence (the app's subscription, drawn only for it): at dusk it knows tonight's visitor
 // from the very choice nightfall will make, and faces the room the visitor comes to first: the borrowed
 // thing's own room, which every player sees moments later. Never the hiding place. Read-only, never saved.
 export const CANARY_DUSK=96,CANARY_SLEEP=180;
 export function forecast(s){
- const m=s.mischief;if(!m||isNight(s)||s.clock<CANARY_DUSK||m.item||m.lastDay===s.day||!lived(s))return null;
+ const m=s.mischief;if(!m||isNight(s)||boxNight(s)||
+  s.clock<CANARY_DUSK||m.item||m.lastDay===s.day||!lived(s))return null;
  const item=itemDef(pickItem(s,Math.min(9999,m.nights+1)));return {item:item.id,doll:item.doll,room:item.room};
 }
 // Where the canary keeps watch: from dusk until the visitor has come, then that night while the thing is out.

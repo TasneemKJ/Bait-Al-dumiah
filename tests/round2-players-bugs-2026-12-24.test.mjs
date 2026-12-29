@@ -57,11 +57,12 @@ test('help the player asked for stays until they turn to the house',()=>{
  assert.match(read('src/quiet.css'),/#objective-action::after\{content:"";position:absolute;inset:-2px 0 -9px\}/);
 });
 
-test('the music box key lies on the cabinet, under no nail, and its bow is flat with its shaft',()=>{
- const cabinetTop=.13+.84+.075/2,ring=.045+.011; // to the outside of its brass
+test('the music box key lies on the cabinet’s shelf, under no nail, and its bow is flat with its shaft',()=>{
+ const shelf=.13+.265+.03,ring=1.7*(.045+.011),[x,y,z]=KEY_REST.at; // to the outside of its brass, at the size it is shown
  assert.equal(KEY_REST.room,'parlor');
- const gap=KEY_REST.at[1]-ring*Math.cos(KEY_REST.lean)-cabinetTop;assert.ok(gap>=0&&gap<.006,'on the wood, not in it: '+gap);
- assert.ok(KEY_REST.at[0]>1.29&&KEY_REST.at[0]+.226<1.6,'whole on the top, left of the house post that hides its right half');
+ const gap=y-ring*Math.cos(KEY_REST.lean)-shelf;assert.ok(gap>=0&&gap<.006,'on the shelf, not in it: '+gap);
+ assert.ok(x>1.375&&x+1.7*.226<1.775,'whole between the cabinet’s side and the house post that hides its right half');
+ assert.ok(z+ring*Math.abs(Math.sin(KEY_REST.lean))<.47,'behind the shelf’s gold edge');
  const src=read('src/render/music-boxes.js');assert.doesNotMatch(src,/nail/);assert.doesNotMatch(src,/bow\.rotation\.y/);
 });
 

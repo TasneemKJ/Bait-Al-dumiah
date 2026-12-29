@@ -96,7 +96,8 @@ export const INTERACTIVE_PROPS=[
  {id:'music-cabinet',room:'parlor',position:[1.66,.75,.25],size:[.64,1.18,.60],icon:'music',story:true},
  {id:'wash-basin',room:'kitchen',position:[-1.27,1.08,-1.06],size:[.62,.28,.50],icon:'tea',story:true},
  {id:'flower-string',room:'bedroom',position:[-1.84,1.30,-1.40],size:[.52,1.12,.18],icon:'leaf',story:true,sign:true},
- {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.62,.80,.12],icon:'leaf',story:true,sign:true},
+ {id:'flower-cloth',room:'parlor',position:[1.28,2.02,-1.42],size:[.82,1.00,.12],icon:'leaf',story:true,sign:true,
+  inner:true},
  {id:'family-portrait',room:'parlor',position:[.35,2.08,-1.44],size:[.88,1.03,.12],icon:'heart',story:true,sign:true},
  {id:'jasmine-window',room:'parlor',position:[-.44,1.48,-1.43],size:[.54,.78,.32],icon:'leaf',story:true},
  // The visitor's slates: one by each owner's keeping place, looked at close like any sign.
@@ -214,7 +215,10 @@ export const MUSIC_BOXES=[
  {doll:'sami',room:'studio',at:[1.35,.12,.40]},
  {doll:'noor',room:'bedroom',at:[-.75,.12,1.0]},
 ];
-// It lies on the music cabinet, leaning on the back rail (2026-12-24: it hung on a nail in empty air).
-export const KEY_REST={room:'parlor',at:[1.33,1.055,.115],lean:-.6};
-// Night is clock 120; midnight (hour 24) is clock 160. Two full turns wind a box; a half-wound box slips back.
-export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2;
+// It lies on the cream shelf of the open music cabinet (2026-12-29: on its top the little dancer stood before it, and a
+// ring's edge was all that two of two players could have seen).
+export const KEY_REST={room:'parlor',at:[1.385,.478,.385],lean:-1};
+// Every third night is theirs alone, and the visitor takes nothing: after a search 12 to 15 s were left for three boxes
+// (two of two players, 2026-12-29). Night is clock 120; midnight (hour 24) is clock 160.
+// Two full turns wind a box; a half-wound box slips back.
+export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_EVERY=3;

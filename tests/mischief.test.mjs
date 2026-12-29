@@ -113,7 +113,7 @@ test('every thing has its missing, found and elegy lines in both languages, and 
  const ar=Object.entries(strings.ar).filter(([k])=>k.startsWith('elegy-'));
  assert.equal(new Set(ar.map(([,v])=>v)).size,ar.length,'no elegy repeats another');
  for(const [k,v] of Object.entries(strings.ar).filter(([k])=>/^(elegy-|mischief)/.test(k))){
-  assert.match(v,/[؀-ۿ]/,k);assert.doesNotMatch(v,/[A-Za-z0-9]/,k);
+  assert.match(v,/[؀-ۿ]/,k);assert.doesNotMatch(v.replace(/\{(home|item)\}/g,''),/[A-Za-z0-9]/,k);
   assert.doesNotMatch(v,/(^|\s)(شو|هيك|مش|ليش|كمان|شوي|عم|رح|بدّ?ه)(\s|$)/,k);
  }
  for(const d of ['lina','noor','sami'])assert.ok(strings.ar['mischief-quiet-'+d]);

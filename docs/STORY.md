@@ -36,8 +36,8 @@ the three dolls slowly makes room for them.
 <!-- check: src/i18n.js ::  introApproach:'A little house, waiting with its lamps lit.',introReveal:'Three little souls live behind these walls.', -->
 2. **Day one:** care, a first wish, the first mystery in one standing morning, then a calm line
    (`calmDayOne`), first night and the visitor.
-3. **Every night:** one whisper if the house is cozy enough (§5), the visitor borrows one thing (from day 2), the
-   music boxes wait for midnight.
+3. **Every night:** one whisper if the house is cozy enough (§5), the visitor borrows one thing; every third
+   night it takes nothing and the music boxes wait for midnight.
 4. **Visit 5:** the rain night; the dolls keep together in the parlor. **Visit 7:** Noor's day (`ARC`, WORLD.md §4).
 5. **The end of the free arc:** all six whispers, all three stories and every corner loved gives
    `objectiveComplete`: "This house's story is complete; come by any day for tea."

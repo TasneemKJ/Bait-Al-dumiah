@@ -30,6 +30,10 @@ export function applyDocumentState(s,t){
 export const lampNext=s=>houseWaits(s)||(isNight(s)?!missing(s)&&!visitorWaiting(s):
  storyStatus(s).finished&&s.wishes.length>=DOLLS.length);
 
+// The lantern itself stays at night, and by day once the stories are over: both players dug for it in the
+// album, day after day (two of two, 2026-12-29). The first stories keep their quiet house.
+export const lampStays=s=>lampNext(s)||isNight(s)||storyStatus(s).finished;
+
 // Per-frame HUD sync: night class, clock face, counters, next clue, light and pause buttons.
 export function syncHud(host,s,{t,n,panel,placement,selected}){
  document.body.classList.toggle('night',isNight(s));
@@ -95,7 +99,8 @@ export function createPaper(host,getState,{setClue,busy}){
    const view=quiet.tick(clock(),{text:host.querySelector('#objective-copy')?.textContent??'',
     first:!s.cares||Boolean(opening(s)),counters:[s.settings.locale,s.buttons,s.day].join('|'),
     busy:busy()||sip||s.paused||Boolean(physicalActivity(s)||host.dataset.objectSelected)});
-   host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s));setClue(view.paper)},
+   host.dataset.counters=String(view.counters||houseWaits(s)||lampNext(s));
+   host.dataset.lantern=String(lampStays(s));setClue(view.paper)},
   dispose(){doc?.removeEventListener?.('pointerdown',touched,true)}};
 }
 

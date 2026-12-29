@@ -99,15 +99,18 @@ if(app.notify(result,result.favorite?'favoriteMoved':'placed'))app.ui.close();re
   },
 'search':(app,value)=>{app.mischief?.search(value);return;},
 'follow-prints':app=>{app.world?.walkPrints?.();app.audio?.effect?.('search-dust')},
-'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');return;},
+'hold-key':app=>{app.keyHeld=!app.keyHeld;app.world?.holdKey?.(app.keyHeld);app.audio.effect('care');
+   if(app.keyHeld)app.answer(app.ui.t('musicKeyHeld'));return;},
 'move-key':(app,room)=>{const r=sim.moveKey(app.state,room);if(!r.ok)return;
    app.keyHeld=false;app.world?.holdKey?.(false);
    if(r.from!==room)app.audio.effect('care');app.save();return;},
 'turn-key':(app,value)=>{const r=sim.turnKey(app.state,value?.doll,value?.turns);
-   if(!r.ok){if(r.reason==='keyElsewhere')app.say(app.ui.t('musicKeyElsewhere'));
-    // By day the box is locked: it rattles.
+   if(!r.ok){if(r.reason==='keyElsewhere')app.answer(app.ui.t('musicKeyElsewhere'));
+    // By day the box is locked: it rattles. Later in its own night it says why.
     else if(r.reason==='musicResting'&&app.world?.rattleBox?.(value?.doll)){
-     app.audio.effect('door-locked');app.answer(app.ui.t('musicBoxLocked'))}return}
+     app.audio.effect('door-locked');
+     const late=sim.isNight(app.state)&&app.state.music.night===app.state.day;
+     app.answer(app.ui.t(late?'musicTooLate':'musicBoxLocked'))}return}
    if(r.already)return;
    const now=performance.now();
    if(r.wound){app.audio.effect('musicbox');app.say(app.ui.t('musicWound-'+r.doll));app.save()}

@@ -146,11 +146,13 @@ the one exception is which thread was taken (`story.pick`), kept only while it i
 
 ## 6. The music boxes and the brass key
 One small box on the floor of each doll's room (kitchen, studio, bedroom) and one brass key that rests by day in
-the parlor on the music cabinet (`KEY_REST`): it lies on the wood, left of the house post, and hangs on nothing. Two full turns wind a box; a half-wound box slips back
-(`WIND_TURNS`, `WIND_SLIP`). It is out of sight until the music cabinet is opened or the boxes first run down (2026-12-28): before, it
-lay on the locked cabinet while the story asked for the cabinet's lost key. The cabinet's own lock is a brass plate with a dark hole.
-<!-- check: src/sim-musicbox.js :: const keyOut=s=>{const {index,step}=storyStatus(s);return s.music.nights>0||index>1||index===1&&step>=2}; -->
-<!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_FIRST_DAY=2; -->
+the parlor inside the music cabinet (`KEY_REST`): it lies on the cream shelf, in front of the cylinder. Two full turns wind a box;
+a half-wound box slips back (`WIND_TURNS`, `WIND_SLIP`). It is out of sight until the story has opened the cabinet, and the boxes never
+run down before that (`cabinetOpen`, 2026-12-29: on the cabinet's top the dancer hid it from two of two players).
+Every third night is the boxes' alone and the visitor takes nothing (`MUSIC_EVERY`, `boxNight`): after a search only 12 to 15 s
+were left for three rooms. The task paper says fetch, wind, carry on; the key in the hand and a box after midnight answer in words.
+<!-- check: src/sim-queries.js :: export const boxNight=s=>s.day%MUSIC_EVERY===0&&cabinetOpen(s); -->
+<!-- check: src/content.js :: export const MUSIC_MIDNIGHT=160,WIND_TURNS=2,WIND_SLIP=.03,MUSIC_EVERY=3; -->
 
 - **The mended bear on the board** (2026-12-28): when Noor's bear is sewn, the bear itself sits on the hoop, its red seam closed, in place
   of the patch and the thread: the same model as on her bed (`buildMendedBear`), leaning back to the eye above it.

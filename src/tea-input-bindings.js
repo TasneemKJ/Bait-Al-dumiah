@@ -58,7 +58,9 @@ function teaPointer(ctx){
   releaseCapture(id);root.classList.remove('tea-holding');
   const poured=holdPour.cup!==null;holdPour.release();
   if(result?.type==='release'){invoke('tea-release');update(0);return}
-  if(result?.type==='pour-tap'){if(!poured){invoke('tea-release');if(tea.ready)invoke('tea-serve')}update(0);return}
+  // Asked after the pot is let go: while it is held no table is ready.
+  if(result?.type==='pour-tap'){if(!poured){invoke('tea-release');if(active()?.ready)invoke('tea-serve')}
+   update(0);return}
   if(result?.type!=='tap')return;
   if(result.target==='pot'&&tea.phase==='served')invoke('tea-replay');
   // Served: a tap anywhere but the pot goes home (a cup, the tray, the table).

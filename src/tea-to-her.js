@@ -8,11 +8,14 @@ export const TRAY_SECONDS=1.1;
 // The picture shows her drinking; the line says only what it cannot: what she gave, and once what that is for.
 export const teaThanks=(t,locale,earned,first)=>t(first?'teaSuccessFirst':'teaSuccess')
  .replace('{n}',number(locale,earned)+' '+buttonsWord(locale,earned));
+// A tea with somewhere to go: a wish, or the guest's cup (asked to touch the tray twice, two of two, 2026-12-29).
+export const teaGoing=tea=>tea?.phase==='served'&&Boolean(tea.result?.wish||tea.mode==='guest');
 export function createTeaToHer(app){
  let servedFor=0,watched=null;
  function carry(dt){
-  const {phase,result}=sim.teaStatus(app.state)??{},wish=phase==='served'&&result?.wish;
-  servedFor=wish?servedFor+dt:0;if(!wish||servedFor<TRAY_SECONDS)return;
+  const tea=sim.teaStatus(app.state),going=teaGoing(tea);
+  servedFor=going?servedFor+dt:0;if(!going||servedFor<TRAY_SECONDS)return;
+  const {result}=tea,{wish}=result;if(!wish){servedFor=0;app.leaveWork('tea');return}
   const earned=(result.reward??0)+(result.bonus??0),first=app.state.cares===1;
   servedFor=0;app.leaveWork('tea');
   if(app.world?.focusDoll?.(wish)){app.host.dataset.focusDoll=watched=wish;app.host.dataset.focusRoom=''}

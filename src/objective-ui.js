@@ -1,7 +1,7 @@
-import {DOLLS,ROOMS,GIFT_COST} from './content.js';
+import {DOLLS,ROOMS,GIFT_COST,MUSIC_BOXES} from './content.js';
 import {missing,isNight,coziness,wishFor,unclaimed,secretCozyNeeded,doorOpen,nextDoorStep,
   doorReady,restorationReady,canAfford,wishGranted,hasBasket,secretsLeft,giftReady,keepsakeWish,
-  storyStatus} from './simulation.js';
+  storyStatus,windingOpen} from './simulation.js';
 import {storyObjective} from './story-ui.js';
 import {wishKey,actionIcon} from './panels-ui.js';
 import {whereKey} from './mischief-ui.js';
@@ -12,6 +12,14 @@ export const keepsakeWishLine=(t,w)=>`${t('keepsakeWish').replace('{doll}',t(w.d
 function wishStep(s,t,wish){const action=wishFor(s,wish.id);
  return {copy:t(wishKey(wish.id,action)),label:t(action),ico:actionIcon[action],
   action:'care',value:{id:wish.id,action}}}
+// The boxes' night, step by step: fetch the key, wind the box it lies by, carry it on. Nothing while they rest.
+function musicStep(s,t){
+ if(!windingOpen(s))return null;const {key,wind}=s.music,left=MUSIC_BOXES.filter(b=>wind[b.doll]<1);
+ if(!left.length)return null;const here=MUSIC_BOXES.find(b=>b.room===key),now=left.includes(here);
+ const room=here?(now?here:left[0]).room:key;
+ return {copy:t(!here?'musicCardKey':now?'musicCardWind':'musicCardNext'),label:t(room),ico:'music',
+  action:'focus-room',value:room};
+}
 // One suggested next step: wishes, first keepsake, rewards to collect, then the night's whisper.
 // A folded question opens on touch; its help keeps it open. Every other suggestion folds the card and goes, and so
 // does a paper that names a place: «to Sami's machine» only opened itself (blind play, 2026-12-28).
@@ -22,8 +30,9 @@ export function nextStep(s,t,n,focusRoom,access=appStore.access()){
  if(!s.cares&&wish?.id==='lina')return wishStep(s,t,wish);
  // A thing missing at night comes first: the card once sent a player to the errand while the search ran out.
  const gone=isNight(s)&&missing(s);
- if(gone)return {copy:t('mischief-missing-'+gone.item)+' '+t(whereKey(gone)),label:t(gone.home),ico:'ghost',
-  action:'focus-room',value:gone.home};
+ if(gone)return {copy:t('mischief-missing-'+gone.item)+' '+t(whereKey(gone)).replace('{home}',t(gone.home)),
+  label:t(gone.home),ico:'ghost',action:'focus-room',value:gone.home};
+ const boxes=musicStep(s,t);if(boxes)return boxes;
  const story=storyObjective(s,t,focusRoom);if(story)return story;
  if(wish)return wishStep(s,t,wish);
  if(!s.decor.length)return {copy:t('objectiveDecorate'),label:t('decorate'),ico:'leaf',action:'panel',value:'decorate'};

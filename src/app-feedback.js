@@ -67,7 +67,7 @@ export function installFeedback(app){
   if(event.type==='full-house')say(event.streak>1?`${t('fullHouse')} ${t('streakLabel')}: ${n(event.streak)}`:
    t('fullHouse'),today());
   if(event.type==='dawn'){
-   say(event.fresh?`${t('dawnRecap')} ${n(event.wishes)} / ${n(DOLLS.length)}`:t('dawnTooSoon'),today());
+   say(event.fresh?`${t('dawnRecap')} ${n(event.wishes)}\u00a0/\u00a0${n(DOLLS.length)}`:t('dawnTooSoon'),today());
    app.canaryMorning?.()}
   if(event.type==='sewn')say(t('sewnHint'));
   // The game tells the theft first and the pointer after it.
@@ -79,7 +79,6 @@ export function installFeedback(app){
   if(event.type==='mischief-take')holdNight(app);
   if(event.type.startsWith('mischief-'))app.mischief?.event(event);
   if(event.type==='anniversary'){say(t('arcAnniversary'));audio.effect('secret')}
-  if(event.type==='musicbox-dusk')say(t(event.first?'musicDuskFirst':'musicDusk'),tonight());
   if(event.type==='musicbox-midnight'){
    const lines=event.stilled.length===DOLLS.length?['musicStopped']:event.stilled.map(id=>'musicStopped-'+id);
    for(const line of lines)say(t(line),tonight());
