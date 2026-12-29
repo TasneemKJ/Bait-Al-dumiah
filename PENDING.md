@@ -299,13 +299,14 @@
     grain gone (`src/visual-upgrade.css`), `PHONE_FLOOR` 3, `src/speed-log.js` (last ten seconds of play). Tests: `tests/full-sharpness-no-grain-2026-12-29.test.mjs`. Picture: `studio/play/evidence/2026-12-29-full-sharpness-no-grain.png`.
   - A reader found three small faults before the upload, all mended: sharpness was rounded, old numbers after a change of quality, and a second spell of Low Power Mode took the soft background away.
   - Uploaded (29 December): 1.4.5 build 28 from `85559b6`, "Tas team" only; Apple says it can be tested. Checked: 1,460 game tests, code check clean, 36 iPhone tests run (5 skipped, 0 failed), the app holds the built game.
-  - [ ] Next: the owner's picture of the speed line on build 28, then fewer drawing orders by its numbers.
+  - [ ] Next: the owner's picture of the speed line on build 29, then fewer drawing orders by its numbers.
   - [ ] Before a store version: take the speed line out of Settings, or hide it (needs the owner's yes).
   - Retro: slow = two builds sent on a wrong reading; tokens = the bench again; lesson = a measure is first tried on pictures whose answer is known, and a look is judged on the whole page, not the canvas alone.
-- [x] **/gamedev:performance-optimization** (owner, 29 December, no words with it): make a frame cheaper, the picture stays. Not in any build yet (build 28 has none of it).
+- [x] **/gamedev:performance-optimization** (owner, 29 December, no words with it): make a frame cheaper, the picture stays. In build 29.
   - Where the time goes (a Mac's browser, the phone's look, house by night, 10.75 ms): about 5.6 ms giving orders, 4 to 5 ms the dots, 0.3 ms the game's own rules.
   - Done, the dots: a lamp that does not reach a dot is left out, the depth is copied only when read, the picture is carried in half the bytes. At 3 dots about 1 ms less of 11; at 4.5 dots 17 to 13 ms; memory 310 to 250 MB. Numbers: `studio/perf/ceilings.md`.
   - Gate: `tests/lighter-dots-2026-12-29.test.mjs`, 3 tests, failed on the old code. The memory ceiling of a phone came down from 320 to 260 MB.
   - Checked: two fresh readers of the code found nothing; Gemini, not told which was new, saw no real difference on the doll and preferred the new leaves (`studio/play/evidence/2026-12-29-lighter-dots-attack.md`).
+  - Uploaded (owner: "Yes", 29 December): 1.4.5 build 29 from `c98df55`, "Tas team" only. Checked: 1,463 game tests, code check clean, 36 iPhone tests run (5 store-picture tests skipped, 0 failed), the title looked at in the iPhone simulator, the app holds the built game (two web-page files are left out), all 6,473 stray files put back.
   - NOT ASSESSED: a real iPhone. [ ] Next: fewer drawing orders (the larger half), after the owner's picture of the speed line.
   - Retro: slow = timings on a busy Mac had to be read twice; tokens = the two readers (204,000); lesson = weigh the dots at 4.5 a point, where a small gain stands clear of the noise, and compare the same page with itself first.
