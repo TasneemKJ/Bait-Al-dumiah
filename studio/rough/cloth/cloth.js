@@ -16,7 +16,7 @@ const WORDS={
   turn:'Touch a cloth to turn it over.',back:'Back',light:'Light it for the night',leave:'Not this one',
   burned:'The lamp burned until morning. Nobody came. Whoever sits on this chair has the light on their left.',
   burnedWool:"The lamp burned until morning. Nobody came. Lina's wool still lay across the whole sofa.",lift:'Lift the tablecloth.',
-  moon:'Three marks are sewn. The moon is only drawn. Which thread is it waiting for?',rub:'Run your finger over the moon.',
+  moon:'Three marks are sewn. The moon is only drawn. Which thread is it waiting for?',again:'Look at the two cloths',rub:'Run your finger over the moon.',
   undone:'In the morning the moon was unpicked, and the thread wound back on its spool.',things:'The small things this house had lost, back in one row.',knock:'Two knocks on the closed door, from inside.',end:'The end of this chapter.'},
  ar:{open:'تسكن هنا ثلاث دمى. وفي صورتها كرسيّ رابع خالٍ. وفي الليلة الماضية كان لحاف نور ممزّقًا.',
   card:'في هذا الصباح وجدوا اللحاف مرتوقًا، ولم يرتقه أحد من الثلاثة. ونفد في الليل زيت أربعة مصابيح. قرب واحد منها جلس من خاط. حين تعرف أيّها هو، أشعله من جديد.',
@@ -26,7 +26,7 @@ const WORDS={
   turn:'انقر على القماش لتقلبه.',back:'رجوع',light:'أشعله هذه الليلة',leave:'ليس هذا',
   burned:'ظلّ المصباح مضاءً حتى الصباح، ولم يأتِ أحد. من يجلس على هذا الكرسيّ يأتيه الضوء من يساره.',
   burnedWool:'ظلّ المصباح مضاءً حتى الصباح، ولم يأتِ أحد. وكان صوف لينا ما زال ممدودًا على الأريكة كلّها.',lift:'ارفع غطاء الطاولة.',
-  moon:'خيطت ثلاث علامات، والقمر مرسوم فقط. أيّ خيط ينتظر؟',rub:'مرّر إصبعك على القمر.',
+  moon:'خيطت ثلاث علامات، والقمر مرسوم فقط. أيّ خيط ينتظر؟',again:'انظر إلى القماشين',rub:'مرّر إصبعك على القمر.',
   undone:'في الصباح كان القمر منقوضًا، والخيط ملفوفًا على بكرته.',things:'عادت الأشياء الصغيرة التي فقدها البيت، في صفّ واحد.',knock:'دقّتان على الباب المغلق، من الداخل.',end:'نهاية هذا الفصل.'}};
 const DOLLS=['lina','noor','sami'],START={lina:'kitchen',noor:'bedroom',sami:'studio'};
 // The four lamps, in the house's own measures of each room.
@@ -139,7 +139,7 @@ export function installDebug(app){
  function paper(){pad=make('clo-pad','div');pad.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];pad.setPointerCapture?.(e.pointerId);app.audio?.wake?.()});
   pad.addEventListener('pointermove',e=>{if(!down||phase!=='moon')return;const k=board.rub(e.clientX,e.clientY);if(k<0)return;if(!pad.at||performance.now()-pad.at>150){pad.at=performance.now();app.audio.effect('stitch')}if(k>=1){down=null;setTimeout(finish,900);phase='sewn'}});
   pad.addEventListener('pointerup',e=>{if(!down)return;const far=Math.hypot(e.clientX-down[0],e.clientY-down[1]);down=null;if(far>14)return;
-   if(phase==='look'){const id=board.tap(e.clientX,e.clientY);if(id){app.audio.effect('search-dust');note('turn',id,JSON.stringify(board.facing));seen.turned=true}}
+   if(phase==='look'||phase==='moon'&&board.kind==='both'){const id=board.tap(e.clientX,e.clientY);if(id){app.audio.effect('search-dust');note('turn',id,JSON.stringify(board.facing));seen.turned=true}}
    else if(phase==='moon'&&board.tap(e.clientX,e.clientY)==='spool'){app.audio.effect('mint-tin');note('spool',board.chosen)}
    else if(phase==='morning'&&board.tap(e.clientX,e.clientY)==='thing'){app.audio.effect('mint-tin');note('thing')}})}
  const dusky=t=>phase!=='night'||night===RIGHT||t<5.4;
@@ -169,8 +169,8 @@ export function installDebug(app){
   b.rings(phase==='door'?t:0);
   if(phase==='end'){dark.firstChild.textContent=w().end;dark.dir=rtl()?'rtl':'ltr';dark.style.opacity=Math.min(1,t/1.2)}
   pad.hidden=!board.open;app.host.classList.toggle('near',board.open||!ask.hidden);
-  say(card,phase==='look'?(word?w()[word]:board.open?(seen.turned?'':w().turn):focused()&&!slips.hidden?'':w().card):phase==='glow'&&t>7?w().lift:phase==='door'&&t>4.4?w().knock:phase==='moon'?(word?w()[word]:board.chosen?w().rub:w().moon):phase==='morning'?w().things:'');
-  choices(phase==='morning'&&t>3.5?[[w().back,atTheDoor,1]]:phase==='look'&&board.open?[[w().back,()=>{board.hide();note('back')},1]]:phase==='look'&&asked&&focused()===asked?[[w().light,()=>light(asked)],[w().leave,()=>{asked=''},1]]:[]);lay()}
+  say(card,phase==='look'?(word?w()[word]:board.open?(seen.turned?'':w().turn):focused()&&!slips.hidden?'':w().card):phase==='glow'&&t>7?w().lift:phase==='door'&&t>4.4?w().knock:phase==='moon'?(board.kind==='both'?w().turn:word?w()[word]:board.chosen?w().rub:w().moon):phase==='morning'?w().things:'');
+  choices(phase==='moon'?[board.kind==='both'?[w().back,()=>{board.show('moon');note('back')},1]:[w().again,()=>{board.show('both');note('look back')},1]]:phase==='morning'&&t>3.5?[[w().back,atTheDoor,1]]:phase==='look'&&board.open?[[w().back,()=>{board.hide();note('back')},1]]:phase==='look'&&asked&&focused()===asked?[[w().light,()=>light(asked)],[w().leave,()=>{asked=''},1]]:[]);lay()}
  window.clothJump=p=>{board.show(p==='morning'?'morning':p);go(p)};app.supper={pick};window.clothState=()=>({phase,wrong,threads,asked,night,room:focused(),board:board?.open?board.kind:'',facing:board?.facing,told:Object.keys(told),
   lamp:Object.fromEntries(Object.keys(LAMPS).map(id=>[id,spot(id,[LAMPS[id][0],LAMPS[id][1]+.2,LAMPS[id][2]])])),quilt:spot('bedroom',[-.06,.83,.74]),cloth:spot('studio',[1.5,.51,-.2]),table:spot('kitchen',[-.53,.45,.53]),
   dolls:Object.fromEntries(DOLLS.map(id=>[id,app.world.project(id,.7)])),rooms:Object.fromEntries(ROOMS.map(r=>[r.id,screen(r.x+.2,r.y+2.2,.9)]))});
