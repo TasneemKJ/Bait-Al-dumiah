@@ -91,3 +91,12 @@ One answer, counted: lean left on the front = left hand = lamp on the sitter's r
 ### The three readers of the rough version (29 December)
 Limit: at least 2 of 3 say by themselves that none of the three dolls sewed the patch, or that a left hand did. **Result: 3 of 3 said both.** Two called it worked out, one called it a guess (with the right reasons). The lamp stands on her right: 3 of 3. The clue passes; no redraw is owed to it.
 Their charges: which face is the front rests on small knots (3 of 3, that is the puzzle); whose row is whose is not shown (2 of 3, it is not needed: all three lean alike); the cloths look like stiff boards with the same stitch stamped (3 of 3); the "Back" button looks like an app and can be read as "back of the cloth" (3 of 3 named the button, one the misreading). The last two are repaired only if the chapter goes on.
+
+## The two knocks, and the players (29 December, night)
+Owner, asked "Shall I keep the cloth chapter you approved, add the two knocks from the closed door at its end, and have one trial player and then five simulated players play it, in the test copy only?": "Do what u recommend".
+Added, and nothing else: in the morning a touch leads to the closed door; it is still for a second; something knocks twice from inside, the brass ring jumps from the wood each time, and one line says it for whoever plays without sound. The door stays shut.
+Limits, unchanged and written before anybody played (`2026-12-28-first-chapter-rough.md`):
+- GOES ON: at least 4 of 5 reach the end by joining clues, at least 3 of 5 say a clear yes to the next chapter, at least 3 of 5 can say or ask what happened to the fourth one, at most 1 of 5 calls it guessed.
+- STOPS: fewer than 3 reach the end, or 3 or more call it homework, reading or guessing, or fewer than 2 say yes.
+- BETWEEN: to the owner as it is.
+The trial player does not count and may only show faults.

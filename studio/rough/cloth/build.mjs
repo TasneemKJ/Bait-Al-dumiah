@@ -16,6 +16,8 @@ const OVER={
  'src/render/music-boxes.js':[["const boxes=MUSIC_BOXES.map(def=>buildBox(root,def)),","const boxes=MUSIC_BOXES.map(def=>{const b=buildBox(root,def);b.g.traverse(o=>o.layers.disableAll());return b}),"]],
  // Who faces where can be seen: one kitchen chair stands behind the table, the machine's chair faces the machine.
  'src/render/house.js':[['chair(p,-1.50,.08,0xc1d1b4,Math.PI/2);','chair(p,-.53,-.46,0xc1d1b4,0);'],['chair(p,-.38,.28,0xad99bd)','chair(p,-.38,.28,0xad99bd,Math.PI)']],
+ // The closed door's rings move in this chapter, so the still ones are left out.
+ 'src/render/levantine-setting.js':[['for(const x of [-.11,.11])ring(staticRoot,x,1.20,-1.284,.044,.009,brass);','']],
  'src/render/sign-props.js':[['function markShape(id){','export function markShape(id){']],
  // While a cloth is seen from near it is drawn in place of the house.
  'src/render/world.js':[['render(state,dt,selected){renderFrame(w,state,dt,selected)}','render(state,dt,selected){if(!globalThis.clothDraw?.(w))renderFrame(w,state,dt,selected)}']],
