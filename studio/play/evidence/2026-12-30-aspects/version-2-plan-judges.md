@@ -28,3 +28,14 @@ A self-tilting cup is cartoon poltergeist; Lina’s line over-explains. Skip the
 
 **e) Word-of-mouth moment**
 No—6 is a passive sight gag. Make it linger: pull the lamp away, the shadow vanishes—but a real, steaming cup now sits on the empty chair.
+
+## Gemini in the browser, on version 2's plan (30 December, https://gemini.google.com/app/44546706a1705657)
+- Recordings instead of coded sounds: done in version 2. The goods on a slim ledge only: done in part, they stand on the table's edge.
+- Keep the tiles that stay pressed and Lina's own acts; no flashing light; never tell in words what her body showed: kept.
+- Stage the cup with her turned away, tea that sinks, a ring on the saucer, the handle turned, then she turns back and looks: done, without the ring and without her look to the doorway.
+- Missing, in its eyes: a pour that can go a little wrong (tea darkens, an over-pour spills a bead that Lina dabs with a cloth). Not built, told to the owner.
+- Lines it offered for Lina: told, not used.
+
+## Gemini, a sound plan for version 3 (agy, 30 December)
+Taken: silence before and after the strange moments; short phrases in D dorian with long quiet between them; a duller string in the dark room; coins lower, softer and shorter; the oven's warmth as a low hiss.
+Changed: everything an octave higher, because of its own warning that a phone's speaker loses the low D. Not taken: a wood creak when the picture settles (nothing on the screen makes it).

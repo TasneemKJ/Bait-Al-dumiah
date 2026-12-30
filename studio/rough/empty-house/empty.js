@@ -9,52 +9,66 @@ import {softTexture,craftMaterial} from '../../../src/render/textiles.js';
 import {createKettleSteam} from '../../../src/render/kettle-steam.js';
 import {compactStatic} from '../../../src/render/batching.js';
 import {handmade} from '../../../src/render/surface-noise.js';
+import {leanFraming} from '../../../src/render/lean-camera.js';
+import {createSounds} from './sounds.js';
+import {buildLantern,buildChair,createWall,thrown,meets,CHAIR_Z,LIGHT_Y} from './guest.js';
 
 const K=ROOMS.find(r=>r.id==='kitchen'),N=ROOMS.find(r=>r.id==='parlor');
-export const PRICE={oven:18,pot:10,set:32},COINS={start:30,warm:10,tiles:20,tea:20,again:10},ROOM_PRICE=40;
+export const PRICE={oven:18,pot:10,set:32,lantern:20},COINS={start:30,warm:10,tiles:20,tea:20};
 const WORDS={
- en:{first:'Lina loves making tea. We need to buy an oven, a teapot and a tea set.',light:'Tap the oven to light it.',
-  boil:'The water is boiling. Tap the table to pour the tea.',gives:'Lina gives you {n}.',ask:'Tap Lina to ask her.',
-  short:'This costs {p}. You have {n}.',glaze:'Pick a colour for the oven.',later:'This room opens later.',
-  open:'The sitting room is open, and yours to furnish. This trial ends here.',
-  h:{oven:'An oven first. Then I can boil water.',cold:'The oven is still cold.',pot:'I need a teapot for the oven.',
+ en:{first:'I love making tea. We need to buy an oven, a teapot and a tea set for two.',tag:'Oven colour',light:'Tap the oven to light it.',
+  boil:'The water is boiling. Tap the table to pour the tea.',gives:'Lina gives you {n}.',tea:'You poured the tea. Lina gives you {n}.',ask:'Tap Lina to ask her.',
+  short:'This costs {p}. You have {n}.',glaze:'Pick a colour for the oven.',paint:'Pick a colour for the chair.',later:'This room opens later.',locked:'This room is locked.',home:'Lina is in the kitchen.',push:'The lantern can be pushed.',carry:'The cup can be carried.',
+  open:'The trial ends here.',
+  h:{oven:'An oven first. I do not drink cold tea.',found:'I had forgotten that was there. Seven coins for you.',water:'Fountain water. That is how I like it.',cold:'The oven is still cold.',pot:'Any teapot will do, if its lid closes.',
    wall:'This wall was painted once. The old signs show when it is warm.',move:'The oven warms only the wall behind it. It can be pushed along.',
-   tiles:'I know those signs. They are on the tiles below.',set:'Now we can buy the tea set.',put:'The teapot belongs on the oven.',heat:'The water is not hot yet.',more:'I could make another tea.'}},
- ar:{first:'تحبّ لينا إعداد الشاي. نحتاج إلى شراء فرن وإبريق وطقم شاي.',light:'انقر على الفرن لإشعاله.',
-  boil:'الماء يغلي. انقر على الطاولة لصبّ الشاي.',gives:'أعطتك لينا {n}.',ask:'انقر على لينا لتسألها.',
-  short:'الثمن {p}، ومعك {n}.',glaze:'اختر لونًا للفرن.',later:'تُفتح هذه الغرفة لاحقًا.',
-  open:'فُتحت غرفة الجلوس، ولك أن تؤثّثها. هنا تنتهي هذه النسخة التجريبية.',
-  h:{oven:'الفرن أولًا، ثم أغلي الماء.',cold:'ما زال الفرن باردًا.',pot:'أحتاج إلى إبريق أضعه على الفرن.',
+   third:'Two rings are filled. One is still cold.',tiles:'I know those signs. They are on the tiles below.',set:'Now the tea set. The one with two cups.',put:'The teapot belongs on the oven.',heat:'Not yet. It hisses before it boils.',
+   key:'That one is not mine.',notyet:'Not before there is tea.',without:'Not without the second cup.',cup:'That one is not mine.',dark:'We need a light in here.',chair:'That chair was here before us.',picture:'A picture hung there once. That wall has gone cold.',seen:'I always pour two.'}},
+ ar:{first:'أحبّ إعداد الشاي. نحتاج إلى شراء فرن وإبريق وطقم شاي لاثنين.',tag:'لون الفرن',light:'انقر على الفرن لإشعاله.',
+  boil:'الماء يغلي. انقر على الطاولة لصبّ الشاي.',gives:'أعطتك لينا {n}.',tea:'صببتَ الشاي، فأعطتك لينا {n}.',ask:'انقر على لينا لتسألها.',
+  short:'الثمن {p}، ومعك {n}.',glaze:'اختر لونًا للفرن.',paint:'اختر لونًا للكرسي.',later:'تُفتح هذه الغرفة لاحقًا.',locked:'هذه الغرفة مقفلة.',home:'لينا في المطبخ.',push:'يمكن دفع الفانوس.',carry:'يمكن حمل الفنجان.',
+  open:'هنا تنتهي النسخة التجريبية.',
+  h:{oven:'الفرن أولًا. لا أشرب الشاي باردًا.',found:'نسيتُ أن هذا كان هنا. لك سبع قطع.',water:'ماء من النافورة. هكذا أحبّه.',cold:'ما زال الفرن باردًا.',pot:'يكفيني أي إبريق، إن كان غطاؤه يُغلق.',
    wall:'كان على هذا الجدار رسم قديم، ويظهر حين يدفأ.',move:'لا يدفئ الفرن إلا الجدار الذي خلفه، ويمكن دفعه إلى الجانبين.',
-   tiles:'أعرف هذه الرسوم. إنها على البلاط في الأسفل.',set:'نستطيع الآن شراء طقم الشاي.',put:'مكان الإبريق على الفرن.',heat:'لم يسخن الماء بعد.',more:'يمكنني أن أعدّ شايًا آخر.'}}};
-const css=`.own{position:fixed;z-index:4;inset-inline:16px;bottom:max(118px,calc(env(safe-area-inset-bottom) + 104px));max-width:350px;margin:0 auto;
- padding:10px 14px;box-sizing:border-box;background:#fff4e2f2;color:#4a3340;border-radius:12px;text-align:center;text-wrap:balance;pointer-events:none;
- font:17px/1.4 Georgia,"Times New Roman",serif;transition:opacity .4s}.own[dir=rtl]{font-family:Tahoma,Arial,sans-serif}.own[hidden]{display:none}.own b{font-weight:600}
+   third:'امتلأت دائرتان، وبقيت واحدة باردة.',tiles:'أعرف هذه الرسوم. إنها على البلاط في الأسفل.',set:'بقي طقم الشاي. أريد الذي فيه فنجانان.',put:'مكان الإبريق على الفرن.',heat:'ليس بعد. يصفّر الماء قبل أن يغلي.',
+   key:'هذا الفنجان ليس لي.',notyet:'ليس قبل أن يجهز الشاي.',without:'ليس بلا الفنجان الثاني.',cup:'هذا الفنجان ليس لي.',dark:'نحتاج إلى ضوء هنا.',chair:'كان هذا الكرسي هنا قبلنا.',picture:'كانت هنا صورة معلّقة، ثم برد الجدار.',seen:'أصبّ فنجانين دائمًا.'}}};
+const css=`.own{position:fixed;z-index:4;inset-inline:92px 8px;bottom:14px;max-width:420px;margin:0;
+ padding:7px 9px;box-sizing:border-box;background:linear-gradient(176deg,#f4e6cb,#ead7b4);color:#46303a;border-radius:2px 3px 2px 4px;box-shadow:0 1px 0 #fff6e2 inset,0 5px 9px #1409087a;transform:rotate(-.7deg);text-align:center;text-wrap:balance;pointer-events:none;
+ font:15px/1.32 Georgia,"Times New Roman",serif;transition:opacity .4s}.own[dir=rtl]{font-family:Tahoma,Arial,sans-serif}.own[hidden]{display:none}.own b{font-weight:600}
  #app #ui :is(.objective,.house-status,.time-tools,.camera-tools,.porter-bell,.brand,.visitor-hint,.resident-label,.resident-name,.scene-caption,.mobile-hint,.desktop-hint,#toast,.ring-key:not([data-key=house])){display:none!important}`;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
-const ENAMEL=0xe9d9c0,GLAZES=[{id:'cream',c:0xe9d9c0},{id:'sage',c:0x7f9f8c},{id:'indigo',c:0x46648a},{id:'pomegranate',c:0x9c3f41}];
-const FLOOR=.102,BOX={x:[-2.12,2.12],z:1.40,top:.34},SPOTS={oven:.45,pot:-.55,set:-1.55,dish:1.62},MINI={oven:.44,pot:1,set:.62};
+const DYE=new T.Color(),DOWN={leaf:0x6d9fb4,baklava:0xcf6a50,moon:0x6d9fb4},ENAMEL=0xe9d9c0,GLAZES=[{id:'cream',c:0xe9d9c0},{id:'sage',c:0x7f9f8c},{id:'indigo',c:0x46648a},{id:'pomegranate',c:0x9c3f41}];
+const FLOOR=.102,SEAT=.58,O=N.x-K.x,LIFT=1.55,SLANT=.2417; // the sitting room beside the kitchen; how far both are raised on the screen; the camera's turn
+const BOX={z:10.4,top:-.7},at=X=>X+BOX.z*SLANT; // the wooden table before the house, and a place on it as the screen shows it
+const SPOTS={cup:O+at(.45),set:at(-1.88),pot:at(-.42),oven:at(.78),dish:at(2.12),bowls:at(.72),lantern:O+at(-1.0)},MINI={oven:1.38,pot:1.5,set:1.3,lantern:1.9,cup:2.3},IN={cup:O,oven:0,pot:0,set:0,lantern:O,chair:O};
 const WALL=-1.10,HOB=1.055,TOP=.752; // where the oven stands, the height of its rings, the height of the table
 
 // The signs, one drawing each for the wall and for the tile: moon, leaf, baklava diamond, eight-point star, cypress.
 const poly=(points)=>{const s=new T.Shape();points.forEach(([x,y],i)=>s[i?'lineTo':'moveTo'](x,y));s.closePath();return s};
 const wave=(n,f)=>Array.from({length:n},(_,i)=>{const a=i/n*Math.PI*2+Math.PI/2,r=f(a,i);return [Math.cos(a)*r,Math.sin(a)*r]});
 const diamond=r=>[[0,r],[r*.72,0],[0,-r],[-r*.72,0]];
+const bar=(x,y,w,h)=>poly([[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]]);
 const SIGNS={
+ lantern(){const ring=new T.Shape();ring.absarc(0,.47,.075,0,Math.PI*2);const hole=new T.Path();hole.absarc(0,.47,.038,0,Math.PI*2);ring.holes.push(hole);
+  return [ring,poly([[0,.40],[.27,.16],[-.27,.16]]),bar(-.19,-.10,.055,.44),bar(0,-.10,.055,.44),bar(.19,-.10,.055,.44),bar(0,-.36,.50,.075),bar(0,-.46,.36,.07)]},
+ chair(){const h=new T.Shape();h.absarc(.215,.045,.075,0,Math.PI*2);const o=new T.Path();o.absarc(.215,.045,.04,0,Math.PI*2);h.holes.push(o);
+  return [bar(-.26,.02,.07,.92),bar(.12,.33,.07,.30),bar(-.07,.44,.36,.08),bar(-.07,.29,.36,.05),poly([[-.295,-.07],[.155,-.07],[.34,-.21],[-.11,-.21]]),bar(-.075,-.35,.07,.32),bar(.305,-.35,.07,.32),bar(.12,-.28,.055,.2),poly([[-.07,.12],[.16,.12],[.12,-.03],[-.03,-.03]]),h]},
+ frame(){const o=poly([[-.40,-.46],[.40,-.46],[.40,.30],[-.40,.30]]);o.holes.push(new T.Path([[-.31,-.37],[-.31,.21],[.31,.21],[.31,-.37]].map(p=>new T.Vector2(...p))));return [o,poly([[-.02,.47],[.02,.47],[.27,.30],[.21,.30],[0,.43],[-.21,.30],[-.27,.30]])]},
  moon(){const s=new T.Shape();s.absarc(0,0,.47,Math.PI*.28,Math.PI*1.72,false);s.absarc(.22,0,.36,Math.PI*1.62,Math.PI*.38,true);s.closePath();return [s]},
  leaf(){const half=k=>{const s=new T.Shape();s.moveTo(k*.025,-.36);s.quadraticCurveTo(k*.46,-.02,k*.025,.5);s.closePath();return s};return [half(1),half(-1),poly([[-.025,-.34],[.025,-.34],[.025,-.52],[-.025,-.52]])]},
  baklava(){const s=poly(diamond(.5)),h=new T.Path();diamond(.34).reverse().forEach(([x,y],i)=>h[i?'lineTo':'moveTo'](x,y));h.closePath();s.holes.push(h);return [s,poly(diamond(.2))]},
  star(){return [poly(wave(16,(a,i)=>i%2?.30:.5))]},
  cypress(){const s=new T.Shape();s.moveTo(0,.52);s.quadraticCurveTo(.27,-.05,.15,-.34);s.lineTo(-.15,-.34);s.quadraticCurveTo(-.27,-.05,0,.52);return [s,poly([[-.03,-.34],[.03,-.34],[.03,-.5],[-.03,-.5]])]}};
-export const RIGHT=['moon','leaf','baklava'];
-const PANELS=['leaf','star','baklava','cypress','moon'],PAINTED=[['moon',-.20],['baklava',.36],['leaf',.92]],WALL_Y=1.52,HEAT=.27;
+const TILE={leaf:0x3f6072,star:0x3f6072,baklava:0x8c4a3c,cypress:0x8c4a3c,moon:0x3f6072};
+const PANELS=['leaf','star','baklava','cypress','moon'],PAINTED=[['frame',-.20],['chair',.36],['lantern',.92]],WALL_Y=1.52,HEAT=.34;
 const sign=(id,material,size)=>{const m=new T.Mesh(new T.ShapeGeometry(SIGNS[id](),20),material);m.scale.setScalar(size);return m};
 
 function card(w,h,mine=false){const c=document.createElement('canvas');c.width=Math.round(w*400);c.height=Math.round(h*400);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
  const mesh=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshStandardMaterial({map,roughness:.95}));let was='';
  mesh.userData.write=text=>{if(text===was)return;was=text;const x=c.getContext('2d'),H=c.height,W=c.width,r=H*.27;x.fillStyle=mine?'#4b2f31':'#f3e6cb';x.fillRect(0,0,W,H);x.strokeStyle='#b99a6b';x.lineWidth=H*.03;x.strokeRect(H*.06,H*.06,W-H*.12,H-H*.12);
   x.font=`600 ${H*.70}px Georgia,Tahoma,serif`;x.textBaseline='middle';x.textAlign='left';x.direction='ltr';const wide=x.measureText(text).width,gap=H*.16,from=(W-wide-gap-2*r)/2;
-  x.fillStyle=mine?'#f6dfae':'#4a3340';x.fillText(text,from+2*r+gap,H*.55);x.beginPath();x.arc(from+r,H/2,r,0,7);x.fillStyle='#c4923f';x.fill();x.lineWidth=H*.035;x.strokeStyle='#8a5f22';x.stroke();x.beginPath();x.arc(from+r,H/2,r*.66,0,7);x.stroke();map.needsUpdate=true};return mesh}
+  x.fillStyle=mine?'#f6dfae':'#4a3340';x.fillText(text,from+2*r+gap,H*.55);x.beginPath();x.arc(from+r,H/2,r,0,7);x.fillStyle='#c4923f';x.fill();x.lineWidth=H*.035;x.strokeStyle='#8a5f22';x.stroke();x.beginPath();x.arc(from+r,H/2,r*.66,0,7);x.stroke();map.needsUpdate=true};
+ mesh.userData.label=text=>{if(text===was)return;was=text;const x=c.getContext('2d'),H=c.height,W=c.width;x.fillStyle='#f3e6cb';x.fillRect(0,0,W,H);x.strokeStyle='#b99a6b';x.lineWidth=H*.03;x.strokeRect(H*.06,H*.06,W-H*.12,H-H*.12);x.fillStyle='#4a3340';x.font=`600 ${H*.56}px Georgia,Tahoma,serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(text,W/2,H*.54);map.needsUpdate=true};return mesh}
 function finish(g){compactStatic(g);handmade(g);return g}
 function buildOven(){const g=new T.Group(),i=new T.Group();i.position.set(-1.25,0,-WALL);g.add(i);stove(i);
  const enamel=glaze(ENAMEL).clone();enamel.color.set(ENAMEL);const pane=new T.MeshStandardMaterial({color:0x2f2a33,roughness:.4,emissive:0xff7a26,emissiveIntensity:0});
@@ -62,164 +76,242 @@ function buildOven(){const g=new T.Group(),i=new T.Group();i.position.set(-1.25,
  return Object.assign(finish(g),{enamel,pane})}
 function buildPot(house){const g=house.getObjectByName('tea-aiming-pot').clone(true),out=[];g.traverse(o=>{if(o.name.startsWith('tea-hit')||o.name==='tea-spout-anchor')out.push(o)});out.forEach(o=>o.removeFromParent());
  g.position.set(0,.15,0);g.rotation.set(0,0,0);g.scale.setScalar(1.12);const r=new T.Group();r.add(g);return r}
+function china(color){const g=new T.Group(),m=glaze(color).clone();m.side=T.DoubleSide;const cupG=new T.Group(),shell=new T.Mesh(new T.LatheGeometry([[.0,.012],[.042,.012],[.050,.02],[.072,.075],[.080,.135],[.074,.135],[.066,.078],[.044,.026],[0,.022]].map(p=>new T.Vector2(...p)),36),m);
+ const ear=new T.Mesh(new T.TorusGeometry(.034,.0085,8,20),m);ear.position.set(.098,.078,0);const tea=new T.Mesh(new T.CircleGeometry(1,28),new T.MeshStandardMaterial({color:0x6e3a22,roughness:.16}));tea.rotation.x=-Math.PI/2;cupG.add(shell,ear,tea);
+ const dish=new T.Mesh(new T.LatheGeometry([[0,.004],[.07,.004],[.135,.020],[.138,.026],[.07,.012],[0,.012]].map(p=>new T.Vector2(...p)),36),m);for(const o of [shell,ear,dish])o.castShadow=o.receiveShadow=true;g.add(dish,cupG);
+ return Object.assign(g,{cup:cupG,fill(v){tea.visible=v>.02;const y=.028+.090*v;tea.position.y=y;tea.scale.setScalar(.046+(y-.028)*.30)}})}
+function buildKey(){const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xd8a33f,metalness:.7,roughness:.3}),put=(geo,x,y,rz=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,0);o.rotation.z=rz;o.castShadow=true;g.add(o)};
+ put(new T.TorusGeometry(.036,.010,8,22),-.075,0);put(new T.CylinderGeometry(.009,.009,.13,10),.025,0,Math.PI/2);put(new T.BoxGeometry(.012,.036,.012),.078,-.018);put(new T.BoxGeometry(.012,.028,.012),.054,-.014);return g}
+function buildLock(){const g=new T.Group(),m=new T.MeshStandardMaterial({color:0xb98a3e,metalness:.65,roughness:.36,transparent:true}),body=new T.Mesh(new T.BoxGeometry(.52,.42,.14),m),arch=new T.Mesh(new T.TorusGeometry(.17,.038,10,28,Math.PI),m),hole=new T.Mesh(new T.CircleGeometry(.045,20),new T.MeshBasicMaterial({color:0x2a1a14,transparent:true})),slit=new T.Mesh(new T.PlaneGeometry(.036,.13),hole.material);
+ arch.position.y=.21;hole.position.set(0,.03,.072);slit.position.set(0,-.05,.072);g.add(body,arch,hole,slit);return Object.assign(g,{arch})}
 function buildSet(){const g=new T.Group();box(g,0,.70,0,1.12,.10,.75,P.wood,true);for(const x of [-.41,.41])for(const z of [-.25,.26])box(g,x,.34,z,.06,.70,.06,P.wood);
- box(g,0,.758,0,.34,.014,.73,0xe3b6bc);finish(g);const cups=new T.Group();cup(cups,-.24,.77,0);cup(cups,.24,.77,.03,0xa3c3b0);cylinder(cups,.0,.775,.03,.12,.015,P.cream);ball(cups,0,.807,.03,.06,.026,.06,0xb98d65);
- compactStatic(cups);doily(cups,0,.773,0,.69);handmade(cups);g.add(cups);g.userData.cups=cups;return g}
+ box(g,0,.758,0,.34,.014,.73,0xe3b6bc);finish(g);const cups=new T.Group(),plate=new T.Group();cylinder(plate,.0,.775,-.10,.12,.015,P.cream);ball(plate,0,.807,-.10,.06,.026,.06,0xb98d65);compactStatic(plate);doily(plate,0,.773,0,.69);handmade(plate);
+ const hers=china(0xa3c3b0),guest=china(0xf3ead8);hers.position.set(.27,.772,.12);guest.position.set(-.27,.772,.12);hers.fill(0);guest.fill(0);cups.add(plate,hers,guest);g.add(cups);Object.assign(g.userData,{cups,hers,guest});return g}
 
 export function installDebug(app){
  const log=window.ownLog=[],t0=performance.now(),note=(...a)=>log.push([Math.round((performance.now()-t0)/1000),...a]);window.ownApp=app;
  const style=document.createElement('style');style.textContent=css;document.head.append(style);
- const S={coins:COINS.start,shown:COINS.start,own:{},lit:false,litAt:0,warm:false,found:new Set(),down:new Set(),solved:false,wrong:0,teas:0,served:false,boilAt:0,colour:'cream',glazed:0,room:false,since:0,lina:1.05,end:false};
- let b=null,held=null,slip,hint='',hintUntil=0,who='',settled=0,began=false;globalThis.ownLamp={kitchen:1,parlor:.02,studio:.02,bedroom:.02};
+ const S={coins:COINS.start,shown:COINS.start,own:{},lit:false,litAt:0,warm:false,found:new Set(),down:new Set(),solved:false,wrong:0,teas:0,served:false,boilAt:0,colour:'cream',glazed:0,room:false,since:0,lina:-.98,end:false,key:'',seen:0,cup:false,meet:0,painted:0};
+ let b=null,held=null,slip,hint='',hintUntil=0,who='',settled=0,began=false;globalThis.ownLamp={kitchen:1,parlor:.02,studio:.02,bedroom:.02};globalThis.ownLift=LIFT;const snd=createSounds(app);
+ globalThis.ownEffect=k=>k==='porcelain'?(snd.china(.6),true):k==='mint-tin'?(snd.glass(.35),true):false;
  const mark=()=>{globalThis.ownMark=(globalThis.ownMark??0)+1},ray=new T.Raycaster(),V=new T.Vector3(),plane=new T.Plane();
  const rtl=()=>app.state.settings.locale==='ar',w=()=>WORDS[rtl()?'ar':'en'],n=v=>app.ui.n?.(v)??String(v);
  const coins=v=>rtl()?`${n(v)} ${v>2&&v<11?'قطع نقدية':'قطعة نقدية'}`:`${v} ${v===1?'coin':'coins'}`,fill=(t,o)=>t.replace(/\{(\w)\}/g,(_,k)=>coins(o[k]));
  const canvas=()=>app.world.renderer.domElement,pouring=()=>Boolean(app.state.activities.active);
- const here=()=>b&&began&&app.host.dataset.focusRoom==='kitchen'&&!pouring()&&!app.panelOpen&&!app.manualPause;
+ const focus=()=>({kitchen:'kitchen',parlor:S.room?'parlor':''})[app.host.dataset.focusRoom]||'',base=()=>focus()==='parlor'?O:0,near=t=>IN[t.id]===base();
+ const here=()=>b&&began&&focus()&&!pouring()&&!app.panelOpen&&!app.manualPause;
  const aim=(x,y)=>{const r=canvas().getBoundingClientRect();ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),app.world.camera);return ray};
  const screen=(x,y,z,room=K)=>{const r=canvas().getBoundingClientRect();V.set(room.x+x,room.y+y,z);b.house.localToWorld(V).project(app.world.camera);return [r.left+(V.x+1)/2*r.width,r.top+(1-V.y)/2*r.height]};
  const cut=(x,y,normal,at)=>{plane.set(normal,-at);const p=aim(x,y).ray.intersectPlane(plane,V);return p?[V.x-b.house.position.x-K.x,V.y-b.house.position.y,V.z-b.house.position.z]:null};
  const onFloor=(x,y,h=FLOOR)=>cut(x,y,new T.Vector3(0,1,0),b.house.position.y+h),onWall=(x,y,z)=>cut(x,y,new T.Vector3(0,0,1),b.house.position.z+z);
- const sound=k=>app.audio?.effect?.(k),knock=v=>app.audio?.introCue?.({kind:'wood',volume:v}),chime=(...f)=>f.forEach((q,i)=>app.audio?.introCue?.({kind:'pluck',frequency:q,length:1.1,volume:.045},i*.14));
+ const sound=k=>app.audio?.effect?.(k),knock=v=>snd.wood(Math.min(.9,v*24)),chime=(...f)=>f.forEach((q,i)=>app.audio?.introCue?.({kind:'pluck',frequency:q,length:1.1,volume:.045},i*.14));
  const say=(text,ms=5200,name='')=>{hint=text;who=name;hintUntil=performance.now()+ms};
  const did=()=>{S.since=performance.now()};
  // Coins are things: they hop from where they were earned into the dish, and out of it to what is paid for.
  function hop(from,to,count,sign){const shown=Math.min(count,14);for(let i=0;i<shown;i++)b.hops.push({from,to,at:performance.now()+i*70,worth:sign*(Math.floor(count*(i+1)/shown)-Math.floor(count*i/shown)),spin:i*1.7})}
- const dishAt=()=>[SPOTS.dish,BOX.top+.12,BOX.z];
+ const dishAt=()=>[SPOTS.dish+b.front.position.x,BOX.top+.12,BOX.z];
  function earn(v,from,why){S.coins+=v;hop(from,dishAt(),v,1);note('earn',why,v,'now '+S.coins);did()}
  function pay(v,to,why){S.coins-=v;hop(dishAt(),to,v,-1);note('pay',why,v,'left '+S.coins);did()}
  const thing=id=>b.things[id];
  function buy(id){const t=thing(id);if(S.own[id])return false;if(S.coins<PRICE[id]){say(fill(w().short,{p:PRICE[id],n:S.coins}),4200);t.shake=performance.now();knock(.014);note('cannot',id,S.coins);return false}
-  S.own[id]=true;pay(PRICE[id],[SPOTS[id],BOX.top+.2,BOX.z],id);hintUntil=0;t.card.visible=false;Object.assign(t,home(id));t.fly={at:performance.now(),x:t.px,y:t.py,z:t.pz,s:t.ps};chime(392,494);
-  if(id==='oven')S.lina=-.78;if(id==='set')S.lina=.35;return true}
- function home(id){if(id==='oven')return {x:PAINTED[1][1],y:0,z:WALL};if(id==='set')return {x:-.53,y:0,z:.10};
+  S.own[id]=true;pay(PRICE[id],[SPOTS[id],BOX.top+.2,BOX.z],id);hintUntil=0;t.card.visible=false;Object.assign(t,home(id));t.fly={at:performance.now(),x:t.px,y:t.py,z:t.pz,s:t.ps};
+  S.lina=id==='set'?.35:S.lina;look(id==='lantern'?O:t.x-.2,2600);return true}
+ // What Lina does with her body: she turns to a thing (its x in the room, or behind her), and holds her hands to the heat.
+ const look=(x,ms,behind=false)=>{S.face={x,until:performance.now()+ms,behind}},warmHands=ms=>{S.hands=performance.now()+ms};
+ globalThis.ownPose=(v,dt)=>{if(v.id!=='lina'||!b)return;const now=performance.now(),r0=focus()==='parlor'&&S.room?N.x:K.x,f=S.face&&now<S.face.until?S.face:null,x=v.root.position.x-r0;
+  // She faces where she walks. Her head goes first, the body follows on small steps, and settles.
+  const went=dt>0&&v.ownX!==undefined?(x-v.ownX)/dt:0;v.ownX=x;v.ownWent=(v.ownWent??0)+((Math.abs(went)<3?went:0)-(v.ownWent??0))*(1-Math.exp(-dt*9));
+  const walks=Math.abs(v.ownWent)>.10,aim=walks?Math.sign(v.ownWent)*1.15:f?f.behind?(f.x>x?1.32:-1.32):clamp(Math.atan2(f.x-x,.75),-1.2,1.2):0;if(v.ownWant===undefined||Math.abs(aim-v.ownWant)>.12&&now-(v.ownSince??0)>650){v.ownWant=aim;v.ownSince=now}const yaw=v.ownAim=v.ownWant;v.ownUp=(v.ownUp??0)+((f?.behind&&!walks?1:0)-(v.ownUp??0))*(1-Math.exp(-dt*3.2));
+  let left=Math.min(dt,.6);v.ownYaw??=0;v.ownSpin??=0;while(left>0){const h=Math.min(left,.016);left-=h;const late=v.ownLate=(v.ownLate??0)+(yaw-(v.ownLate??0))*(1-Math.exp(-h*4.6));v.ownSpin+=((late-v.ownYaw)*17-v.ownSpin*7.4)*h;v.ownYaw+=v.ownSpin*h}
+  if(walks&&!app.state.settings.reducedMotion){v.ownFar=(v.ownFar??0)+Math.abs(v.ownWent)*Math.min(dt,.1);if(v.ownFar>.17){v.ownFar=0;snd.step()}}
+  v.root.rotation.y=v.ownYaw;const spin=walks?0:clamp(Math.abs(v.ownSpin)/1.6,0,1);v.ownBeat=(v.ownBeat??0)+Math.min(dt,.1)*(5+6*spin);
+  if(spin>.03){v.legs.forEach((leg,j)=>{const up=Math.max(0,Math.sin(v.ownBeat+j*Math.PI))*spin;leg.position.y+=up*.030;leg.rotation.x-=up*.20;leg.shin.rotation.x+=up*.34});v.body.rotation.z+=Math.sin(v.ownBeat)*.028*spin;v.body.position.y-=.008*spin}
+  if(b.tidy){v.ownDeep=(v.ownDeep??0)+(1-(v.ownDeep??0))*(1-Math.exp(-dt*1.6));v.root.position.z=.88-.98*v.ownDeep;if(!walks){v.ownWant=1.25;const k=clamp((now-b.tidy-1700)/700,0,1)*(1-clamp((now-(b.turnAt??1e12)-1300)/900,0,1)),a=v.arms[1];a.rotation.x+=(-.95-a.rotation.x)*ease(k);v.head.rotation.x+=.16*ease(k)}}
+  v.ownHands=(v.ownHands??0)+((now<(S.hands??0)?1:0)-(v.ownHands??0))*(1-Math.exp(-dt*5));if(v.ownHands>.01)v.arms.forEach((a,j)=>{a.rotation.x+=(-1.12-a.rotation.x)*v.ownHands;a.rotation.z+=((j?-.10:.10)-a.rotation.z)*v.ownHands});if(v.ownHands>.01)v.body.rotation.x=.07*v.ownHands;else if(v.body.rotation.x)v.body.rotation.x=0};
+ globalThis.ownHead=(v,dt)=>{if(v.id!=='lina'||!b)return;const want=clamp((v.ownAim??0)-(v.ownYaw??0),-.62,.62);v.ownLead=(v.ownLead??0)+(want-(v.ownLead??0))*(1-Math.exp(-dt*5.5));v.head.rotation.y+=v.ownLead;v.head.rotation.x-=.24*(v.ownUp??0);wear(v,feels(performance.now()),dt)};
+ // What her face does: the smile, the brows (below nought they lift), how far the eyes are open.
+ const feels=now=>{const e=S.seen?(now-b.seenAt)/1000:-1;if(e>=0)return e<.7?[0,0,1]:e<5.2?[0,-.6,1]:e<7.6?[-.1,.35,.9]:e<8.6?[.35,.2,.15]:[.85,0,.85];if(S.offer)return [-.4,.6,.82];if(base())return S.own.lantern?[0,-.2,1]:[-.25,.5,1];
+  if(b.foundAt&&now-b.foundAt<2600)return [.35,-.6,1];if(b.teaAt&&now-b.teaAt<4200)return [.8,0,.2];if(now<(S.hands??0))return [.6,0,.4];return [.18,0,1]};
+ const wear=(v,to,dt)=>{const m=v.ownFace??=[.18,0,1],k=1-Math.exp(-Math.min(dt,.2)*4.5);to.forEach((x,i)=>{m[i]+=(x-m[i])*k});for(const o of v.face??[]){const d=o.morphTargetDictionary??{},t=o.morphTargetInfluences;if(d.smile!==undefined)t[d.smile]=m[0];if(d.brow!==undefined)t[d.brow]=m[1];if(d.blink!==undefined)t[d.blink]=Math.max(t[d.blink],(1-m[2])/.88*1.13)}};
+ function home(id){if(id==='lantern')return {x:O+1.0,y:FLOOR,z:.92};if(id==='oven')return {x:PAINTED[1][1],y:0,z:WALL};if(id==='set')return {x:-.53,y:0,z:.10};
   return S.own.oven?burner(-.23,.19):{on:'floor',...clearFloor(-1.0,.2)}}
  const burner=(dx,dz)=>({on:'oven',dx:dx<0?-.23:.23,dz:dz<0?-.22:.19,x:0,y:HOB,z:0});
  const clearFloor=(x,z)=>{x=clamp(x,-2.0,2.0);z=clamp(z,-.42,.52);const t=S.own.set&&thing('set');if(t&&Math.abs(x-t.x)<.78&&Math.abs(z-t.z)<.60)x=t.x+(x<t.x?-1:1)*(t.x*(x<t.x?-1:1)>1?-.8:.8);return {x,y:FLOOR,z}};
  // Where the pot goes under a finger: a ring of the oven, the table, or the floor.
+ const WELL=[-1.0,2.92];
  function potSpot(x,y){const o=thing('oven'),s=thing('set');
+  {const p=onFloor(x,y,.05);if(p&&Math.hypot(p[0]-WELL[0],(p[2]-WELL[1])*.8)<.62)return {on:'well',x:WELL[0]+.30,y:.0,z:WELL[1]+.14}}
   if(S.own.oven){const p=onFloor(x,y,HOB);if(p&&Math.abs(p[0]-o.x)<.55&&Math.abs(p[2]-WALL)<.62)return burner(p[0]-o.x,p[2]-WALL)}
   if(S.own.set){const p=onFloor(x,y,TOP);if(p&&Math.abs(p[0]-s.x)<.62&&Math.abs(p[2]-s.z)<.46)return {on:'set',dx:clamp(p[0]-s.x,-.40,.40),dz:clamp(p[2]-s.z,-.20,.20),x:0,y:TOP,z:0}}
   const p=onFloor(x,y);return p?{on:'floor',...clearFloor(p[0],p[2])}:null}
  function follow(){const t=held.t,[x,y]=held.point;
   if(t.id==='oven'){const p=onWall(x,y,-.68);if(p)t.x=clamp(p[0]+held.off[0],-1.78,1.62)}
+  else if(t.id==='chair'){const p=onFloor(x,y);if(p)t.x=clamp(p[0]+held.off[0],O-.9,O+1.55)}
+  else if(t.id==='lantern'){const p=onFloor(x,y);if(p){t.x=clamp(p[0]+held.off[0],O-1.0,O+1.85);t.z=clamp(p[2]+held.off[1],.55,1.35)}}
+  else if(t.id==='cup'){const p=onFloor(x,y,SEAT);if(p){t.on='hand';t.x=clamp(p[0]+held.off[0],O-1.9,O+1.9);t.y=SEAT;t.z=clamp(p[2]+held.off[1],-.6,3)}}
   else if(t.id==='set'){const p=onFloor(x,y);if(p){t.x=clamp(p[0]+held.off[0],-1.66,1.66);t.z=clamp(p[2]+held.off[1],-.20,.62)}}
   else{const s=potSpot(x,y);if(s)Object.assign(t,s)}}
- function grab(t,x,y){held.t=t;held.drag=true;const p=t.id==='oven'?onWall(held.x,held.y,-.68):onFloor(held.x,held.y);held.off=t.id==='pot'||!p||held.fresh?[0,0]:[t.x-p[0],t.z-p[2]];sound('search-dust');globalThis.ownHeld=[t.g];mark();held.point=[x,y]}
- function touched(x,y){const T_=Object.values(b.things),hit=aim(x,y).intersectObjects(T_.map(t=>t.g),true)[0];
+ function grab(t,x,y){held.t=t;held.drag=true;const p=t.id==='oven'?onWall(held.x,held.y,-.68):onFloor(held.x,held.y);held.off=t.id==='pot'||t.id==='cup'||!p||held.fresh?[0,0]:[t.x-p[0],t.z-p[2]];sound('search-dust');globalThis.ownHeld=[t.g];mark();held.point=[x,y]}
+ // Let go over the chair, the cup stands on it; anywhere else it goes back to the table before the house.
+ const rest=t=>{const c=thing('chair');if(Math.abs(t.x-c.px)<.62&&t.z<1.1){t.on='chair';snd.china(.7)}else Object.assign(t,{on:'tray',x:SPOTS.cup,y:BOX.top,z:BOX.z})};
+ function touched(x,y){const T_=Object.values(b.things).filter(t=>near(t)&&t.g.visible),hit=aim(x,y).intersectObjects(T_.map(t=>t.g),true)[0];
   if(hit)for(let o=hit.object;o;o=o.parent){const t=T_.find(q=>q.g===o);if(t)return t}
   let best=null,far=26;for(const t of T_)for(const h of [.25,.7]){const p=screen(t.px,t.py+t.tall*t.ps*h,t.pz),d=Math.hypot(p[0]-x,p[1]-y);if(d<far){far=d;best=t}}return best}
- const panelAt=(x,y)=>{const p=onWall(x,y,-1.54);if(!p||p[1]<.20||p[1]>.78)return null;const t=b.tiles.find(q=>Math.abs(q.x-p[0])<.34);return t&&!(S.own.oven&&Math.abs(t.x-thing('oven').x)<.36)?t:null};
- function press(t){if(S.solved){knock(.010);return}did();note('tile',t.id,S.down.has(t.id)?'up':'down');sound('mint-tin');if(S.down.has(t.id)){S.down.delete(t.id);return}
-  S.down.add(t.id);if(S.down.size<3)return;
-  if(RIGHT.every(id=>S.down.has(id))){S.solved=true;b.solvedAt=performance.now();chime(392,494,587,784);b.tiles.filter(q=>RIGHT.includes(q.id)).forEach((q,i)=>setTimeout(()=>{const v=i===2?6:7;S.coins+=v;hop([q.x,.5,-1.5],dishAt(),v,1);if(i===2)note('earn','tiles',COINS.tiles,'now '+S.coins)},260+i*160))}
-  else{S.wrong++;note('wrong',[...S.down].join('+'));setTimeout(()=>{S.down.clear();knock(.022)},650)}}
+ const panelAt=(x,y)=>{if(base())return null;const p=onWall(x,y,-1.54);if(!p||p[1]<.20||p[1]>.78)return null;const t=b.tiles.find(q=>Math.abs(q.x-p[0])<.37);return t&&!(S.own.oven&&Math.abs(p[0]-thing('oven').x)<.46)?t:null};
+function press(t){did();t.back=performance.now();snd.china(.3);note('tile',t.id)}
+ // What the wall kept: each sign found lets go of a few coins; the third opens the way to the tea set.
+ function foundSign(m){S.found.add(m.id);b.foundAt=performance.now();note('sign',m.id);chime([330,392,440][S.found.size-1]);look(m.x,2400,true);did();const v=S.found.size===3?6:7;S.coins+=v;if(S.found.size===1)say(w().h.found,4200,app.ui.t('lina'));setTimeout(()=>hop([b.linaX??-.98,1.0,.9],dishAt(),v,1),700);
+  if(S.found.size===3){S.solved=true;note('earn','signs',COINS.tiles,'now '+S.coins);setTimeout(()=>snd.phrase('E4 1 G4 1 A4 1.5 F4 3',.06),900)}}
  const boiling=()=>S.boilAt&&performance.now()-S.boilAt>3500;
- function pour(){const t=thing('set');if(!boiling()){sound('porcelain');return ask()}
+ function pour(){const t=thing('set');if(S.teas){snd.china(.5);return ask()}if(!boiling()){sound('porcelain');return ask()}
   TEA_TABLE.x=t.x;TEA_TABLE.z=t.z;b.tea.position.set(K.x+t.x,K.y+TEA_TABLE.y,t.z);hintUntil=0;note('pour',S.teas+1);did();S.served=false;app.dispatch('begin-activity','tea')}
- function advice(){const h=w().h;if(!S.own.oven)return h.oven;if(!S.lit)return h.cold;if(!S.solved&&S.found.size===0)return h.wall;
-  if(!S.solved&&S.found.size<3)return b.asked++%2?h.wall:h.move;if(!S.solved)return h.tiles;if(!S.own.pot)return h.pot;if(!S.own.set)return h.set;
-  if(thing('pot').on!=='oven')return h.put;if(!boiling())return h.heat;return h.more}
- function ask(){app.world.greet?.('lina');say(advice(),6500,app.ui.t('lina'));note('lina',advice());did()}
- function tap(t){const id=t.id;note('tap',id,S.own[id]?'':'in the box');if(!S.own[id])return void buy(id);did();
-  if(id==='oven'){S.lit=!S.lit;S.litAt=performance.now();sound('mint-tin');hintUntil=0;
-   if(S.lit&&!S.warm){S.warm=true;setTimeout(()=>{app.world.greet?.('lina');earn(COINS.warm,[S.lina,1.0,.9],'warm');say(fill(w().gives,{n:COINS.warm}),4200)},1500)}}
+ function advice(){const h=w().h;if(base())return !S.own.lantern?h.dark:b.asked++%2?h.picture:h.chair;if(!S.own.oven)return h.oven;if(!S.lit)return h.cold;if(!S.solved&&S.found.size===0)return h.wall;
+  if(!S.solved&&S.found.size===2)return b.asked++%2?h.move:h.third;if(!S.solved)return b.asked++%2?h.wall:h.move;if(!S.own.pot)return h.pot;if(!S.own.set)return h.set;
+  if(thing('pot').on!=='oven')return h.put;if(!boiling())return h.heat;return h.cup}
+ function ask(){b.told=true;app.world.greet?.('lina');say(advice(),6500,app.ui.t('lina'));note('lina',advice());did()}
+ function tap(t){const id=t.id;note('tap',id,S.own[id]?'':'for sale');if(!S.own[id])return void buy(id);did();
+  if(id==='cup'){t.shake=performance.now();snd.china(.35);return}
+  if(id==='chair'){const c=thing('cup');if(S.own.cup&&c.on==='tray'){c.fly={at:performance.now(),x:c.px,y:c.py,z:c.pz,s:c.ps};c.on='chair';snd.china(.7);note('move','cup','chair','by a tap')}else{t.shake=performance.now();knock(.02)}return}if(id==='lantern'){t.shake=performance.now();snd.glass(.4);return}
+  if(id==='oven'){hintUntil=0;if(S.lit){b.flare=performance.now();snd.knob();return}S.lit=true;S.litAt=performance.now();snd.knob();look(t.x,5200);setTimeout(()=>warmHands(3400),900);
+   setTimeout(()=>{earn(COINS.warm,[S.lina,1.0,.9],'warm');S.warm=true;say(fill(w().gives,{n:COINS.warm}),4200)},2300)}
   else if(id==='pot'){t.shake=performance.now();sound('mint-tin')}
   else pour()}
- function dip(o){note('glaze',o.id);did();S.glazed++;S.colour=o.id;b.glazeAt=performance.now();b.glazeFrom=thing('oven').g.enamel.color.clone();o.nod=performance.now();sound('search-dust');chime(440);hintUntil=0}
+function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;const c=base()?thing('chair').g.paint:thing('oven').g.enamel;note('glaze',base()?'chair':'oven',o.id);if(base())S.painted++;else{S.glazed++;S.colour=o.id}
+  b.dyes=(b.dyes??[]).filter(d=>d.m!==c);b.dyes.push({m:c,at:performance.now(),from:c.color.clone(),to:new T.Color(o.c)})}
  const stop=e=>{e.stopImmediatePropagation();e.preventDefault()};
  addEventListener('pointerdown',e=>{if(!here()||e.target!==canvas())return;if(held){if(e.pointerId!==held.id)stop(e);return}app.audio?.wake?.();const {clientX:x,clientY:y}=e;
-  const front=onFloor(x,y,BOX.top),bowl=b.bowls.find(o=>{const p=screen(o.x,BOX.top+.1,BOX.z);return o.g.visible&&Math.hypot(p[0]-x,p[1]-y)<24});
-  const her=app.world.project?.('lina',.8),lina=!bowl&&app.world.dollAt?.(x,y)&&(!her||Math.abs(her.x-x)<(panelAt(x,y)?9:20)),t=bowl?null:touched(x,y),tile=bowl||t?null:panelAt(x,y);
+  const front=onFloor(x,y,BOX.top),bowl=b.bowls.find(o=>{const p=screen(o.x+b.front.position.x,BOX.top+.1,o.z);return b.bowlSet.visible&&Math.hypot(p[0]-x,p[1]-y)<24});
+  if(S.offer||S.key==='shown'){const p=screen(...takeAt());const T_=S.offer&&focus()?thing('set'):null,q=T_&&screen(T_.px+.06,.80,T_.pz),wide=q&&Math.abs(screen(T_.px+.62,.80,T_.pz)[0]-q[0]);if(Math.hypot(p[0]-x,p[1]-y)<58||q&&Math.abs(q[0]-x)<wide&&Math.abs(q[1]-y)<62){stop(e);return S.offer?takeCup():takeKey()}}if((b.ev&&focus())||b.near&&!b.seenOver){stop(e);if(S.offer){b.ringAt=performance.now();snd.china(.35,1.2);note('missed','the cup',Math.round(x),Math.round(y))}return}
+  const her=app.world.project?.('lina',.8),lina=!bowl&&y<screen(0,BOX.top+2.1,BOX.z)[1]&&app.world.dollAt?.(x,y)&&(!her||Math.abs(her.x-x)<(panelAt(x,y)?9:20)),t=bowl?null:touched(x,y),tile=bowl||t?null:panelAt(x,y);
+  // Lina before the oven: a tap is hers, a push is the oven's.
+  if(lina&&t?.id==='oven'&&S.own.oven){held={id:e.pointerId,x,y,t,lina:true,drag:false};stop(e);return}
   if(lina&&!(t&&!S.own[t.id])&&(!t||t.pz<.8))return;
-  const p=screen(...dishAt()),dish=!bowl&&!t&&Math.hypot(p[0]-x,p[1]-y)<30,card=!t&&!bowl&&!dish&&front&&Math.abs(front[2]-BOX.z)<.7?Object.values(b.things).find(q=>!S.own[q.id]&&Math.abs(SPOTS[q.id]-front[0])<.45):null;
+  const p=screen(...dishAt()),dish=!bowl&&!t&&Math.hypot(p[0]-x,p[1]-y)<30,card=!t&&!bowl&&!dish&&front&&front[2]>BOX.z-1.2&&front[2]<BOX.z+2.7?Object.values(b.things).find(q=>near(q)&&!S.own[q.id]&&Math.abs(SPOTS[q.id]-front[0]+(front[2]-BOX.z)*SLANT)<.55):null;
   if(!bowl&&!t&&!tile&&!dish&&!card)return;held={id:e.pointerId,x,y,bowl,t:t??card,tile,dish,drag:false};stop(e)},true);
  addEventListener('pointermove',e=>{if(!held||e.pointerId!==held.id)return;stop(e);if(!held.t)return;const {clientX:x,clientY:y}=e;
   if(!held.drag&&!held.no&&Math.hypot(x-held.x,y-held.y)>9){if(!S.own[held.t.id]){if(!buy(held.t.id)){held.no=true;return}held.fresh=true;held.t.fly=null}grab(held.t,x,y)}
   if(held.drag)held.point=[x,y]},true);
  const up=e=>{if(!held||e.pointerId!==held.id)return;stop(e);const h=held;
-  if(h.drag){follow();held=null;globalThis.ownHeld=null;settled=performance.now()+280;h.t.moves=(h.t.moves??0)+1;knock(h.t.id==='pot'?.012:.026);did();note('move',h.t.id,h.t.on??'',h.t.x.toFixed(2),h.t.z.toFixed(2),'time '+h.t.moves);return}
-  held=null;if(e.type!=='pointerup'||h.no)return;if(h.bowl)dip(h.bowl);else if(h.tile)press(h.tile);else if(h.dish){b.dishAt=performance.now();sound('mint-tin');note('dish')}else if(h.t)tap(h.t)};
+  if(h.drag){follow();held=null;if(h.t.id==='cup')rest(h.t);if(h.t.id==='pot'&&h.t.on==='well'&&!S.filled){S.filled=true;note('pot','filled');snd.play('pour',{volume:.8,rate:.8,from:.35,length:1.1,low:2600});app.world.stirWater?.(app.state.elapsed);say(w().h.water,4600,app.ui.t('lina'))}globalThis.ownHeld=null;settled=performance.now()+280;h.t.moves=(h.t.moves??0)+1;knock(h.t.id==='pot'?.012:.026);did();note('move',h.t.id,h.t.on??'',h.t.x.toFixed(2),h.t.z.toFixed(2),'time '+h.t.moves);return}
+  held=null;if(e.type!=='pointerup'||h.no)return;if(h.lina)ask();else if(h.bowl)dip(h.bowl);else if(h.tile)press(h.tile);else if(h.dish){b.dishAt=performance.now();sound('mint-tin');note('dish')}else if(h.t)tap(h.t)};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);let point=[0,0];addEventListener('pointerup',e=>{point=[e.clientX,e.clientY]},true);
- // The next room: its price hangs on it. Paid, its lamp goes on.
- function nextRoom(){if(S.room){app.dispatch('focus-room','parlor');return}note('door',S.coins);if(S.coins<ROOM_PRICE){b.signAt=performance.now();knock(.02);say(fill(w().short,{p:ROOM_PRICE,n:S.coins}),5200);return}
-  S.room=true;pay(ROOM_PRICE,[N.x-K.x,1.5,1.7],'room');b.roomAt=performance.now()+900;chime(392,494,587,784);setTimeout(()=>app.dispatch('focus-room','parlor'),900);setTimeout(()=>{S.end=true;note('end')},3600)}
+// The second cup. Lina turns to the oven; behind her it is emptied, moves a little, and a key lies under it.
+ const guestAt=()=>{const t=thing('set');return [t.x-.27,.772,t.z+.12]},saucerAt=()=>{const c=thing('cup');return [c.px+.055,c.py+.045,c.pz+.06]},takeAt=()=>S.key==='shown'?saucerAt():guestAt();
+ function secondCup(now){const e=(now-b.ev.t)/1000,ev=b.ev,once=(k,at,f)=>{if(e>=at&&!ev[k]){ev[k]=1;f()}};
+  once('close',0,()=>{const t=thing('set'),h=b.house.position;globalThis.ownClose=(w_,h_)=>leanFraming(w_,h_,[h.x+K.x+(t.x-.55+Math.max(b.linaX??.35,t.x+.88)+.30)/2,h.y+K.y+.96,h.z+t.z],[Math.max(b.linaX??.35,t.x+.88)-t.x+.85,1.1],.96,(_,H)=>({top:H*.16,bottom:H*.34}));app.dispatch('focus-room','kitchen');note('close','the table')});
+  ev.steam=1.15;once('looks',1.5,()=>{look(thing('set').x-.27,2300);S.offer=true});once('door',3.9,()=>look(2.2,2200));once('again',6.4,()=>look(thing('set').x-.27,60000))}
+ function takeCup(){S.own.cup=true;S.offer=false;did();note('cup','taken');snd.china(.8);b.ev=null;S.face=null;thing('set').g.userData.guest.visible=false;globalThis.ownClose=null;app.dispatch('camera');b.keyFly={t:performance.now()+900,from:[b.linaX??.35,1.0,1.1],to:[O+.02,1.62,1.98]}}
+ function keyFlies(now){const f=b.keyFly;if(!f)return;const e=(now-f.t)/1000,k=ease(e/1.5);b.key.visible=e>0&&e<2.3;if(e>0&&!f.go){f.go=1;snd.key()}b.key.position.set(...f.from.map((v,i)=>v+(f.to[i]-v)*k));b.key.position.y+=Math.sin(Math.PI*clamp(e/1.5,0,1))*.9;b.key.scale.setScalar(1.6+1.6*k);b.key.rotation.set(-Math.PI/2*(1-k),0,k*(-Math.PI/2)+ease((e-1.6)/.4)*1.5);
+  if(e>1.55&&!f.click){f.click=1;snd.lock()}b.lock.arch.position.y=.21+.10*ease((e-1.95)/.2);if(e>2.3&&!S.room){S.room=true;b.roomAt=now;b.key.visible=false;did()}if(e>3.1){b.keyFly=null;app.dispatch('focus-room','parlor');note('room','open')}}
+ // The key in the empty cup's saucer goes up, and a window lights where nobody has been yet.
+ function takeKey(){S.key='taken';did();note('key','taken');snd.key();const from=saucerAt();globalThis.ownClose=null;b.seenOver=true;app.dispatch('camera');b.upKey={t:performance.now()+650,from,to:[O+.02,4.95,1.98]}}
+ function keyUp(now){const f=b.upKey;if(!f)return;const e=(now-f.t)/1000,k=ease(e/1.7);b.key.visible=e<2.5;b.key.position.set(...f.from.map((v,i)=>v+(f.to[i]-v)*k));b.key.scale.setScalar(1.3+2*k);b.key.rotation.set(-Math.PI/2*(1-k),0,k*(-Math.PI/2)+ease((e-1.8)/.4)*1.5);
+  if(e>1.75&&!f.click){f.click=1;snd.lock()}if(e>2.5&&!f.sung){f.sung=1;snd.phrase('A4 1.5 D5 4',.085)}const lit=ease((e-2.3)/1.6);globalThis.ownLamp.bedroom=.02+.85*lit*(1+.05*Math.sin(now*.0061));for(const v of b.veils)if(v.id==='bedroom')v.o.material.opacity=.74-.62*lit;if(e>5.4&&!S.end){S.end=true;note('end')}}
+ function nextRoom(){if(S.room){app.dispatch('focus-room','parlor');return}if(b.keyFly)return;note('door','locked');b.signAt=performance.now();snd.lock();say(S.teas?w().h.without:w().h.notyet,4600,app.ui.t('lina'))}
  app.rough={pick(d){if(!b||!began||pouring())return;const focused=app.host.dataset.focusRoom,to=d.roomTap??(!focused&&(d.dollTo?.room??d.roomTouch));app.audio?.wake?.();
   if(d.doll)return focused?ask():void app.dispatch('focus-room','kitchen');if(d.dollTo)return;
   if(to==='parlor')return nextRoom();if(to==='kitchen'){note('open','kitchen');return void app.dispatch('focus-room','kitchen')}
   if(to){say(w().later,3200);knock(.02);note('later',to);return}
-  if(focused!=='kitchen')return;const p=onWall(...point,-1.6);if(!p)return;note('touch',p.slice(0,2).map(v=>+v.toFixed(1)).join(' '));
+  if(d.thing==='fountain'){note('fountain');return void app.dispatch('touch-thing','fountain')}if(!focus())return;const p=onWall(...point,-1.6);if(!p)return;note('touch',p.slice(0,2).map(v=>+v.toFixed(1)).join(' '));
   if(p[1]>1.1&&Math.abs(p[0]+1.45)<.95){sound('moon-bed');app.world.stirCurtain?.(app.state.elapsed)}
-  else knock(p[1]>.15?.016:.009)}};
- globalThis.ownAside=(room,x)=>{if(room!=='kitchen'||!b)return x;let at=S.lina+(x-.80)*.35;const t=S.own.set&&thing('set');if(t&&Math.abs(at-t.x)<.88){const side=[t.x-.88,t.x+.88].filter(v=>Math.abs(v)<1.75).sort((p,q)=>Math.abs(p-at)-Math.abs(q-at));at=side[0]??at}return clamp(at,-1.75,1.75)};
+  else if(base()&&p[0]<O-.9&&p[1]>.1)sound('door-locked');else knock(p[1]>.15?.016:.009)}};
+ globalThis.ownAside=(room,x)=>{if(room==='parlor'&&b)return b.tidy?thing('chair').px-O-.50:-1.42+(x-.80)*.2;if(room!=='kitchen'||!b)return x;let at=S.lina+(x-.80)*.35;const t=S.own.set&&thing('set');if(t&&Math.abs(at-t.x)<.88){const side=[t.x-.88,t.x+.88].filter(v=>Math.abs(v)<1.75).sort((p,q)=>Math.abs(p-at)-Math.abs(q-at));at=side[0]??at}
+  else if(!t&&S.own.oven){const o=thing('oven').x;if(Math.abs(at-o)<.68)at=o-.68>-1.75?o-.68:o+.68}return clamp(at,-1.75,1.75)};
  function build(house){const root=new T.Group();root.name='empty-house';root.position.set(K.x,K.y,0);root.userData.noBatch=true;house.add(root);
-  const wood=craftMaterial(0x7c5140,'wood'),stall=new T.Group();stall.userData.noBatch=true;root.add(stall);const mid=(BOX.x[0]+BOX.x[1])/2,wide=BOX.x[1]-BOX.x[0];
-  box(stall,mid,FLOOR+.12,BOX.z,wide,.20,.44,wood,true);box(stall,mid,BOX.top-.012,BOX.z,wide+.04,.03,.50,craftMaterial(0x8f5f43,'wood'),true);finish(stall);
+  const wood=craftMaterial(0x7c5140,'wood'),front=new T.Group();front.userData.noBatch=true;root.add(front);
+  const shade=(parent,x,z,w_,d_)=>{const o=new T.Mesh(new T.PlaneGeometry(w_,d_),new T.MeshBasicMaterial({map:softTexture(),color:0x140a0c,transparent:true,opacity:.62,depthWrite:false}));o.rotation.x=-Math.PI/2;o.position.set(x,BOX.top+.004,z);o.renderOrder=1;parent.add(o);return o};shade(front,SPOTS.dish,BOX.z,.95,.95);
   const dish=new T.Mesh(new T.LatheGeometry([[.05,0],[.20,.012],[.27,.05],[.30,.085],[.285,.088],[.25,.056],[.02,.03]].map(p=>new T.Vector2(...p)),40),new T.MeshStandardMaterial({color:0xb9853f,metalness:.7,roughness:.36,side:T.DoubleSide}));
-  dish.position.set(SPOTS.dish,BOX.top,BOX.z);dish.castShadow=dish.receiveShadow=true;root.add(dish);
+  const plate=new T.Group();plate.position.set(SPOTS.dish,BOX.top+.12,BOX.z);plate.rotation.x=.52;plate.scale.setScalar(1.55);dish.position.set(0,0,0);dish.castShadow=dish.receiveShadow=true;plate.add(dish);front.add(plate);
   const gold=new T.MeshStandardMaterial({color:0xe0ab4a,metalness:.62,roughness:.34}),disc=new T.CylinderGeometry(.062,.062,.017,20);
-  const heap=new T.InstancedMesh(disc,gold,90);heap.castShadow=heap.receiveShadow=true;heap.frustumCulled=false;root.add(heap);const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();
+  const heap=new T.InstancedMesh(disc,gold,90);heap.castShadow=heap.receiveShadow=true;heap.frustumCulled=false;plate.add(heap);const m=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler();
   for(let i=0;i<90;i++){const layer=Math.floor(i/8),k=i%8,a=k*.785+layer*.52,r=(k?.115:.0)*(1-layer*.05)+((i*37)%7)*.004;e.set(((i*13)%5-2)*.05,a,((i*29)%5-2)*.05);
-   m.compose(new T.Vector3(SPOTS.dish+Math.cos(a)*r*1.25,BOX.top+.045+layer*.019,BOX.z+Math.sin(a)*r*1.2),q.setFromEuler(e),new T.Vector3(1,1,1));heap.setMatrixAt(i,m)}
+   m.compose(new T.Vector3(Math.cos(a)*r*1.25,.045+layer*.019,Math.sin(a)*r*1.2),q.setFromEuler(e),new T.Vector3(1,1,1));heap.setMatrixAt(i,m)}
   const flying=Array.from({length:18},()=>{const o=new T.Mesh(disc,gold);o.visible=false;o.castShadow=true;root.add(o);return o});
-  const total=card(.74,.30,true);total.position.set(SPOTS.dish,FLOOR+.115,BOX.z+.232);root.add(total);
-  const make=(id,g,tall)=>{g.name='own-'+id;g.userData.noBatch=true;root.add(g);const c=card(.62,.27);c.position.set(SPOTS[id],FLOOR+.115,BOX.z+.232);root.add(c);
-   return {id,g,tall,card:c,x:SPOTS[id],y:BOX.top,z:BOX.z,px:SPOTS[id],py:BOX.top,pz:BOX.z,ps:MINI[id],up:0}};
-  const things={oven:make('oven',buildOven(),1.1),pot:make('pot',buildPot(house),.42),set:make('set',buildSet(),.9)};
+  const total=card(.92,.38,true);total.position.set(SPOTS.dish+2.0*SLANT,BOX.top+.13,BOX.z+2.0);total.rotation.x=-.25;front.add(total);
+  const make=(id,g,tall)=>{g.name='own-'+id;g.userData.noBatch=true;root.add(g);const c=card(.86,.37);c.rotation.x=-.25;c.position.set(SPOTS[id]+2.0*SLANT,BOX.top+.13,BOX.z+2.0);root.add(c);const sh=shade(root,SPOTS[id],BOX.z,id==='set'?2.2:id==='oven'?2.0:1.5,1.6);
+   return {id,g,tall,sh,card:c,x:SPOTS[id],y:BOX.top,z:BOX.z,px:SPOTS[id],py:BOX.top,pz:BOX.z,ps:MINI[id],up:0}};
+  const things={oven:make('oven',buildOven(),1.1),pot:make('pot',buildPot(house),.42),set:make('set',buildSet(),.9),lantern:make('lantern',buildLantern(),.7)};
+  const chairG=buildChair();chairG.userData.noBatch=true;chairG.name='own-chair';root.add(chairG);things.chair={id:'chair',g:chairG,tall:1,x:O+.55,y:FLOOR,z:CHAIR_Z,px:O+.55,py:FLOOR,pz:CHAIR_Z,ps:1,up:0};S.own.chair=true;
+  const wallS=createWall(root,O),gift=china(0xf3ead8);gift.fill(1);{const g=new T.Group();g.name='own-cup';g.userData.noBatch=true;gift.scale.setScalar(1.25);g.add(gift);g.visible=false;root.add(g);things.cup={id:'cup',g,tall:.25,on:'tray',x:SPOTS.cup,y:BOX.top,z:BOX.z,px:SPOTS.cup,py:BOX.top,pz:BOX.z,ps:MINI.cup,up:0}}const key=buildKey();key.visible=false;key.rotation.x=-Math.PI/2;root.add(key);
   const glow=new T.Mesh(new T.PlaneGeometry(1.9,1.2),new T.MeshBasicMaterial({map:softTexture(),color:0xff9a4a,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending}));glow.rotation.x=-Math.PI/2;glow.renderOrder=3;root.add(glow);
   const warm=new T.Mesh(new T.PlaneGeometry(1.7,1.9),glow.material.clone());warm.renderOrder=3;root.add(warm); // the heat on the wall behind it
-  const steam=createKettleSteam(root);steam.root.scale.setScalar(.8);
+  const steam=createKettleSteam(root);steam.root.scale.setScalar(.8);const cupSteam=createKettleSteam(root);cupSteam.root.scale.setScalar(.34);
   const paint=()=>new T.MeshStandardMaterial({color:0x7d4630,roughness:1,transparent:true,opacity:0,depthWrite:false});
+  // Three worn rings, there from the start: how many signs there are can be seen, and which one is still empty.
+  for(const [,x] of PAINTED)for(const [a,z] of [[.262,.272],[.284,.289]]){const o=new T.Mesh(new T.RingGeometry(a,z,56),new T.MeshStandardMaterial({color:0x7d4630,transparent:true,opacity:.34,roughness:1,depthWrite:false}));o.position.set(x,WALL_Y,-1.646);o.renderOrder=3;o.receiveShadow=true;root.add(o)}
   const marks=PAINTED.map(([id,x])=>{const o=sign(id,paint(),.40);o.position.set(x,WALL_Y,-1.645);o.renderOrder=4;o.receiveShadow=true;root.add(o);return {id,x,o,k:0}});
   const tiles=PANELS.map((id,i)=>{const g=new T.Group(),x=-1.94+i*.77;g.position.set(x,.475,-1.548);root.add(g);const base=glaze(0xeadfc6).clone();base.color.set(0xeadfc6);
-   const slab=new T.Mesh(new T.BoxGeometry(.47,.41,.036),base);slab.castShadow=slab.receiveShadow=true;g.add(slab);const s=sign(id,new T.MeshStandardMaterial({color:[0x3f6072,0x8c4a3c][i%2],roughness:.6}),.33);s.position.z=.0195;g.add(s);return {id,x,g,base,k:0}});
-  const bowls=GLAZES.map((c,i)=>{const g=new T.Group();g.position.set(-1.72+i*.62,BOX.top,BOX.z);g.visible=false;root.add(g);const pot=new T.Mesh(new T.LatheGeometry([[.05,0],[.13,.01],[.17,.07],[.165,.13],[.15,.13],[.145,.075],[.02,.05]].map(p=>new T.Vector2(...p)),30),craftMaterial(0xb9805d,'fabric').clone());pot.material.side=T.DoubleSide;
-   const wet=new T.Mesh(new T.CircleGeometry(.148,30),glaze(c.c));wet.rotation.x=-Math.PI/2;wet.position.y=.105;pot.castShadow=true;g.add(pot,wet);return {...c,g,x:g.position.x}});
+   const slab=new T.Mesh(new T.BoxGeometry(.47,.41,.036),base);slab.castShadow=slab.receiveShadow=true;g.add(slab);const s=sign(id,new T.MeshStandardMaterial({color:TILE[id],roughness:.6}),.33);s.position.z=.0195;g.add(s);return {id,x,g,base,ink:s.material,k:0}});
+  const bowlSet=new T.Group();bowlSet.visible=false;front.add(bowlSet);const bowls=GLAZES.map((c,i)=>{const g=new T.Group(),z=BOX.z+(i>1?1.5:-.6);g.position.set(SPOTS.bowls+(i%2?.36:-.36)+(z-BOX.z)*SLANT,BOX.top,z);g.rotation.x=.52;g.scale.setScalar(1.75);bowlSet.add(g);const pot=new T.Mesh(new T.LatheGeometry([[.05,0],[.13,.01],[.17,.07],[.165,.13],[.15,.13],[.145,.075],[.02,.05]].map(p=>new T.Vector2(...p)),30),craftMaterial(0xb9805d,'fabric').clone());pot.material.side=T.DoubleSide;
+   const wet=new T.Mesh(new T.CircleGeometry(.148,30),glaze(c.c));wet.rotation.x=-Math.PI/2;wet.position.y=.105;pot.castShadow=true;g.add(pot,wet);return {...c,g,x:g.position.x,z}});
+  const tag=card(1.5,.34);tag.rotation.x=-.25;tag.position.set(SPOTS.bowls+2.9*SLANT,BOX.top+.13,BOX.z+2.9);bowlSet.add(tag);
   const veils=ROOMS.filter(r=>r.id!=='kitchen').map(r=>{const o=new T.Mesh(new T.PlaneGeometry(4.62,3.02),new T.MeshBasicMaterial({color:0x1c1524,transparent:true,opacity:.74,depthWrite:false}));o.position.set(r.x-K.x,r.y+1.62,1.68);o.renderOrder=9;root.add(o);return {id:r.id,o}});
-  const board=new T.Group();board.position.set(N.x-K.x,1.75,1.80);root.add(board);const face=card(1.5,.66);face.position.z=.03;face.material.transparent=true;face.renderOrder=10;const back=new T.Mesh(new T.BoxGeometry(1.62,.78,.05),craftMaterial(0x8f5f43,'wood').clone());back.material.transparent=true;back.renderOrder=10;
-  for(const s of [-1,1]){const cord=new T.Mesh(new T.CylinderGeometry(.012,.012,.95,6),new T.MeshStandardMaterial({color:0xc4a36c,transparent:true}));cord.position.set(s*.6,.84,0);cord.renderOrder=10;board.add(cord)}board.add(back,face);
+  const board=new T.Group();board.position.set(N.x-K.x,1.75,1.80);root.add(board);const lock=buildLock();lock.position.set(0,-.12,.10);const back=new T.Mesh(new T.BoxGeometry(.9,.16,.05),craftMaterial(0x8f5f43,'wood').clone());back.position.y=.28;back.material.transparent=true;
+  for(const s of [-1,1]){const cord=new T.Mesh(new T.CylinderGeometry(.012,.012,.95,6),new T.MeshStandardMaterial({color:0xc4a36c,transparent:true}));cord.position.set(s*.36,.80,0);board.add(cord)}board.add(back,lock);board.traverse(o=>{o.renderOrder=10});
   let light;house.traverse(o=>{if(o.isPointLight&&o.userData.room==='parlor')light=o});
-  return {house,root,things,heap,flying,total,glow,warm,steam,marks,tiles,bowls,veils,board,face,light,tea:house.getObjectByName('physical-tea-table'),hops:[],asked:0}}
+  return {house,root,things,heap,flying,total,glow,warm,steam,marks,tiles,bowls,veils,board,lock,light,front,bowlSet,tag,wallS,gift,key,cupSteam,tea:house.getObjectByName('physical-tea-table'),hops:[],asked:0}}
  function begin(){const s=app.state;s.introSeen=true;s.settings.paused=false;s.cares=Math.max(1,s.cares);Object.assign(s.mischief,{item:'',spot:'',lastDay:s.day,due:false});if(app.idle)app.idle.tick=()=>{};
-  for(const k of ['say','answer','tellNews','announce'])if(app[k])app[k]=()=>{};app.ui.toast=()=>{};app.dispatch('focus-room','kitchen');began=true;did();note('begin')}
+  for(const k of ['say','answer','tellNews','announce'])if(app[k])app[k]=()=>{};app.ui.toast=()=>{};snd.ready();app.dispatch('focus-room','kitchen');began=true;did();note('begin')}
  function moveThings(now,dt){const k=1-Math.exp(-dt*16);
-  for(const t of Object.values(b.things)){const mine=held?.drag&&held.t===t,o=b.things[t.on];if(o&&(t.on==='oven'||t.on==='set')){t.x=o.px+t.dx;t.z=(t.on==='oven'?WALL:o.pz)+t.dz;t.y=o.py+(t.on==='oven'?HOB:TOP+.012)}
-   const size=S.own[t.id]?1:MINI[t.id],up_=mine?(t.id==='oven'?.02:t.id==='set'?.10:.20):0;t.up+=(up_-t.up)*(1-Math.exp(-dt*16));
+  for(const t of Object.values(b.things)){const mine=held?.drag&&held.t===t,o=b.things[t.on];if(t.on==='chair'&&o){t.x=o.px+.02;t.y=SEAT;t.z=o.pz+.03}if(o&&(t.on==='oven'||t.on==='set')){t.x=o.px+t.dx;t.z=(t.on==='oven'?WALL:o.pz)+t.dz;t.y=o.py+(t.on==='oven'?HOB:TOP+.012)}
+   const size=S.own[t.id]&&t.on!=='tray'?1:MINI[t.id]??1,up_=mine?(t.id==='oven'||t.id==='chair'||t.id==='lantern'?.02:t.id==='set'?.10:.20):0;t.up+=(up_-t.up)*(1-Math.exp(-dt*16));
    if(t.fly){const f=(now-t.fly.at)/720,e=ease(f);t.px=t.fly.x+(t.x-t.fly.x)*e;t.py=t.fly.y+(t.y-t.fly.y)*e+Math.sin(Math.PI*clamp(f,0,1))*.55;t.pz=t.fly.z+(t.z-t.fly.z)*e;t.ps=t.fly.s+(size-t.fly.s)*e;if(f>=1){t.fly=null;knock(.03);settled=now+60}}
    else{const quick=t.on&&t.on!=='floor'&&!mine?1:k;t.px+=(t.x-t.px)*quick;t.py+=(t.y-t.py)*quick;t.pz+=(t.z-t.pz)*quick;t.ps+=(size-t.ps)*k}
    const shake=t.shake?Math.max(0,1-(now-t.shake)/500):0;t.g.position.set(t.px+Math.sin(now*.05)*.016*shake,t.py+t.up,t.pz);t.g.scale.setScalar(t.ps);t.g.rotation.z=Math.sin(now*.045)*.05*shake;
-   t.card.userData.write(n(PRICE[t.id]))}
-  const cups=b.things.set.g.userData.cups,p=pouring();cups.visible=!p;b.things.pot.g.visible=!p}
- function moveCoins(now){b.hops=b.hops.filter(h=>{if(h.o&&now-h.at>=520){h.o.visible=false;S.shown+=h.worth;if(h.worth>0)app.audio?.introCue?.({kind:'tin'});return false}return true});
+   if(t.id==='cup')t.g.visible=Boolean(S.own.cup&&S.room&&focus()&&(t.on!=='tray'||!globalThis.ownClose));if(!t.card)continue;t.card.userData.write(n(PRICE[t.id]));const shown=Boolean(focus())&&!globalThis.ownClose&&!S.own[t.id]&&near(t);t.g.visible=S.own[t.id]||shown;t.card.visible=shown;t.sh.visible=shown}
+  const u=b.things.set.g.userData,p=pouring();u.cups.visible=!p;b.things.pot.g.visible=!p;u.hers.visible=!S.drinks;{const j=b.ringAt?Math.max(0,1-(now-b.ringAt)/600):0;u.guest.position.y=.772+Math.abs(Math.sin(now*.02))*.035*j;u.guest.rotation.z=Math.sin(now*.04)*.10*j}b.front.visible=Boolean(focus())&&!globalThis.ownClose;b.front.position.x+=(base()-b.front.position.x)*(app.host.dataset.focusRoom?1-Math.exp(-dt*7):0)}
+ function moveCoins(now){b.hops=b.hops.filter(h=>{if(h.o&&now-h.at>=520){h.o.visible=false;S.shown+=h.worth;if(h.worth>0||b.hops.length%3===0)snd.coin();return false}return true});
   for(const h of b.hops){if(now<h.at)continue;h.o??=b.flying.find(o=>!o.visible);if(!h.o){h.o={visible:false,position:new T.Vector3(),rotation:new T.Euler()};continue}
    const f=clamp((now-h.at)/520,0,1);h.o.visible=true;h.o.position.set(...h.from.map((v,i)=>v+(h.to[i]-v)*f));h.o.position.y+=Math.sin(Math.PI*f)*.6;h.o.rotation.set(f*9+h.spin,h.spin,0)}
-  if(!b.hops.length)S.shown=S.coins;b.heap.count=clamp(S.shown,0,90);b.total.userData.write(n(Math.max(0,S.shown)));const j=b.dishAt?Math.max(0,1-(now-b.dishAt)/420):0;b.heap.position.y=Math.abs(Math.sin(now*.03))*.03*j}
- function heat(now,dt){const o=b.things.oven,on=S.own.oven&&S.lit,f=on?ease((now-S.litAt)/1400):0,flick=.86+.09*Math.sin(now*.0037)+.05*Math.sin(now*.0091);
+  if(!b.hops.length)S.shown=S.coins;b.heap.count=clamp(S.shown,0,90);b.total.userData.write(n(Math.max(0,S.shown)));b.total.visible=S.shown>0;const j=b.dishAt?Math.max(0,1-(now-b.dishAt)/420):0;b.heap.position.y=Math.abs(Math.sin(now*.03))*.03*j}
+ function heat(now,dt){const o=b.things.oven,on=S.own.oven&&S.lit,f=(on?ease((now-S.litAt)/1400):0)*(1+.5*(b.flare?Math.max(0,1-(now-b.flare)/700):0)),flick=.86+.09*Math.sin(now*.0037)+.05*Math.sin(now*.0091);
   o.g.pane.emissiveIntensity+=(f*1.25*flick-o.g.pane.emissiveIntensity)*.2;b.glow.position.set(o.px,FLOOR+.018,-.30);b.glow.material.opacity=.8*f*flick;b.warm.position.set(o.px,1.50,-1.60);b.warm.material.opacity=.42*f*(.96+.04*flick);
   for(const m of b.marks){const near=on&&!held?.drag&&!o.fly&&now-S.litAt>1800&&Math.abs(o.px-m.x)<HEAT||m.k>.95||held?.drag&&on&&Math.abs(o.px-m.x)<HEAT;
-   m.k=clamp(m.k+(near?dt/1.6:-dt/1.2),0,1);if(m.k>.95&&!S.found.has(m.id)){S.found.add(m.id);note('sign',m.id);chime(587);did()}m.o.material.opacity=.74*ease(m.k)}
-  for(const t of b.tiles){t.k+=((S.down.has(t.id)?1:0)-t.k)*(1-Math.exp(-dt*18));t.g.position.z=-1.548-.026*t.k;t.base.color.set(0xeadfc6).multiplyScalar(1-.34*t.k)}
+   m.k=clamp(m.k+(near?dt/1.6:-dt/1.2),0,1);if(m.k>.95&&!S.found.has(m.id))foundSign(m);m.o.material.opacity=.86*ease(m.k)}
+  for(const t of b.tiles){t.k+=((S.down.has(t.id)?1:0)-t.k)*(1-Math.exp(-dt*18));const h=t.back?clamp((now-t.back)/420,0,1):1,dent=h<1?Math.sin(Math.PI*h):0;t.g.position.z=-1.548-.028*t.k-.016*dent;t.g.position.x=t.x+(h<1?Math.sin(h*26)*.012*(1-h):0);t.base.color.set(0xeadfc6).lerp(DYE.set(DOWN[t.id]??0xeadfc6),t.k);t.ink.color.set(TILE[t.id]).lerp(DYE.set(0xf6ead0),t.k)}
   const ready=on&&S.own.pot&&b.things.pot.on==='oven'&&!(held?.t===b.things.pot)&&!pouring();if(!ready)S.boilAt=0;else S.boilAt||=now;
-  const p=b.things.pot;b.steam.root.position.set(p.px+.10,p.py+.36,p.pz);b.steam.update(app.state.elapsed,Boolean(boiling()),app.state.settings.reducedMotion);
-  if(b.glazeAt)o.g.enamel.color.copy(b.glazeFrom).lerp(new T.Color(GLAZES.find(c=>c.id===S.colour).c),ease((now-b.glazeAt)/900));
-  for(const c of b.bowls){c.g.visible=S.teas>0;const d=c.nod?Math.max(0,1-(now-c.nod)/360):0;c.g.position.y=BOX.top+Math.sin(Math.PI*d)*.05}}
- function rooms(now){const f=S.room?ease((now-b.roomAt)/1700):0;for(const v of b.veils)if(v.id==='parlor'){v.o.material.opacity=.74*(1-f);v.o.visible=f<1}
-  globalThis.ownLamp.parlor=.02+.98*f;b.board.visible=f<.98;for(const o of b.board.children)o.material.opacity=1-f;
-  b.face.userData.write(n(ROOM_PRICE));b.board.rotation.z=b.signAt?Math.sin((now-b.signAt)*.012)*.07*Math.max(0,1-(now-b.signAt)/1100):0}
+  const p=b.things.pot;b.steam.root.position.set(p.px+.10,p.py+.36,p.pz);b.steam.root.scale.setScalar(S.filled?1.25:.8);b.steam.update(app.state.elapsed,Boolean(boiling()),app.state.settings.reducedMotion);
+  for(const d of b.dyes??[])d.m.color.copy(d.from).lerp(d.to,ease((now-d.at)/900));b.bowlSet.visible=Boolean(!pouring()&&!b.ev&&!base()&&S.own.set&&!b.things.set.fly&&!S.teas);b.tag.userData.label(w().tag);
+  snd.score(b.ev||b.keyFly||S.key==='shown'||b.metAt||S.seen||S.cup?'quiet':S.room?'dark':boiling()||pouring()||S.teas?'water':S.solved?'signs':S.lit?'warm':'empty');snd.hold('hush',base()?.16:.09,{as:'air',from:.5,to:7.5});snd.hold('kettle',S.lit&&!S.seen?(base()?.006:.06):0,{as:'fire',rate:.55,from:3,to:9.5,low:750});
+  const boil=S.boilAt?clamp((now-S.boilAt)/3500,0,1):0;snd.hold('kettle',(S.teas?.05:.34)*boil*boil*(base()?0:1),{rate:.9+.1*boil,from:3,to:9.5});
+  const cups=app.state.activities.active?.cups??[],full=cups.reduce((a,c)=>a+c.fill,0),runs=pouring()&&full>(b.full??0)+1e-5;b.full=full;if(runs)b.runs=now;const c0=cups.find(c=>c.id===app.state.activities.active?.aimedCup)??cups[0];snd.hold('pour',now-(b.runs??-9e9)<130?1.1:0,{rate:.86+.42*(c0?.fill??0),from:.35,to:1.55});
+  for(const c of b.bowls){const d=c.nod?Math.max(0,1-(now-c.nod)/360):0;c.g.position.y=BOX.top+Math.sin(Math.PI*d)*.05}}
+ function rooms(now,dt){const f=S.room?ease((now-b.roomAt)/1700):0,L=b.things.lantern,lit=S.own.lantern&&!L.fly;b.glim=(b.glim??0)+((lit?1:0)-(b.glim??0))*(1-Math.exp(-dt*2.2));
+  for(const v of b.veils)if(v.id==='parlor'){v.o.material.opacity=.74*(1-f)+f*(.08+.46*(1-b.glim));v.o.visible=v.o.material.opacity>.01}
+  const flame=1+.05*Math.sin(now*.0061)+.03*Math.sin(now*.0157);globalThis.ownLamp.parlor=.02+.06*f+.62*b.glim*flame;L.g.pane.emissiveIntensity=b.glim*1.5*flame;if(b.light&&b.glim>.01){b.light.position.set(N.x-0+L.px-O,N.y+L.py+LIGHT_Y+.25,L.pz+.1)}
+  b.board.visible=f<.98;b.board.traverse(o=>{if(o.material)o.material.opacity=1-f});b.board.rotation.z=b.signAt?Math.sin((now-b.signAt)*.012)*.07*Math.max(0,1-(now-b.signAt)/1100):0;
+  if(!S.room)return;const c=b.things.chair,cup=b.things.cup,s=thrown(L.px-O,L.pz,c.px-O),m=lit?meets(s):0,set=cup.on==='chair'&&!cup.fly&&!(held?.t===cup);S.meet=m;
+  if(m>.85&&set&&!held?.drag){b.metAt??=now;if(now-b.metAt>900&&!S.seen){S.seen=1;b.seenAt=now;note('seen',c.px.toFixed(2),L.px.toFixed(2),L.pz.toFixed(2));look(-.2,60000,true);did()}}else if(!S.seen)b.metAt=null;
+  {const w_=lit&&!S.seen&&Math.abs(L.px-O-b.wallS.patch.position.x+O)<.46&&L.pz<.86;b.old=clamp((b.old??0)+(w_?dt/1.7:-dt/7),0,1);if(b.old>.9&&!b.oldSeen){b.oldSeen=true;note('old picture');snd.phrase('D4 2 F4 2',.07);S.oldAt=now;did()}b.wallS.old.material.opacity=S.seen?0:.62*ease(b.old)}
+  const e=S.seen?(now-b.seenAt)/1000:-1,once=(k,at,f)=>{if(e>=at&&!b[k]){b[k]=now;f()}},there=e<0?0:ease(e/1.3)*(1-ease((e-7.2)/1.4));
+  once('near',2.0,()=>{const h=b.house.position;globalThis.ownClose=(w_,h_)=>leanFraming(w_,h_,[h.x+K.x+O-.40,h.y+1.14,h.z+c.pz],[2.95,2.4],.98,(_,H)=>({top:H*.14,bottom:H*.24}));app.dispatch('focus-room','parlor')});
+  if(e>0)b.gift.fill(1-ease((e-3.6)/2.2));once('clink',6.2,()=>{S.cup=true;snd.china(.5,1.1);note('cup','is empty')});once('face',7.2,()=>{const h=b.house.position,p=app.world.scene?.position;look(-1.0,3400);globalThis.ownClose=(w_,h_)=>leanFraming(w_,h_,[h.x+N.x-1.40,h.y+N.y+.93,h.z+.88],[1.15,1.05],.98,(_,H)=>({top:H*.16,bottom:H*.26}));app.dispatch('focus-room','parlor')});
+  once('says',7.9,()=>{b.cupAt=now;snd.phrase('D4 2 F4 1 A4 4',.09)});once('back',9.9,()=>{b.tidy=now;S.face=null;const h=b.house.position;globalThis.ownClose=(w_,h_)=>leanFraming(w_,h_,[h.x+K.x+c.px-.30,h.y+.80,h.z+c.pz+.2],[1.75,1.4],.97,(_,H)=>({top:H*.16,bottom:H*.28}));app.dispatch('focus-room','parlor')});
+  once('turns',12.6,()=>{b.turnAt=now;snd.china(.25,1.2)});if(b.turnAt)b.things.cup.g.rotation.y=-.85*ease((now-b.turnAt)/900);
+  once('sits',.45,()=>snd.creak());once('lifts',2.8,()=>snd.china(.22,1.25));
+  once('keyAt_',14,()=>{S.key='shown';note('key','shown');snd.glass(.25)});if(S.key==='shown'){b.key.visible=true;b.key.scale.setScalar(1.3);b.key.position.set(...saucerAt());const k=(e-14)%5;b.key.rotation.set(-Math.PI/2,0,.5+(k<.5?Math.sin(k*38)*.16*(1-k*2):0))}
+  b.wallS.update({lx:L.px-O,lz:L.pz,cx:c.px-O,seated:there,cup:set,sip:clamp((e-2.6)/1.0,0,1)*(1-clamp((e-6.0)/.6,0,1)),time:now/1000,light:b.glim});keyUp(now)}
  function teas(now){const a=app.state.activities.active;if(a?.phase==='served'&&!S.served){S.served=true;b.servedAt=now}
   if(a&&S.served&&!a.result?.wish&&now-b.servedAt>1500)app.leaveWork('tea');
-  if(!a&&S.served){S.served=false;S.teas++;const v=S.teas===1?COINS.tea:COINS.again;setTimeout(()=>{earn(v,[b.linaX??.8,1.0,.9],'tea '+S.teas);say(fill(w().gives,{n:v}),4600)},900)}}
- function words(now){if(pouring()||!began)return '';if(S.end)return w().open;if(now<hintUntil)return hint;who='';if(app.host.dataset.focusRoom!=='kitchen')return '';
-  if(!S.own.oven&&!S.own.pot)return w().first;if(S.own.oven&&!S.lit&&!S.warm)return w().light;if(boiling()&&S.own.set&&!S.teas)return w().boil;if(S.teas&&!S.glazed)return w().glaze;return now-S.since>16000&&!S.teas?w().ask:''}
+  S.drinks=app.state.dolls.find(d=>d.id==='lina')?.action==='tea';
+  if(!a&&S.served){S.served=false;S.teas++;b.teaAt=now;thing('set').g.userData.guest.fill(1);setTimeout(()=>{earn(COINS.tea,[b.linaX??.8,1.0,.9],'tea')},900)}
+  if(b.teaAt&&!S.own.cup&&!b.ev&&now-b.teaAt>2600&&(!S.drinks||!app.host.dataset.focusDoll||now-b.teaAt>9000))b.ev={t:now};if(b.ev)secondCup(now);keyFlies(now);
+  const [x,y,z]=guestAt(),c=thing('cup'),table=b.teaAt&&!S.own.cup&&!pouring(),at_=c.g.visible&&!S.cup,k=at_?Math.sqrt(1.25*c.ps):1;
+  if(table)b.cupSteam.root.position.set(x+.03,y+.10,z);else if(at_)b.cupSteam.root.position.set(c.px+.03,c.py+.15*c.ps,c.pz);b.cupSteam.root.scale.setScalar(.34*k);b.cupSteam.update(app.state.elapsed,Boolean(table||at_),app.state.settings.reducedMotion)}
+ function words(now){if(pouring()||!began)return '';if(S.end){who='';return w().open}if(S.seen){who=app.ui.t('lina');return b.cupAt&&now-b.cupAt<3600?w().h.seen:''}if(now<hintUntil)return hint;who='';if(!app.host.dataset.focusRoom)return b.keyFly||S.room||b.teaAt?'':w().home;if(b.ev&&now-b.ev.t>6500){who=app.ui.t('lina');return w().h.key}if(b.ev||!focus())return '';
+  if(base()){if(!S.own.lantern){who=app.ui.t('lina');return w().h.dark}return now-S.since>11000?thing('cup').on==='tray'?w().carry:w().push:''}
+  if(!S.own.oven&&!S.own.pot){who=app.ui.t('lina');return w().first}if(S.own.oven&&!S.lit)return w().light;if(boiling()&&S.own.set&&!S.teas)return w().boil;if(S.own.set&&!S.teas&&!S.glazed)return w().glaze;return now-S.since>16000&&!S.teas&&!b.told?w().ask:''}
  function frame(now){requestAnimationFrame(frame);if(!app.world)return;
   if(!b){const house=app.world.scene.getObjectByName('sewing-ceiling-cutaway')?.parent;if(!house)return;b=build(house);slip=document.createElement('p');slip.className='own';slip.setAttribute('role','status');slip.hidden=true;document.body.append(slip)}
-  const dt=Math.min(.05,(now-(frame.was??now))/1000);frame.was=now;if(!began&&app.session.entered)begin();
+  const dt=Math.min(.6,(now-(frame.was??now))/1000);frame.was=now;if(!began&&app.session.entered)begin();
   if(held?.drag&&held.point)follow();if(settled&&now>settled){settled=0;mark()}
-  moveThings(now,dt);moveCoins(now);heat(now,dt);rooms(now);teas(now);
+  moveThings(now,dt);moveCoins(now);heat(now,dt);rooms(now,dt);teas(now);
+  if(S.room&&b.visit!==focus()&&focus()){b.visit=focus();app.world.setVisit?.(b.visit==='parlor'?{id:'lina',room:'parlor'}:null)}
   const text=words(now),key=who+text+rtl();if(text&&slip.dataset.key!==key){slip.dataset.key=key;slip.dir=rtl()?'rtl':'ltr';slip.replaceChildren();if(who){const q=document.createElement('b');q.textContent=who+': ';slip.append(q)}slip.append(text)}slip.hidden=!text}
+ window.ownPlace=(x,z)=>{const t=thing('lantern');return screen(O+x,FLOOR+t.tall*.5,z)};
  window.ownState=()=>{const at=t=>screen(t.px,t.py+t.tall*t.ps*.5,t.pz);return {...S,found:[...S.found],down:[...S.down],focus:app.host.dataset.focusRoom,pouring:pouring(),boiling:Boolean(boiling()),began,words:slip?.hidden?'':slip?.textContent,
   things:Object.fromEntries(Object.values(b.things).map(t=>[t.id,{at:at(t),on:t.on,x:+t.x.toFixed(2),z:+t.z.toFixed(2),own:Boolean(S.own[t.id])}])),tiles:Object.fromEntries(b.tiles.map(t=>[t.id,screen(t.x,.475,-1.53)])),
-  bowls:Object.fromEntries(b.bowls.map(o=>[o.id,screen(o.x,BOX.top+.1,BOX.z)])),spots:Object.fromEntries(PAINTED.map(([id,x])=>[id,screen(x,.6,-.68)])),hob:screen(b.things.oven.x-.23,HOB,WALL+.19),
-  table:screen(b.things.set.x,TOP,b.things.set.z),floor:screen(-1.1,FLOOR,.2),dish:screen(...dishAt()),window:screen(-1.45,1.9,-1.5),wall:screen(.1,2.0,-1.6),next:screen(N.x-K.x,1.7,1.8),up:screen(0,4.6,1.7),lina:app.world.project('lina',.8)}};
+  bowls:Object.fromEntries(b.bowls.map(o=>[o.id,screen(o.x+b.front.position.x,BOX.top+.1,o.z)])),takeAt:screen(...takeAt()),cupOn:b.things.cup.on,chairAt:screen(b.things.chair.px,SEAT,b.things.chair.pz),event:Boolean(b.ev),tilesDown:[...S.down],spots:Object.fromEntries(PAINTED.map(([id,x])=>[id,screen(x,.6,-.68)])),hob:screen(b.things.oven.x-.23,HOB,WALL+.19),
+  table:screen(b.things.set.x,TOP,b.things.set.z),floor:screen(-1.1,FLOOR,.2),dish:screen(...dishAt()),window:screen(-1.45,1.9,-1.5),wall:screen(.1,2.0,-1.6),well:screen(WELL[0],.05,WELL[1]),next:screen(N.x-K.x,1.7,1.8),up:screen(0,4.6,1.7),lina:app.world.project('lina',.8)}};
  requestAnimationFrame(frame);
 }

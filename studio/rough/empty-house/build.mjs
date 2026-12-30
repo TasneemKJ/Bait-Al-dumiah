@@ -1,12 +1,17 @@
 // A test build of "an empty house and Lina" (studio/design/2026-12-30-empty-house.md), never a player's build. First the
 // normal build into the folder named, then its game.js once more with empty.js and the small changes below laid over it.
 // Usage: node studio/rough/empty-house/build.mjs <folder>
-import {execFileSync} from 'node:child_process';import {readFile} from 'node:fs/promises';import path from 'node:path';
+import {execFileSync} from 'node:child_process';import {readFile,mkdir} from 'node:fs/promises';import path from 'node:path';
 import {fileURLToPath} from 'node:url';import {build} from 'esbuild';
 const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'../../..'),out=process.argv[2];
 if(!out)throw new Error('name a folder for the test build');
 execFileSync('node',['scripts/build.mjs',out],{cwd:root,stdio:'inherit'});
 const OVER={
+ 'src/render/visual-policy.js':[[" const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);\n"," const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);if(room&&globalThis.ownClose)return globalThis.ownClose(w,h);\n"],
+  ['target:[room.x,room.y+1.875+offset,.325]}','target:[room.x,room.y+1.875+offset-(globalThis.ownLift??0),.325]}']],
+ 'src/audio.js':[["volume=.055,cutoff=1500){\n","volume=.055,cutoff=1500){\n if(globalThis.ownPluck)return globalThis.ownPluck(context,destination,frequency,start,length,volume);\n"],
+  [" effect(kind){\n"," effect(kind){\n  if(this.ready&&globalThis.ownEffect?.(kind))return;\n"],
+  ['if(now>=this.next){','if(!globalThis.ownScore&&now>=this.next){']],
  'src/simulation.js':[['if(s.introSeen)return false;s.introSeen=true;return true','s.introSeen=true;return false']],
  'src/main.js':[["function pickFromScene(data){\n","function pickFromScene(data){\n  if(app.rough)return void app.rough.pick(data);\n"]],
  // Bare rooms: walls, floors and windows stay; what stood in them is not built.
@@ -27,6 +32,8 @@ const OVER={
  'src/render/ground-contact.js':[['next=seconds+1;','next=seconds+.15;'],['+JSON.stringify(own);','+JSON.stringify(own)+(globalThis.ownMark??0);'],
   ['const seen=[...hidden(),sheet,','const seen=[...hidden(),sheet,...(globalThis.ownHeld??[]),']],
  'src/render/dolls.js':[['v.root.position.set(r.x+base,r.y+.12,.88);v.room=at;','v.root.position.set(r.x+(globalThis.ownAside?.(at,base)??base),r.y+.12,.88);v.room=at;'],
+  ['   greeting(v,d,t,!motion);\n','   greeting(v,d,t,!motion);globalThis.ownPose?.(v,dt);\n'],
+  ['yaw:viewerYaw,pitch:viewerPitch,still:!motion,dt});\n','yaw:viewerYaw,pitch:viewerPitch,still:!motion,dt});globalThis.ownHead?.(v,dt);\n'],
   ['stand=stepAside(base+(near?0:walk),near);','stand0=stepAside(base+(near?0:walk),near),stand=globalThis.ownAside?.(at,stand0)??stand0;']],
 };
 const rough={name:'rough',setup(b){
@@ -37,4 +44,10 @@ const rough={name:'rough',setup(b){
  b.onResolve({filter:/^three(\/addons\/controls\/.*)?$/},a=>({path:a.path,external:true}))}};
 await build({entryPoints:[path.join(root,'src/main.js')],outfile:path.join(path.resolve(root,out),'game.js'),format:'esm',bundle:true,
  minify:true,legalComments:'none',logLevel:'warning',target:['safari15','chrome100'],plugins:[rough]});
+// Recordings the studio already owns, for this trial only. Free to sell with (CC0, freesound numbers): kettle 94210, pour 266321, cup and glass 272022,
+// wood 406272 and 406275, knob 234882. Coins, keys and lock: from clips made in the owner's Gemini account. A sound that enters the game gets its line in CREDITS.md first.
+const g=path.resolve(root,'..'),sounds=path.join(path.resolve(root,out),'own-sound');await mkdir(sounds,{recursive:true});
+for(const [name,file] of Object.entries({kettle:'strings/game/assets/foley/kettle_0.wav',pour:'strings/game/assets/foley/pour_0.wav',cup:'Al-ejar/public/sound/cup-1.m4a',glass:'Al-ghurfa/public/audio/hand-glass1.m4a',coin:'Al-ejar/public/sound/coin-1.m4a',
+ coins:'Al-ejar/public/sound/coins-1.m4a',keys:'Al-ejar/public/sound/keys-1.m4a',lock:'Al-ejar/public/sound/lock-1.m4a',wood:'Al-ejar/public/sound/wood-1.m4a',wood2:'Al-ejar/public/sound/wood-2.m4a',knob:'Al-ghurfa/public/audio/hand-knob1.m4a'}))
+ execFileSync('ffmpeg',['-v','error','-y','-i',path.join(g,file),'-ac','1','-c:a','aac','-b:a','96k',path.join(sounds,name+'.m4a')]);
 console.log('ROUGH test build: an empty house and Lina. Not for players.');
