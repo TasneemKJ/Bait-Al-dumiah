@@ -54,3 +54,11 @@ Between: the rails stay, no more repairs of the shop. The hard place is now the 
 ## Repaired after it (version 13b)
 Eyes: 0.1238 at most before, 0.0060 now (limit 0.008). One cup in the hand and on the table: size 0.99 to 1.01, its own glaze, the saucer stays. The arm goes on from where it is. Each check failed on the old code first; English and Arabic 0 faults. Film: 2 min 40 s, sent to the owner.
 Lesson: a value that is added in every frame grows without end unless something sets it anew, and it grows with the frame rate, so a slow check cannot see it. What moves on a face is watched in every frame of a whole play against a limit. And a low mark that comes back is first looked up in the film, five pictures a second, at the second the judge names: animation stood at 5 to 6 for several rounds, and we had put it down to the model.
+## Gemini on 13b (the repaired film, the fixed question, two askings)
+Story 8, 8.5; characters 7, 7.5; puzzles 6.5, 7.5; art 7.5, 8; animation 6, 6; atmosphere 7.5, 8; sound 6.5, 7.5; interface 6, 6; words 7.5, 8; wish to go on 8, 8.5. Means 7.05 and 7.55. Animation 4 and 6 became 6 and 6, and nobody names her eyes or cup now; the means differ by no more than two askings do, so no gain is claimed.
+| Charge | Answer, from the film at five pictures a second |
+|---|---|
+| The pot snaps from the fountain to the oven, the cup jumps to the chair | WRONG: both follow the finger; our film drags them in about a second |
+| Abrupt change of room at 1:17 | TRUE in part: the view glides, but Lina is in the kitchen at 77.8 s and in the dark room at 78.0 s. She has no way between |
+| Words in three looks: paper, bare white, brown bar | TRUE (both askings; the puzzle buyer: "look like an app") |
+| Coins and price tags | The owner's ask: told, not built |
