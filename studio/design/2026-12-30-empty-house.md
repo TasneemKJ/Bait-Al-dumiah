@@ -218,8 +218,15 @@ By its limits small rounds stop here. The play holds; the marks for animation an
 **Limits, before the result:** goes on if 3 of 3 new players bring the visitor, at least 2 of 3 say the drawing or the floor told them where the chair stood, and nobody holds longer than 10 actions; puzzles 7.5, animation 6.5 and interface 6.5 or more in both of Gemini's askings. Puzzles 6.5 or below in both: the room puzzle goes, the chair stands right again. Animation 6 or below in both: the walk is not tuned any more; what is left is Lina's build and is told.
 
 **Result of version 10:** between. 3 of 3 brought the visitor, 2 of 3 named the drawing, nobody was held longer than 9 actions; puzzles 7.0 and 7.5 (7.5 wanted in both), animation and interface missed. The walk is not tuned any more.
-Met at: studio/play/2026-12-30-02-20-p3.md (sceptic), -p2 (decorator, Arabic), and studio/play/2026-12-30-02-20.md (puzzle buyer). Scores and charges: studio/play/evidence/2026-12-30-aspects/version-10.md.
+Played: studio/play/2026-12-30-02-20.md (decorator, Arabic), -p2 (sceptic, English), -p3 (puzzle buyer, English). Scores and charges: studio/play/evidence/2026-12-30-aspects/version-10.md.
 
 # Version 11 (30 December): repairs from the three players (test copy only)
 Built without limits written first; that was a mistake. **Result:** no gain (means 7.15, 7.1, 7.1 for versions 9 to 11): studio/play/evidence/2026-12-30-aspects/version-11.md. Not played by anybody yet.
 Stopped: loop, because small repairs no longer move the score. What is left is large: the coins as a shop, Lina's body and face, the opening half minute.
+Met at: studio/play/2026-12-30-02-20-p3.md, 332 s (version 10, the puzzle buyer sees somebody in the chair's shadow).
+
+# Version 12: the house's own things (plan only, NOT BUILT, waits for the owner's word on the story)
+The things on the table are not new: they stood in this house. Paying brings one back, and it lands in its own pale mark on the floor. The owner's words stay: Lina loves tea, we need to buy, coins. The lines "tap the ..." go; a thing that can be moved shows it by itself. The second cup is not given away early.
+Both judges, asked before any code: studio/play/evidence/2026-12-30-aspects/plan-judges-12.md.
+**Limits, before the result:** goes on if 3 of 3 new players bring the visitor without the "tap" lines, 2 of 3 say by themselves that the things belonged to the house, nobody names shopping as what they liked least, and interface is 7 or more in both of Gemini's askings. Dies if one player is lost for more than 10 actions in the kitchen, or if the shadow is no longer named the best moment by 2 of 3. Between: one change and one more new player.
+Animation is not in the limits: both judges say design does not bring it to 8.
