@@ -256,3 +256,4 @@ Why: animation (6, 6) and interface (6, 6) are the lowest two; both askings name
 Studied: how a child goes round the open side of a dollhouse when the wall between two rooms has no door; from it the way by the front.
 Devil's advocate: a walk of four seconds is a wait. So the view and the lamp do not wait for her: the room can be used while she is still on her way.
 **Limits, before the result:** stays if no body passes the wall or the post, she never moves more than a hand's breadth between two frames, every text of the trial is on paper, and interface is 7 or more in both askings. Dies if the walk makes a player wait. Between: it stays as a repair and nothing is claimed for it.
+**Result of version 14:** between. No leap (2.92 to 0.02), nobody through the wall, one paper: MET. Interface 5.5 and 6: MISSED; mean 7.2 as before. It stays as a repair. Stopped here: loop, because two rounds of repairs did not move the scores (version-14.md).
