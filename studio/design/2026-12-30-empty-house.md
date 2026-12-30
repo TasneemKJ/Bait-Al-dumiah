@@ -139,3 +139,61 @@ Met at: studio/play/2026-12-30-00-24.md (sceptic), -p2 (puzzle buyer), -p3 (deco
 - 2 of 3 filled the teapot at the fountain unasked and one named it with pleasure.
 - Wrong: "10 coins" and "Seven coins" at the same time (2 of 3); the coin dish wears a tag like the things for sale (1); the tea is called mint and pours dark red (2); a teapot stands alone under the house on the title (2). The last two are the game as it is sold: told, not changed.
 What they ask for: the same rule again, harder (sceptic, for the third version running); more to place and choose (decorator, puzzle buyer); more length for three dollars (all).
+
+# Version 6 (30 December)
+**Question:** does the rule carry a second, harder puzzle, and does the wall get used when it is one drawing?
+**/better:** a pro teaches a rule once, lets a wrong try answer, then asks for it with two things at once; raw material: the three logs of version 5 and the film's sound measured in its quiet moments; method: one light, two shadows, worked out before it is drawn; what shows it: what strangers did right after the second room opened.
+**Studied:** pencil height marks on a door post; hand-shadow plays, where the hand nearer the lamp is the bigger one; children's drawings, where everything stands on one floor line. Taken: two marks, nearness as size, one floor line.
+**Asked before code, both judges (Gemini through agy; ChatGPT https://chatgpt.com/c/6b34516e-11a8-83eb-9b40-93f9a05248c0):** taken: the same crooked shape in the drawing and in the patch (both); no fading clue and no timer upstairs, one fixed thing and one that moves, height marks (Gemini); two shadows whose hands meet, height and place and nearness together (ChatGPT); cut the humming (ChatGPT). Not taken: a fixed chair (Gemini: a second free thing makes it harder; the sceptic solved it by moving the chair; sign that Gemini was right: players lost with chair and lantern for more than 8 actions).
+**Changes:** 1 the wall is one drawing of the next room. 2 The shadow without a cup sits down with an empty hand: a wrong try answers. 3 The bedroom: a small coat on a stand, two marks of one height, the lantern sets the coat's shadow, then Lina is stood beside it; on the wall the two hold hands. In the coat's pocket is the broken corner of the picture. 4 Lina sets the second cup out herself, turns the oven up, puts her cup down. 5 Sound: the air was a hiss (quietest tenth -24 dB under a film of -20; second room -20 under -16): it goes down to about -48.
+**Limits, before the result:** goes on if 3 of 3 bring the visitor; 2 of 3 join the hands within 25 actions of entering the bedroom; 2 of 3 say what the kitchen drawing was for; nobody is held longer than 8 actions at one place; and with Gemini sound and characters each rise by a point or more. Dies if 2 of 3 cannot join the hands. Between: one named change and one more player.
+**Devil's advocate:** two rooms of lamp-pushing may feel like one trick shown twice; a dead child may be read into the empty coat (for all ages: the line and the music stay light, and players are asked what they think happened).
+**New story events, not in the owner's words:** the empty hand, the coat, the two marks, the hands, the corner. Test copy only; the owner sees them on film first.
+
+## Version 6: result
+Met at: studio/play/2026-12-30-00-58-p2.md (sceptic). Scores, players and causes: studio/play/evidence/2026-12-30-aspects/version-6.md. It dies by its own limits: 2 of 3 brought the visitor, 0 of 3 joined the hands. Both who reached the bedroom could not see the lantern: we had stood it outside the screen. The bedroom puzzle has not been tried by anybody yet, so it gets one fair try in version 7; if 2 of 3 fail again it is cut.
+
+# Version 7 (30 December)
+**Question:** do Lina's own hands lift the marks that did not move for four versions (animation 5.5, characters 6.5), and can the bedroom be solved when its light can be seen?
+**/better:** a pro stages the act before polishing it: she stands behind the table, facing us, and the cup moves only when a hand is on it; raw material: the film of version 6 at 4 pictures a second, where she never walked to a thing she used; method: walk, plant the feet, a two-joint arm that meets the point, let go; what shows it: the distance from hand to thing at the touch, a strip looked at, and the same ten questions asked twice.
+**Studied:** a person laying a table for two from behind it: one cup taken, set across, a look at it while drinking the other. Taken: the order of the acts, and that the look goes to the empty place.
+**IDEAL:** the fault is not the puzzles (a new one gave no point); it is that things act by themselves. Tried: acts with contact. Look back: below.
+**5w2h:** Lina, in the kitchen and at the coat, at the four moments something of hers moves; in the test copy only; no new story event.
+**Changes:** 1 acts with contact: the knob, the second cup set across, sips with a look at the other cup, her cup put down, the handle on the chair, the corner drawn from the pocket. 2 The camera goes with the key; it jumped before. 3 The kettle and the pouring softer and lower. 4 The sitting room dark until the lantern. 5 The wall shows faintly what is near the oven's heat, and the oven cannot be pushed past the drawing. 6 The pot can be pulled out from behind Lina. 7 The lantern upstairs stands in view; the test asks whether needed things are inside the screen. 8 No ring under her feet; "Seven coins for you" is gone; paint bowls leave when the water is on; the empty dish leaves.
+**Not taken:** Gemini's "remove coins and tags": the owner asked for them.
+**Devil's advocate:** acts take time, and a player who taps on may feel held; the acts therefore never lock a touch.
+**Limits, before the result:** goes on if 3 of 3 bring the visitor, 2 of 3 join the hands within 25 actions of entering the bedroom, nobody is held longer than 10 actions at one place, and animation and characters each rise by a point with Gemini in both askings. Bedroom cut if 2 of 3 fail it. Between: one named change and one more player.
+
+## Version 7: result
+Met at: studio/play/2026-12-30-01-15.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-7.md.
+| Limit | Result |
+|---|---|
+| 3 of 3 bring the visitor | MET: actions 45 to 47, 36 to 40, 30 to 34 |
+| 2 of 3 join the hands within 25 actions | MISSED, 0 of 3 (16, 13 and 21 actions there) |
+| Nobody held longer than 10 actions at one place | MISSED: decorator 13 before the dark room; the bedroom |
+| Animation and characters each up a point in both askings | MISSED |
+By the limit written before, the two-shadow puzzle is cut. All three named the same cause: they understood it, were near, and nothing said "nearly". Other causes found: the decorator read ٢٠ on the lantern as ٣٠ and thought themselves ten short; a touch on the table was taken for Lina when she stood behind it (our fault, new in version 7); lines go before they are read (all three).
+
+# Version 8 (30 December)
+**Question:** is it the walk and the silence that hold animation and sound at 5.5?
+**/better:** a pro measures the walk before drawing one: the standing foot against the floor. Raw material: strips at 8 pictures a second and the leg code. Method: the way she goes turns the step. What shows it: one number on the same measure, old and new; then the same ten questions, twice.
+**Studied:** a small child walking in a room: short quick steps, about two a second at this speed, the body highest over the standing foot, the head turning before the shoulders. Taken: the pace, the rise, the order of the turn. A bowed low string held under a plucked tune: taken, that it swells and ebbs and is not even.
+**Asked before it was tried:** Gemini and ChatGPT, both filed in version-7.md with what was taken.
+**Measured:** the standing foot slid 1.03 of the way she went with the old steps, 0.24 with the new, straight on, alone in node (`gait-check.mjs`); in the game, with turns, from 1.00 to about 0.5.
+**Changes:** 1 steps by distance, legs along the way she goes. 2 She walks into both rooms. 3 Eyes, then head, then body, towards what the player moves and a drawing as it comes. 4 One tune in four parts, given in pieces, whole when the visitor sits down; held low strings that breathe under it; the fountain; lock, keys, coins and steps softer. 5 The bedroom has one shadow to bring, the coat's: its pencil mark darkens as it nears, then Lina goes to her own place by herself. 6 What cannot be paid yet has a faded tag. 7 The table is the table, also with Lina behind it. 8 Lines stay half as long again.
+**Devil's advocate:** with one shadow the bedroom may be too easy, a repeat of the chair; then the third room must bring a new rule. A bed under a quiet game may turn into wallpaper.
+**Limits, before the result:** goes on if 3 of 3 see the hands joined, nobody is held longer than 10 actions, and animation and sound each reach 6.5 or more in both of Gemini's askings. If animation and sound stay at 5.5 or below in both, small rounds on this rough version stop: the marks are then held by its rig and by sounds made in code, and that is told to the owner. Between: one named change.
+
+## Version 8: result
+Met at: studio/play/2026-12-30-01-45.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-8.md.
+| Limit | Result |
+|---|---|
+| 3 of 3 see the hands joined | MET: all three finished the trial, in 47, 26 and 41 actions; the bedroom took 2 or 3 of them (0 of 3 before) |
+| Nobody held longer than 10 actions | MET, closely: the puzzle buyer 8 in the kitchen (the pot belongs on the oven, nothing says so) |
+| Animation and sound at 6.5 or more in both askings | MISSED: 5.5 and 4.5 |
+By its limits small rounds stop here. The play holds; the marks for animation and sound do not follow from it.
+**Said by all three:** coins come from nowhere they understand, and waiting for coins is the place to stop; they would go on to learn who is missing; the shadows are the best of it. **By two:** too short for three dollars; Lina's half-closed eyes near the camera look odd; the key over "House" looks like a thing to use. **Told, not built.**
+
+# The sound test (30 December)
+**Question:** is it sound made in code that holds the mark at 4.5 to 5.5? The pictures and the play are version 8's; the music is one oud recorded in one take, and kettle, pouring, cups, shoes, sleeve and fire are recordings the studio owns (build.mjs names each).
+**Limits, before the result:** 6.5 or more for sound in both of Gemini's askings: the cause is shown, and recorded sound goes into the plan of the full version (SOUND.md says all sound is made in code: that is told to the owner first). 5.5 or below in both: it is not the source of the sound but what is composed, and that needs a composer's ear, not another try. Between: told as it is.
