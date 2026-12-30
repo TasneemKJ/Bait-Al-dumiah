@@ -7,6 +7,8 @@ const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'
 if(!out)throw new Error('name a folder for the test build');
 execFileSync('node',['scripts/build.mjs',out],{cwd:root,stdio:'inherit'});
 const OVER={
+ // The kitchen arch stays its own piece, so it can step aside while tea is poured.
+ 'src/render/levantine-setting.js':[['if(x===-2.34&&y===3.2){a.userData.noBatch=true;studioArch=a}','if(x===-2.34&&y===3.2){a.userData.noBatch=true;studioArch=a}if(x===-2.34&&y===0){a.userData.noBatch=true;a.name=\'kitchen-arch\'}']],
  // Her cup is the green one, the other is white, on the tray as in the room.
  'src/render/tea-table.js':[['map(i=>buildCup(presentation,i,{mint,cream}))','map(i=>buildCup(presentation,i,{mint,cream:i===1?glaze(0xa3c3b0):cream}))']],
  'src/render/visual-policy.js':[[" const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);\n"," const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);if(room&&globalThis.ownClose)return globalThis.ownClose(w,h);\n"],
