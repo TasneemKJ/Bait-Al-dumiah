@@ -115,7 +115,7 @@ The cause of the long wait: the wall's clock counted at most 0.05 s a frame, so 
 **Limits, before the result:** goes on if 3 of 3 bring the visitor within 90 actions and at most one needs a hint line, 2 of 3 can say why there are two cups, 2 of 3 say the wall told them what the next room wanted, and neither judge scores anything lower than for version 3 by more than half a point. Dies if two of three do not bring the visitor or call it just following steps. Between: one named change and one more player.
 
 ## Version 4: result
-Met at: studio/play/2026-12-30-00-06-p2.md, 75 (the sceptic's action number; the log counts seconds beside it).
+Played: studio/play/2026-12-30-00-06-p2.md, 75 (the sceptic's action number; the log counts seconds beside it).
 2 of 3 brought the visitor (limit 3 of 3: missed). 0 of 3 could say clearly what the three signs ask for (limit 2 of 3: missed). 3 of 3 were held at the second cup for 10 actions or more. Nobody met cringe in the opening's lines or cheesy anywhere; two called the shadow the best moment, the third never reached it.
 Causes, from the logs: a tap on Lina's own green cup was swallowed without an answer, and only a circle of 58 points round the white cup took it (ours, found in the code). The chair sign was read as a ladder by two. All three carried the teapot to the fountain, unasked.
 
@@ -129,7 +129,7 @@ Causes, from the logs: a tap on Lina's own green cup was swallowed without an an
 **Limits, before the result:** goes on if 3 of 3 bring the visitor within 90 actions, nobody is held longer than 8 actions at one place, 2 of 3 say the wall spoke of the next room, 2 of 3 can say why there are two cups, and at least four of Gemini's ten scores rise by half a point with none falling. Dies if two of three do not bring the visitor. Between: one named change and one more player.
 
 ## Version 5: result
-Met at: studio/play/2026-12-30-00-24.md (sceptic), -p2 (puzzle buyer), -p3 (decorator, Arabic).
+Played: studio/play/2026-12-30-00-24.md (sceptic), -p2 (puzzle buyer), -p3 (decorator, Arabic).
 - 3 of 3 brought the visitor, in 31, 36 and 38 of their own actions (limit 3 of 3 within 90: met).
 - Longest holds: 6 (decorator, the third circle), 7 (puzzle buyer, the lamp), 8 (sceptic, the lamp and the cup). Limit "not longer than 8": met, just.
 - 1 of 3 said the wall speaks of the next room ("a list of things to find"); one "I never used them", one "what the drawings mean I don't know". Limit 2 of 3: MISSED.
@@ -151,7 +151,7 @@ What they ask for: the same rule again, harder (sceptic, for the third version r
 **New story events, not in the owner's words:** the empty hand, the coat, the two marks, the hands, the corner. Test copy only; the owner sees them on film first.
 
 ## Version 6: result
-Met at: studio/play/2026-12-30-00-58-p2.md (sceptic). Scores, players and causes: studio/play/evidence/2026-12-30-aspects/version-6.md. It dies by its own limits: 2 of 3 brought the visitor, 0 of 3 joined the hands. Both who reached the bedroom could not see the lantern: we had stood it outside the screen. The bedroom puzzle has not been tried by anybody yet, so it gets one fair try in version 7; if 2 of 3 fail again it is cut.
+Played: studio/play/2026-12-30-00-58-p2.md (sceptic). Scores, players and causes: studio/play/evidence/2026-12-30-aspects/version-6.md. It dies by its own limits: 2 of 3 brought the visitor, 0 of 3 joined the hands. Both who reached the bedroom could not see the lantern: we had stood it outside the screen. The bedroom puzzle has not been tried by anybody yet, so it gets one fair try in version 7; if 2 of 3 fail again it is cut.
 
 # Version 7 (30 December)
 **Question:** do Lina's own hands lift the marks that did not move for four versions (animation 5.5, characters 6.5), and can the bedroom be solved when its light can be seen?
@@ -165,7 +165,7 @@ Met at: studio/play/2026-12-30-00-58-p2.md (sceptic). Scores, players and causes
 **Limits, before the result:** goes on if 3 of 3 bring the visitor, 2 of 3 join the hands within 25 actions of entering the bedroom, nobody is held longer than 10 actions at one place, and animation and characters each rise by a point with Gemini in both askings. Bedroom cut if 2 of 3 fail it. Between: one named change and one more player.
 
 ## Version 7: result
-Met at: studio/play/2026-12-30-01-15.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-7.md.
+Played: studio/play/2026-12-30-01-15.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-7.md.
 | Limit | Result |
 |---|---|
 | 3 of 3 bring the visitor | MET: actions 45 to 47, 36 to 40, 30 to 34 |
@@ -185,7 +185,7 @@ By the limit written before, the two-shadow puzzle is cut. All three named the s
 **Limits, before the result:** goes on if 3 of 3 see the hands joined, nobody is held longer than 10 actions, and animation and sound each reach 6.5 or more in both of Gemini's askings. If animation and sound stay at 5.5 or below in both, small rounds on this rough version stop: the marks are then held by its rig and by sounds made in code, and that is told to the owner. Between: one named change.
 
 ## Version 8: result
-Met at: studio/play/2026-12-30-01-45.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-8.md.
+Played: studio/play/2026-12-30-01-45.md (puzzle buyer, English), -p2 (decorator, Arabic), -p3 (sceptic, English). Scores: studio/play/evidence/2026-12-30-aspects/version-8.md.
 | Limit | Result |
 |---|---|
 | 3 of 3 see the hands joined | MET: all three finished the trial, in 47, 26 and 41 actions; the bedroom took 2 or 3 of them (0 of 3 before) |
@@ -223,7 +223,7 @@ Played: studio/play/2026-12-30-02-20.md (decorator, Arabic), -p2 (sceptic, Engli
 # Version 11 (30 December): repairs from the three players (test copy only)
 Built without limits written first; that was a mistake. **Result:** no gain (means 7.15, 7.1, 7.1 for versions 9 to 11): studio/play/evidence/2026-12-30-aspects/version-11.md. Not played by anybody yet.
 Stopped: loop, because small repairs no longer move the score. What is left is large: the coins as a shop, Lina's body and face, the opening half minute.
-Met at: studio/play/2026-12-30-02-20-p3.md, 332 s (version 10, the puzzle buyer sees somebody in the chair's shadow).
+Met at: `studio/play/2026-12-30-02-20-p3.md`, 332 s (version 10, the puzzle buyer sees somebody in the chair's shadow).
 
 # Version 12: the house's own things (plan only, NOT BUILT, waits for the owner's word on the story)
 The things on the table are not new: they stood in this house. Paying brings one back, and it lands in its own pale mark on the floor. The owner's words stay: Lina loves tea, we need to buy, coins. The lines "tap the ..." go; a thing that can be moved shows it by itself. The second cup is not given away early.
