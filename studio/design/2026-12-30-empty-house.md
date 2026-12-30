@@ -230,3 +230,12 @@ The things on the table are not new: they stood in this house. Paying brings one
 Both judges, asked before any code: studio/play/evidence/2026-12-30-aspects/plan-judges-12.md.
 **Limits, before the result:** goes on if 3 of 3 new players bring the visitor without the "tap" lines, 2 of 3 say by themselves that the things belonged to the house, nobody names shopping as what they liked least, and interface is 7 or more in both of Gemini's askings. Dies if one player is lost for more than 10 actions in the kitchen, or if the shadow is no longer named the best moment by 2 of 3. Between: one change and one more new player.
 Animation is not in the limits: both judges say design does not bring it to 8.
+
+# Version 12a (30 December): no "tap" lines (test copy only)
+The part of the large step that needs no new story and no new Lina. Version 12 above and a new Lina still wait for the owner.
+What: the lines that tell the player which thing to tap go; the thing itself shows it (the oven's knob, the kettle's steam, the table's cups); paying by pulling a thing into the room, coins counted out in sight, was there before and is not touched. Lina's own lines and the owner's opening stay word for word.
+Why: all three version 10 players liked the "tap" lines or the shopping least; interface stands at 5.5 to 6 in four versions.
+Devil's advocate (Gemini's own case against it): real people may tap about without words. So a line comes back after 13 still seconds, spoken by Lina, never by the game.
+**Limits, before the result:** goes on if 3 of 3 new players bring the visitor, nobody is lost for more than 10 actions, nobody names an instruction line among what they liked least, and interface is 7 or more in both of Gemini's askings. Dies if one player does not light the oven or pour the tea without help. Between: one change and one more new player.
+**Result of version 12a:** dropped. 2 of 3 brought the visitor, all three were lost for 15 to 20 actions, interface 6 and 6; one repair and one more new player missed again. The hint lines of version 10 are back (12b), with the pot and the cup repaired: studio/play/evidence/2026-12-30-aspects/version-12a.md.
+**Limits for 12b, before the result:** it stays if 3 of 3 new players bring the visitor and nobody is lost for more than 10 actions. If not, the next step is the old picture's false ending, and nothing else.

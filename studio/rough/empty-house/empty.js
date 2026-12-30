@@ -20,21 +20,21 @@ const K=ROOMS.find(r=>r.id==='kitchen'),N=ROOMS.find(r=>r.id==='parlor');
 export const PRICE={oven:18,pot:10,set:32,lantern:20},COINS={start:30,sign:10,door:20};
 const WORDS={
  en:{first:'I love making tea, and this kitchen is empty. We need to buy an oven, a teapot and a tea set for two.',tag:'Oven colour',light:'Tap the oven to light it.',
-  boil:'The water is boiling. Tap the table to pour the tea.',gives:'Lina gives you {n}.',tea:'You poured the tea. Lina gives you {n}.',ask:'Tap Lina to ask her.',
-  short:'This costs {p}. You have {n}.',glaze:'Pick a colour for the oven.',paint:'Pick a colour for the chair.',later:'This room opens later.',locked:'This room is locked.',home:'Lina is in the kitchen.',push:'The chair and the lantern can be pushed.',carry:'The cup can be carried.',
+  boil:'The water is boiling. Tap the table to pour the tea.',ask:'Tap Lina to ask her.',push:'The chair and the lantern can be pushed.',carry:'The cup can be carried.',gives:'Lina gives you {n}.',tea:'You poured the tea. Lina gives you {n}.',
+  short:'This costs {p}. You have {n}.',glaze:'Pick a colour for the oven.',paint:'Pick a colour for the chair.',later:'This room opens later.',locked:'This room is locked.',home:'Lina is in the kitchen.',
   open:'To be continued.',
-  h:{up:'Two marks, and one height.',near:'I grow taller near the lantern.',hers:'That coat was never mine.',same:'We were the same height.',dim:'Bring the lantern. It is dark up here.',oven:'An oven first. I do not drink cold tea.',found:'I had forgotten that was there.',water:'Fountain water. That is how I like it.',cold:'The oven is still cold.',pot:'Any teapot will do, if its lid closes.',
+  h:{up:'Two marks, and one height.',near:'I grow taller near the lantern.',hers:'That coat was never mine.',same:'We were the same height.',dim:'Bring the lantern. It is dark up here.',oven:'An oven first. I do not drink cold tea.',found:'I had forgotten that was there.',water:'Fountain water. That is how I like it.',cold:'The oven is still cold.',boils:'The water is boiling.',pot:'Any teapot will do, if its lid closes.',
    wall:'Somebody drew on this wall once. It shows when it is warm.',move:'The oven warms only the wall behind it. It can be pushed along.',
    third:'The drawing is not whole yet. One side is cold.',tiles:'I know those signs. They are on the tiles below.',set:'Now the tea set. The one with two cups.',put:'The teapot belongs on the oven.',heat:'Not yet. It hisses before it boils.',
-   key:'That one is not mine.',notyet:'Not before there is tea.',without:'Not without the second cup.',cup:'That one is not mine.',dark:'We need a light in here.',place:'It did not stand in the corner. Not in the drawing.',shade:'The shadow has to reach the pale patch.',chair:'That chair was here before us.',picture:'A picture hung there once. That wall has gone cold.',seen:'I always pour two.'}},
+   key:'That one is not mine.',notyet:'Not before there is tea.',without:'Not without the second cup.',cup:'That one is not mine.',dark:'We need a light in here.',place:'It did not stand in the corner. Not in the drawing.',chair:'That chair was here before us.',picture:'A picture hung there once. That wall has gone cold.',seen:'I always pour two.'}},
  ar:{first:'أحبّ إعداد الشاي، وهذا المطبخ فارغ. نحتاج إلى شراء فرن وإبريق وطقم شاي لاثنين.',tag:'لون الفرن',light:'انقر على الفرن لإشعاله.',
-  boil:'الماء يغلي. انقر على الطاولة لصبّ الشاي.',gives:'أعطتك لينا {n}.',tea:'صببتَ الشاي، فأعطتك لينا {n}.',ask:'انقر على لينا لتسألها.',
-  short:'الثمن {p}، ومعك {n}.',glaze:'اختر لونًا للفرن.',paint:'اختر لونًا للكرسي.',later:'تُفتح هذه الغرفة لاحقًا.',locked:'هذه الغرفة مقفلة.',home:'لينا في المطبخ.',push:'يمكن دفع الكرسي والفانوس.',carry:'يمكن حمل الفنجان.',
+  boil:'الماء يغلي. انقر على الطاولة لصبّ الشاي.',ask:'انقر على لينا لتسألها.',push:'يمكن دفع الكرسي والفانوس.',carry:'يمكن حمل الفنجان.',gives:'أعطتك لينا {n}.',tea:'صببتَ الشاي، فأعطتك لينا {n}.',
+  short:'الثمن {p}، ومعك {n}.',glaze:'اختر لونًا للفرن.',paint:'اختر لونًا للكرسي.',later:'تُفتح هذه الغرفة لاحقًا.',locked:'هذه الغرفة مقفلة.',home:'لينا في المطبخ.',
   open:'يتبع.',
-  h:{up:'علامتان، وطول واحد.',near:'يطول ظلّي قرب الفانوس.',hers:'لم يكن هذا المعطف لي.',same:'كنّا بطول واحد.',dim:'المكان مظلم هنا.',oven:'الفرن أولًا. لا أشرب الشاي باردًا.',found:'نسيتُ أن هذا كان هنا.',water:'ماء من النافورة. هكذا أحبّه.',cold:'ما زال الفرن باردًا.',pot:'يكفيني أي إبريق، إن كان غطاؤه يُغلق.',
+  h:{up:'علامتان، وطول واحد.',near:'يطول ظلّي قرب الفانوس.',hers:'لم يكن هذا المعطف لي.',same:'كنّا بطول واحد.',dim:'المكان مظلم هنا.',oven:'الفرن أولًا. لا أشرب الشاي باردًا.',found:'نسيتُ أن هذا كان هنا.',water:'ماء من النافورة. هكذا أحبّه.',cold:'ما زال الفرن باردًا.',boils:'الماء يغلي.',pot:'يكفيني أي إبريق، إن كان غطاؤه يُغلق.',
    wall:'كان على هذا الجدار رسم قديم، ويظهر حين يدفأ.',move:'لا يدفئ الفرن إلا الجدار الذي خلفه، ويمكن دفعه إلى الجانبين.',
    third:'لم يكتمل الرسم بعد. جهة منه باردة.',tiles:'أعرف هذه الرسوم. إنها على البلاط في الأسفل.',set:'بقي طقم الشاي. أريد الذي فيه فنجانان.',put:'مكان الإبريق على الفرن.',heat:'ليس بعد. يصفّر الماء قبل أن يغلي.',
-   key:'هذا الفنجان ليس لي.',notyet:'ليس قبل أن يجهز الشاي.',without:'ليس بلا الفنجان الثاني.',cup:'هذا الفنجان ليس لي.',dark:'نحتاج إلى ضوء هنا.',place:'لم يكن الكرسي في الزاوية. ليس في الرسم.',shade:'على الظلّ أن يصل إلى البقعة الباهتة.',chair:'كان هذا الكرسي هنا قبلنا.',picture:'كانت هنا صورة معلّقة، ثم برد الجدار.',seen:'أصبّ فنجانين دائمًا.'}}};
+   key:'هذا الفنجان ليس لي.',notyet:'ليس قبل أن يجهز الشاي.',without:'ليس بلا الفنجان الثاني.',cup:'هذا الفنجان ليس لي.',dark:'نحتاج إلى ضوء هنا.',place:'لم يكن الكرسي في الزاوية. ليس في الرسم.',chair:'كان هذا الكرسي هنا قبلنا.',picture:'كانت هنا صورة معلّقة، ثم برد الجدار.',seen:'أصبّ فنجانين دائمًا.'}}};
 const css=`.own{position:fixed;z-index:4;inset-inline:92px 8px;bottom:14px;max-width:420px;margin:0;
  padding:7px 9px;box-sizing:border-box;background:linear-gradient(176deg,#f4e6cb,#ead7b4);color:#46303a;border-radius:2px 3px 2px 4px;box-shadow:0 1px 0 #fff6e2 inset,0 5px 9px #1409087a;transform:rotate(-.7deg);text-align:center;text-wrap:balance;pointer-events:none;
  font:15px/1.32 Georgia,"Times New Roman",serif;transition:opacity .4s}.own[dir=rtl]{font-family:Tahoma,Arial,sans-serif}.own[hidden]{display:none}.own b{font-weight:600}
@@ -195,7 +195,7 @@ export function installDebug(app){
   else if(t.id==='cup'){const p=onFloor(x,y,SEAT);if(p){t.on='hand';t.x=clamp(p[0]+held.off[0],O-1.9,O+1.9);t.y=SEAT;t.z=clamp(p[2]+held.off[1],-.6,3)}}
   else if(t.id==='set'){const p=onFloor(x,y);if(p){t.x=clamp(p[0]+held.off[0],-1.66,1.66);t.z=clamp(p[2]+held.off[1],-.20,.62)}}
   else{const s=potSpot(x,y);if(s)Object.assign(t,s)}}
- function grab(t,x,y){held.t=t;held.drag=true;const p=t.id==='oven'?onWall(held.x,held.y,-.68):onFloor(held.x,held.y);held.off=t.id==='pot'||t.id==='cup'||!p||held.fresh?[0,0]:[t.x-p[0],t.z-p[2]];held.from=p&&!held.fresh?{z:t.z,at:p[2]}:null;sound('search-dust');globalThis.ownHeld=[t.g];mark();held.point=[x,y]}
+ function grab(t,x,y){held.t=t;held.drag=true;held.hot=t.id==='pot'&&boiling()&&{on:t.on,dx:t.dx,dz:t.dz,x:t.x,y:t.y,z:t.z};const p=t.id==='oven'?onWall(held.x,held.y,-.68):onFloor(held.x,held.y);held.off=t.id==='pot'||t.id==='cup'||!p||held.fresh?[0,0]:[t.x-p[0],t.z-p[2]];held.from=p&&!held.fresh?{z:t.z,at:p[2]}:null;sound('search-dust');globalThis.ownHeld=[t.g];mark();held.point=[x,y]}
  // Let go over the chair, the cup stands on it; anywhere else it goes back to the table before the house.
  const rest=t=>{const c=thing('chair');if(Math.abs(t.x-c.px)<.62&&t.z<1.1){t.on='chair';snd.china(.7)}else Object.assign(t,{on:'tray',...STEP})};
  function touched(x,y){const T_=Object.values(b.things).filter(t=>near(t)&&t.g.visible),hit=aim(x,y).intersectObjects(T_.map(t=>t.g),true)[0];
@@ -209,11 +209,13 @@ function press(t){did();t.back=performance.now();snd.china(.3);note('tile',t.id)
  const boiling=()=>S.boilAt&&performance.now()-S.boilAt>3500;
  function pour(){const t=thing('set');if(S.teas){snd.china(.5);return ask()}if(!boiling()){sound('porcelain');return ask()}
   TEA_TABLE.x=t.x;TEA_TABLE.z=t.z;b.tea.position.set(K.x+t.x,K.y+TEA_TABLE.y,t.z);hintUntil=0;note('pour',S.teas+1);did();S.served=false;app.dispatch('begin-activity','tea')}
- function advice(){const h=w().h;if(upper())return b.asked++%2?h.near:h.up;if(base())return !S.own.lantern?h.dark:thing('chair').x-O>.85?(b.asked++%2?h.picture:h.place):S.meet>.12||thing('cup').on==='chair'?h.shade:b.asked++%2?h.picture:h.chair;if(!S.own.oven)return h.oven;if(!S.lit)return h.cold;if(!S.solved&&S.found.size===0)return h.wall;
+ // Chair and light are right and only the cup is missing: then it is the cup she speaks of, and the cup alone that stirs.
+ const lacksCup=()=>base()&&S.own.lantern&&!S.seen&&S.meet>.42&&thing('cup').on==='tray';
+ function advice(){const h=w().h;if(lacksCup()){look(thing('cup').px,4200,true);return h.cup}if(upper())return b.asked++%2?h.near:h.up;if(base())return !S.own.lantern?h.dark:thing('chair').x-O>.85?(b.asked++%2?h.picture:h.place):b.asked++%2?h.picture:h.chair;if(!S.own.oven)return h.oven;if(!S.lit)return h.cold;if(!S.solved&&S.found.size===0)return h.wall;
   {const m=!S.solved&&S.found.size&&b.marks.find(m=>!S.found.has(m.id));if(m&&!acts.length){b.points={x:m.x,until:performance.now()+4200};look(m.x,4200,true)}}
   if(!S.solved&&S.found.size===2)return b.asked++%2?h.move:h.third;if(!S.solved)return b.asked++%2?h.wall:h.move;if(!S.own.pot)return h.pot;if(!S.own.set)return h.set;
-  if(thing('pot').on!=='oven')return h.put;if(!boiling())return h.heat;return h.cup}
- function ask(){b.told=true;app.world.greet?.('lina');say(advice(),6500,app.ui.t('lina'));note('lina',advice());did()}
+  if(thing('pot').on!=='oven')return h.put;if(!boiling())return h.heat;return S.teas?h.cup:h.boils}
+ function ask(){b.told=true;app.world.greet?.('lina');const line=advice();say(line,6500,app.ui.t('lina'));note('lina',line);did()}
  function tap(t){const id=t.id;note('tap',id,S.own[id]?'':'for sale');if(!S.own[id])return void buy(id);did();
   if(id==='cup'){t.shake=performance.now();snd.china(.35);return}
   if(id==='chair'){const c=thing('cup');if(S.own.cup&&c.on==='tray'){c.fly={at:performance.now(),x:c.px,y:c.py,z:c.pz,s:c.ps};c.on='chair';snd.china(.7);note('move','cup','chair','by a tap')}else{t.shake=performance.now();knock(.02)}return}if(id==='lantern'){t.shake=performance.now();snd.glass(.4);return}
@@ -245,7 +247,10 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
   if(h.drag){follow();held=null;if(h.t.id==='cup')rest(h.t);if(h.t.id==='pot'&&h.t.on==='oven'&&S.lit&&!S.turned){S.turned=true;turnKnob()}if(h.t.id==='pot'&&h.t.on==='well'&&!S.filled){S.filled=true;note('pot','filled');snd.play('pour',{volume:.5,rate:.9,from:.35,length:1.2});app.world.stirWater?.(app.state.elapsed);say(w().h.water,4600,app.ui.t('lina'))}globalThis.ownHeld=null;settled=performance.now()+280;h.t.moves=(h.t.moves??0)+1;knock(h.t.id==='pot'?.012:.026);did();
    // Nearly right is right: the lantern settles the last bit by itself.
    if(focus()==='parlor'&&S.own.lantern&&!S.seen){const c=thing('chair'),L=thing('lantern');if(meets(thrown(L.x-O,L.z,c.x-O))>.42){const g=bestLight(c.x-O);if(g.x<1.85&&g.x>-1){L.x=O+g.x;L.z=g.z;note('settles',g.x.toFixed(2),g.z.toFixed(2))}}}
-  note('move',h.t.id,h.t.on??'',h.t.x.toFixed(2),h.t.z.toFixed(2),'time '+h.t.moves);return}
+  note('move',h.t.id,h.t.on??'',h.t.x.toFixed(2),h.t.z.toFixed(2),'time '+h.t.moves);
+   // A boiling pot carried to the cups pours; the pouring view has its own pot, so this one waits on the oven.
+   if(h.hot&&S.own.set&&!S.teas){const s=thing('set'),q=screen(s.px,TOP,s.pz),w_=Math.abs(screen(s.px+.75,TOP,s.pz)[0]-q[0]);if(h.t.on==='set'||Math.abs(q[0]-h.point[0])<w_&&Math.abs(q[1]-h.point[1])<62){Object.assign(h.t,h.hot);h.t.px=h.t.x;h.t.py=h.t.y;h.t.pz=h.t.z;S.boilAt=performance.now()-9999;note('carried','to the cups');pour()}}
+   return}
   held=null;if(e.type!=='pointerup'||h.no)return;if(h.lina)ask();else if(h.bowl)dip(h.bowl);else if(h.tile)press(h.tile);else if(h.dish){b.dishAt=performance.now();sound('mint-tin');note('dish')}else if(h.t)tap(h.t)};
  addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);let point=[0,0];addEventListener('pointerup',e=>{point=[e.clientX,e.clientY]},true);
 // The second cup. Lina turns to the oven; behind her it is emptied, moves a little, and a key lies under it.
@@ -282,7 +287,7 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
   if(to){say(w().later,3200);knock(.02);note('later',to);return}
   if(d.thing==='fountain'){note('fountain');return void app.dispatch('touch-thing','fountain')}if(!focus())return;const p=onWall(...point,-1.6);if(!p)return;note('touch',p.slice(0,2).map(v=>+v.toFixed(1)).join(' '));
   if(focus()==='kitchen'&&S.lit&&!S.solved&&Math.abs(p[0]-DRAWN.x)<DRAWN.w/2&&Math.abs(p[1]-DRAWN.y)<DRAWN.h/2)return ask();
-  if(focus()==='parlor'&&S.own.lantern&&!S.seen&&Math.abs(p[0]-O-PATCH.x)<.6&&Math.abs(p[1]-PATCH.y)<.6){knock(.012);return say(S.meet>.12?w().h.shade:w().h.picture,5200,app.ui.t('lina'))}
+  if(focus()==='parlor'&&S.own.lantern&&!S.seen&&Math.abs(p[0]-O-PATCH.x)<.6&&Math.abs(p[1]-PATCH.y)<.6){knock(.012);return say(w().h.picture,5200,app.ui.t('lina'))}
   if(p[1]>1.1&&Math.abs(p[0]+1.45)<.95){sound('moon-bed');app.world.stirCurtain?.(app.state.elapsed)}
   else if(base()&&p[0]<O-.9&&p[1]>.1)sound('door-locked');else knock(p[1]>.15?.016:.009)}};
  globalThis.ownAside=(room,x)=>{if(room==='bedroom'&&b?.things.her)return b.things.her.px-O;if(room==='parlor'&&b)return b.tidy?thing('chair').px-O-.44:-1.42+(x-.80)*.2;if(room!=='kitchen'||!b)return x;const g=goal();if(g)return g[0];let at=S.lina+(x-.80)*.35;const t=S.own.set&&thing('set');if(t&&Math.abs(at-t.x)<.88){const side=[t.x-.88,t.x+.88].filter(v=>Math.abs(v)<1.75).sort((p,q)=>Math.abs(p-at)-Math.abs(q-at));at=side[0]??at}
@@ -325,9 +330,9 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
  function begin(){const s=app.state;s.introSeen=true;s.settings.paused=false;s.cares=Math.max(1,s.cares);Object.assign(s.mischief,{item:'',spot:'',lastDay:s.day,due:false});if(app.idle)app.idle.tick=()=>{};
   for(const k of ['say','answer','tellNews','announce'])if(app[k])app[k]=()=>{};app.ui.toast=()=>{};snd.ready();app.dispatch('focus-room','kitchen');began=true;did();note('begin')}
  // After ten still seconds one thing that can be moved rocks where it stands, each time another one.
- function rocking(now){if(!here()||held||b.ev||b.keyFly||b.upKey||b.fits||S.hands_||S.seen&&!S.up||acts.length||S.drinks||now-S.since<10000){return b.rock&&now-b.rockAt<900?b.rock:null}
-  if(b.rock&&now-b.rockAt<900)return b.rock;if(now-(b.rockAt??0)<8000)return null;const can=upper()?S.filled_?[]:['lantern']:base()?S.own.lantern?['chair','lantern','cup']:[]:!S.lit?[]:!S.solved?['oven']:S.own.pot&&thing('pot').on!=='oven'?['pot']:[],q=can.filter(id=>S.own[id]);if(!q.length)return null;
-  b.rock=thing(q[(b.rocked=(b.rocked??-1)+1)%q.length]);b.rockAt=now;snd.wood(.07,1.5);note('rocks',b.rock.id);return b.rock}
+ function rocking(now){if(!here()||held||b.ev||b.keyFly||b.upKey||b.fits||S.hands_||S.seen&&!S.up||acts.length||S.drinks||now-S.since<(!S.lit||boils()?2600:6000)){return b.rock&&now-b.rockAt<900?b.rock:null}
+  if(b.rock&&now-b.rockAt<900)return b.rock;if(now-(b.rockAt??0)<(!S.lit||boils()?3200:6500))return null;const can=upper()?S.filled_?[]:['lantern']:base()?lacksCup()?['cup']:S.own.lantern?['chair','lantern','cup']:[]:!S.lit?['oven']:boils()?['set']:!S.solved?['oven']:S.own.pot&&thing('pot').on!=='oven'?['pot']:[],q=can.filter(id=>S.own[id]);if(!q.length)return null;
+  b.rock=thing(q[(b.rocked=(b.rocked??-1)+1)%q.length]);b.rockAt=now;if(b.rock.id==='set'){b.ringAt=now;snd.china(.22,1.1)}else if(b.rock.id==='oven'&&!S.lit)snd.knob();else snd.wood(.07,1.5);note('rocks',b.rock.id);return b.rock}
  function moveThings(now,dt){const k=1-Math.exp(-dt*16),rocks=rocking(now);
   for(const t of Object.values(b.things)){const mine=held?.drag&&held.t===t,o=b.things[t.on];if(t.on==='chair'&&o){t.x=o.px+.02;t.y=SEAT;t.z=o.pz+.03}if(o&&(t.on==='oven'||t.on==='set')){t.x=o.px+t.dx;t.z=(t.on==='oven'?WALL:o.pz)+t.dz;t.y=o.py+(t.on==='oven'?HOB:TOP+.012)}
    const size=S.own[t.id]&&t.on!=='tray'?1:MINI[t.id]??1,up_=mine?(t.id==='oven'||t.id==='chair'||t.id==='lantern'?.02:t.id==='set'?.10:.20):0;t.up+=(up_-t.up)*(1-Math.exp(-dt*16));
@@ -347,7 +352,7 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
   for(const m of b.marks){const off=Math.abs(o.px-m.x),warm=on&&!o.fly&&now-S.litAt>1800,want=S.found.has(m.id)?1:!warm?S.found.size?.46:0:off<HEAT?1:Math.max(S.found.size?.46:0,.52*clamp(1-(off-HEAT)/.55,0,1));
    m.k=m.k<want?Math.min(want,m.k+dt/1.6):Math.max(want,m.k-dt/1.2);if(m.k>.95&&!S.found.has(m.id))foundSign(m);m.o.material.opacity=.86*ease(m.k)}
   for(const t of b.tiles){t.k+=((S.down.has(t.id)?1:0)-t.k)*(1-Math.exp(-dt*18));const h=t.back?clamp((now-t.back)/420,0,1):1,dent=h<1?Math.sin(Math.PI*h):0;t.g.position.z=-1.548-.028*t.k-.016*dent;t.g.position.x=t.x+(h<1?Math.sin(h*26)*.012*(1-h):0);t.base.color.set(0xeadfc6).lerp(DYE.set(DOWN[t.id]??0xeadfc6),t.k);t.ink.color.set(TILE[t.id]).lerp(DYE.set(0xf6ead0),t.k)}
-  const ready=on&&S.own.pot&&b.things.pot.on==='oven'&&!(held?.t===b.things.pot)&&!pouring();if(!ready)S.boilAt=0;else S.boilAt||=now;
+  const ready=on&&S.own.pot&&b.things.pot.on==='oven'&&!(held?.drag&&held.t===b.things.pot)&&!pouring();if(!ready)S.boilAt=0;else S.boilAt||=now;
   const p=b.things.pot;b.steam.root.position.set(p.px+.10,p.py+.36,p.pz);b.steam.root.scale.setScalar(S.filled?1.25:.8);b.steam.update(app.state.elapsed,Boolean(boiling()),app.state.settings.reducedMotion);
   for(const d of b.dyes??[])d.m.color.copy(d.from).lerp(d.to,ease((now-d.at)/900));b.bowlSet.visible=Boolean(!pouring()&&!b.ev&&!base()&&S.lit&&!(b.once_||=Boolean(S.boilAt))&&!S.teas);b.tag.userData.label(w().tag);
   snd.score(b.ev||b.keyFly||S.key==='shown'||b.metAt||S.seen||S.cup?'quiet':S.room?'dark':boiling()||pouring()||S.teas?'water':S.solved?'signs':S.lit?'warm':'empty');if(snd.running())snd.hold('running',pouring()?0:base()?.010:.026,{as:'fountain',rate:.80,from:0,to:7});snd.hold('hush',base()?.0065:.0045,{as:'air',from:.5,to:7.5});snd.hold('stove',S.lit&&!S.seen?(base()?.008:.045):0,{as:'fire',from:.5,to:13.5,high:420});
@@ -360,8 +365,8 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
   b.board.visible=f<.98;b.board.traverse(o=>{if(o.material)o.material.opacity=1-f});b.board.rotation.z=b.signAt?Math.sin((now-b.signAt)*.012)*.07*Math.max(0,1-(now-b.signAt)/1100):0;
   if(!S.room)return;const c=b.things.chair,cup=b.things.cup,s=thrown(L.px-O,L.pz,c.px-O),m=lit?meets(s):0,set=cup.on==='chair'&&!cup.fly&&!(held?.t===cup);S.meet=m;
   if(m>.85&&set&&!held?.drag){b.metAt??=now;if(now-b.metAt>900&&!S.seen){S.seen=1;b.seenAt=now;note('seen',c.px.toFixed(2),L.px.toFixed(2),L.pz.toFixed(2));look(-.2,60000,true);snd.whole();did()}}else if(!S.seen)b.metAt=null;
-  // The shadow is right but there is no cup: somebody sits down, lifts an empty hand, and is gone again.
-  if(m>.85&&!set&&!S.seen&&!held?.drag){b.wants??=now;if(!b.wantSaid&&now-b.wants>700){b.wantSaid=true;snd.creak();note('empty hand');look(-.2,3200,true);did()}if(now-b.wants>9500){b.wants=now;b.wantSaid=false}}else if(!S.seen){b.wants=null;b.wantSaid=false}
+  // The shadow is right but there is no cup: somebody sits down, lifts an empty hand, and is gone again. The player did nothing here, so Lina's 13 seconds go on.
+  if(m>.85&&!set&&!S.seen&&!held?.drag){b.wants??=now;if(!b.wantSaid&&now-b.wants>700){b.wantSaid=true;snd.creak();note('empty hand');look(-.2,3200,true)}if(now-b.wants>9500){b.wants=now;b.wantSaid=false}}else if(!S.seen){b.wants=null;b.wantSaid=false}
   {const w_=lit&&!S.seen&&Math.abs(L.px-O-b.wallS.patch.position.x+O)<.46&&L.pz<.86;b.old=clamp((b.old??0)+(w_?dt/1.7:-dt/7),0,1);if(b.old>.9&&!b.oldSeen){b.oldSeen=true;note('old picture');snd.phrase('D4 2 F4 2',.07);S.oldAt=now;did()}b.wallS.old.material.opacity=S.seen?0:.62*ease(b.old)}
   const e=S.seen?(now-b.seenAt)/1000:-1,once=(k,at,f)=>{if(e>=at&&!b[k]){b[k]=now;f()}},there=e<0?0:ease(e/1.3)*(1-ease((e-7.2)/1.4));
   once('near',2.0,()=>{const h=b.house.position;globalThis.ownClose=(w_,h_)=>leanFraming(w_,h_,[h.x+K.x+O-.40,h.y+1.14,h.z+c.pz],[2.95,2.4],.98,(_,H)=>({top:H*.14,bottom:H*.24}));app.dispatch('focus-room','parlor')});
@@ -381,8 +386,9 @@ function dip(o){did();o.nod=performance.now();sound('search-dust');hintUntil=0;c
   const [x,y,z]=guestAt(),c=thing('cup'),table=b.teaAt&&!S.own.cup&&!pouring(),at_=c.g.visible&&!S.cup,k=at_?Math.sqrt(1.25*c.ps):1;
   if(table)b.cupSteam.root.position.set(x+.03,y+.10,z);else if(at_)b.cupSteam.root.position.set(c.px+.03,c.py+.15*c.ps,c.pz);b.cupSteam.root.scale.setScalar(.34*k);b.cupSteam.update(app.state.elapsed,Boolean(table||at_),app.state.settings.reducedMotion)}
  function words(now){if(pouring()||!began)return '';if(S.end){who='';return w().open}if(S.up){if(b.sameAt&&now-b.sameAt<3800){who=app.ui.t('lina');return w().h.same}if(now<hintUntil)return hint;who='';if(b.fits||S.hands_||!upper())return '';who=app.ui.t('lina');return now-S.since>14000?w().h.near:now-(b.upAt??=now)<7000?w().h.up:''}if(S.seen){who=app.ui.t('lina');return b.cupAt&&now-b.cupAt<3600?w().h.seen:''}if(now<hintUntil)return hint;who='';if(!app.host.dataset.focusRoom)return b.keyFly||S.room||b.teaAt?'':w().home;if(b.ev&&now-b.ev.t>6500){who=app.ui.t('lina');return w().h.key}if(b.ev||!focus())return '';
-  if(base()){if(!S.own.lantern){who=app.ui.t('lina');return w().h.dark}return now-S.since>11000?thing('cup').on==='tray'?w().carry:w().push:''}
-  if(!S.own.oven&&!S.own.pot){who=app.ui.t('lina');return w().first}if(S.own.oven&&!S.lit)return w().light;if(boiling()&&S.own.set&&!S.teas)return w().boil;return now-S.since>16000&&!S.teas&&!b.told?w().ask:''}
+  if(base()){if(!S.own.lantern){who=app.ui.t('lina');return w().h.dark}return now-S.since>11000?lacksCup()||thing('chair').x-O<=.85&&thing('cup').on==='tray'&&S.meet>.12?w().carry:w().push:''}
+  if(!S.own.oven&&!S.own.pot){who=app.ui.t('lina');return w().first}if(S.own.oven&&!S.lit)return w().light;if(boils())return w().boil;return now-S.since>16000&&!S.teas&&!b.told?w().ask:''}
+ const boils=()=>boiling()&&S.own.set&&!S.teas;
  function frame(now){requestAnimationFrame(frame);if(!app.world)return;
   if(!b){const house=app.world.scene.getObjectByName('sewing-ceiling-cutaway')?.parent;if(!house)return;b=build(house);slip=document.createElement('p');slip.className='own';slip.setAttribute('role','status');slip.hidden=true;document.body.append(slip)}
   const dt=Math.min(.6,(now-(frame.was??now))/1000);frame.was=now;if(!began&&app.session.entered)begin();
