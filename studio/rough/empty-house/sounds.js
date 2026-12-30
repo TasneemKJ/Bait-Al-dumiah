@@ -33,19 +33,19 @@ export function createSounds(app){
  // The music: short phrases in D dorian (note, beats), long quiet between them, another set for each state of the house.
  // It says nothing while a cup moves by itself, while the lock opens, and from the moment the shadow is met.
  // The music is one oud, recorded in one take, slow and without a beat: whole phrases of it, by their place in the take (from, length).
- const SAY={empty:[[19.15,3.4]],warm:[[.5,6.9],[19.15,3.4]],signs:[[7.7,5.1],[.5,6.9]],water:[[24.9,4.3],[19.15,3.4]],dark:[[29.5,4.6],[24.9,4.3]]},LEVEL=.115;
+ const SAY={empty:[[19.15,3.4]],warm:[[.5,6.9],[33.7,4.4]],signs:[[7.7,5.1],[37.4,6.0]],water:[[24.9,4.3],[43.3,3.9]],dark:[[29.5,4.6],[47.2,5.0]]},LEVEL=.115;
  let mood='',due=0,step=0,until=0,now_=null;
  function oud(from,length,volume=LEVEL,soft=.05){if(!can()||!buffers.oud)return 0;const s=ctx.createBufferSource(),g=ctx.createGain(),at=ctx.currentTime+.02;if(now_&&until>at){now_.gain.cancelScheduledValues(at);now_.gain.setTargetAtTime(0,at,.22)}
   s.buffer=buffers.oud;g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(volume,at+soft);g.gain.setValueAtTime(volume,at+length-1.1);g.gain.linearRampToValueAtTime(0,at+length);s.connect(g);g.connect(out);s.start(at,from,length+.1);s.onended=()=>g.disconnect();now_=g;until=at+length;return length}
  // A small answer for something found; it waits its turn behind a phrase that is being played.
  const phrase=()=>{if(can()&&ctx.currentTime>until-.6){oud(23.05,1.9,LEVEL*.8);due=until+3.5}};
- const whole=(part=0)=>{oud(...(part===2?[19.15,3.4]:part===1?[7.7,9.0]:[.5,16.5]),LEVEL*(part===2?.9:1.25),.03);due=until+5};
+ const whole=(part=0)=>{oud(...(part===2?[19.15,3.4]:part===1?[7.7,9.0]:[.5,16.5]),LEVEL*(part===2?.9:1.6),.03);due=until+5};
  function score(next){if(!can())return;const now=ctx.currentTime;if(next!==mood){mood=next;step=0;due=Math.max(due,now+(next==='empty'?1.2:2.2))}const m=SAY[mood];if(!m||now<due||now<until)return;due=now+oud(...m[step++%m.length])+4.2}
  // Tea running: many short pieces of two recordings laid over each other, so that no turn of a loop is heard.
  function running(){if(buffers.running)return true;if(!buffers.pour||!buffers.pour1||!ctx)return false;const R=ctx.sampleRate,n=R*7,b=ctx.createBuffer(1,n,R),d=b.getChannelData(0);let s=5,at=0;const rnd=()=>(s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296;
   while(at<n){const src=(rnd()<.5?buffers.pour:buffers.pour1).getChannelData(0),len=R*(.34+.3*rnd())|0,from=R*(.35+rnd()*.6)|0;for(let i=0;i<len;i++){const k=Math.sin(Math.PI*i/len);d[(at+i)%n]+=(src[from+i]??0)*k}at+=len*.5|0}buffers.running=b;return true}
  globalThis.ownScore=score;const vary=()=>1+((turn++*37)%9-4)*.012;
  return {ready,play,hold,phrase,score,whole,running,cloth:()=>play('sleeve',{volume:.10,rate:vary()}),
-  coin:()=>play(turn%2?'coin':'coins',{volume:.19,rate:.74*vary(),length:.24,soft:1700}),clack:()=>{play('cup',{volume:.6,rate:1.05,low:3000});play('wood',{volume:.5,rate:1.05,low:2000})},dull:()=>play('wood2',{volume:.6,rate:.8*vary(),low:1600}),step:()=>play('pad'+turn%3,{volume:.075,rate:1.18*vary()}),creak:()=>play('wood2',{volume:.5,rate:.42,low:900}),
+  coin:()=>play(turn%2?'coin':'coins',{volume:.19,rate:.74*vary(),length:.24,soft:1700}),clack:()=>{play('cup',{volume:.6,rate:1.05,low:3000});play('wood',{volume:.5,rate:1.05,low:2000})},dull:()=>play('wood2',{volume:.6,rate:.8*vary(),low:1600}),step:()=>play('pad'+turn%3,{volume:.020,rate:1.9*vary()}),creak:()=>play('wood2',{volume:.5,rate:.42,low:900}),
   china:(v=.8,rate=1)=>play('mug'+(v<.4?2:turn%2),{volume:v*.75,rate:1.22*rate*vary()}),glass:(v=.4)=>play('glass',{volume:v,rate:vary()}),wood:(v=.6,rate=1)=>play(turn%2?'wood':'wood2',{volume:v,rate:rate*vary(),low:2200}),key:()=>play('keys',{volume:.4,low:3200}),lock:()=>play('lock',{volume:.55,low:2600}),knob:()=>play('knob',{volume:.8})};
 }

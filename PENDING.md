@@ -331,7 +331,9 @@
   - [x] Versions 6 to 8, test copy only (30 December): a bedroom with two shadows, Lina's hands and walk, one shadow in place of two. Version 8: 3 of 3 simulated players finished the trial (0 of 3 before). Gemini and ChatGPT: words 8, story and art 7.5 to 8, animation 5.5,
     sound 4.5: **the goal of 8 in all ten is not met**, and small rounds stopped by the limit written before. Results and answers: `studio/design/2026-12-30-empty-house.md`, `studio/play/evidence/2026-12-30-aspects/version-6.md` to `version-8.md`.
   - [x] Sound test, same scenes with recordings the studio owns: Gemini 4.5 and 4.5 to **8.0 and 7.5** (`studio/play/evidence/2026-12-30-aspects/sound-test.md`). In the real game this needs the owner's yes: SOUND.md is locked on sound made in code.
-  - [ ] Next, one named cause at a time: animation (5.5 to 6), interface and coins (5.5), puzzles (6.5).
+  - [x] One named cause at a time, versions 9 to 11: sound 4.5 to about 7.5, puzzles 6.5 to about 7; the mean stands at 7.1 for three versions. Stopped: loop, because small repairs no longer move it.
+  - [ ] Next is a large step, with limits written first: the opening half minute and how things are bought; Lina's body is a decision for the owner. Version 11 has had no players yet.
+  - Retro: slow, three versions of repairs after the score had gone flat; dearest, two askings, a film and three players a version; the lesson, two askings of one film differ by .8, so a smaller change is no gain (version-11.md).
   - Retro: slow: four versions judged on ten marks while the cause (the walk ran by the clock; one muffled band of sound) was never measured. Cost most: three players and two judges a version. Lessons, in the note and the checks: a needed thing is tested for being inside the screen, not only for its place;
     a sound is measured by band and by its quiet, not by loudness alone; a puzzle a player understands still needs an answer for "nearly".
   - [ ] Version 2, test copy only: things for sale on the table before the house, the key under the cup, the lantern and the empty chair's shadow, sounds of fire, boil and pour.

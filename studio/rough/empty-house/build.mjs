@@ -7,6 +7,8 @@ const here=path.dirname(fileURLToPath(import.meta.url)),root=path.resolve(here,'
 if(!out)throw new Error('name a folder for the test build');
 execFileSync('node',['scripts/build.mjs',out],{cwd:root,stdio:'inherit'});
 const OVER={
+ // Her cup is the green one, the other is white, on the tray as in the room.
+ 'src/render/tea-table.js':[['map(i=>buildCup(presentation,i,{mint,cream}))','map(i=>buildCup(presentation,i,{mint,cream:i===1?glaze(0xa3c3b0):cream}))']],
  'src/render/visual-policy.js':[[" const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);\n"," const aspect=w/h,room=ROOMS.find(r=>r.id===roomId);if(room&&globalThis.ownClose)return globalThis.ownClose(w,h);\n"],
   ['target:[room.x,room.y+1.875+offset,.325]}','target:[room.x,room.y+1.875+offset-(globalThis.ownLift??0),.325]}']],
  'src/audio.js':[["volume=.055,cutoff=1500){\n","volume=.055,cutoff=1500){\n if(globalThis.ownPluck)return globalThis.ownPluck(context,destination,frequency,start,length,volume);\n"],

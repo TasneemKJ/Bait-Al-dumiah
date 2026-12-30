@@ -198,3 +198,28 @@ By its limits small rounds stop here. The play holds; the marks for animation an
 **Question:** is it sound made in code that holds the mark at 4.5 to 5.5? The pictures and the play are version 8's; the music is one oud recorded in one take, and kettle, pouring, cups, shoes, sleeve and fire are recordings the studio owns (build.mjs names each).
 **Limits, before the result:** 6.5 or more for sound in both of Gemini's askings: the cause is shown, and recorded sound goes into the plan of the full version (SOUND.md says all sound is made in code: that is told to the owner first). 5.5 or below in both: it is not the source of the sound but what is composed, and that needs a composer's ear, not another try. Between: told as it is.
 **Result:** MET. Sound 8.0 and 7.5 (4.5 and 4.5 before), story 8 and 8, wish to go on 8 and 8, on the same scenes: `studio/play/evidence/2026-12-30-aspects/sound-test.md`. Six of ten aspects are still under 8 in at least one asking by a clear step: puzzles 6.5, interface 5.5, animation 5.5 to 6, characters 7 to 7.5, atmosphere and words 7.5.
+
+# Version 10 (30 December): the room from the drawing (test copy only)
+**Asked before code:** ChatGPT (https://chatgpt.com/c/6b34675d-8408-83ed-b866-72cea66d1ed4): build the room puzzle, but every right placement must be seen in the shadow at once. Gemini (agy, with the film): keep the movable chair, no shadow without a light behind it, one full reveal, a scuff on the floor for the place; idle rocking later than six seconds; light letters in the wood, not dark burns.
+**Decided:** the shadow is only there with the lantern; the figure in it grows without steps as chair and light come nearer; the cup makes it whole. Worn marks on the floor are seen only in the lantern's light. Gemini's "bring back the two shadows upstairs" is not taken: 0 of 3 players did it.
+| Change | Named cause |
+|---|---|
+| The chair begins in the corner; the kitchen's drawing (frame, chair with cup, lantern) and the worn floor say where it stood | puzzles 6.5: one obvious pull a room |
+| Coins hop out of the wall where a sign is found, ten each; the signs not yet warm stay faint; Lina no longer gives ten for the fire | all three players: coins from nowhere, stuck at 26 |
+| A thing that can be moved rocks once after ten still seconds | "nothing shows the oven and lantern can be dragged" |
+| What is carried hangs back and settles; the film shows the finger | "things move by themselves, no weight" |
+| Lina's chest turns against her step, her elbows give | walk stiff, in every asking |
+| Letters of the game are inlaid in the table, only Lina's words are on paper | words of the game and hers look alike |
+| The unlit room is darker; steps are softer; the end draws back to the whole house | told in both askings |
+**5w2h:** what, why: above; who: a new player; where: `studio/rough/empty-house`; when: from the first oven to the end; how much: one version, one film, two judges, three players. **IDEAL:** Identify puzzles 6.5, animation 5.5 to 6, interface 5.5; Define: one obvious pull, no weight, no sign what moves; Explore: both judges, above; Act: this version; Look back: below.
+**/better:** a pro makes the first room teach the second; raw material: the players' logs and the film; method: one room from one drawing, answers that grow; what shows it: strangers who solve it without being told.
+**Devil's advocate:** a chair that has to be put back is furniture work, and the worn floor gives it away. Kept, because the floor is seen only when the light is already near; if nobody uses the drawing it is cut.
+**Studied:** the players' logs of 01-45, the film of version 9 frame by frame, both judges' answers; taken from them: the causes in the table.
+**Limits, before the result:** goes on if 3 of 3 new players bring the visitor, at least 2 of 3 say the drawing or the floor told them where the chair stood, and nobody holds longer than 10 actions; puzzles 7.5, animation 6.5 and interface 6.5 or more in both of Gemini's askings. Puzzles 6.5 or below in both: the room puzzle goes, the chair stands right again. Animation 6 or below in both: the walk is not tuned any more; what is left is Lina's build and is told.
+
+**Result of version 10:** between. 3 of 3 brought the visitor, 2 of 3 named the drawing, nobody was held longer than 9 actions; puzzles 7.0 and 7.5 (7.5 wanted in both), animation and interface missed. The walk is not tuned any more.
+Met at: studio/play/2026-12-30-02-20-p3.md (sceptic), -p2 (decorator, Arabic), and studio/play/2026-12-30-02-20.md (puzzle buyer). Scores and charges: studio/play/evidence/2026-12-30-aspects/version-10.md.
+
+# Version 11 (30 December): repairs from the three players (test copy only)
+Built without limits written first; that was a mistake. **Result:** no gain (means 7.15, 7.1, 7.1 for versions 9 to 11): studio/play/evidence/2026-12-30-aspects/version-11.md. Not played by anybody yet.
+Stopped: loop, because small repairs no longer move the score. What is left is large: the coins as a shop, Lina's body and face, the opening half minute.

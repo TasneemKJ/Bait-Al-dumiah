@@ -5,7 +5,7 @@ import {box,cylinder,ring,ball,palette as P} from '../../../src/render/primitive
 import {compactStatic} from '../../../src/render/batching.js';
 import {handmade} from '../../../src/render/surface-noise.js';
 export const CUT=[[222,120],[196,146],[180,158],[150,190],[120,222]]; // where the picture's corner broke off, in the patch's own 220 dots
-export const PATCH={x:-.64,y:1.60,w:1.12,h:1.12},CHAIR_Z=-.30,LIGHT_Y=.36;
+export const PATCH={x:-.64,y:1.60,w:1.12,h:1.12},CHAIR_Z=-.30,LIGHT_Y=.36,STOOD=.45,CORNER=1.42; // where the chair stood, and where it waits now
 const WALL=-1.60,W=4.3,H=2.7,MID=1.42,PX=96,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),soft=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 export function buildLantern(){const g=new T.Group(),brass=0xb08a4a;
  cylinder(g,0,.03,0,.17,.06,brass);cylinder(g,0,.085,0,.14,.05,brass);
@@ -21,6 +21,8 @@ export function buildChair(){const g=new T.Group(),paint=new T.MeshStandardMater
 // Where the shadow of the chair lies for a lantern at (lx, lz): its middle, its size, and how high the head would be.
 export function thrown(lx,lz,cx){const k=(lz-WALL)/(lz-CHAIR_Z);return {k,x:cx+(cx-lx)*(k-1),y:v=>LIGHT_Y+(v-LIGHT_Y)*k,head:LIGHT_Y+(1.0-LIGHT_Y)*k}}
 export const meets=s=>clamp(2.2*(1-Math.abs(s.x-PATCH.x)/.42),0,1)*clamp(3*(1-Math.abs(s.head-PATCH.y-.10)/.46),0,1);
+// Where the lantern has to stand so that the shadow of a chair at cx sits in the pale patch.
+export function bestLight(cx){const k=(PATCH.y+.10-LIGHT_Y)/(1.0-LIGHT_Y);return {x:cx-(PATCH.x-cx)/(k-1),z:(-WALL+CHAIR_Z*k)/(k-1)}}
 export function createWall(root,x0){
  const canvas=()=>{const c=document.createElement('canvas');c.width=W*PX;c.height=H*PX;return c},show=canvas(),chair=canvas(),map=new T.CanvasTexture(show);map.colorSpace=T.SRGBColorSpace;
  const mesh=new T.Mesh(new T.PlaneGeometry(W,H),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,opacity:0}));mesh.position.set(x0,MID,WALL+.075);mesh.renderOrder=5;root.add(mesh);
@@ -50,6 +52,10 @@ export function createWall(root,x0){
   d.globalAlpha=1;d.globalCompositeOperation='source-in';d.fillStyle='#2b1720';d.fillRect(0,0,show.width,show.height);d.globalCompositeOperation='source-over';map.needsUpdate=true}
  // What hung there, as the warmth brings it back: the same small person, in the brown of the kitchen's old signs.
  draw(thrown(1.55,.95,.55),1,0,false,0);const was_=document.createElement('canvas');was_.width=was_.height=300;{const o=was_.getContext('2d');o.drawImage(chair,X(PATCH.x-PATCH.w/2),Y(PATCH.y+PATCH.h/2),PATCH.w*PX,PATCH.h*PX,0,0,300,300);o.globalCompositeOperation='source-in';o.fillStyle='#7d4630';o.fillRect(0,0,300,300)}
+ // Where the chair stood for years the sun did not fade the floor and its feet wore it, and it was once pulled away from there. Seen only in the lantern's light.
+ const worn=document.createElement('canvas');worn.width=512;worn.height=160;{const w=worn.getContext('2d'),at=(x,z)=>[(x+.45)*230,(z+.35)*230];w.fillStyle='#8a4c3a';for(let i=0;i<4;i++){w.globalAlpha=.20;w.fillRect(...at(-.30+i*.014,-.28+i*.014),(.60-i*.028)*230,(.56-i*.028)*230)}w.strokeStyle='#4a241b';w.fillStyle='#2c1712';w.lineCap='round';
+  for(const [x,z] of [[-.2,-.18],[.2,-.18],[-.2,.17],[.2,.17]]){const [u,v]=at(x,z);w.globalAlpha=.9;w.beginPath();w.ellipse(u,v,14,12,0,0,7);w.fill();for(let i=0;i<3;i++){w.globalAlpha=.50-.12*i;w.lineWidth=10-2*i;w.beginPath();w.moveTo(u+4,v+i*3-3);w.quadraticCurveTo(u+90+i*22,v+i*4-10,u+190+i*34,v+i*5-2);w.stroke()}}}
+ const wm=new T.CanvasTexture(worn);wm.colorSpace=T.SRGBColorSpace;const floor=new T.Mesh(new T.PlaneGeometry(512/230,160/230),new T.MeshBasicMaterial({map:wm,transparent:true,opacity:0,depthWrite:false}));floor.rotation.x=-Math.PI/2;floor.position.set(x0+STOOD-.45+256/230,.124,CHAIR_Z-.35+80/230);floor.renderOrder=3;root.add(floor);
  const om=new T.CanvasTexture(was_);om.colorSpace=T.SRGBColorSpace;const old=new T.Mesh(new T.PlaneGeometry(PATCH.w,PATCH.h),new T.MeshStandardMaterial({map:om,roughness:1,transparent:true,opacity:0,depthWrite:false}));old.position.set(x0+PATCH.x,PATCH.y,-1.640);old.rotation.z=-.09;old.renderOrder=4;root.add(old);
- return {patch,old,mesh,update({lx,lz,cx,seated,time,light,cup=false,sip=0,empty=false}){mesh.material.opacity=.86*light;if(light<.01)return;const key=[lx.toFixed(3),lz.toFixed(3),cx.toFixed(3),seated.toFixed(2),seated>.01?(time*24|0):0,cup,empty,sip.toFixed(2)].join();if(key===was)return;was=key;draw(thrown(lx,lz,cx),seated,time,cup,sip,empty)}};
+ return {patch,old,mesh,floor,update({lx,lz,cx,seated,time,light,cup=false,sip=0,empty=false}){mesh.material.opacity=.86*light;if(light<.01)return;const key=[lx.toFixed(3),lz.toFixed(3),cx.toFixed(3),seated.toFixed(2),seated>.01?(time*24|0):0,cup,empty,sip.toFixed(2)].join();if(key===was)return;was=key;draw(thrown(lx,lz,cx),seated,time,cup,sip,empty)}};
 }
