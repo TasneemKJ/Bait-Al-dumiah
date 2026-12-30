@@ -25,4 +25,4 @@ English and Arabic: 0 faults, 0 errors. No player has tried it yet: NOT ASSESSED
 | Mean | 7.2 | 7.25 |
 
 Limits: the wall, the leap and the paper MET; interface 7 in both MISSED. Between: it stays as a repair and no gain is claimed. The three looks of the words and the leap between the two lower rooms are no longer named; the stair cut, a stiff walk, loud oven and pouring, and no sign of what can be pushed are.
-Stopped: loop (W14), because two rounds of repairs (13b, 14) left the mean where it was, about 7.2. In four askings out of four on 13b and 14 the coin shop is what they would change first or among the first. That waits for the owner's word on what the things for sale are.
+Stopped: loop (W14), because two rounds of repairs (13b, 14) left the mean where it was, about 7.2. In three askings out of four on 13b and 14 the coin shop is the one change they would make first; the fourth names the feel of moving things. That waits for the owner's word on what the things for sale are.
